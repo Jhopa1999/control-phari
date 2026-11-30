@@ -841,3 +841,48 @@ test('el Panel muestra «Tareas por aprobar» y enlaza a la cola', async ({ page
   await expect(link).toBeVisible();
   await expect(link).toHaveAttribute('href', '/mi-trabajo#por-aprobar');
 });
+
+/**
+ * Filtro por proyecto: un integrante con tareas en varias solicitudes las filtra
+ * por proyecto (selección múltiple), también en el tablero. Fixture del GET /my-work.
+ */
+const PROJ_A = { requestId: '00000000-0000-4000-8000-00000000f1a1', requestCode: 'PRY-0101', requestTitle: 'Tablero comercial' };
+const PROJ_B = { requestId: '00000000-0000-4000-8000-00000000f1b1', requestCode: 'PRY-0102', requestTitle: 'Integración ERP' };
+const TASK_A1 = item(21, { ...PROJ_A, title: 'Modelo de ventas', endDate: '2026-11-20T00:00:00.000Z' });
+const TASK_A2 = item(22, { ...PROJ_A, title: 'Validar indicadores', status: 'EN_CURSO', endDate: '2026-11-25T00:00:00.000Z' });
+const TASK_B1 = item(23, { ...PROJ_B, title: 'Mapeo de campos', endDate: '2026-11-21T00:00:00.000Z' });
+const PROJECT_FIXTURE = [TASK_A1, TASK_A2, TASK_B1];
+
+test.describe('filtro por proyecto', () => {
+  test('el integrante filtra sus tareas por proyecto en la lista y en el tablero', async ({ page }) => {
+    await openWith(page, PROJECT_FIXTURE, { asMember: true });
+    const trigger = page.locator('#mt-filtro-proyecto');
+    await expect(trigger).toBeVisible();
+    await expect(row(page, TASK_B1)).toBeVisible();
+
+    await trigger.click();
+    await page.getByRole('menuitemcheckbox', { name: 'PRY-0101 · Tablero comercial', exact: true }).click();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('[role="menu"]')).toHaveCount(0);
+
+    await expect(row(page, TASK_A1)).toBeVisible();
+    await expect(row(page, TASK_A2)).toBeVisible();
+    await expect(row(page, TASK_B1)).toHaveCount(0);
+
+    // El filtro sigue aplicado en el tablero.
+    await chooseView(page, 'Tablero');
+    await expect(card(page, TASK_A1)).toBeVisible();
+    await expect(card(page, TASK_B1)).toHaveCount(0);
+
+    // «Limpiar filtros» devuelve todas las tareas.
+    await page.getByRole('button', { name: 'Limpiar filtros', exact: true }).click();
+    await expect(card(page, TASK_B1)).toBeVisible();
+    await chooseView(page, 'Lista');
+  });
+
+  test('con un solo proyecto no se muestra el filtro', async ({ page }) => {
+    await openWith(page, [TASK_A1, TASK_A2], { asMember: true });
+    await expect(row(page, TASK_A1)).toBeVisible();
+    await expect(page.locator('#mt-filtro-proyecto')).toHaveCount(0);
+  });
+});

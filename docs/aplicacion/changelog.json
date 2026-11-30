@@ -1227,6 +1227,14 @@
           "docs/aplicacion/frontend-pantallas.md"
         ],
         "summary": "La lista de solicitudes de Triage, Priorización y Planificación se puede plegar y desplegar desde lg para dar todo el ancho al detalle (botones «Plegar/Desplegar la lista de solicitudes», con aria-expanded y el foco en el botón que aparece). La elección se recuerda por vista en localStorage. Debajo de lg la lista sigue apilada y no se pliega. MasterDetail admite la prop opcional collapsibleKey. Solo apps/web: sin cambios de API, contrato, MCP, permisos ni reglas de negocio."
+      },
+      {
+        "timestamp": "2026-12-06T12:00:00Z",
+        "trigger_file": "apps/web/src/app/mi-trabajo/mi-trabajo-view.tsx",
+        "updated_docs": [
+          "docs/aplicacion/frontend-pantallas.md"
+        ],
+        "summary": "Mi trabajo: filtro «Proyecto» de selección múltiple para que quien tiene tareas en varias solicitudes las filtre por proyecto (código PRY- y título). Aparece con dos o más proyectos, se combina con búsqueda, estado y contadores, y aplica en la lista y en el tablero. Solo apps/web: sin cambios de API, contrato, MCP, permisos ni reglas de negocio."
       }
     ]
   }
