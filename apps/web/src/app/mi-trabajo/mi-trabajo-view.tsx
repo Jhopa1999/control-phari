@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { EmptyState } from '@/components/empty-state';
 import { ErrorState } from '@/components/error-state';
 import { InlineNotice } from '@/components/inline-notice';
+import { MultiSelectFilter } from '@/components/multi-select-filter';
 import { PageHeader } from '@/components/page-header';
 import { PageLayout } from '@/components/page-layout';
 import { ResultCount } from '@/components/data-table';
@@ -182,6 +183,8 @@ export function MiTrabajoView(): React.ReactElement {
   const [refreshing, setRefreshing] = React.useState(false);
   const [query, setQuery] = React.useState('');
   const [status, setStatus] = React.useState(ALL);
+  // Proyectos (solicitudes) elegidos; vacío = todos.
+  const [projects, setProjects] = React.useState<string[]>([]);
   const [counter, setCounter] = React.useState<CounterKey | null>(null);
   const [expandedGroups, setExpandedGroups] = React.useState<ReadonlySet<MyWorkGroupKey>>(new Set());
   const [keepVisibleId, setKeepVisibleId] = React.useState<string | null>(null);
@@ -277,15 +280,40 @@ export function MiTrabajoView(): React.ReactElement {
         : counter === 'today'
           ? new Set(allGroups.today.map((i) => i.taskId))
           : null;
+    const projectIds = projects.length > 0 ? new Set(projects) : null;
     return items.filter((item) => {
       if (!matchesSearch(item.title, query) && !matchCode(item.code, query)) return false;
+      if (projectIds && !projectIds.has(item.requestId)) return false;
       if (status !== ALL && item.status !== status) return false;
       if (counterIds && !counterIds.has(item.taskId)) return false;
       if (counter === 'inProgress' && item.status !== 'EN_CURSO') return false;
       if (counter === 'blocked' && item.status !== 'BLOQUEADA') return false;
       return true;
     });
-  }, [allGroups, items, query, status, counter]);
+  }, [allGroups, items, query, status, counter, projects]);
+
+  // Un proyecto por solicitud con tareas asignadas, ordenado por código (PRY-…).
+  const projectOptions = React.useMemo(() => {
+    const byId = new Map<string, { value: string; label: string; code: string }>();
+    for (const item of items) {
+      if (!byId.has(item.requestId)) {
+        byId.set(item.requestId, {
+          value: item.requestId,
+          label: item.requestCode ? `${item.requestCode} · ${item.requestTitle}` : item.requestTitle,
+          code: item.requestCode ?? '',
+        });
+      }
+    }
+    return [...byId.values()]
+      .sort((a, b) => a.code.localeCompare(b.code, 'es', { numeric: true }))
+      .map(({ value, label }) => ({ value, label }));
+  }, [items]);
+
+  // Si una recarga deja de traer un proyecto elegido, se suelta de la selección.
+  const staleProject = projects.some((id) => !projectOptions.some((o) => o.value === id));
+  useResetOnChange([staleProject], () => {
+    if (staleProject) setProjects((prev) => prev.filter((id) => projectOptions.some((o) => o.value === id)));
+  });
 
   const boardItems = React.useMemo(() => boardColumns(filteredItems), [filteredItems]);
 
@@ -294,7 +322,7 @@ export function MiTrabajoView(): React.ReactElement {
     [ready, filteredItems, today],
   );
 
-  const hasFilters = query.trim() !== '' || status !== ALL || counter !== null;
+  const hasFilters = query.trim() !== '' || status !== ALL || counter !== null || projects.length > 0;
   const doneForcedOpen = query.trim() !== '' || status === 'TERMINADA';
   const doneOpen = doneForcedOpen || donePref === 'abierto';
   const closedForcedOpen = query.trim() !== '';
@@ -529,6 +557,7 @@ export function MiTrabajoView(): React.ReactElement {
   function clearFilters(): void {
     setQuery('');
     setStatus(ALL);
+    setProjects([]);
     setCounter(null);
     // «Limpiar filtros» desaparece al no quedar filtros: el foco pasa a la
     // búsqueda en lugar de perderse (NIT 4, plan D9).
@@ -657,6 +686,16 @@ export function MiTrabajoView(): React.ReactElement {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
           />
+          {projectOptions.length > 1 || projects.length > 0 ? (
+            <MultiSelectFilter
+              id="mt-filtro-proyecto"
+              label="Proyecto"
+              options={projectOptions}
+              selected={projects}
+              onChange={setProjects}
+              className="sm:w-64"
+            />
+          ) : null}
           {boardMode ? null : (
           <FilterField id="mt-filtro-estado" label="Estado" className="sm:w-52">
             <Select value={status} onValueChange={setStatus}>
