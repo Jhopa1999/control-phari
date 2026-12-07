@@ -44,4 +44,6 @@ export interface CurrentActor {
    * construyen un actor; `CurrentUserGuard` solo bloquea con `true`.
    */
   mustChangePassword?: boolean;
+  /** Presente solo si la petición se autenticó con un token de acceso personal. */
+  accessTokenId?: string;
 }

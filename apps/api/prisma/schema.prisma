@@ -211,6 +211,11 @@ model User {
   smtpConfigsUpdated SmtpConfig[]
   authTokens         AuthToken[]
 
+  // Tokens de acceso personales: los de la persona y los que revoco (segunda
+  // FK a User, por eso ambas relaciones llevan `name`).
+  accessTokens        AccessToken[] @relation("AccessTokenOwner")
+  accessTokensRevoked AccessToken[] @relation("AccessTokenRevokedBy")
+
   // IA Fase 1 (FEAT-001): configuracion global y de agentes de IA actualizadas
   // por este usuario. Dos modelos (AiGlobalConfig, AiAgentConfig) apuntan a User
   // por updated_by_user_id, por eso cada relacion inversa lleva `name` propio
@@ -1248,6 +1253,27 @@ model SmtpConfig {
   updatedAt          DateTime @updatedAt @map("updated_at")
 
   @@map("smtp_config")
+}
+
+/// Token de acceso personal (Bearer de larga duracion para el MCP y scripts).
+/// Solo se guarda el hash sha256 del valor; el valor en claro se muestra una
+/// unica vez al crearlo. Vence en expires_at y se puede revocar antes.
+model AccessToken {
+  id              String    @id @default(uuid()) @db.Uuid
+  userId          String    @map("user_id") @db.Uuid
+  name            String
+  tokenHash       String    @unique @map("token_hash")
+  expiresAt       DateTime  @map("expires_at")
+  lastUsedAt      DateTime? @map("last_used_at")
+  revokedAt       DateTime? @map("revoked_at")
+  revokedByUserId String?   @map("revoked_by_user_id") @db.Uuid
+  createdAt       DateTime  @default(now()) @map("created_at")
+
+  user      User  @relation("AccessTokenOwner", fields: [userId], references: [id], onDelete: Cascade)
+  revokedBy User? @relation("AccessTokenRevokedBy", fields: [revokedByUserId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@map("access_tokens")
 }
 
 /// Configuracion GLOBAL de IA (singleton: fila unica) — IA Fase 1 (FEAT-001).

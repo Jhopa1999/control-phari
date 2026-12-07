@@ -174,6 +174,93 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/access-tokens": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lista los tokens de acceso de la persona autenticada (activos primero). Nunca incluye el valor. */
+        get: operations["AccessTokenController_list"];
+        put?: never;
+        /** Crea un token de acceso personal (30, 90, 180 o 365 días, hasta el tope vigente). El valor se devuelve solo en esta respuesta. */
+        post: operations["AccessTokenController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/access-tokens/{id}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Revoca un token propio. Un token ajeno responde 404. */
+        post: operations["AccessTokenController_revoke"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/access-tokens/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Devuelve el tope de duración de los tokens de acceso, en días (solo ADMIN). */
+        get: operations["AdminAccessTokenController_getSettings"];
+        /** Cambia el tope de duración de los tokens de acceso (30 a 365 días). No afecta a los tokens ya creados (solo ADMIN). */
+        put: operations["AdminAccessTokenController_updateSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/access-tokens": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lista los tokens de acceso de todas las personas, con filtros y paginación (solo ADMIN). */
+        get: operations["AdminAccessTokenController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/access-tokens/{id}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Revoca el token de acceso de cualquier persona (solo ADMIN). */
+        post: operations["AdminAccessTokenController_revoke"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/audit-events": {
         parameters: {
             query?: never;
@@ -3404,6 +3491,112 @@ export interface components {
              * @example 10
              */
             minLength: number;
+        };
+        AccessTokenResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /** @description Nombre dado por la persona. */
+            name: string;
+            /**
+             * @description ACTIVE, EXPIRING (activo y vence en 7 días o menos), EXPIRED o REVOKED.
+             * @enum {string}
+             */
+            status: "ACTIVE" | "EXPIRING" | "EXPIRED" | "REVOKED";
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            expiresAt: string;
+            /**
+             * Format: date-time
+             * @description Último uso; null si nunca se usó.
+             */
+            lastUsedAt: string | null;
+            /**
+             * Format: date-time
+             * @description Fecha de revocación; null si no está revocado.
+             */
+            revokedAt: string | null;
+        };
+        CreateAccessTokenDto: {
+            /** @description Nombre para reconocer el token (por ejemplo, «MCP de mi portátil»). */
+            name: string;
+            /**
+             * @description Duración en días: 30, 90, 180 o 365. No puede superar el tope vigente (GET /admin/access-tokens/settings).
+             * @enum {number}
+             */
+            durationDays: 30 | 90 | 180 | 365;
+        };
+        CreatedAccessTokenResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /** @description Nombre dado por la persona. */
+            name: string;
+            /**
+             * @description ACTIVE, EXPIRING (activo y vence en 7 días o menos), EXPIRED o REVOKED.
+             * @enum {string}
+             */
+            status: "ACTIVE" | "EXPIRING" | "EXPIRED" | "REVOKED";
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            expiresAt: string;
+            /**
+             * Format: date-time
+             * @description Último uso; null si nunca se usó.
+             */
+            lastUsedAt: string | null;
+            /**
+             * Format: date-time
+             * @description Fecha de revocación; null si no está revocado.
+             */
+            revokedAt: string | null;
+            /** @description Valor del token (empieza por cphpat_). Se muestra solo en esta respuesta; no se puede recuperar después. */
+            token: string;
+        };
+        AccessTokenSettingsDto: {
+            /** @description Duración máxima, en días, que se puede elegir al crear un token. Bajarla no afecta a los tokens ya creados. */
+            maxDays: number;
+        };
+        AdminAccessTokenResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /** @description Nombre dado por la persona. */
+            name: string;
+            /**
+             * @description ACTIVE, EXPIRING (activo y vence en 7 días o menos), EXPIRED o REVOKED.
+             * @enum {string}
+             */
+            status: "ACTIVE" | "EXPIRING" | "EXPIRED" | "REVOKED";
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            expiresAt: string;
+            /**
+             * Format: date-time
+             * @description Último uso; null si nunca se usó.
+             */
+            lastUsedAt: string | null;
+            /**
+             * Format: date-time
+             * @description Fecha de revocación; null si no está revocado.
+             */
+            revokedAt: string | null;
+            /** Format: uuid */
+            ownerUserId: string;
+            /** @description Nombre de la persona dueña. */
+            ownerName: string;
+            /** @description Identificador (correo) de la persona dueña. */
+            ownerIdentifier: string;
+        };
+        PaginatedAccessTokensResponseDto: {
+            data: components["schemas"]["AdminAccessTokenResponseDto"][];
+            /** @example 1 */
+            page: number;
+            /** @example 25 */
+            pageSize: number;
+            /** @description Total de tokens para el filtro vigente. */
+            total: number;
+            hasMore: boolean;
         };
         AuditEventResponseDto: {
             /**
@@ -8953,11 +9146,317 @@ export interface operations {
             };
         };
     };
+    AccessTokenController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Tokens propios. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccessTokenResponseDto"][];
+                };
+            };
+            /** @description No hay un usuario actual válido. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No disponible con un token de acceso. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AccessTokenController_create: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Obligatoria (valor 1) cuando la petición llega por la cookie de sesión. */
+                "x-portal-csrf"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateAccessTokenDto"];
+            };
+        };
+        responses: {
+            /** @description Token creado, con su valor. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedAccessTokenResponseDto"];
+                };
+            };
+            /** @description Nombre vacío o duración no permitida o mayor que el tope. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No hay un usuario actual válido. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Falta la cabecera CSRF o no disponible con un token de acceso. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Ya tiene el máximo de tokens activos. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AccessTokenController_revoke: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Obligatoria (valor 1) cuando la petición llega por la cookie de sesión. */
+                "x-portal-csrf"?: string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Token revocado. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccessTokenResponseDto"];
+                };
+            };
+            /** @description No hay un usuario actual válido. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Falta la cabecera CSRF o no disponible con un token de acceso. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Token no encontrado. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminAccessTokenController_getSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Ajustes vigentes. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccessTokenSettingsDto"];
+                };
+            };
+            /** @description No hay un usuario actual válido. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Rol insuficiente. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminAccessTokenController_updateSettings: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Obligatoria (valor 1) cuando la petición llega por la cookie de sesión. */
+                "x-portal-csrf"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccessTokenSettingsDto"];
+            };
+        };
+        responses: {
+            /** @description Ajustes actualizados. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccessTokenSettingsDto"];
+                };
+            };
+            /** @description El tope debe ser un entero entre 30 y 365. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No hay un usuario actual válido. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Rol insuficiente o falta la cabecera CSRF. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminAccessTokenController_list: {
+        parameters: {
+            query?: {
+                /** @description Texto a buscar en el nombre del token o en el nombre o identificador del dueño. */
+                q?: string;
+                /** @description ACTIVE incluye los que vencen pronto (EXPIRING). */
+                status?: "ACTIVE" | "EXPIRED" | "REVOKED";
+                /** @description Página (1-based). */
+                page?: number;
+                /** @description Tamaño de página. */
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Página de tokens. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedAccessTokensResponseDto"];
+                };
+            };
+            /** @description No hay un usuario actual válido. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Rol insuficiente. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminAccessTokenController_revoke: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Obligatoria (valor 1) cuando la petición llega por la cookie de sesión. */
+                "x-portal-csrf"?: string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Token revocado. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccessTokenResponseDto"];
+                };
+            };
+            /** @description No hay un usuario actual válido. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Rol insuficiente o falta la cabecera CSRF. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Token no encontrado. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     AuditController_findMany: {
         parameters: {
             query?: {
                 /** @description Filtra por tipo de objeto. */
-                objectType?: "PROCESS" | "AREA" | "REQUESTER" | "PROJECT_CLOSURE" | "USER" | "GRANT" | "CATALOG_ITEM" | "REQUEST" | "TRIAGE" | "PRIORITY_EVALUATION" | "APPROVAL" | "PLAN" | "PLAN_PHASE" | "TASK" | "TASK_DEPENDENCY" | "MONTHLY_AVAILABILITY" | "ASSIGNMENT" | "DAILY_LOG" | "DAILY_LOG_ACTIVITY" | "WEEKLY_REPORT" | "ISSUE" | "MEETING" | "COMMITMENT" | "ASSET" | "DOCUMENT" | "DOCUMENT_VERSION" | "GATE_CHECK" | "GATE_PENDING_ITEM" | "VALIDATION_RECORD" | "RECURRING_ACTIVITY" | "RECURRING_ACTIVITY_OCCURRENCE";
+                objectType?: "PROCESS" | "AREA" | "REQUESTER" | "PROJECT_CLOSURE" | "USER" | "GRANT" | "CATALOG_ITEM" | "REQUEST" | "TRIAGE" | "PRIORITY_EVALUATION" | "APPROVAL" | "PLAN" | "PLAN_PHASE" | "TASK" | "TASK_DEPENDENCY" | "MONTHLY_AVAILABILITY" | "ASSIGNMENT" | "DAILY_LOG" | "DAILY_LOG_ACTIVITY" | "WEEKLY_REPORT" | "ISSUE" | "MEETING" | "COMMITMENT" | "ASSET" | "DOCUMENT" | "DOCUMENT_VERSION" | "GATE_CHECK" | "GATE_PENDING_ITEM" | "VALIDATION_RECORD" | "RECURRING_ACTIVITY" | "RECURRING_ACTIVITY_OCCURRENCE" | "ACCESS_TOKEN";
                 /** @description Filtra por verbo de la mutacion. */
                 action?: "CREATE" | "UPDATE" | "DELETE" | "REVOKE" | "LOGIN_FAILED" | "PASSWORD_RESET_THROTTLED" | "PASSWORD_CHANGE_REQUIRED" | "PASSWORD_CHANGE_CLEARED" | "PASSWORD_CHANGED";
                 /** @description Código visible del objeto (PRY-0012, ACT-0007, DOC-0003...). */
