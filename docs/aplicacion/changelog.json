@@ -1235,6 +1235,18 @@
           "docs/aplicacion/frontend-pantallas.md"
         ],
         "summary": "Mi trabajo: filtro «Proyecto» de selección múltiple para que quien tiene tareas en varias solicitudes las filtre por proyecto (código PRY- y título). Aparece con dos o más proyectos, se combina con búsqueda, estado y contadores, y aplica en la lista y en el tablero. Solo apps/web: sin cambios de API, contrato, MCP, permisos ni reglas de negocio."
+      },
+      {
+        "timestamp": "2026-12-12T12:00:00Z",
+        "trigger_file": "apps/web/src/app/perfil/perfil-view.tsx",
+        "updated_docs": [
+          "docs/aplicacion/modulos-backend.md",
+          "docs/aplicacion/modelo-datos.md",
+          "docs/aplicacion/frontend-pantallas.md",
+          "docs/aplicacion/autenticacion-autorizacion.md",
+          "apps/mcp/README.md"
+        ],
+        "summary": "Tokens de acceso personales: endpoints /me/access-tokens y /admin/access-tokens (excluidos del MCP), tabla access_tokens y parámetro ACCESS_TOKEN_MAX_DAYS (lo inserta la migración 20261128090000), Bearer cphpat_ sin sesión web, y las pantallas /perfil y /administracion/tokens-acceso."
       }
     ]
   }

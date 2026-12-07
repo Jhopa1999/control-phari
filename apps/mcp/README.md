@@ -266,6 +266,10 @@ Diferencias clave del modo HTTP:
   los diagnósticos HTTP van a stderr sin el valor del token.
 - **stdio no cambia**: mismo comportamiento, misma identidad por entorno.
 
+### Token personal de larga duración
+
+El `Bearer` puede ser un token de acceso personal (`cphpat_…`, hasta 365 días) creado en `/perfil` del portal, en lugar del JWT de login que vence antes. El MCP lo reenvía tal cual y la API lo reconoce. La gestión de tokens (crear, listar, revocar, tope) **no es una tool**: un token no puede gestionar tokens y esas 7 operaciones están en `exclusions.ts`.
+
 ### Smoke test HTTP en local (sin Docker)
 
 ```powershell

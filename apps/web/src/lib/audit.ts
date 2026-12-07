@@ -52,6 +52,7 @@ const AUDIT_OBJECT_TYPE_FILTER: Record<AuditObjectType, true> = {
   VALIDATION_RECORD: true,
   RECURRING_ACTIVITY: true,
   RECURRING_ACTIVITY_OCCURRENCE: true,
+  ACCESS_TOKEN: true,
 };
 
 export const AUDIT_OBJECT_TYPE_OPTIONS = Object.keys(
@@ -117,6 +118,7 @@ const AUDIT_OBJECT_LABELS: Record<string, string> = {
   TRIAGE: 'Triage',
   USER: 'Usuario',
   SMTP_CONFIG: 'Configuración SMTP',
+  ACCESS_TOKEN: 'Token de acceso',
   VALIDATION_RECORD: 'Validación',
   WEEKLY_REPORT: 'Reporte semanal',
 };

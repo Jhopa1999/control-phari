@@ -2,6 +2,7 @@ import { ExecutionContext, ForbiddenException, UnauthorizedException } from '@ne
 import { ActorResolver } from './actor-resolver';
 import { CurrentActor } from './current-actor';
 import { CurrentUserGuard, RequestWithActor } from './current-user.guard';
+import { DenyAccessToken } from './deny-access-token.decorator';
 
 describe('CurrentUserGuard (cookie, Bearer y dev-header)', () => {
   const actor = { identifier: 'u@demo.local' } as unknown as CurrentActor;
@@ -78,6 +79,61 @@ describe('CurrentUserGuard (cookie, Bearer y dev-header)', () => {
           run({ method: 'GET', headers: { cookie } }),
         ).rejects.toBeInstanceOf(UnauthorizedException);
       }
+    });
+
+    it('una cookie con un token de acceso (cphpat_) da 401 aunque el resolver lo aceptara', async () => {
+      const accepting: ActorResolver = {
+        resolve: jest.fn(async () => ({ accessTokenId: 't1' }) as unknown as CurrentActor),
+      };
+      const strict = new CurrentUserGuard(accepting);
+      const ctx = {
+        switchToHttp: () => ({
+          getRequest: () => ({ method: 'GET', headers: { cookie: 'portal_session=cphpat_abc' } }),
+        }),
+      } as unknown as ExecutionContext;
+      await expect(strict.canActivate(ctx)).rejects.toBeInstanceOf(UnauthorizedException);
+      expect(accepting.resolve).not.toHaveBeenCalled();
+    });
+
+    describe('@DenyAccessToken', () => {
+      class Plain {
+        handler(): void {}
+      }
+      class Denied {
+        @DenyAccessToken()
+        handler(): void {}
+      }
+      @DenyAccessToken()
+      class DeniedClass {
+        handler(): void {}
+      }
+      function runOn(cls: new () => { handler(): void }, actorValue: CurrentActor): Promise<boolean> {
+        const g = new CurrentUserGuard({ resolve: jest.fn(async () => actorValue) });
+        const ctx = {
+          switchToHttp: () => ({
+            getRequest: () => ({ method: 'GET', headers: { authorization: 'Bearer x' } }),
+          }),
+          getHandler: () => cls.prototype.handler,
+          getClass: () => cls,
+        } as unknown as ExecutionContext;
+        return g.canActivate(ctx);
+      }
+      const viaToken = { accessTokenId: 't1' } as unknown as CurrentActor;
+      const viaJwt = { identifier: 'u' } as unknown as CurrentActor;
+
+      it('un actor de token de acceso recibe 403 en método o clase marcados', async () => {
+        await expect(runOn(Denied, viaToken)).rejects.toBeInstanceOf(ForbiddenException);
+        await expect(runOn(DeniedClass, viaToken)).rejects.toBeInstanceOf(ForbiddenException);
+      });
+
+      it('un actor de token de acceso pasa en una ruta sin marcar', async () => {
+        await expect(runOn(Plain, viaToken)).resolves.toBe(true);
+      });
+
+      it('una sesión normal (JWT) pasa en rutas marcadas', async () => {
+        await expect(runOn(Denied, viaJwt)).resolves.toBe(true);
+        await expect(runOn(DeniedClass, viaJwt)).resolves.toBe(true);
+      });
     });
 
     it('un Bearer invalido no cae a la cookie valida', async () => {

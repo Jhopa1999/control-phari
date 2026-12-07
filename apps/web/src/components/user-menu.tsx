@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
-import { ChevronDown, LogOut } from 'lucide-react';
+import { ChevronDown, LogOut, UserRound } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -85,6 +85,10 @@ export function UserMenu({ className }: { className?: string }): React.ReactElem
             </div>
           </div>
           <DropdownMenuSeparator />
+          <DropdownMenuItem onSelect={() => router.push('/perfil')}>
+            <UserRound aria-hidden="true" />
+            Mi perfil
+          </DropdownMenuItem>
           <DropdownMenuItem tone="danger" onSelect={() => setConfirmOpen(true)}>
             <LogOut aria-hidden="true" />
             Cerrar sesión
