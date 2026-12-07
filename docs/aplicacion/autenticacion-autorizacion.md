@@ -203,6 +203,14 @@ Ninguna respuesta HTTP, ni la del MCP que la reenvía, contiene `passwordHash`, 
 
 Una prueba de Jest recorre `openapi.json` y falla si algún schema de respuesta declara esas propiedades; una prueba del MCP comprueba que ninguna tool las menciona.
 
+## Tokens de acceso personales (Bearer de larga duración)
+
+Cada persona crea desde `/perfil` tokens `cphpat_…` de 30 a 365 días para el MCP y los scripts.
+- Solo Bearer: `JwtActorResolver` reconoce el prefijo `cphpat_` y resuelve al actor por el hash. Una cookie `portal_session` con ese prefijo se trata como sin identidad (`401`); ningún endpoint emite cookie a partir de un token.
+- Se rechazan con `401` el token desconocido, revocado o vencido y el de un usuario inactivo (desactivar a la persona anula sus tokens al instante).
+- El actor lleva `accessTokenId`. Con él, las rutas con `@DenyAccessToken()` responden `403`: los controladores de tokens (`/me/access-tokens`, `/admin/access-tokens`) y `POST /auth/change-password`.
+- La administración (`/admin/access-tokens`) exige `@Roles(ADMIN)`; el menú usa el módulo `systemSettings`. `/perfil` solo exige sesión.
+
 ## El actor (`CurrentActor`)
 
 Resuelto por petición y adjuntado a `request.actor`, se inyecta en los controllers con

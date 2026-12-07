@@ -723,6 +723,21 @@ Reglas clave: no se permite degradar al último administrador activo (`400`). El
 audita como `USER`. El flag `isAdmin` NO se expone en el DTO del módulo `user`, para que un
 `JEFE_AREA` no pueda autopromoverse.
 
+## auth — Tokens de acceso personales
+
+Credenciales Bearer de larga duración para el MCP y los scripts (`access-token.controller.ts`, `admin-access-token.controller.ts`, `access-token.service.ts`). Ambos controladores llevan `@DenyAccessToken()`: un token no puede crear ni revocar tokens (`403`).
+
+| Método | Ruta | Descripción |
+| --- | --- | --- |
+| GET | `/me/access-tokens` | Tokens propios, activos primero y luego por `createdAt` descendente. |
+| POST | `/me/access-tokens` | Crea un token `{ name, durationDays }`. La respuesta trae `token` (valor en claro) solo aquí. |
+| POST | `/me/access-tokens/:id/revoke` | Revoca un token propio; uno ajeno da `404`. |
+| GET | `/admin/access-tokens` | ADMIN. Todos los tokens con nombre e identificador del dueño; filtros `q`, `status` (`ACTIVE`, `EXPIRED`, `REVOKED`), `page`, `pageSize` (25 por defecto). |
+| POST | `/admin/access-tokens/:id/revoke` | ADMIN. Revoca cualquier token. |
+| GET, PUT | `/admin/access-tokens/settings` | ADMIN. Lee y cambia el tope de días `{ maxDays }` (entero de 30 a 365). |
+
+Reglas clave: formato `cphpat_` + 32 bytes en base64url; la BD guarda solo el hash sha256. `durationDays` ∈ {30, 90, 180, 365} y no puede superar el tope (`AUTH_PARAM`/`ACCESS_TOKEN_MAX_DAYS`, 365 si falta; bajarlo no toca los tokens existentes). Máximo 10 tokens activos por persona (`409`). Estado calculado por la API: `ACTIVE`, `EXPIRING` (vence en 7 días o menos), `EXPIRED`, `REVOKED`. Crear y revocar se auditan como `ACCESS_TOKEN` (`CREATE`, `REVOKE`) sin valor ni hash; el cambio del tope, como `CATALOG_ITEM` `UPDATE`. Las 7 operaciones están excluidas del MCP.
+
 ## ai — Agentes de IA (Fase 1: triage que sugiere)
 
 Integra IA (AWS Bedrock, familia Anthropic Claude) de forma **100% administrable desde la

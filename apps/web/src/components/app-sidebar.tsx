@@ -3,7 +3,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ChevronDown, Info, LayoutGrid, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { ChevronDown, Info, LayoutGrid, PanelLeftClose, PanelLeftOpen, UserRound } from 'lucide-react';
 import { AppSwitcher } from '@/components/app-switcher';
 import { BrandMark, BrandName } from '@/components/brand';
 import { Label } from '@/components/ui/label';
@@ -499,6 +499,13 @@ export function AppSidebar({ variant, onNavigate }: AppSidebarProps): React.Reac
   // los apila). La identidad y el cierre de sesión viven en UserMenu.
   const footerControls = (
     <div className="flex shrink-0 items-center gap-0.5 rail:flex-col">
+      <LabelTooltip label="Mi perfil" side="right">
+        <Button asChild variant="sidebar" size="icon-sm">
+          <Link href="/perfil" aria-label="Mi perfil" onClick={onNavigate}>
+            <UserRound aria-hidden="true" />
+          </Link>
+        </Button>
+      </LabelTooltip>
       {!isDrawer ? (
         <>
           <LabelTooltip label="Contraer menú">
