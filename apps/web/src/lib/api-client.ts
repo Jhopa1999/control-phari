@@ -180,6 +180,9 @@ export type MeetingCommitmentsOpenQuery = NonNullable<
 export type CommitmentMyWork = components['schemas']['CommitmentMyWorkDto'];
 export type CommitmentMyWorkItem = components['schemas']['CommitmentMyWorkItemDto'];
 export type Meeting = components['schemas']['MeetingResponseDto'];
+export type MinutesMailPreview = components['schemas']['MinutesMailPreviewDto'];
+export type SendMinutes = components['schemas']['SendMinutesDto'];
+export type SendMinutesResult = components['schemas']['SendMinutesResultDto'];
 export type CreateMeeting = components['schemas']['CreateMeetingDto'];
 export type UpdateMeeting = components['schemas']['UpdateMeetingDto'];
 /** Ayuda de IA del acta: propuesta (POST /meetings/ai/structure) y disponibilidad. */

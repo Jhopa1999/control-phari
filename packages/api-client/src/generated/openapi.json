@@ -7991,6 +7991,101 @@
         ]
       }
     },
+    "/meetings/{id}/minutes-mail": {
+      "get": {
+        "operationId": "MeetingController_minutesMailPreview",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Vista previa del envío.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MinutesMailPreviewDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Solo el responsable, el líder del proceso o el jefe de área."
+          },
+          "404": {
+            "description": "Reunion fuera de alcance."
+          },
+          "409": {
+            "description": "El acta sigue abierta."
+          }
+        },
+        "summary": "Estado y vista previa del envío del acta por correo: si el correo está habilitado, asunto, destinatarios por defecto, omitidos con su motivo, tope de destinatarios y último envío. Solo quien puede editar el acta, con el acta cerrada.",
+        "tags": [
+          "meetings"
+        ]
+      }
+    },
+    "/meetings/{id}/send-minutes": {
+      "post": {
+        "operationId": "MeetingController_sendMinutes",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendMinutesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Resultado del envío.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SendMinutesResultDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Correo externo inválido, destinatario no permitido, sin destinatarios o más del máximo por envío."
+          },
+          "403": {
+            "description": "Solo el responsable, el líder del proceso o el jefe de área."
+          },
+          "404": {
+            "description": "Reunion fuera de alcance."
+          },
+          "409": {
+            "description": "El acta sigue abierta o el correo no está configurado."
+          }
+        },
+        "summary": "Envía el acta cerrada por correo (un correo por destinatario, con el acta en el cuerpo). Sin listas, va a los destinatarios marcados por defecto; permite elegir personas de GIBO y agregar correos externos solo para este envío. Registra auditoría y el último envío. Responde cuántos se enviaron, cuáles fallaron y cuáles se omitieron.",
+        "tags": [
+          "meetings"
+        ]
+      }
+    },
     "/meetings/{id}/reopen": {
       "post": {
         "operationId": "MeetingController_reopen",
@@ -19093,6 +19188,17 @@
             "type": "boolean",
             "description": "El acta está cerrada (COMPLETADO/ARCHIVADO): no admite cambios."
           },
+          "minutesSentAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Fecha del último envío del acta por correo; null si nunca se envió."
+          },
+          "minutesSentCount": {
+            "type": "number",
+            "nullable": true,
+            "description": "Personas a las que llegó el último envío del acta por correo."
+          },
           "commitmentsTotal": {
             "type": "number",
             "description": "Compromisos derivados del acta."
@@ -19141,6 +19247,8 @@
           "decisions",
           "notes",
           "closed",
+          "minutesSentAt",
+          "minutesSentCount",
           "commitmentsTotal",
           "commitmentsOpen",
           "commitments",
@@ -19461,6 +19569,178 @@
             "maxLength": 5000
           }
         }
+      },
+      "MinutesMailRecipientDto": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "description": "Correo (el identificador de la persona)."
+          },
+          "roles": {
+            "type": "array",
+            "description": "Por qué es candidata.",
+            "items": {
+              "type": "string",
+              "enum": [
+                "PARTICIPANTE",
+                "RESPONSABLE",
+                "REMITENTE"
+              ]
+            }
+          }
+        },
+        "required": [
+          "userId",
+          "name",
+          "email",
+          "roles"
+        ]
+      },
+      "MinutesMailSkippedDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "description": "Motivo por el que se omite."
+          }
+        },
+        "required": [
+          "name",
+          "reason"
+        ]
+      },
+      "MinutesMailPreviewDto": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "description": "El correo está configurado (SMTP). Si no, el envío está desactivado."
+          },
+          "subject": {
+            "type": "string",
+            "description": "Asunto que llevará el correo."
+          },
+          "recipients": {
+            "description": "Destinatarios marcados por defecto.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MinutesMailRecipientDto"
+            }
+          },
+          "skipped": {
+            "description": "Personas omitidas y por qué.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MinutesMailSkippedDto"
+            }
+          },
+          "maxRecipients": {
+            "type": "number",
+            "description": "Máximo de destinatarios por envío."
+          },
+          "lastSentAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Último envío del acta."
+          },
+          "lastSentCount": {
+            "type": "number",
+            "nullable": true,
+            "description": "Personas a las que llegó el último envío."
+          }
+        },
+        "required": [
+          "enabled",
+          "subject",
+          "recipients",
+          "skipped",
+          "maxRecipients",
+          "lastSentAt",
+          "lastSentCount"
+        ]
+      },
+      "SendMinutesDto": {
+        "type": "object",
+        "properties": {
+          "recipientUserIds": {
+            "description": "Personas de GIBO a las que se envía (deben ser candidatas: participantes, responsable o quien envía). Si se omite, se envía a todas las marcadas por defecto.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "externalEmails": {
+            "description": "Correos externos escritos a mano, solo para este envío (no se guardan).",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "MinutesMailFailedDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "description": "Motivo, sin detalles del servidor de correo."
+          }
+        },
+        "required": [
+          "email",
+          "reason"
+        ]
+      },
+      "SendMinutesResultDto": {
+        "type": "object",
+        "properties": {
+          "sent": {
+            "type": "number",
+            "description": "Correos enviados."
+          },
+          "failed": {
+            "description": "Destinatarios a los que no se pudo enviar.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MinutesMailFailedDto"
+            }
+          },
+          "skipped": {
+            "description": "Personas omitidas y por qué.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MinutesMailSkippedDto"
+            }
+          },
+          "sentAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Fecha del envío; null si no se envió ninguno."
+          }
+        },
+        "required": [
+          "sent",
+          "failed",
+          "skipped",
+          "sentAt"
+        ]
       },
       "CommitmentResponseDto": {
         "type": "object",

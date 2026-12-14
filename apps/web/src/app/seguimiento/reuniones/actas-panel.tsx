@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { createPortal } from 'react-dom';
 import { useResetOnChange } from '@/lib/use-reset-on-change';
-import { Download, Eye, Lock, LockOpen, Plus, Printer, Trash2, UserCheck, Users } from 'lucide-react';
+import { Download, Eye, Lock, LockOpen, Mail, Plus, Printer, Trash2, UserCheck, Users } from 'lucide-react';
 import Link from 'next/link';
 import { toast } from 'sonner';
 import { BlockedReasonLine } from '@/components/blocked-reason';
@@ -23,7 +23,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useActor } from '@/lib/actor-context';
-import type { Commitment, Meeting, RecordState } from '@/lib/api-client';
+import type { Commitment, Meeting, MinutesMailPreview, RecordState, SendMinutes } from '@/lib/api-client';
 import {
   CommitmentError,
   createCommitment,
@@ -41,6 +41,7 @@ import {
 import { useDebouncedValue, useServerTable } from '@/lib/use-server-table';
 import {
   formatDateOnly,
+  formatDateTime,
   formatDuration,
   formatTimeRange,
 } from '@/lib/format';
@@ -51,8 +52,10 @@ import {
   createMeeting,
   deleteMeeting,
   getMeeting,
+  getMinutesMailPreview,
   listMeetingsPage,
   reopenMeeting,
+  sendMinutes,
   updateMeeting,
 } from '@/lib/meetings';
 import { downloadMinutes, printMinutes } from '@/lib/minutes';
@@ -61,6 +64,7 @@ import { PERSON_NOT_IN_PROCESS_MESSAGE } from '@/lib/use-person-error';
 import { ActaResumen } from './acta-resumen';
 import { BlockCommitmentDialog, type BlockTarget } from './bloquear-compromiso-dialog';
 import { CompromisoFormDialog, type CompromisoFormValues } from './compromiso-form-dialog';
+import { EnviarActaDialog, MAIL_DISABLED_MESSAGE } from './enviar-acta-dialog';
 import { RegistrarDuracionDialog } from './registrar-duracion-dialog';
 import {
   ReunionFormDialog,
@@ -157,6 +161,11 @@ export function ActasPanel({
   const [focusDuration, setFocusDuration] = React.useState(false);
   const [showAllParticipants, setShowAllParticipants] = React.useState(false);
   const [durationOpen, setDurationOpen] = React.useState(false);
+  // Envío del acta por correo: vista previa (incluye si el correo está habilitado).
+  const [mailPreview, setMailPreview] = React.useState<MinutesMailPreview | null>(null);
+  const [mailOpen, setMailOpen] = React.useState(false);
+  const [mailSubmitting, setMailSubmitting] = React.useState(false);
+  const [mailError, setMailError] = React.useState<string | null>(null);
   const listHeadingRef = React.useRef<HTMLHeadingElement>(null);
   const detailHeadingRef = React.useRef<HTMLHeadingElement>(null);
   const searchRef = React.useRef<HTMLInputElement>(null);
@@ -219,6 +228,47 @@ export function ActasPanel({
   const selected =
     meetings.find((m) => m.id === selectedId) ??
     (external && external.id === selectedId ? external : null);
+  // Solo quien edita el acta, y con el acta cerrada, consulta el estado del envío por correo.
+  const mailTargetId = selected && selected.closed && selected.viewerCanEdit ? selected.id : null;
+  const mailSentAt = selected?.minutesSentAt ?? null;
+  useResetOnChange([mailTargetId, mailSentAt], () => setMailPreview(null));
+  React.useEffect(() => {
+    if (!mailTargetId) return;
+    let cancelled = false;
+    getMinutesMailPreview(mailTargetId)
+      .then((p) => {
+        if (!cancelled) setMailPreview(p);
+      })
+      .catch(() => {
+        if (!cancelled) setMailPreview(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [mailTargetId, mailSentAt]);
+
+  async function handleSendMinutes(m: Meeting, input: SendMinutes): Promise<void> {
+    setMailSubmitting(true);
+    setMailError(null);
+    try {
+      const result = await sendMinutes(m.id, input);
+      setMailOpen(false);
+      const sentText = `${result.sent} ${result.sent === 1 ? 'persona' : 'personas'}`;
+      if (result.failed.length > 0) {
+        toast.warning(
+          `Acta enviada a ${sentText}. No se pudo enviar a: ${result.failed.map((f) => f.email).join(', ')}.`,
+        );
+      } else {
+        toast.success(`Acta enviada a ${sentText}.`);
+      }
+      await reload();
+    } catch (err) {
+      setMailError(messageOf(err));
+    } finally {
+      setMailSubmitting(false);
+    }
+  }
+
   const searching = debouncedSearch !== '';
   const processName = (id: string) => processes.find((p) => p.id === id)?.name ?? OUT_OF_SCOPE_PROCESS;
   const meetingProcessName = (m: Meeting) => m.processName || processName(m.processId);
@@ -783,6 +833,23 @@ export function ActasPanel({
                 Cerrar acta
               </Button>
             ) : null}
+            {m.closed && canEdit ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={busy || !mailPreview?.enabled}
+                aria-describedby={mailPreview && !mailPreview.enabled ? 'acta-correo-deshabilitado' : undefined}
+                title={mailPreview && !mailPreview.enabled ? MAIL_DISABLED_MESSAGE : undefined}
+                onClick={() => {
+                  setMailError(null);
+                  setMailOpen(true);
+                }}
+              >
+                <Mail aria-hidden="true" />
+                Enviar acta por correo
+              </Button>
+            ) : null}
             {canReopen ? (
               <Button
                 type="button"
@@ -808,6 +875,20 @@ export function ActasPanel({
               </Button>
             ) : null}
           </div>
+          {m.closed && canEdit && mailPreview && !mailPreview.enabled ? (
+            <p id="acta-correo-deshabilitado" className="text-meta text-muted-foreground">
+              {MAIL_DISABLED_MESSAGE}
+            </p>
+          ) : null}
+          {m.minutesSentAt ? (
+            <p className="text-meta text-muted-foreground" data-testid="acta-enviada">
+              {`Acta enviada el ${formatDateTime(m.minutesSentAt)}${
+                m.minutesSentCount
+                  ? ` a ${m.minutesSentCount} ${m.minutesSentCount === 1 ? 'persona' : 'personas'}`
+                  : ''
+              }.`}
+            </p>
+          ) : null}
         </CardHeader>
         <CardContent className="flex flex-col gap-6 pt-4">
           {closeError && !m.closed ? (
@@ -1088,6 +1169,21 @@ export function ActasPanel({
         submitting={submitting}
         errorMessage={formError}
         onSubmit={(minutes) => void handleDurationSubmit(minutes)}
+      />
+
+      <EnviarActaDialog
+        open={mailOpen}
+        onOpenChange={(o) => {
+          setMailOpen(o);
+          if (!o) setMailError(null);
+        }}
+        preview={mailPreview}
+        loading={mailPreview === null}
+        submitting={mailSubmitting}
+        errorMessage={mailError}
+        onSubmit={(input) => {
+          if (selected) void handleSendMinutes(selected, input);
+        }}
       />
 
       <CompromisoFormDialog

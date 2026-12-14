@@ -1247,6 +1247,18 @@
           "apps/mcp/README.md"
         ],
         "summary": "Reuniones: participantes de cualquier proceso (validados solo como personas activas de GIBO, con GET /coordination/directory y la tool coordination.directory) y participantes externos solo por nombre (Meeting.externalParticipants, migración 20261128090000_reuniones_participantes_externos). Los compromisos del acta se pueden asignar a sus participantes aunque sean de otro proceso, que los ven y cumplen en Mi trabajo sin ampliar su alcance. La edición del acta sigue en manos del responsable, el líder del proceso y el jefe de área."
+      },
+      {
+        "timestamp": "2026-12-14T22:00:00Z",
+        "trigger_file": "apps/api/src/modules/coordination/meeting/meeting-minutes-mail.service.ts",
+        "updated_docs": [
+          "docs/aplicacion/modulos-backend.md",
+          "docs/aplicacion/modelo-datos.md",
+          "docs/aplicacion/frontend-pantallas.md",
+          "docs/aplicacion/autenticacion-autorizacion.md",
+          "apps/mcp/README.md"
+        ],
+        "summary": "Reuniones: enviar el acta cerrada por correo. GET /meetings/:id/minutes-mail (vista previa: si el correo está configurado, asunto, destinatarios por defecto, omitidos y último envío) y POST /meetings/:id/send-minutes (un correo por destinatario con el acta en HTML escapado y enlace al portal; correos externos solo para ese envío; tope por envío; devuelve enviados, fallidos y omitidos; AuditEvent). Solo responsable, líder del proceso o jefe de área, con el acta cerrada. Meeting.minutesSentAt y minutesSentCount (migración aditiva 20261129090000_reuniones_envio_acta_correo) y maestra MEETING_MAIL_PARAM (SUBJECT_TEMPLATE, INTRO, MAX_RECIPIENTS). La web muestra el botón «Enviar acta por correo» y lo desactiva si no hay SMTP. MCP: meeting.minutes-mail (lectura) y meeting.send-minutes (escritura)."
       }
     ]
   }

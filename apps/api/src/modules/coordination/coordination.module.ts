@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { PrismaModule } from '../../database/prisma.module';
 import { AuthModule } from '../auth/auth.module';
 import { AuditModule } from '../audit/audit.module';
+import { MailModule } from '../mail/mail.module';
 import { CoordinationScopeService } from './coordination-scope.service';
 import { WorkflowStateService } from './workflow-state.service';
 import { WorklogController } from './worklog/worklog.controller';
@@ -12,6 +13,7 @@ import { RequestModule } from '../request/request.module';
 import { CoordinationLookupController } from './coordination-lookup.controller';
 import { MeetingController } from './meeting/meeting.controller';
 import { MeetingService } from './meeting/meeting.service';
+import { MeetingMinutesMailService } from './meeting/meeting-minutes-mail.service';
 import { CommitmentController } from './commitment/commitment.controller';
 import { CommitmentService } from './commitment/commitment.service';
 import { CommitmentNoticeService } from './commitment/commitment-notice.service';
@@ -31,7 +33,7 @@ import { CommitmentNoticeScheduler } from './commitment/commitment-notice.schedu
  * registra primero por precaucion, replicando plan.module.ts.
  */
 @Module({
-  imports: [PrismaModule, AuthModule, AuditModule, RequestModule],
+  imports: [PrismaModule, AuthModule, AuditModule, RequestModule, MailModule],
   controllers: [
     WorklogController,
     CoordinationLookupController,
@@ -45,6 +47,7 @@ import { CommitmentNoticeScheduler } from './commitment/commitment-notice.schedu
     WorklogEligibilityService,
     WorklogSuggestionService,
     MeetingService,
+    MeetingMinutesMailService,
     CommitmentService,
     CommitmentNoticeService,
     CommitmentNoticeScheduler,

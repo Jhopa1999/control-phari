@@ -59,6 +59,11 @@ export const ESCRITURA_SPECS: ReadonlyArray<ToolSpec> = [
     'POST /meetings/{id}/reopen',
     'Reabre un acta cerrada (POST /meetings/{id}/reopen): vuelve a BORRADOR y se puede editar. Solo el líder del proceso o el jefe de área (403 a los demás); 409 si el acta no está cerrada. No lleva cuerpo.',
   ),
+  escritura(
+    'meeting.send-minutes',
+    'POST /meetings/{id}/send-minutes',
+    'Envía por correo el acta CERRADA de una reunión (POST /meetings/{id}/send-minutes): un correo por destinatario con el acta en el cuerpo. Solo el responsable, el líder del proceso o el jefe de área (403 a los demás); 409 si el acta está abierta o si el correo (SMTP) no está configurado. Sin cuerpo va a los destinatarios por defecto (participantes activos con correo, responsable y quien envía); recipientUserIds elige entre ellos y externalEmails agrega correos solo para este envío (no se guardan). 400 si un correo no es válido, si no hay destinatarios o si se supera el máximo por envío. Antes de enviar, confirma con el usuario los destinatarios que devuelve meeting.minutes-mail y avisa si ya se envió (lastSentAt). Devuelve enviados, fallidos y omitidos.',
+  ),
   // Compromisos
   escritura(
     'commitment.create',

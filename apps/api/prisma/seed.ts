@@ -501,6 +501,9 @@ async function main(): Promise<void> {
     { catalog: 'COMMITMENT_PARAM', code: 'DUE_YEARS_AHEAD', label: '5', description: 'Años hacia adelante, desde hoy, que admite el vencimiento de un compromiso al crearlo o al cambiar su fecha (0 a 50).' },
     { catalog: 'MEETING_AGENDA_TEMPLATE', code: 'ACTA_SIMPLE', label: 'Acta simple', description: '1. Revisión de compromisos anteriores\n2. Temas a tratar\n3. Acuerdos y responsables\n4. Próximos pasos y fecha de la siguiente reunión' },
     { catalog: 'MEETING_AGENDA_TEMPLATE', code: 'SEGUIMIENTO', label: 'Reunión de seguimiento', description: '1. Avances desde la última reunión\n2. Bloqueos y riesgos\n3. Decisiones que se necesitan\n4. Compromisos nuevos: quién, qué y para cuándo' },
+    { catalog: 'MEETING_MAIL_PARAM', code: 'SUBJECT_TEMPLATE', label: 'Acta: {título} ({fecha})', description: 'Asunto del correo del acta. Admite {título}, {fecha} y {proceso}.' },
+    { catalog: 'MEETING_MAIL_PARAM', code: 'INTRO', label: 'Te compartimos el acta de la reunión.', description: 'Texto con el que empieza el correo del acta.' },
+    { catalog: 'MEETING_MAIL_PARAM', code: 'MAX_RECIPIENTS', label: '50', description: 'Máximo de destinatarios por envío del acta (1 a 200).' },
   ];
   for (const [index, param] of meetingParams.entries()) {
     const where = { catalog: param.catalog, code: param.code };

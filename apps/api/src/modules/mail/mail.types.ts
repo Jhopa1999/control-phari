@@ -54,3 +54,11 @@ export interface RecurringActivityNoticePayload {
   /** Enlace a la seccion de actividades recurrentes del frontend. */
   readonly activityUrl: string;
 }
+
+/** Acta de una reunion para un destinatario (contenido ya construido y escapado). */
+export interface MeetingMinutesPayload {
+  readonly to: string;
+  readonly subject: string;
+  readonly html: string;
+  readonly text: string;
+}

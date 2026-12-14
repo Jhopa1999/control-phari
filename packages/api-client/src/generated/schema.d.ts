@@ -2111,6 +2111,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/meetings/{id}/minutes-mail": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Estado y vista previa del envío del acta por correo: si el correo está habilitado, asunto, destinatarios por defecto, omitidos con su motivo, tope de destinatarios y último envío. Solo quien puede editar el acta, con el acta cerrada. */
+        get: operations["MeetingController_minutesMailPreview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/meetings/{id}/send-minutes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Envía el acta cerrada por correo (un correo por destinatario, con el acta en el cuerpo). Sin listas, va a los destinatarios marcados por defecto; permite elegir personas de GIBO y agregar correos externos solo para este envío. Registra auditoría y el último envío. Responde cuántos se enviaron, cuáles fallaron y cuáles se omitieron. */
+        post: operations["MeetingController_sendMinutes"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/meetings/{id}/reopen": {
         parameters: {
             query?: never;
@@ -6685,6 +6719,13 @@ export interface components {
             notes: string | null;
             /** @description El acta está cerrada (COMPLETADO/ARCHIVADO): no admite cambios. */
             closed: boolean;
+            /**
+             * Format: date-time
+             * @description Fecha del último envío del acta por correo; null si nunca se envió.
+             */
+            minutesSentAt: string | null;
+            /** @description Personas a las que llegó el último envío del acta por correo. */
+            minutesSentCount: number | null;
             /** @description Compromisos derivados del acta. */
             commitmentsTotal: number;
             /** @description Compromisos del acta aún abiertos (no completados ni archivados). */
@@ -6825,6 +6866,63 @@ export interface components {
             decisions?: string;
             /** @description Observaciones. */
             notes?: string;
+        };
+        MinutesMailRecipientDto: {
+            /** Format: uuid */
+            userId: string;
+            name: string;
+            /** @description Correo (el identificador de la persona). */
+            email: string;
+            /** @description Por qué es candidata. */
+            roles: ("PARTICIPANTE" | "RESPONSABLE" | "REMITENTE")[];
+        };
+        MinutesMailSkippedDto: {
+            name: string;
+            /** @description Motivo por el que se omite. */
+            reason: string;
+        };
+        MinutesMailPreviewDto: {
+            /** @description El correo está configurado (SMTP). Si no, el envío está desactivado. */
+            enabled: boolean;
+            /** @description Asunto que llevará el correo. */
+            subject: string;
+            /** @description Destinatarios marcados por defecto. */
+            recipients: components["schemas"]["MinutesMailRecipientDto"][];
+            /** @description Personas omitidas y por qué. */
+            skipped: components["schemas"]["MinutesMailSkippedDto"][];
+            /** @description Máximo de destinatarios por envío. */
+            maxRecipients: number;
+            /**
+             * Format: date-time
+             * @description Último envío del acta.
+             */
+            lastSentAt: string | null;
+            /** @description Personas a las que llegó el último envío. */
+            lastSentCount: number | null;
+        };
+        SendMinutesDto: {
+            /** @description Personas de GIBO a las que se envía (deben ser candidatas: participantes, responsable o quien envía). Si se omite, se envía a todas las marcadas por defecto. */
+            recipientUserIds?: string[];
+            /** @description Correos externos escritos a mano, solo para este envío (no se guardan). */
+            externalEmails?: string[];
+        };
+        MinutesMailFailedDto: {
+            email: string;
+            /** @description Motivo, sin detalles del servidor de correo. */
+            reason: string;
+        };
+        SendMinutesResultDto: {
+            /** @description Correos enviados. */
+            sent: number;
+            /** @description Destinatarios a los que no se pudo enviar. */
+            failed: components["schemas"]["MinutesMailFailedDto"][];
+            /** @description Personas omitidas y por qué. */
+            skipped: components["schemas"]["MinutesMailSkippedDto"][];
+            /**
+             * Format: date-time
+             * @description Fecha del envío; null si no se envió ninguno.
+             */
+            sentAt: string | null;
         };
         CommitmentResponseDto: {
             /** Format: uuid */
@@ -15448,6 +15546,103 @@ export interface operations {
                 content?: never;
             };
             /** @description Acta ya cerrada o sin decisiones ni compromisos. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MeetingController_minutesMailPreview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Vista previa del envío. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MinutesMailPreviewDto"];
+                };
+            };
+            /** @description Solo el responsable, el líder del proceso o el jefe de área. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Reunion fuera de alcance. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description El acta sigue abierta. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MeetingController_sendMinutes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SendMinutesDto"];
+            };
+        };
+        responses: {
+            /** @description Resultado del envío. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SendMinutesResultDto"];
+                };
+            };
+            /** @description Correo externo inválido, destinatario no permitido, sin destinatarios o más del máximo por envío. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Solo el responsable, el líder del proceso o el jefe de área. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Reunion fuera de alcance. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description El acta sigue abierta o el correo no está configurado. */
             409: {
                 headers: {
                     [name: string]: unknown;
