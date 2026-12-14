@@ -32,8 +32,12 @@ export function buildMinutesMarkdown(meeting: Meeting, ctx: MinutesContext): str
   lines.push(`- **Estado del acta:** ${meeting.closed ? 'Cerrada' : 'Abierta'}`);
   lines.push('');
   lines.push('## Participantes', '');
-  if (meeting.participantUserIds.length === 0) lines.push('Sin participantes registrados.');
+  const externals = meeting.externalParticipants ?? [];
+  if (meeting.participantUserIds.length === 0 && externals.length === 0) {
+    lines.push('Sin participantes registrados.');
+  }
   for (const id of meeting.participantUserIds) lines.push(`- ${ctx.personName(id)}`);
+  for (const name of externals) lines.push(`- ${name} (externo)`);
   lines.push('', '## Agenda', '', meeting.agenda?.trim() || 'Sin agenda registrada.');
   lines.push('', '## Decisiones', '', meeting.decisions?.trim() || 'Sin decisiones registradas.');
   if (meeting.notes?.trim()) lines.push('', '## Observaciones', '', meeting.notes.trim());
@@ -82,10 +86,14 @@ function para(text: string | null | undefined, empty: string): string {
 export function printMinutes(meeting: Meeting, ctx: MinutesContext): boolean {
   const win = window.open('', '_blank', 'width=900,height=1000');
   if (!win) return false;
+  const printable = [
+    ...meeting.participantUserIds.map((id) => ctx.personName(id)),
+    ...(meeting.externalParticipants ?? []).map((name) => `${name} (externo)`),
+  ];
   const participants =
-    meeting.participantUserIds.length === 0
+    printable.length === 0
       ? '<p class="muted">Sin participantes registrados.</p>'
-      : `<ul>${meeting.participantUserIds.map((id) => `<li>${esc(ctx.personName(id))}</li>`).join('')}</ul>`;
+      : `<ul>${printable.map((name) => `<li>${esc(name)}</li>`).join('')}</ul>`;
   const rows = meeting.commitments
     .map(
       (c, i) =>

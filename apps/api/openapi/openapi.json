@@ -7485,6 +7485,34 @@
         ]
       }
     },
+    "/coordination/directory": {
+      "get": {
+        "operationId": "CoordinationLookupController_directory",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Personas activas ordenadas por nombre.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CoordinationPersonDto"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rol insuficiente."
+          }
+        },
+        "summary": "Personas activas de GIBO de cualquier proceso, para invitarlas como participantes de una reunión (solo id, nombre e identificador).",
+        "tags": [
+          "coordination"
+        ]
+      }
+    },
     "/coordination/requests": {
       "get": {
         "operationId": "CoordinationLookupController_requests",
@@ -19008,6 +19036,13 @@
               "$ref": "#/components/schemas/MeetingParticipantDto"
             }
           },
+          "externalParticipants": {
+            "description": "Asistentes que no existen en GIBO (solo nombre). Los ve quien ve el acta.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "viewerCanEdit": {
             "type": "boolean",
             "description": "Quien consulta puede editar el acta: es su responsable, líder del proceso o jefe de área. Los demás participantes la leen y completan sus compromisos."
@@ -19094,6 +19129,7 @@
           "meetingEndTime",
           "participantUserIds",
           "participants",
+          "externalParticipants",
           "viewerCanEdit",
           "responsibleUserId",
           "responsibleUserName",
@@ -19287,11 +19323,19 @@
             "example": 60
           },
           "participantUserIds": {
-            "description": "Participantes (en alcance).",
+            "description": "Participantes: cualquier persona activa de GIBO, sea o no del proceso de la reunión. Cada una ve el acta y recibe un aviso.",
             "type": "array",
             "items": {
               "type": "string",
               "format": "uuid"
+            }
+          },
+          "externalParticipants": {
+            "maxItems": 30,
+            "description": "Asistentes que no existen en GIBO, solo por nombre (hasta 30, 120 caracteres cada uno). No reciben aviso ni acceso.",
+            "type": "array",
+            "items": {
+              "type": "string"
             }
           },
           "responsibleUserId": {
@@ -19369,11 +19413,19 @@
             "multipleOf": 15
           },
           "participantUserIds": {
-            "description": "Reemplaza participantes (en alcance).",
+            "description": "Reemplaza los participantes: cualquier persona activa de GIBO, sea o no del proceso de la reunión.",
             "type": "array",
             "items": {
               "type": "string",
               "format": "uuid"
+            }
+          },
+          "externalParticipants": {
+            "maxItems": 30,
+            "description": "Reemplaza los asistentes externos (personas que no existen en GIBO, solo por nombre; hasta 30, 120 caracteres cada uno).",
+            "type": "array",
+            "items": {
+              "type": "string"
             }
           },
           "responsibleUserId": {

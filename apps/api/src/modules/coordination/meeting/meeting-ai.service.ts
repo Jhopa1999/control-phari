@@ -103,7 +103,18 @@ export class MeetingAiService {
     dto: StructureMeetingAiDto,
   ): Promise<MeetingAiStructureResponseDto> {
     // 1) Alcance: personas del proceso (403 si el actor no pertenece; 400 si no existe).
-    const people = await this.scope.listProcessPeople(actor, dto.processId);
+    const processPeople = await this.scope.listProcessPeople(actor, dto.processId);
+    // Los participantes de otros procesos también pueden recibir compromisos.
+    const known = new Set(processPeople.map((p) => p.id));
+    const extraIds = (dto.participantUserIds ?? []).filter((id) => !known.has(id));
+    const extraPeople =
+      extraIds.length > 0
+        ? await this.prisma.user.findMany({
+            where: { id: { in: extraIds }, active: true },
+            select: { id: true, name: true, identifier: true },
+          })
+        : [];
+    const people = [...processPeople, ...extraPeople];
     const meetingDate = dateStringToDate(dto.meetingDate);
     const text = dto.text.trim();
     if (text.length > MEETING_AI_MAX_INPUT_CHARS) {

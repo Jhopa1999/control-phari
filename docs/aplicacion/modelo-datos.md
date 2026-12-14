@@ -385,7 +385,11 @@ Reunión (estado inicial `BORRADOR`); participantes N:M con `User`.
   `responsibleUserId?`, `meetingDate`, `meetingTime?` (texto `HH:mm`),
   `durationMinutes?` (entero; CHECK nulo o entre 15 y 1440 y múltiplo de 15; obligatorio al
   cerrar el acta; las reuniones anteriores quedan en NULL),
-  `relatedProjectRequestId?`, `agenda?`, `decisions?`, `notes?`.
+  `relatedProjectRequestId?`, `agenda?`, `decisions?`, `notes?`,
+  `externalParticipants` (`external_participants`, `text[]` con default vacío: nombres de
+  participantes que no tienen usuario en GIBO; migración
+  `20261128090000_reuniones_participantes_externos`).
+- Los participantes N:M pueden ser de cualquier proceso; el responsable, del proceso de la reunión.
 - Índices: por `processId`, `state`, `meetingDate`.
 
 ### MeetingParticipant (`meeting_participants`)

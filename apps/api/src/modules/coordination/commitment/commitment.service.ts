@@ -432,7 +432,9 @@ export class CommitmentService {
     const dueDate = dateStringToDate(dto.dueDate);
     assertDueDateInRange(dueDate, await this.dueRange());
     await this.scope.assertActorInProcess(actor, dto.processId);
-    await this.scope.assertPeopleInProcess(dto.processId, [
+    // Con acta de origen, también se puede asignar a quien participa en la
+    // reunión aunque sea de otro proceso.
+    await this.scope.assertPeopleAssignable(dto.processId, dto.sourceMeetingId, [
       dto.assignedUserId,
       dto.responsibleUserId,
     ]);
@@ -513,12 +515,16 @@ export class CommitmentService {
     }
     // Solo se validan las personas que cambian: reenviar el valor guardado no
     // debe bloquear la edición si esa persona ya salió del proceso.
-    await this.scope.assertPeopleInProcess(existing.processId, [
-      dto.assignedUserId !== existing.assignedUserId ? dto.assignedUserId : undefined,
-      dto.responsibleUserId !== existing.responsibleUserId
-        ? dto.responsibleUserId
-        : undefined,
-    ]);
+    await this.scope.assertPeopleAssignable(
+      existing.processId,
+      dto.sourceMeetingId ?? existing.sourceMeetingId,
+      [
+        dto.assignedUserId !== existing.assignedUserId ? dto.assignedUserId : undefined,
+        dto.responsibleUserId !== existing.responsibleUserId
+          ? dto.responsibleUserId
+          : undefined,
+      ],
+    );
     // Los campos de seguimiento (resultado, bloqueos) los puede trabajar quien
     // tiene asignado el compromiso; el resto del compromiso de un acta lo
     // cambia quien la dirige.

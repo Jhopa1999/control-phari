@@ -1,6 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import {
+  ArrayMaxSize,
   IsArray,
   IsInt,
   IsOptional,
@@ -10,6 +11,7 @@ import {
   Max,
   MaxLength,
   Min,
+  MinLength,
 } from 'class-validator';
 import { DATE_PATTERN } from '../../date';
 import { IsMultipleOf } from '../../is-multiple-of';
@@ -65,11 +67,33 @@ export class CreateMeetingDto {
   @IsMultipleOf(15, { message: 'La duración debe ir en pasos de 15 minutos.' })
   durationMinutes?: number;
 
-  @ApiPropertyOptional({ type: [String], format: 'uuid', description: 'Participantes (en alcance).' })
+  @ApiPropertyOptional({
+    type: [String],
+    format: 'uuid',
+    description:
+      'Participantes: cualquier persona activa de GIBO, sea o no del proceso de la reunión. Cada una ve el acta y recibe un aviso.',
+  })
   @IsOptional()
   @IsArray()
   @IsUUID('all', { each: true })
   participantUserIds?: string[];
+
+  @ApiPropertyOptional({
+    type: [String],
+    maxItems: 30,
+    description:
+      'Asistentes que no existen en GIBO, solo por nombre (hasta 30, 120 caracteres cada uno). No reciben aviso ni acceso.',
+  })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(30)
+  @Transform(({ value }: { value: unknown }) =>
+    Array.isArray(value) ? value.map((v) => (typeof v === 'string' ? v.trim() : v)) : value,
+  )
+  @IsString({ each: true })
+  @MinLength(1, { each: true })
+  @MaxLength(120, { each: true })
+  externalParticipants?: string[];
 
   @ApiPropertyOptional({ type: String, format: 'uuid', description: 'Responsable. Si se omite, es quien crea el acta (cuando pertenece al proceso); asi el integrante conserva la vista de su acta.' })
   @IsOptional()

@@ -1235,6 +1235,18 @@
           "docs/aplicacion/frontend-pantallas.md"
         ],
         "summary": "Mi trabajo: filtro «Proyecto» de selección múltiple para que quien tiene tareas en varias solicitudes las filtre por proyecto (código PRY- y título). Aparece con dos o más proyectos, se combina con búsqueda, estado y contadores, y aplica en la lista y en el tablero. Solo apps/web: sin cambios de API, contrato, MCP, permisos ni reglas de negocio."
+      },
+      {
+        "timestamp": "2026-12-14T15:00:00Z",
+        "trigger_file": "apps/api/src/modules/coordination/meeting/meeting.service.ts",
+        "updated_docs": [
+          "docs/aplicacion/modulos-backend.md",
+          "docs/aplicacion/modelo-datos.md",
+          "docs/aplicacion/frontend-pantallas.md",
+          "docs/aplicacion/autenticacion-autorizacion.md",
+          "apps/mcp/README.md"
+        ],
+        "summary": "Reuniones: participantes de cualquier proceso (validados solo como personas activas de GIBO, con GET /coordination/directory y la tool coordination.directory) y participantes externos solo por nombre (Meeting.externalParticipants, migración 20261128090000_reuniones_participantes_externos). Los compromisos del acta se pueden asignar a sus participantes aunque sean de otro proceso, que los ven y cumplen en Mi trabajo sin ampliar su alcance. La edición del acta sigue en manos del responsable, el líder del proceso y el jefe de área."
       }
     ]
   }

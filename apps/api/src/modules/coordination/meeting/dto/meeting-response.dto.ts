@@ -88,6 +88,12 @@ export class MeetingResponseDto {
     description: 'Participantes con su nombre, por orden alfabético. Los ve quien ve el acta.',
   })
   participants!: MeetingParticipantDto[];
+
+  @ApiProperty({
+    type: [String],
+    description: 'Asistentes que no existen en GIBO (solo nombre). Los ve quien ve el acta.',
+  })
+  externalParticipants!: string[];
   @ApiProperty({
     type: Boolean,
     description:

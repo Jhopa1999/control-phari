@@ -57,11 +57,28 @@ function toMeetingError(status: number | undefined, body?: unknown): MeetingErro
  * proceso de la reunión. Se reconoce por texto exacto, como el de la persona.
  */
 export const PARTICIPANT_NOT_IN_PROCESS_MESSAGE =
-  'Un participante no existe o no pertenece al proceso de la reunión.';
+  'Un participante no existe o no está activo en GIBO.';
 
 /** Mensaje entendible para el 400 de participantes que la API devuelve en crudo. */
 export const PARTICIPANT_NOT_IN_PROCESS_COPY =
-  'Uno de los participantes no pertenece al proceso. Quítalo e intenta de nuevo.';
+  'Uno de los participantes ya no está activo en GIBO. Quítalo (o agrégalo como externo) e intenta de nuevo.';
+
+/**
+ * Personas activas de GIBO de cualquier proceso (GET /coordination/directory):
+ * candidatas a participante de una reunión.
+ */
+export async function listDirectory(): Promise<CoordinationPerson[]> {
+  try {
+    const { data, error, response } = await api.GET('/coordination/directory');
+    if (error || !data) {
+      throw toMeetingError(response.status, error);
+    }
+    return data;
+  } catch (err) {
+    if (err instanceof MeetingError) throw err;
+    throw toMeetingError(undefined);
+  }
+}
 
 /**
  * Candidatos a responsable y participantes de un proceso

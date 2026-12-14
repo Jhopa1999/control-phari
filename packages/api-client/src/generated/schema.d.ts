@@ -2006,6 +2006,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/coordination/directory": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Personas activas de GIBO de cualquier proceso, para invitarlas como participantes de una reunión (solo id, nombre e identificador). */
+        get: operations["CoordinationLookupController_directory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/coordination/requests": {
         parameters: {
             query?: never;
@@ -6647,6 +6664,8 @@ export interface components {
             participantUserIds: string[];
             /** @description Participantes con su nombre, por orden alfabético. Los ve quien ve el acta. */
             participants: components["schemas"]["MeetingParticipantDto"][];
+            /** @description Asistentes que no existen en GIBO (solo nombre). Los ve quien ve el acta. */
+            externalParticipants: string[];
             /** @description Quien consulta puede editar el acta: es su responsable, líder del proceso o jefe de área. Los demás participantes la leen y completan sus compromisos. */
             viewerCanEdit: boolean;
             /** Format: uuid */
@@ -6741,8 +6760,10 @@ export interface components {
              * @example 60
              */
             durationMinutes?: number;
-            /** @description Participantes (en alcance). */
+            /** @description Participantes: cualquier persona activa de GIBO, sea o no del proceso de la reunión. Cada una ve el acta y recibe un aviso. */
             participantUserIds?: string[];
+            /** @description Asistentes que no existen en GIBO, solo por nombre (hasta 30, 120 caracteres cada uno). No reciben aviso ni acceso. */
+            externalParticipants?: string[];
             /**
              * Format: uuid
              * @description Responsable. Si se omite, es quien crea el acta (cuando pertenece al proceso); asi el integrante conserva la vista de su acta.
@@ -6779,8 +6800,10 @@ export interface components {
             meetingTime?: string;
             /** @description Duración en minutos (múltiplo de 15, entre 15 y 1440). null la borra (solo en borrador). Sobre un acta cerrada se admite como único campo del PATCH. */
             durationMinutes?: number | null;
-            /** @description Reemplaza participantes (en alcance). */
+            /** @description Reemplaza los participantes: cualquier persona activa de GIBO, sea o no del proceso de la reunión. */
             participantUserIds?: string[];
+            /** @description Reemplaza los asistentes externos (personas que no existen en GIBO, solo por nombre; hasta 30, 120 caracteres cada uno). */
+            externalParticipants?: string[];
             /**
              * Format: uuid
              * @description Responsable.
@@ -15042,6 +15065,33 @@ export interface operations {
             };
             /** @description El semanal no está enviado. */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CoordinationLookupController_directory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Personas activas ordenadas por nombre. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CoordinationPersonDto"][];
+                };
+            };
+            /** @description Rol insuficiente. */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

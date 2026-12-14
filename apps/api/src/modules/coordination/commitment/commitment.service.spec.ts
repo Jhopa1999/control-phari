@@ -171,6 +171,71 @@ describe('CommitmentService', () => {
       ).rejects.toBeInstanceOf(BadRequestException);
     });
 
+    describe('asignación a participantes de otro proceso', () => {
+      // Solo las personas sin grant en el proceso "no existen" en él.
+      function onlyParticipantsOutsideProcess(): void {
+        m.prismaObj.user.count.mockImplementation(
+          (args: { where: { id: { in: string[] }; grants?: unknown } }) =>
+            Promise.resolve(args.where.grants ? 0 : args.where.id.in.length),
+        );
+      }
+
+      it('permite asignar a un participante del acta aunque no sea del proceso', async () => {
+        onlyParticipantsOutsideProcess();
+        m.prismaObj.meeting.findFirst.mockResolvedValue({
+          id: 'mt1',
+          state: 'BORRADOR',
+          processId: 'p1',
+          responsibleUserId: 'ui',
+          participants: [{ userId: 'ubi' }],
+        });
+        m.prismaObj.commitment.create.mockImplementation(({ data }: any) =>
+          Promise.resolve(commitmentRow(data)),
+        );
+        const res = await m.service.create(integrante(), {
+          processId: 'p1',
+          title: 'Entregar X',
+          dueDate: '2025-03-20',
+          sourceMeetingId: MT,
+          assignedUserId: 'ubi',
+        });
+        expect(res.assignedUserId).toBe('ubi');
+      });
+
+      it('rechaza (400) a quien no participa en el acta ni es del proceso', async () => {
+        onlyParticipantsOutsideProcess();
+        m.prismaObj.meeting.findFirst.mockResolvedValue({
+          id: 'mt1',
+          state: 'BORRADOR',
+          processId: 'p1',
+          responsibleUserId: 'ui',
+          participants: [{ userId: 'ubi' }],
+        });
+        await expect(
+          m.service.create(integrante(), {
+            processId: 'p1',
+            title: 'Entregar X',
+            dueDate: '2025-03-20',
+            sourceMeetingId: MT,
+            assignedUserId: 'ajeno',
+          }),
+        ).rejects.toBeInstanceOf(BadRequestException);
+        expect(m.prismaObj.commitment.create).not.toHaveBeenCalled();
+      });
+
+      it('sin acta de origen sigue exigiendo que sea del proceso', async () => {
+        onlyParticipantsOutsideProcess();
+        await expect(
+          m.service.create(integrante(), {
+            processId: 'p1',
+            title: 'Entregar X',
+            dueDate: '2025-03-20',
+            assignedUserId: 'ubi',
+          }),
+        ).rejects.toBeInstanceOf(BadRequestException);
+      });
+    });
+
     it('notifica al asignado y al responsable al crear', async () => {
       m.prismaObj.commitment.create.mockImplementation(({ data }: any) =>
         Promise.resolve(commitmentRow(data)),
@@ -356,7 +421,7 @@ describe('CommitmentService', () => {
     });
 
     it('crea con todos los campos opcionales presentes', async () => {
-      m.prismaObj.meeting.findFirst.mockResolvedValue({ id: 'mt1', state: 'BORRADOR', processId: 'p1', responsibleUserId: 'ui' });
+      m.prismaObj.meeting.findFirst.mockResolvedValue({ id: 'mt1', state: 'BORRADOR', processId: 'p1', responsibleUserId: 'ui', participants: [] });
       m.prismaObj.request.findFirst.mockResolvedValue({ id: 'r1' });
       m.prismaObj.commitment.create.mockImplementation(({ data }: any) =>
         Promise.resolve(commitmentRow(data)),
