@@ -258,7 +258,12 @@ export const LECTURA_SPECS: ReadonlyArray<ToolSpec> = [
   lectura(
     'meeting.get',
     'GET /meetings/{id}',
-    'Obtiene una reunión por id (GET /meetings/{id}), con participantes (id y nombre) y viewerCanEdit.',
+    'Obtiene una reunión por id (GET /meetings/{id}), con participantes (id y nombre), viewerCanEdit y el último envío del acta por correo (minutesSentAt, minutesSentCount).',
+  ),
+  lectura(
+    'meeting.minutes-mail',
+    'GET /meetings/{id}/minutes-mail',
+    'Vista previa del envío del acta por correo (GET /meetings/{id}/minutes-mail): enabled (si el correo está configurado), asunto, destinatarios por defecto con su correo, omitidos con su motivo (inactivo o sin correo válido), maxRecipients y último envío (lastSentAt, lastSentCount). Solo quien puede editar el acta (403) y con el acta cerrada (409). No envía nada.',
   ),
   lectura(
     'commitment.list',

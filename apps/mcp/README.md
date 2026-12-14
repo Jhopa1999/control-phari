@@ -53,9 +53,10 @@ puede bajar). El test `src/__tests__/coverage.test.ts` **falla** si una
 operación no tiene tool ni exclusión, si una exclusión está obsoleta, si una
 tool no tiene operación en el contrato, si falta una anotación, si una tool GET
 no es de solo lectura, si un `body` es de forma libre o si hay más pendientes
-que el tope. Hoy hay 146 tools sobre 242 operaciones (50 exclusiones permanentes
+que el tope. Hoy hay 148 tools sobre 244 operaciones (50 exclusiones permanentes
 y 46 pendientes, todas de escritura). Ya están expuestas las de coordinación (crear, editar, cerrar y reabrir
-reuniones —con su duración `durationMinutes`— y compromisos, y cambiar el estado de compromisos; los hallazgos se retiraron con el módulo Novedades), las
+reuniones —con su duración `durationMinutes`—, enviar el acta cerrada por correo con `meeting.send-minutes`
+tras revisar la vista previa `meeting.minutes-mail`, y compromisos, y cambiar el estado de compromisos; los hallazgos se retiraron con el módulo Novedades), las
 sugerencias del día de la Bitácora (`worklog.daily.suggestions` de lectura y `worklog.daily.suggestions.accept`,
 `worklog.daily.suggestions.dismiss` y `worklog.daily.suggestions.restore` de escritura, ninguna destructiva: descartar
 es reversible), los compromisos de Mi trabajo (`commitment.my-work`) y de mis reuniones (`meeting.commitments-open`), las personas de cualquier proceso que se pueden invitar a una reunión (`coordination.directory`; `meeting.create` y `meeting.update` admiten participantes de cualquier proceso y `externalParticipants` para quien no está en GIBO), las solicitudes relacionables con un acta o compromiso (`coordination.requests`; `meeting.list` y `commitment.list` admiten `q` y paginación y `commitment.transition` el motivo del bloqueo `blockedReason`), las de

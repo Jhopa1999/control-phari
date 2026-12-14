@@ -135,6 +135,10 @@ export class MeetingResponseDto {
 
   @ApiProperty({ type: Boolean, description: 'El acta está cerrada (COMPLETADO/ARCHIVADO): no admite cambios.' })
   closed!: boolean;
+  @ApiProperty({ type: String, format: 'date-time', nullable: true, description: 'Fecha del último envío del acta por correo; null si nunca se envió.' })
+  minutesSentAt!: Date | null;
+  @ApiProperty({ type: Number, nullable: true, description: 'Personas a las que llegó el último envío del acta por correo.' })
+  minutesSentCount!: number | null;
 
   @ApiProperty({ type: Number, description: 'Compromisos derivados del acta.' })
   commitmentsTotal!: number;

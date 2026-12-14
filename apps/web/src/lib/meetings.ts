@@ -5,6 +5,9 @@ import {
   type Meeting,
   type MeetingCommitmentsOpen,
   type MeetingCommitmentsOpenQuery,
+  type MinutesMailPreview,
+  type SendMinutes,
+  type SendMinutesResult,
   type UpdateMeeting,
 } from './api-client';
 import { readServerPage, type ServerPage } from './pagination';
@@ -236,6 +239,39 @@ export async function reopenMeeting(id: string): Promise<Meeting> {
   try {
     const { data, error, response } = await api.POST('/meetings/{id}/reopen', {
       params: { path: { id } },
+    });
+    if (error || !data) throw toMeetingError(response.status, error);
+    return data;
+  } catch (err) {
+    if (err instanceof MeetingError) throw err;
+    throw toMeetingError(undefined);
+  }
+}
+
+/**
+ * Estado y vista previa del envío del acta por correo
+ * (GET /meetings/:id/minutes-mail): si el correo está habilitado, asunto,
+ * destinatarios por defecto, omitidos y último envío.
+ */
+export async function getMinutesMailPreview(id: string): Promise<MinutesMailPreview> {
+  try {
+    const { data, error, response } = await api.GET('/meetings/{id}/minutes-mail', {
+      params: { path: { id } },
+    });
+    if (error || !data) throw toMeetingError(response.status, error);
+    return data;
+  } catch (err) {
+    if (err instanceof MeetingError) throw err;
+    throw toMeetingError(undefined);
+  }
+}
+
+/** Envía el acta cerrada por correo (POST /meetings/:id/send-minutes). */
+export async function sendMinutes(id: string, input: SendMinutes): Promise<SendMinutesResult> {
+  try {
+    const { data, error, response } = await api.POST('/meetings/{id}/send-minutes', {
+      params: { path: { id } },
+      body: input,
     });
     if (error || !data) throw toMeetingError(response.status, error);
     return data;

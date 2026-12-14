@@ -74,7 +74,7 @@ const MEETING_INCLUDE = {
 } satisfies Prisma.MeetingInclude;
 
 /** Reunion con sus participantes y compromisos (para el mapeo de respuesta). */
-type MeetingWithRelations = Prisma.MeetingGetPayload<{ include: typeof MEETING_INCLUDE }>;
+export type MeetingWithRelations = Prisma.MeetingGetPayload<{ include: typeof MEETING_INCLUDE }>;
 
 /**
  * Lógica de reuniones y su ACTA (design §2.2/§4 + unificación con compromisos).
@@ -155,6 +155,8 @@ export class MeetingService {
       decisions: row.decisions,
       notes: row.notes,
       closed: isMinutesClosed(row.state),
+      minutesSentAt: row.minutesSentAt,
+      minutesSentCount: row.minutesSentCount,
       commitmentsTotal: row.commitments.length,
       commitmentsOpen: row.commitments.filter((c) => !DONE_COMMITMENT_STATES.has(c.state)).length,
       commitments: row.commitments.map((c) => {
@@ -224,13 +226,13 @@ export class MeetingService {
    * Edita el contenido del acta quien la dirige: responsable, líder del proceso
    * o jefe de área. Los demás participantes la leen y trabajan sus compromisos.
    */
-  private canEditMinutes(actor: CurrentActor, row: MeetingModel): boolean {
+  canEditMinutes(actor: CurrentActor, row: MeetingModel): boolean {
     return (
       row.responsibleUserId === actor.userId ||
       this.isManager(actor, row.processId)
     );
   }
-  private async requireInScope(
+  async requireInScope(
     actor: CurrentActor,
     id: string,
   ): Promise<MeetingWithRelations> {
