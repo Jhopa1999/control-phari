@@ -103,13 +103,32 @@ export function CompromisoFormDialog({
   onOpenChange,
   editing,
   processes,
-  people,
+  people: scopedPeople,
   fixedMeeting,
   submitting,
   errorMessage,
   onSubmit,
 }: CompromisoFormDialogProps): React.ReactElement {
   const isEdit = Boolean(editing);
+  // Los participantes del acta (y su responsable) se pueden asignar aunque sean de otro proceso.
+  const people = React.useMemo(() => {
+    if (!fixedMeeting) return scopedPeople;
+    const known = new Set(scopedPeople.map((p) => p.id));
+    const extra: CoordinationPerson[] = [];
+    const candidates = [...(fixedMeeting.participants ?? [])];
+    if (fixedMeeting.responsibleUserId) {
+      candidates.push({
+        id: fixedMeeting.responsibleUserId,
+        name: fixedMeeting.responsibleUserName ?? 'Responsable',
+      });
+    }
+    for (const c of candidates) {
+      if (known.has(c.id)) continue;
+      known.add(c.id);
+      extra.push({ id: c.id, name: c.name, identifier: '' });
+    }
+    return [...scopedPeople, ...extra].sort((a, b) => a.name.localeCompare(b.name, 'es'));
+  }, [scopedPeople, fixedMeeting]);
   const [processId, setProcessId] = React.useState('');
   const [title, setTitle] = React.useState('');
   const [dueDate, setDueDate] = React.useState('');

@@ -13,6 +13,10 @@ import { cn } from '@/lib/utils';
 /** Con más personas que esto aparece el buscador. */
 const SEARCH_THRESHOLD = 8;
 
+/** Tope de la API para participantes externos (120 caracteres cada uno). */
+const MAX_EXTERNALS = 30;
+const MAX_EXTERNAL_LENGTH = 120;
+
 export type PeopleLoadState = 'idle' | 'loading' | 'error' | 'ready';
 
 export interface SavedParticipant {
@@ -26,6 +30,9 @@ interface ParticipantesFieldProps {
   people: CoordinationPerson[];
   selectedIds: string[];
   onChange: (ids: string[]) => void;
+  /** Participantes que no están en GIBO: solo nombre, sin aviso ni acceso. */
+  externals: string[];
+  onExternalsChange: (names: string[]) => void;
   /** El responsable ya ve el acta: se marca en la lista, sin casilla propia. */
   responsibleUserId: string;
   myId: string | null;
@@ -57,16 +64,27 @@ export function ParticipantesField({
   people,
   selectedIds,
   onChange,
+  externals,
+  onExternalsChange,
   responsibleUserId,
   myId,
   saved,
   onRetry,
 }: ParticipantesFieldProps): React.ReactElement {
   const [query, setQuery] = React.useState('');
+  const [externalDraft, setExternalDraft] = React.useState('');
 
-  const inProcess = new Set(people.map((p) => p.id));
-  // Guardados que ya no son del proceso: arriba y marcados, para poder quitarlos.
-  const stale = saved.filter((s) => !inProcess.has(s.id)).sort(byName);
+  function addExternal(): void {
+    const name = externalDraft.trim().replace(/\s+/g, ' ');
+    if (!name) return;
+    const exists = externals.some((e) => e.toLocaleLowerCase('es') === name.toLocaleLowerCase('es'));
+    if (!exists && externals.length < MAX_EXTERNALS) onExternalsChange([...externals, name]);
+    setExternalDraft('');
+  }
+
+  const inDirectory = new Set(people.map((p) => p.id));
+  // Guardados que ya no están activos en GIBO: arriba y marcados, para poder quitarlos.
+  const stale = saved.filter((s) => !inDirectory.has(s.id)).sort(byName);
   const rows: Array<{ id: string; name: string; stale: boolean }> = [
     ...stale.map((s) => ({ ...s, stale: true })),
     ...[...people].sort(byName).map((p) => ({ id: p.id, name: p.name, stale: false })),
@@ -87,7 +105,7 @@ export function ParticipantesField({
   if (loadState === 'idle') {
     body = (
       <p id="reu-participants-wait" className="text-meta text-muted-foreground">
-        Elige primero un proceso para ver a sus integrantes.
+        Cargando personas…
       </p>
     );
   } else if (loadState === 'loading') {
@@ -109,7 +127,7 @@ export function ParticipantesField({
           </Button>
         }
       >
-        No pudimos cargar las personas del proceso. Intenta de nuevo.
+        No pudimos cargar las personas de GIBO. Intenta de nuevo.
       </InlineNotice>
     );
   } else if (rows.length === 0) {
@@ -119,9 +137,9 @@ export function ParticipantesField({
           <Users className="size-4" aria-hidden="true" />
         </span>
         <div>
-          <p className="font-medium">Este proceso no tiene más personas</p>
+          <p className="font-medium">No hay otras personas en GIBO</p>
           <p className="text-muted-foreground">
-            Pídele a la persona líder o a la jefatura que agregue integrantes al proceso.
+            Puedes agregar a quien participó como externo, escribiendo su nombre.
           </p>
         </div>
       </div>
@@ -182,7 +200,7 @@ export function ParticipantesField({
                       {row.stale ? (
                         <span className={cn(BADGE_BASE, 'border-warning-border bg-warning-subtle text-warning')}>
                           <TriangleAlert className="size-3" aria-hidden="true" />
-                          Ya no está en el proceso
+                          Ya no está activa en GIBO
                         </span>
                       ) : null}
                       {row.id === responsibleUserId ? (
@@ -253,6 +271,60 @@ export function ParticipantesField({
           </ul>
         ) : null}
         {body}
+        <div className="grid gap-1.5 border-t pt-2">
+          <label htmlFor="reu-external-input" className="text-sm font-medium">
+            Participantes externos
+          </label>
+          <p className="text-meta text-muted-foreground">
+            Para quien no tiene usuario en GIBO: queda solo como nombre en el acta, sin aviso ni
+            acceso.
+          </p>
+          {externals.length > 0 ? (
+            <ul aria-label="Participantes externos" className="flex flex-wrap gap-1.5">
+              {externals.map((name) => (
+                <li
+                  key={name}
+                  className="inline-flex max-w-full items-center gap-1 rounded-full border bg-muted py-0.5 pl-2.5 pr-1 text-xs font-medium text-foreground"
+                >
+                  <span className="max-w-[16rem] truncate" title={name}>
+                    {name} (externo)
+                  </span>
+                  <button
+                    type="button"
+                    aria-label={`Quitar a ${name}`}
+                    onClick={() => onExternalsChange(externals.filter((e) => e !== name))}
+                    className="inline-flex size-6 items-center justify-center rounded-full text-muted-foreground hover:bg-primary/15 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:size-8"
+                  >
+                    <X className="size-3.5" aria-hidden="true" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          <div className="flex gap-2">
+            <Input
+              id="reu-external-input"
+              value={externalDraft}
+              maxLength={MAX_EXTERNAL_LENGTH}
+              placeholder="Nombre de la persona"
+              onChange={(e) => setExternalDraft(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  addExternal();
+                }
+              }}
+            />
+            <Button
+              type="button"
+              variant="outline"
+              onClick={addExternal}
+              disabled={externalDraft.trim() === '' || externals.length >= MAX_EXTERNALS}
+            >
+              Agregar
+            </Button>
+          </div>
+        </div>
       </div>
     </FieldSet>
   );

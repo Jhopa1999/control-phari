@@ -192,7 +192,12 @@ export const LECTURA_SPECS: ReadonlyArray<ToolSpec> = [
   lectura(
     'worklog.people',
     'GET /coordination/people',
-    'Lista las personas visibles para coordinación de bitácora (GET /coordination/people). Con processId devuelve los candidatos a responsable y participantes de ese proceso.',
+    'Lista las personas visibles para coordinación de bitácora (GET /coordination/people). Con processId devuelve los candidatos a responsable de una reunión de ese proceso.',
+  ),
+  lectura(
+    'coordination.directory',
+    'GET /coordination/directory',
+    'Lista las personas activas de GIBO de cualquier proceso (GET /coordination/directory), con id, nombre e identificador. Úsala para elegir participantes de una reunión (participantUserIds en meeting.create o meeting.update); quien no aparezca va como participante externo (externalParticipants).',
   ),
   lectura(
     'worklog.daily.list',

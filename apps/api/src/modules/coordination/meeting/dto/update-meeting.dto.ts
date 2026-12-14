@@ -1,6 +1,7 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import {
+  ArrayMaxSize,
   IsArray,
   IsIn,
   IsInt,
@@ -11,6 +12,7 @@ import {
   Max,
   MaxLength,
   Min,
+  MinLength,
 } from 'class-validator';
 import { DATE_PATTERN } from '../../date';
 import { IsMultipleOf } from '../../is-multiple-of';
@@ -66,11 +68,33 @@ export class UpdateMeetingDto {
   @IsMultipleOf(15, { message: 'La duración debe ir en pasos de 15 minutos.' })
   durationMinutes?: number | null;
 
-  @ApiPropertyOptional({ type: [String], format: 'uuid', description: 'Reemplaza participantes (en alcance).' })
+  @ApiPropertyOptional({
+    type: [String],
+    format: 'uuid',
+    description:
+      'Reemplaza los participantes: cualquier persona activa de GIBO, sea o no del proceso de la reunión.',
+  })
   @IsOptional()
   @IsArray()
   @IsUUID('all', { each: true })
   participantUserIds?: string[];
+
+  @ApiPropertyOptional({
+    type: [String],
+    maxItems: 30,
+    description:
+      'Reemplaza los asistentes externos (personas que no existen en GIBO, solo por nombre; hasta 30, 120 caracteres cada uno).',
+  })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(30)
+  @Transform(({ value }: { value: unknown }) =>
+    Array.isArray(value) ? value.map((v) => (typeof v === 'string' ? v.trim() : v)) : value,
+  )
+  @IsString({ each: true })
+  @MinLength(1, { each: true })
+  @MaxLength(120, { each: true })
+  externalParticipants?: string[];
 
   @ApiPropertyOptional({ type: String, format: 'uuid', description: 'Responsable.' })
   @IsOptional()

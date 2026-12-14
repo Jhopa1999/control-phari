@@ -8,6 +8,7 @@ import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
 import { RoleCode } from '../auth/role-code';
 import { CoordinationScopeService } from './coordination-scope.service';
+import { CoordinationPersonDto } from './dto/coordination-person.dto';
 import {
   CoordinationRequestDto,
   ListCoordinationRequestsDto,
@@ -26,6 +27,21 @@ export const LINKABLE_REQUESTS_LIMIT = 200;
 @Roles(RoleCode.JEFE_AREA, RoleCode.LIDER_PROCESO, RoleCode.INTEGRANTE)
 export class CoordinationLookupController {
   constructor(private readonly scope: CoordinationScopeService) {}
+
+  @Get('directory')
+  @ApiOperation({
+    summary:
+      'Personas activas de GIBO de cualquier proceso, para invitarlas como participantes de una reunión (solo id, nombre e identificador).',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Personas activas ordenadas por nombre.',
+    type: [CoordinationPersonDto],
+  })
+  @ApiResponse({ status: 403, description: 'Rol insuficiente.' })
+  directory(): Promise<CoordinationPersonDto[]> {
+    return this.scope.listDirectory();
+  }
 
   @Get('requests')
   @ApiOperation({

@@ -37,6 +37,7 @@ import { getMeetingAiAvailability, type MeetingAiUiStatus } from '@/lib/meetings
 import {
   PARTICIPANT_NOT_IN_PROCESS_COPY,
   PARTICIPANT_NOT_IN_PROCESS_MESSAGE,
+  listDirectory,
   listProcessPeople,
 } from '@/lib/meetings';
 import { usePersonError } from '@/lib/use-person-error';
@@ -62,6 +63,8 @@ export interface ReunionFormValues {
   /** Duración en minutos (múltiplo de 15); null si no se indicó. */
   durationMinutes: number | null;
   participantUserIds: string[];
+  /** Participantes que no están en GIBO: solo nombre. */
+  externalParticipants: string[];
   responsibleUserId: string;
   /** Solicitud o proyecto relacionado (opcional). */
   related: RelatedRequestValue | null;
@@ -138,6 +141,7 @@ export function ReunionFormDialog({
   const [meetingTime, setMeetingTime] = React.useState('');
   const [duration, setDuration] = React.useState<DuracionParts>(EMPTY_DURATION);
   const [participantUserIds, setParticipantUserIds] = React.useState<string[]>([]);
+  const [externalParticipants, setExternalParticipants] = React.useState<string[]>([]);
   const [responsibleUserId, setResponsibleUserId] = React.useState('');
   // Si la persona ya eligió responsable (o «Sin responsable»), no se le propone el suyo.
   const [responsibleTouched, setResponsibleTouched] = React.useState(false);
@@ -153,6 +157,9 @@ export function ReunionFormDialog({
   // Candidatos del proceso elegido (responsable y participantes), los mismos que acepta la API.
   const [people, setPeople] = React.useState<CoordinationPerson[]>([]);
   const [peopleState, setPeopleState] = React.useState<PeopleLoadState>('idle');
+  // Directorio de GIBO (cualquier proceso): candidatos a participante.
+  const [directory, setDirectory] = React.useState<CoordinationPerson[]>([]);
+  const [directoryState, setDirectoryState] = React.useState<PeopleLoadState>('idle');
   const [reloadKey, setReloadKey] = React.useState(0);
   // Aviso de lo que se quitó al cambiar de proceso (solo al crear).
   const [removedNotice, setRemovedNotice] = React.useState<string | null>(null);
@@ -211,6 +218,7 @@ export function ReunionFormDialog({
       setMeetingTime(editing.meetingTime ?? '');
       setDuration(durationToParts(editing.durationMinutes));
       setParticipantUserIds(editing.participantUserIds ?? []);
+      setExternalParticipants(editing.externalParticipants ?? []);
       setResponsibleUserId(editing.responsibleUserId ?? '');
       setAgenda(editing.agenda ?? '');
       setDecisions(editing.decisions ?? '');
@@ -224,6 +232,7 @@ export function ReunionFormDialog({
       setMeetingTime('');
       setDuration(EMPTY_DURATION);
       setParticipantUserIds([]);
+      setExternalParticipants([]);
       setResponsibleUserId('');
       setResponsibleTouched(false);
       setAgenda('');
@@ -311,12 +320,36 @@ export function ReunionFormDialog({
     };
   }, [open, processId, reloadKey]);
 
-  // Al crear, lo marcado de otro proceso que no está en el nuevo se quita y se avisa.
+  // Directorio de GIBO para los participantes (cualquier proceso): se carga al abrir.
+  useResetOnChange([open, reloadKey], () => {
+    setDirectoryState(open ? 'loading' : 'idle');
+    if (!open) setDirectory([]);
+  });
+
+  React.useEffect(() => {
+    if (!open) return;
+    let cancelled = false;
+    listDirectory()
+      .then((list) => {
+        if (cancelled) return;
+        setDirectory(list);
+        setDirectoryState('ready');
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setDirectory([]);
+        setDirectoryState('error');
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [open, reloadKey]);
+
+  // Al crear, el responsable por defecto es quien crea el acta; si el proceso elegido no
+  // incluye al responsable marcado, se quita y se avisa. Los participantes no se tocan.
   useResetOnChange([people], () => {
     if (isEdit || peopleState !== 'ready') return;
     const inProcess = new Set(people.map((p) => p.id));
-    const keep = participantUserIds.filter((id) => inProcess.has(id));
-    const removedParticipants = participantUserIds.length - keep.length;
     // Valor inicial: quien crea el acta es su responsable (la API aplica la misma regla
     // si no se indica uno). Solo si pertenece al proceso y no eligió otra cosa.
     if (!responsibleTouched) {
@@ -325,16 +358,10 @@ export function ReunionFormDialog({
     }
     const removedResponsible =
       responsibleTouched && responsibleUserId !== '' && !inProcess.has(responsibleUserId);
-    if (removedParticipants === 0 && !removedResponsible) return;
-    setParticipantUserIds(keep);
-    if (removedResponsible) setResponsibleUserId('');
-    const parts: string[] = [];
-    if (removedParticipants > 0) {
-      parts.push(removedParticipants === 1 ? '1 participante' : `${removedParticipants} participantes`);
-    }
-    if (removedResponsible) parts.push('el responsable');
+    if (!removedResponsible) return;
+    setResponsibleUserId('');
     setRemovedNotice(
-      `Se quitó ${parts.join(' y ')} porque no pertenece al proceso elegido. Revisa la lista.`,
+      'Se quitó el responsable porque no pertenece al proceso elegido. Elige otro.',
     );
   });
 
@@ -423,6 +450,7 @@ export function ReunionFormDialog({
       meetingTime,
       durationMinutes,
       participantUserIds,
+      externalParticipants,
       responsibleUserId,
       related,
       agenda,
@@ -484,7 +512,7 @@ export function ReunionFormDialog({
         {inPreview && proposal ? (
           <ActaIaPreview
             proposal={proposal}
-            people={people}
+            people={[...people, ...directory.filter((d) => !people.some((p) => p.id === d.id))]}
             current={{ agenda, decisions, notes }}
             discardRequest={discardRequest}
             onDiscard={discardProposal}
@@ -514,7 +542,7 @@ export function ReunionFormDialog({
               label="Proceso"
               required={!isEdit}
               error={fieldErrors.processId}
-              help="Define quién puede ser responsable y participante."
+              help="Define quién puede ser responsable. Los participantes pueden ser de cualquier proceso."
             >
               {(control) =>
                 isEdit ? (
@@ -674,13 +702,15 @@ export function ReunionFormDialog({
             </Field>
 
             <ParticipantesField
-              loadState={peopleState}
-              people={people}
+              loadState={directoryState}
+              people={directory}
               selectedIds={participantUserIds}
               onChange={(ids) => {
                 setParticipantUserIds(ids);
                 setRemovedNotice(null);
               }}
+              externals={externalParticipants}
+              onExternalsChange={setExternalParticipants}
               responsibleUserId={responsibleUserId}
               myId={myId}
               saved={editing?.participants ?? []}

@@ -323,9 +323,14 @@ export function ActasPanel({
         const participantsChanged =
           values.participantUserIds.length !== saved.size ||
           values.participantUserIds.some((id) => !saved.has(id));
+        const savedExternals = editing.externalParticipants ?? [];
+        const externalsChanged =
+          values.externalParticipants.length !== savedExternals.length ||
+          values.externalParticipants.some((name, i) => name !== savedExternals[i]);
         await updateMeeting(editing.id, {
           ...body,
           ...(participantsChanged ? { participantUserIds: values.participantUserIds } : {}),
+          ...(externalsChanged ? { externalParticipants: values.externalParticipants } : {}),
           // En la edición, null borra la duración registrada.
           durationMinutes: values.durationMinutes,
           ...relatedUpdateFields(relatedValueOf(editing), values.related),
@@ -342,6 +347,9 @@ export function ActasPanel({
           processId: values.processId,
           ...body,
           participantUserIds: values.participantUserIds,
+          ...(values.externalParticipants.length > 0
+            ? { externalParticipants: values.externalParticipants }
+            : {}),
           durationMinutes: values.durationMinutes ?? undefined,
           ...relatedCreateFields(values.related),
         });
@@ -575,11 +583,20 @@ export function ActasPanel({
       m.responsibleUserId && !m.participants.some((p) => p.id === m.responsibleUserId)
         ? [{ id: m.responsibleUserId, name: m.responsibleUserName ?? 'Responsable' }]
         : [];
-    const ordered = [...responsible, ...m.participants].sort(
-      (a, b) =>
-        Number(b.id === m.responsibleUserId) - Number(a.id === m.responsibleUserId) ||
-        a.name.localeCompare(b.name, 'es'),
-    );
+    const gibo = [...responsible, ...m.participants]
+      .map((p) => ({ id: p.id, name: p.name, external: false }))
+      .sort(
+        (a, b) =>
+          Number(b.id === m.responsibleUserId) - Number(a.id === m.responsibleUserId) ||
+          a.name.localeCompare(b.name, 'es'),
+      );
+    // Los externos van al final, solo con nombre.
+    const external = (m.externalParticipants ?? []).map((name) => ({
+      id: `externo:${name}`,
+      name,
+      external: true,
+    }));
+    const ordered = [...gibo, ...external];
     const visible = showAllParticipants ? ordered : ordered.slice(0, PARTICIPANTS_VISIBLE);
     const hidden = ordered.length - PARTICIPANTS_VISIBLE;
     return (
@@ -611,6 +628,11 @@ export function ActasPanel({
                     <span className={`${ROLE_CHIP} border-info-border bg-info-subtle text-info`}>
                       <UserCheck className="size-3" aria-hidden="true" />
                       Responsable
+                    </span>
+                  ) : null}
+                  {person.external ? (
+                    <span className={`${ROLE_CHIP} border-border bg-card text-muted-foreground`}>
+                      Externo
                     </span>
                   ) : null}
                 </li>
