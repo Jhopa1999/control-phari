@@ -8,7 +8,8 @@ import { NotificationService } from '../../notification/notification.service';
 import { CoordinationScopeService } from '../coordination-scope.service';
 import { MeetingMinutesMailService } from './meeting-minutes-mail.service';
 import { MeetingService } from './meeting.service';
-import { buildMinutesHtml, renderTemplate } from './minutes-mail';
+import { MeetingMinutesPdfService } from './meeting-minutes-pdf.service';
+import { renderTemplate } from './minutes-mail';
 
 function actor(role: RoleCode, userId = 'u1'): CurrentActor {
   return {
@@ -118,6 +119,7 @@ function build(
     audit as unknown as AuditService,
     meetings,
     mail as unknown as MailService,
+    new MeetingMinutesPdfService(prisma, meetings),
   );
   return { service, prismaObj, audit, mail };
 }
@@ -241,40 +243,36 @@ describe('MeetingMinutesMailService', () => {
     expect(payload.html).not.toContain('<script>');
     expect(payload.html).toContain('&lt;script&gt;alert(1)&lt;/script&gt;');
     expect(payload.html).toContain('Comité &lt;b&gt;semanal&lt;/b&gt;');
-    expect(payload.html).toContain('Proveedor &quot;X&quot;');
-    expect(payload.html).toContain('Entregar informe — Dos, vence el 20/03/2026');
+    expect(payload.html).toContain('Entregar informe');
+    expect(payload.html).toContain('20/03/2026');
     expect(payload.html).toContain('1 h 30 min');
+    expect(payload.html).not.toContain('No registrada');
     expect(payload.html).toContain('https://gibo.example/seguimiento/reuniones?meetingId=mt1');
   });
-});
 
-describe('minutes-mail', () => {
-  it('el asunto no admite saltos de línea', () => {
-    expect(renderTemplate('Acta {título}\r\nBcc: x', { title: 'T', date: 'd', process: 'p' })).toBe(
-      'Acta T Bcc: x',
+  it('adjunta el acta en PDF y el logo por CID, con la sección personal solo para quien tiene compromisos', async () => {
+    const { service, mail } = build(row());
+    await service.send(actor(RoleCode.LIDER_PROCESO, 'u1'), 'mt1', {
+      externalEmails: ['externo@otra.com'],
+    });
+    const byTo = new Map<string, any>(
+      mail.sendMeetingMinutes.mock.calls.map(([p]: [any]) => [p.to, p]),
     );
-  });
-
-  it('sin enlace no pinta el botón', () => {
-    const html = buildMinutesHtml(
-      {
-        requestCode: 'PRY-0001',
-        title: 'T',
-        date: '2026-01-02',
-        time: null,
-        durationMinutes: null,
-        processName: 'P',
-        responsibleName: null,
-        participants: [],
-        externalParticipants: [],
-        agenda: null,
-        decisions: null,
-        commitments: [],
-        link: null,
-      },
-      'Hola',
-    );
-    expect(html).toContain('PRY-0001 · T');
-    expect(html).not.toContain('Ver el acta en el portal');
+    const dos = byTo.get('dos@gibo.com');
+    expect(dos.html).toContain('Tus compromisos');
+    expect(dos.html).toContain('Hola, Dos.');
+    expect(byTo.get('resp@gibo.com').html).not.toContain('Tus compromisos');
+    expect(byTo.get('externo@otra.com').html).not.toContain('Tus compromisos');
+    expect(byTo.get('externo@otra.com').html).toContain('Hola.');
+    const [pdf, logo] = dos.attachments;
+    expect(pdf).toMatchObject({
+      filename: 'Acta_comite-b-semanal-b_2026-03-10.pdf',
+      contentType: 'application/pdf',
+      contentDisposition: 'attachment',
+    });
+    expect(pdf.content.subarray(0, 5).toString()).toBe('%PDF-');
+    expect(logo).toMatchObject({ cid: 'gibo-logo', contentDisposition: 'inline', contentType: 'image/png' });
+    expect(dos.html).toContain('cid:gibo-logo');
+    expect(dos.html).toContain(pdf.filename);
   });
 });

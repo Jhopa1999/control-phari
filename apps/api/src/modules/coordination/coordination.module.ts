@@ -14,6 +14,7 @@ import { CoordinationLookupController } from './coordination-lookup.controller';
 import { MeetingController } from './meeting/meeting.controller';
 import { MeetingService } from './meeting/meeting.service';
 import { MeetingMinutesMailService } from './meeting/meeting-minutes-mail.service';
+import { MeetingMinutesPdfService } from './meeting/meeting-minutes-pdf.service';
 import { CommitmentController } from './commitment/commitment.controller';
 import { CommitmentService } from './commitment/commitment.service';
 import { CommitmentNoticeService } from './commitment/commitment-notice.service';
@@ -48,6 +49,7 @@ import { CommitmentNoticeScheduler } from './commitment/commitment-notice.schedu
     WorklogSuggestionService,
     MeetingService,
     MeetingMinutesMailService,
+    MeetingMinutesPdfService,
     CommitmentService,
     CommitmentNoticeService,
     CommitmentNoticeScheduler,

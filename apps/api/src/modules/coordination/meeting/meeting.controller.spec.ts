@@ -30,7 +30,7 @@ describe('MeetingController (delegacion)', () => {
     preview: jest.fn().mockResolvedValue('preview'),
     send: jest.fn().mockResolvedValue('send'),
   } as unknown as MeetingMinutesMailService;
-  const controller = new MeetingController(svc, mail);
+  const controller = new MeetingController(svc, mail, {} as never);
   const a = actor();
 
   it('la vista previa y el envío del acta delegan actor, id y dto', async () => {

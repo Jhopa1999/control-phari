@@ -116,7 +116,29 @@ test.describe('Reuniones · participantes', () => {
     await expect(page.getByRole('button', { name: 'Editar acta' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Agregar compromiso' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Descargar acta' })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Imprimir/ })).toHaveCount(0);
+
+    // «Descargar acta» baja el PDF que genera la API (el mismo que se adjunta al correo).
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: 'Descargar acta' }).click(),
+    ]);
+    expect(download.suggestedFilename()).toMatch(/^Acta_e2e-acta-con-participantes-\d+_2026-01-15\.pdf$/);
+    const stream = await download.createReadStream();
+    const chunks: Buffer[] = [];
+    for await (const chunk of stream) chunks.push(Buffer.from(chunk as Buffer));
+    const pdf = Buffer.concat(chunks);
+    expect(pdf.subarray(0, 5).toString('latin1')).toBe('%PDF-');
+    expect(pdf.length).toBeGreaterThan(5000);
     await page.context().close();
+
+    // La API sirve el PDF con el mismo alcance de lectura del acta.
+    const res = await request.get(`${API_URL}/meetings/${meeting.id}/minutes.pdf`, {
+      headers: { 'X-Actor-Id': INTEGRANTE },
+    });
+    expect(res.status()).toBe(200);
+    expect(res.headers()['content-type']).toContain('application/pdf');
+    expect(res.headers()['content-disposition']).toContain('attachment');
   });
 
   test('un participante que no dirige el acta no la edita (403) y el responsable sí', async ({ request }) => {
@@ -240,6 +262,10 @@ test.describe('Reuniones · participantes', () => {
     const member = await pageAs(browser, INTEGRANTE);
     try {
       await api(request, INTEGRANTE, 'get', `/meetings/${other.id}`, undefined, 404);
+      const outside = await request.get(`${API_URL}/meetings/${other.id}/minutes.pdf`, {
+        headers: { 'X-Actor-Id': INTEGRANTE },
+      });
+      expect(outside.status()).toBe(404);
 
       // Ve el acta, con el externo marcado como tal.
       await member.goto(`/seguimiento/reuniones?meetingId=${meeting.id}`);

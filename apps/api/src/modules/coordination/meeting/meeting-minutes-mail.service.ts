@@ -3,14 +3,15 @@ import {
   ConflictException,
   ForbiddenException,
   Injectable,
+  InternalServerErrorException,
   Logger,
 } from '@nestjs/common';
+import type { MailAttachment } from '../../mail/mail.types';
 import { PrismaService } from '../../../database/prisma.service';
 import { AuditService } from '../../audit/audit.service';
 import { CurrentActor } from '../../auth/current-actor';
 import { MailService } from '../../mail/mail.service';
 import { dateToString } from '../date';
-import { loadRelatedRequests, relatedRequestIdOf } from '../related-request';
 import {
   MinutesMailPreviewDto,
   MinutesMailRecipientDto,
@@ -24,6 +25,7 @@ import {
   MEETING_MAIL_DEFAULTS,
   MEETING_MAIL_PARAM_CATALOG,
   MEETING_MAIL_PARAM_CODES,
+  MINUTES_LOGO_CID,
   buildMinutesHtml,
   buildMinutesText,
   formatDay,
@@ -31,12 +33,15 @@ import {
   normalizeEmail,
   parseMaxRecipients,
   renderTemplate,
-  type MinutesMailData,
 } from './minutes-mail';
+import { MeetingMinutesPdfService } from './meeting-minutes-pdf.service';
+import { logoPng } from './minutes-assets';
+import { buildMinutesPdf } from './minutes-pdf';
 
 interface MailParams {
   subjectTemplate: string;
   intro: string;
+  footer: string;
   maxRecipients: number;
 }
 
@@ -63,6 +68,7 @@ export class MeetingMinutesMailService {
     private readonly audit: AuditService,
     private readonly meetings: MeetingService,
     private readonly mail: MailService,
+    private readonly pdf: MeetingMinutesPdfService,
   ) {}
 
   /** Alcance, permiso de edición y acta cerrada. */
@@ -101,6 +107,7 @@ export class MeetingMinutesMailService {
         MEETING_MAIL_DEFAULTS.subjectTemplate,
       ),
       intro: text(MEETING_MAIL_PARAM_CODES.intro, MEETING_MAIL_DEFAULTS.intro),
+      footer: text(MEETING_MAIL_PARAM_CODES.footer, MEETING_MAIL_DEFAULTS.footer),
       maxRecipients: parseMaxRecipients(byCode.get(MEETING_MAIL_PARAM_CODES.maxRecipients)),
     };
   }
@@ -174,31 +181,6 @@ export class MeetingMinutesMailService {
     };
   }
 
-  private async buildData(actor: CurrentActor, row: MeetingWithRelations): Promise<MinutesMailData> {
-    const related = await loadRelatedRequests(this.prisma, actor, [row]);
-    const requestId = relatedRequestIdOf(row);
-    const base = (process.env.APP_WEB_URL ?? '').trim().replace(/\/+$/, '');
-    return {
-      requestCode: (requestId ? related.get(requestId)?.code : null) ?? null,
-      title: row.title,
-      date: dateToString(row.meetingDate),
-      time: row.meetingTime,
-      durationMinutes: row.durationMinutes,
-      processName: row.process.name,
-      responsibleName: row.responsible?.name ?? null,
-      participants: row.participants.map((p) => p.user.name).sort((a, b) => a.localeCompare(b, 'es')),
-      externalParticipants: row.externalParticipants,
-      agenda: row.agenda,
-      decisions: row.decisions,
-      commitments: row.commitments.map((c) => ({
-        title: c.title,
-        assignedName: c.assigned?.name ?? null,
-        dueDate: dateToString(c.dueDate),
-      })),
-      link: base ? `${base}/seguimiento/reuniones?meetingId=${encodeURIComponent(row.id)}` : null,
-    };
-  }
-
   async send(actor: CurrentActor, id: string, dto: SendMinutesDto): Promise<SendMinutesResultDto> {
     const row = await this.requireSendable(actor, id);
     if (!(await this.mail.isEnabled())) {
@@ -219,10 +201,9 @@ export class MeetingMinutesMailService {
       chosen = candidates.recipients.filter((r) => wanted.has(r.userId));
     }
 
-    const targets: Array<{ email: string; name: string | null }> = chosen.map((r) => ({
-      email: r.email,
-      name: r.name,
-    }));
+    const targets: Array<{ email: string; name: string | null; userId: string | null }> = chosen.map(
+      (r) => ({ email: r.email, name: r.name, userId: r.userId }),
+    );
     const seen = new Set(targets.map((t) => normalizeEmail(t.email)));
     const invalid: string[] = [];
     for (const raw of dto.externalEmails ?? []) {
@@ -231,7 +212,7 @@ export class MeetingMinutesMailService {
         invalid.push(email);
       } else if (!seen.has(normalizeEmail(email))) {
         seen.add(normalizeEmail(email));
-        targets.push({ email, name: null });
+        targets.push({ email, name: null, userId: null });
       }
     }
     if (invalid.length > 0) {
@@ -246,16 +227,46 @@ export class MeetingMinutesMailService {
       );
     }
 
-    const data = await this.buildData(actor, row);
+    const data = await this.pdf.buildData(actor, row);
     const subject = this.subjectOf(row, params);
-    const html = buildMinutesHtml(data, params.intro);
-    const text = buildMinutesText(data, params.intro);
+    // El PDF se genera una sola vez por envío y va igual a todos.
+    let attachments: MailAttachment[];
+    try {
+      const pdfContent = await buildMinutesPdf(data);
+      attachments = [
+        {
+          filename: data.fileName,
+          content: pdfContent,
+          contentType: 'application/pdf',
+          contentDisposition: 'attachment',
+        },
+        {
+          filename: 'gibo-logo.png',
+          content: logoPng(),
+          contentType: 'image/png',
+          contentDisposition: 'inline',
+          cid: MINUTES_LOGO_CID,
+        },
+      ];
+    } catch (error) {
+      this.logger.error(
+        `No se pudo generar el PDF del acta ${row.id}: ${error instanceof Error ? error.message : 'error'}`,
+      );
+      throw new InternalServerErrorException('No se pudo generar el PDF del acta.');
+    }
 
     let sent = 0;
     const failed: SendMinutesResultDto['failed'] = [];
     for (const target of targets) {
+      const options = {
+        intro: params.intro,
+        footer: params.footer,
+        recipient: { userId: target.userId, name: target.name },
+      };
+      const html = buildMinutesHtml(data, options);
+      const text = buildMinutesText(data, options);
       try {
-        await this.mail.sendMeetingMinutes({ to: target.email, subject, html, text });
+        await this.mail.sendMeetingMinutes({ to: target.email, subject, html, text, attachments });
         sent += 1;
       } catch (error) {
         this.logger.warn(

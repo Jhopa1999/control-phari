@@ -37,6 +37,8 @@ COPY --from=build /repo/package.json ./package.json
 # Artefactos del backend: compilado, cliente generado, schema y config.
 COPY --from=build /repo/apps/api/package.json ./apps/api/package.json
 COPY --from=build /repo/apps/api/dist ./apps/api/dist
+# Fuentes y logo del acta en PDF y del correo del acta (se leen en runtime).
+COPY --from=build /repo/apps/api/assets ./apps/api/assets
 COPY --from=build /repo/apps/api/src/generated ./apps/api/src/generated
 COPY --from=build /repo/apps/api/prisma ./apps/api/prisma
 COPY --from=build /repo/apps/api/prisma.config.ts ./apps/api/prisma.config.ts

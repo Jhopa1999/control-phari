@@ -730,6 +730,10 @@ tras el activo generico; permanecen sembradas por compatibilidad.)
 
 `20261129090000_reuniones_envio_acta_correo`: aditiva e idempotente. Añade a `meetings` las columnas nulas `minutes_sent_at` (`TIMESTAMP(3)`) y `minutes_sent_count` (`INTEGER`) con `ADD COLUMN IF NOT EXISTS`, sin backfill. Inserta con `ON CONFLICT ("catalog", "code") DO NOTHING` la maestra `MEETING_MAIL_PARAM`: `SUBJECT_TEMPLATE` = «Acta: {título} ({fecha})», `INTRO` = «Te compartimos el acta de la reunión.» y `MAX_RECIPIENTS` = 50. `seed.ts` crea las mismas filas en desarrollo. Verificación: `SELECT code, label FROM catalog_items WHERE catalog = 'MEETING_MAIL_PARAM' ORDER BY 1;` debe dar 3 filas. **Rollback:** `DELETE FROM catalog_items WHERE catalog = 'MEETING_MAIL_PARAM';` (el código usa los mismos valores por defecto) y `ALTER TABLE meetings DROP COLUMN minutes_sent_at, DROP COLUMN minutes_sent_count;` tras revertir el código.
 
+## Migración del correo del acta con PDF
+
+`20261130090000_reuniones_acta_correo_pdf`: solo datos, sin cambios de esquema. Inserta con `ON CONFLICT ("catalog", "code") DO NOTHING` el parámetro `MEETING_MAIL_PARAM.FOOTER` = «Acta completa adjunta en PDF: {archivo}» (primera línea del pie del correo; `{archivo}` es el nombre del PDF adjunto). No modifica `INTRO`: el valor por defecto nuevo («Te compartimos el acta de la reunión. El documento completo va adjunto en PDF.») solo lo usa `seed.ts` y el código cuando falta la fila; un texto ya guardado en Maestras se conserva. Verificación: `SELECT code, label FROM catalog_items WHERE catalog = 'MEETING_MAIL_PARAM' ORDER BY 1;` debe dar 4 filas. **Rollback:** `DELETE FROM catalog_items WHERE catalog = 'MEETING_MAIL_PARAM' AND code = 'FOOTER';` (el código usa el mismo valor por defecto).
+
 ## Migración de nombres de rol (oleada 5, PR C)
 
 `20261126090000_roles_nombres_con_tildes`: solo datos, idempotente. Cambia `roles.name` de «Jefe de area» a «Jefe de área» y de «Lider de proceso» a «Líder de proceso» solo si todavía tienen el nombre anterior. No toca los códigos. Verificación: `SELECT code, name FROM roles ORDER BY code;`.

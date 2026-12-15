@@ -98,11 +98,12 @@ export const EXCLUSIONS: ReadonlyArray<Exclusion> = [
     ],
   ),
   ...permanente(
-    'Descarga binaria (Excel, contenido de documento o evidencia): una tool MCP devuelve texto JSON, no archivos.',
+    'Descarga binaria (Excel, PDF del acta, contenido de documento o evidencia): una tool MCP devuelve texto JSON, no archivos. El contenido del acta ya lo da meeting.get.',
     [
       'GET /documents/{id}/versions/{versionId}/content',
       'GET /documents/{id}/content',
       'GET /requests/{requestId}/plan/export-excel',
+      'GET /meetings/{id}/minutes.pdf',
       'GET /requests/{requestId}/plan/template-excel',
       'GET /tasks/{taskId}/evidence/{evidenceId}/download',
       'GET /recurring-activities/occurrences/{id}/evidence/{evidenceId}/download',
