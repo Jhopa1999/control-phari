@@ -369,6 +369,7 @@ test.describe('navigation', () => {
       '/administracion/procesos',
       '/administracion/solicitantes',
       '/administracion/configuracion-smtp',
+      '/administracion/tokens-acceso',
       '/administracion/ia',
     ]);
     expect(NAV_GROUPS.map((group) => group.label)).toEqual([
@@ -509,6 +510,10 @@ test.describe('navigation', () => {
 
 test.describe('status-presentation', () => {
   test('getStatus con un valor desconocido o vacío no lanza', () => {
+    expect(getStatus('accessToken', 'ACTIVE')).toMatchObject({ label: 'Activo', tone: 'success' });
+    expect(getStatus('accessToken', 'EXPIRING')).toMatchObject({ label: 'Vence pronto', tone: 'warning' });
+    expect(getStatus('accessToken', 'EXPIRED')).toMatchObject({ label: 'Vencido', tone: 'neutral' });
+    expect(getStatus('accessToken', 'REVOKED')).toMatchObject({ label: 'Revocado', tone: 'danger' });
     expect(getStatus('request', 'X')).toEqual({ label: 'X', tone: 'neutral' });
     expect(getStatus('request', null).label).toBe('—');
     expect(getStatus('request', undefined)).toEqual({

@@ -3,6 +3,8 @@ import {
   AlarmClock,
   Ban,
   CalendarClock,
+  CalendarX,
+  Clock,
   CircleCheck,
   CircleDashed,
   CircleDot,
@@ -57,7 +59,8 @@ export type StatusKind =
   | 'grant'
   | 'permission'
   | 'blocking'
-  | 'blocked';
+  | 'blocked'
+  | 'accessToken';
 
 export interface StatusPresentation {
   label: string;
@@ -130,6 +133,13 @@ const MINUTES_LABELS: Record<string, string> = {
   EN_CURSO: 'Abierta',
   COMPLETADO: 'Cerrada',
   ARCHIVADO: 'Archivada',
+};
+/** Estado de un token de acceso personal (lo calcula la API). */
+const ACCESS_TOKEN_LABELS: Record<string, string> = {
+  ACTIVE: 'Activo',
+  EXPIRING: 'Vence pronto',
+  EXPIRED: 'Vencido',
+  REVOKED: 'Revocado',
 };
 const ACTIVE_LABELS: Record<string, string> = {
   true: 'Activo',
@@ -289,6 +299,12 @@ const STATUS_TABLES: Record<
   }),
   active: statusTable(ACTIVE_LABELS, { true: 'success', false: 'neutral' }),
   grant: statusTable(GRANT_LABELS, { true: 'success', false: 'neutral' }),
+  accessToken: statusTable(ACCESS_TOKEN_LABELS, {
+    ACTIVE: { tone: 'success', icon: CircleCheck },
+    EXPIRING: { tone: 'warning', icon: Clock },
+    EXPIRED: { tone: 'neutral', icon: CalendarX },
+    REVOKED: { tone: 'danger', icon: Ban },
+  }),
   permission: statusTable(PERMISSION_LABELS, {
     true: 'success',
     false: 'neutral',

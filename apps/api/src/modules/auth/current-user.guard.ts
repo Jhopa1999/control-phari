@@ -6,7 +6,9 @@ import {
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
+import { isAccessTokenValue } from './access-token.util';
 import { ACTOR_RESOLVER, ActorResolver } from './actor-resolver';
+import { DENY_ACCESS_TOKEN_KEY } from './deny-access-token.decorator';
 import { ALLOW_PASSWORD_CHANGE_PENDING_KEY } from './allow-password-change-pending.decorator';
 import { PASSWORD_CHANGE_REQUIRED_CODE } from './auth-error-codes';
 import { CurrentActor } from './current-actor';
@@ -64,6 +66,12 @@ export class CurrentUserGuard implements CanActivate {
       } else {
         const cookieToken = readSessionCookie(request.headers.cookie);
         if (cookieToken !== undefined) {
+          // Un token de acceso personal es solo Bearer: nunca vale como cookie.
+          if (isAccessTokenValue(cookieToken)) {
+            throw new UnauthorizedException(
+              'No hay un usuario actual válido para la petición.',
+            );
+          }
           if (requiresCsrf(request.method) && !hasCsrfHeader(request.headers)) {
             throw new ForbiddenException(
               'Falta la cabecera de protección CSRF.',
@@ -99,8 +107,23 @@ export class CurrentUserGuard implements CanActivate {
         error: 'Forbidden',
       });
     }
+    // Un token de acceso personal no puede usar las rutas marcadas con
+    // @DenyAccessToken (gestionar tokens, cambiar la contraseña).
+    if (actor.accessTokenId !== undefined && this.isDeniedForAccessToken(context)) {
+      throw new ForbiddenException(
+        'Esta acción no está disponible con un token de acceso. Inicia sesión en el portal.',
+      );
+    }
     request.actor = actor;
     return true;
+  }
+
+  /** Lee @DenyAccessToken en el método y en la clase. */
+  private isDeniedForAccessToken(context: ExecutionContext): boolean {
+    return (
+      Reflect.getMetadata(DENY_ACCESS_TOKEN_KEY, context.getHandler()) === true ||
+      Reflect.getMetadata(DENY_ACCESS_TOKEN_KEY, context.getClass()) === true
+    );
   }
 
   /** Lee el decorador del método sin inyectar Reflector (los specs hacen `new`). */

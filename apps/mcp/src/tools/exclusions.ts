@@ -73,6 +73,23 @@ export const EXCLUSIONS: ReadonlyArray<Exclusion> = [
     ],
   ),
   ...permanente(
+    'La gestión de tokens de acceso es una acción personal de la cuenta y un token no puede crear ni revocar tokens; se hace solo desde el perfil de la web.',
+    [
+      'GET /me/access-tokens',
+      'POST /me/access-tokens',
+      'POST /me/access-tokens/{id}/revoke',
+    ],
+  ),
+  ...permanente(
+    'Administración de credenciales; no se expone a agentes.',
+    [
+      'GET /admin/access-tokens',
+      'POST /admin/access-tokens/{id}/revoke',
+      'GET /admin/access-tokens/settings',
+      'PUT /admin/access-tokens/settings',
+    ],
+  ),
+  ...permanente(
     'Acción masiva de seguridad sobre las credenciales de otras personas (exigir el cambio de contraseña): la ejecuta el jefe de área desde la web, no un agente.',
     [
       'POST /users/force-password-change',

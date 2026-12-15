@@ -12,6 +12,7 @@ import { ApiBody, ApiHeader, ApiOperation, ApiResponse, ApiTags } from '@nestjs/
 import { AllowPasswordChangePending } from './allow-password-change-pending.decorator';
 import { AuthPasswordService } from './auth-password.service';
 import { CurrentActor } from './current-actor.decorator';
+import { DenyAccessToken } from './deny-access-token.decorator';
 import { CurrentActor as CurrentActorType } from './current-actor';
 import { CurrentUserGuard } from './current-user.guard';
 import { ChangePasswordDto } from './dto/change-password.dto';
@@ -32,6 +33,7 @@ export class AuthPasswordController {
 
   @Post('change-password')
   @AllowPasswordChangePending()
+  @DenyAccessToken()
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({
     summary:

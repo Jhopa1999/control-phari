@@ -14,6 +14,7 @@ import {
   Headset,
   Inbox,
   KeyRound,
+  KeySquare,
   LayoutDashboard,
   Mail,
   ListFilter,
@@ -281,6 +282,12 @@ export const NAV_GROUPS: NavGroup[] = [
         label: 'Configuración SMTP',
         moduleKey: 'systemSettings',
         icon: Mail,
+      },
+      {
+        href: '/administracion/tokens-acceso',
+        label: 'Tokens de acceso',
+        moduleKey: 'systemSettings',
+        icon: KeySquare,
       },
       {
         href: '/administracion/ia',

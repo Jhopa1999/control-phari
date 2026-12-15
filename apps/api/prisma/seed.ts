@@ -482,6 +482,7 @@ async function main(): Promise<void> {
     { code: 'FORGOT_MAX_ATTEMPTS', label: '3', description: 'Solicitudes de «olvidé mi contraseña» permitidas por identificador dentro de la ventana; las demás se ignoran sin avisar.' },
     { code: 'FORGOT_WINDOW_MINUTES', label: '60', description: 'Ventana, en minutos, del límite de «olvidé mi contraseña».' },
     { code: 'PASSWORD_MIN_LENGTH', label: '10', description: 'Longitud mínima de una contraseña nueva (entre 8 y 64). Aplica al cambiar, restablecer y activar; no invalida contraseñas existentes.' },
+    { code: 'ACCESS_TOKEN_MAX_DAYS', label: '365', description: 'Duración máxima, en días, de un token de acceso personal (entre 30 y 365). Bajarla no afecta a los tokens ya creados.' },
   ];
   for (const [index, param] of authParams.entries()) {
     const where = { catalog: 'AUTH_PARAM', code: param.code };

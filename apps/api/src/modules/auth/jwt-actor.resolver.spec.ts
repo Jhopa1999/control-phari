@@ -1,5 +1,6 @@
 import { JwtService } from '@nestjs/jwt';
 import { PrismaService } from '../../database/prisma.service';
+import { AccessTokenService } from './access-token.service';
 import { JwtActorResolver } from './jwt-actor.resolver';
 import { RoleCode } from './role-code';
 
@@ -10,7 +11,9 @@ function createMocks() {
   const prisma = { user: { findFirst } } as unknown as PrismaService;
   const verifyAsync = jest.fn();
   const jwt = { verifyAsync } as unknown as JwtService;
-  return { prisma, findFirst, jwt, verifyAsync };
+  const authenticate = jest.fn();
+  const accessTokens = { authenticate } as unknown as AccessTokenService;
+  return { prisma, findFirst, jwt, verifyAsync, authenticate, accessTokens };
 }
 
 /** Usuario activo con un grant JEFE_AREA en un proceso, tal como lo devuelve Prisma. */
@@ -37,7 +40,7 @@ describe('JwtActorResolver', () => {
 
   beforeEach(() => {
     mocks = createMocks();
-    resolver = new JwtActorResolver(mocks.prisma, mocks.jwt);
+    resolver = new JwtActorResolver(mocks.prisma, mocks.jwt, mocks.accessTokens);
   });
 
   it('token valido -> CurrentActor con roles y alcance derivados del grant', async () => {
@@ -84,6 +87,21 @@ describe('JwtActorResolver', () => {
     const actor = await resolver.resolve('Bearer good.token');
 
     expect(actor).toBeNull();
+  });
+
+  it('valor con prefijo cphpat_ -> delega en AccessTokenService sin verificar JWT', async () => {
+    const actor = { userId: 'u1', accessTokenId: 't1' };
+    mocks.authenticate.mockResolvedValue(actor);
+
+    await expect(resolver.resolve('Bearer cphpat_abc')).resolves.toBe(actor);
+
+    expect(mocks.authenticate).toHaveBeenCalledWith('cphpat_abc');
+    expect(mocks.verifyAsync).not.toHaveBeenCalled();
+  });
+
+  it('token de acceso rechazado por el servicio -> null', async () => {
+    mocks.authenticate.mockResolvedValue(null);
+    await expect(resolver.resolve('Bearer cphpat_abc')).resolves.toBeNull();
   });
 
   it('token sin claim sub -> null', async () => {

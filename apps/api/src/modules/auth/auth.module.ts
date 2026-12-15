@@ -18,6 +18,9 @@ import { AuthResetService } from './auth-reset.service';
 import { AuthPasswordController } from './auth-password.controller';
 import { AuthPasswordService } from './auth-password.service';
 import { AuthTokenService } from './auth-token.service';
+import { AccessTokenController } from './access-token.controller';
+import { AccessTokenService } from './access-token.service';
+import { AdminAccessTokenController } from './admin-access-token.controller';
 import { PasswordPolicyController } from './password-policy.controller';
 import { PasswordPolicyService } from './password-policy.service';
 import { SessionCookieService } from './session-cookie.service';
@@ -68,6 +71,8 @@ function resolveJwtSecret(): string | undefined {
     AuthResetController,
     AuthPasswordController,
     PasswordPolicyController,
+    AccessTokenController,
+    AdminAccessTokenController,
   ],
   providers: [
     DevActorResolver,
@@ -78,6 +83,7 @@ function resolveJwtSecret(): string | undefined {
     AuthResetService,
     AuthPasswordService,
     PasswordPolicyService,
+    AccessTokenService,
     SessionCookieService,
     {
       provide: ACTOR_RESOLVER,

@@ -1,6 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { PrismaService } from '../../database/prisma.service';
+import { AccessTokenService } from './access-token.service';
+import { isAccessTokenValue } from './access-token.util';
 import { ActorResolver } from './actor-resolver';
 import { CurrentActor } from './current-actor';
 import { loadActorByIdentifier } from './load-actor';
@@ -30,6 +32,7 @@ export class JwtActorResolver implements ActorResolver {
   constructor(
     private readonly prisma: PrismaService,
     private readonly jwtService: JwtService,
+    private readonly accessTokenService: AccessTokenService,
   ) {}
 
   async resolve(rawIdentity: string | undefined): Promise<CurrentActor | null> {
@@ -41,6 +44,11 @@ export class JwtActorResolver implements ActorResolver {
     const token = header.slice(BEARER_PREFIX.length).trim();
     if (!token) {
       return null;
+    }
+
+    // Token de acceso personal (cphpat_...): no es un JWT; se valida por hash.
+    if (isAccessTokenValue(token)) {
+      return this.accessTokenService.authenticate(token);
     }
 
     let payload: JwtPayload;

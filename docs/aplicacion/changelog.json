@@ -1271,6 +1271,18 @@
           "apps/mcp/README.md"
         ],
         "summary": "Reuniones: correo del acta rediseñado (marca GIBO con logo por CID, resumen sin campos vacíos, «Tus compromisos» por destinatario, tabla de compromisos con color por vencimiento, decisiones, botón «Ver acta en GIBO», modo oscuro y móvil, versión de texto) con el acta adjunta en PDF generada en la API con pdfmake. Nuevo GET /meetings/:id/minutes.pdf (mismo alcance de lectura del acta; exclusión permanente en el MCP por ser binario). Parámetro MEETING_MAIL_PARAM.FOOTER (migración 20261130090000_reuniones_acta_correo_pdf) y nuevo INTRO por defecto. La web descarga ese PDF en «Descargar acta» y retira «Imprimir / PDF» y la exportación armada en el navegador."
+      },
+      {
+        "timestamp": "2026-12-16T12:00:00Z",
+        "trigger_file": "apps/web/src/app/perfil/perfil-view.tsx",
+        "updated_docs": [
+          "docs/aplicacion/modulos-backend.md",
+          "docs/aplicacion/modelo-datos.md",
+          "docs/aplicacion/frontend-pantallas.md",
+          "docs/aplicacion/autenticacion-autorizacion.md",
+          "apps/mcp/README.md"
+        ],
+        "summary": "Tokens de acceso personales: endpoints /me/access-tokens y /admin/access-tokens (excluidos del MCP), tabla access_tokens y parámetro ACCESS_TOKEN_MAX_DAYS (lo inserta la migración 20261201090000_tokens_acceso_personales), Bearer cphpat_ sin sesión web, y las pantallas /perfil y /administracion/tokens-acceso."
       }
     ]
   }
