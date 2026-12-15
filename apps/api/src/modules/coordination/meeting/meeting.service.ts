@@ -74,7 +74,7 @@ const MEETING_INCLUDE = {
 } satisfies Prisma.MeetingInclude;
 
 /** Reunion con sus participantes y compromisos (para el mapeo de respuesta). */
-type MeetingWithRelations = Prisma.MeetingGetPayload<{ include: typeof MEETING_INCLUDE }>;
+export type MeetingWithRelations = Prisma.MeetingGetPayload<{ include: typeof MEETING_INCLUDE }>;
 
 /**
  * Lógica de reuniones y su ACTA (design §2.2/§4 + unificación con compromisos).
@@ -112,6 +112,7 @@ export class MeetingService {
       decisions: row.decisions,
       notes: row.notes,
       participantUserIds,
+      externalParticipants: row.externalParticipants,
     };
   }
 
@@ -142,6 +143,7 @@ export class MeetingService {
       participants: row.participants
         .map((p) => ({ id: p.userId, name: p.user.name }))
         .sort((a, b) => a.name.localeCompare(b.name, 'es')),
+      externalParticipants: row.externalParticipants,
       viewerCanEdit: this.canEditMinutes(actor, row),
       responsibleUserId: row.responsibleUserId,
       responsibleUserName: row.responsible?.name ?? null,
@@ -153,6 +155,8 @@ export class MeetingService {
       decisions: row.decisions,
       notes: row.notes,
       closed: isMinutesClosed(row.state),
+      minutesSentAt: row.minutesSentAt,
+      minutesSentCount: row.minutesSentCount,
       commitmentsTotal: row.commitments.length,
       commitmentsOpen: row.commitments.filter((c) => !DONE_COMMITMENT_STATES.has(c.state)).length,
       commitments: row.commitments.map((c) => {
@@ -180,19 +184,27 @@ export class MeetingService {
 
 
   /**
-   * Los participantes deben ser personas del proceso de la reunión (las mismas
-   * que acepta el responsable). Fuera -> 400: el cliente solo ofrece candidatos
-   * del proceso.
+   * Los participantes pueden ser cualquier persona activa de GIBO, sea o no del
+   * proceso de la reunión (p. ej. coordinación multiproceso). Inexistente o
+   * inactiva -> 400. Los que no existen en GIBO van como texto
+   * (`externalParticipants`).
    */
-  private async assertParticipantsInProcess(
-    processId: string,
-    userIds: string[],
-  ): Promise<void> {
-    await this.scope.assertPeopleInProcess(
-      processId,
-      userIds,
-      PARTICIPANT_NOT_IN_PROCESS_MESSAGE,
-    );
+  private async assertParticipantsActive(userIds: string[]): Promise<void> {
+    await this.scope.assertUsersActive(userIds, PARTICIPANT_NOT_IN_PROCESS_MESSAGE);
+  }
+
+  /** Nombres externos limpios: sin vacíos ni repetidos (sin distinguir mayúsculas). */
+  private cleanExternal(names: string[] | undefined): string[] {
+    const seen = new Set<string>();
+    const out: string[] = [];
+    for (const raw of names ?? []) {
+      const name = raw.trim().replace(/\s+/g, ' ');
+      const key = name.toLocaleLowerCase('es');
+      if (name === '' || seen.has(key)) continue;
+      seen.add(key);
+      out.push(name);
+    }
+    return out;
   }
   /** Avisa a las personas incluidas como participantes (no al autor). */
   private async notifyParticipants(
@@ -214,13 +226,13 @@ export class MeetingService {
    * Edita el contenido del acta quien la dirige: responsable, líder del proceso
    * o jefe de área. Los demás participantes la leen y trabajan sus compromisos.
    */
-  private canEditMinutes(actor: CurrentActor, row: MeetingModel): boolean {
+  canEditMinutes(actor: CurrentActor, row: MeetingModel): boolean {
     return (
       row.responsibleUserId === actor.userId ||
       this.isManager(actor, row.processId)
     );
   }
-  private async requireInScope(
+  async requireInScope(
     actor: CurrentActor,
     id: string,
   ): Promise<MeetingWithRelations> {
@@ -399,7 +411,8 @@ export class MeetingService {
     // De-duplicar por si el cliente repite. Quien crea puede invitar a cualquier
     // persona del proceso, también a un integrante.
     const uniqueIds = Array.from(new Set(dto.participantUserIds ?? []));
-    await this.assertParticipantsInProcess(dto.processId, uniqueIds);
+    await this.assertParticipantsActive(uniqueIds);
+    const externalParticipants = this.cleanExternal(dto.externalParticipants);
     for (const requestId of [dto.relatedRequestId, dto.relatedProjectRequestId]) {
       if (requestId) await this.scope.assertRequestVisible(actor, requestId);
     }
@@ -426,6 +439,7 @@ export class MeetingService {
           ...(dto.agenda !== undefined ? { agenda: dto.agenda } : {}),
           ...(dto.decisions !== undefined ? { decisions: dto.decisions } : {}),
           ...(dto.notes !== undefined ? { notes: dto.notes } : {}),
+          ...(externalParticipants.length > 0 ? { externalParticipants } : {}),
           ...(uniqueIds.length > 0
             ? {
                 participants: {
@@ -521,8 +535,12 @@ export class MeetingService {
       // guardado aunque haya dejado el proceso.
       const current = new Set(existing.participants.map((p) => p.userId));
       addedIds = uniqueIds.filter((id) => !current.has(id));
-      await this.assertParticipantsInProcess(existing.processId, addedIds);
+      await this.assertParticipantsActive(addedIds);
     }
+    const externalParticipants =
+      dto.externalParticipants !== undefined
+        ? this.cleanExternal(dto.externalParticipants)
+        : undefined;
 
     const updated = await this.prisma.$transaction(async (tx) => {
       if (uniqueIds !== undefined) {
@@ -559,6 +577,7 @@ export class MeetingService {
           ...(dto.agenda !== undefined ? { agenda: dto.agenda } : {}),
           ...(dto.decisions !== undefined ? { decisions: dto.decisions } : {}),
           ...(dto.notes !== undefined ? { notes: dto.notes } : {}),
+          ...(externalParticipants !== undefined ? { externalParticipants } : {}),
         },
         include: MEETING_INCLUDE,
       });

@@ -1,0 +1,35 @@
+Hola, José Ñique Torres.
+Te compartimos el acta de la reunión. El documento completo va adjunto en PDF.
+
+PRY-0042 · Comité de seguimiento de la migración del ERP · Semana 12
+10/12/2026 · 09:30 · 1 h 15 min
+Tecnología y Sistemas · Responsable: María Fernández Ruiz
+
+Tus compromisos (3):
+- Validar la equivalencia del plan de cuentas con Contabilidad — José Ñique Torres, vence 08/12/2026 (hace 3 d), En curso
+- Preparar el script de carga de saldos iniciales — José Ñique Torres, vence 14/12/2026 (en 3 d), En curso
+- Depurar los proveedores duplicados en el maestro — José Ñique Torres, vence 08/01/2027, En curso
+
+Compromisos de la reunión (13):
+- Validar la equivalencia del plan de cuentas con Contabilidad — José Ñique Torres, vence 08/12/2026 (hace 3 d), En curso
+- Enviar la matriz de roles y permisos para aprobación — Ana Lucía Gómez, vence 09/12/2026 (hace 2 d), Bloqueado
+- Preparar el script de carga de saldos iniciales — José Ñique Torres, vence 14/12/2026 (en 3 d), En curso
+- Confirmar la ventana de corte con Operaciones — María Fernández Ruiz, vence 15/12/2026, En curso
+- Revisar el informe de pruebas de facturación electrónica — Óscar Peña Valdivia, vence 16/12/2026, En curso
+- Programar la capacitación de usuarios clave de Compras — Rocío Íñiguez, vence 22/12/2026, En curso
+- Documentar el procedimiento de contingencia del arranque — Óscar Peña Valdivia, vence 30/12/2026, En curso
+- Actualizar el cronograma del proyecto en GIBO — María Fernández Ruiz, vence 05/12/2026, Completado
+- Depurar los proveedores duplicados en el maestro — José Ñique Torres, vence 08/01/2027, En curso
+- Definir los indicadores de estabilización — Sin asignar, sin fecha, En curso
+y 3 más en el acta adjunta
+
+Decisiones:
+- Se aprueba congelar el alcance del módulo de compras hasta el 15/01.
+- La carga de saldos iniciales se hará el fin de semana del 19/12.
+- El proveedor entregará el informe de pruebas de integración antes del corte.
+- Se contratará una jornada adicional de soporte para el arranque.
+
+Ver acta en GIBO: https://gibo.transportesvigia.com/seguimiento/reuniones?meetingId=0b9f3c2e-6a1d-4c55-9a51-2f6c1d1e8a77
+
+Acta completa adjunta en PDF: Acta_comite-de-seguimiento-de-la-migracion-del-erp-semana-12_2026-12-10.pdf
+Enviado desde GIBO por María Fernández Ruiz

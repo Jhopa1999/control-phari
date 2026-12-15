@@ -14,9 +14,12 @@ import { CoordinationPersonDto } from './dto/coordination-person.dto';
 export const PERSON_NOT_IN_PROCESS_MESSAGE =
   'La persona indicada no existe o no pertenece al proceso.';
 
-/** Texto del 400 cuando un participante no es del proceso de la reunión. */
+/**
+ * Texto del 400 cuando un participante no existe o está inactivo. (El nombre de
+ * la constante se conserva: la web lo reconoce por texto exacto.)
+ */
 export const PARTICIPANT_NOT_IN_PROCESS_MESSAGE =
-  'Un participante no existe o no pertenece al proceso de la reunión.';
+  'Un participante no existe o no está activo en GIBO.';
 /**
  * Fuente unica de verdad del alcance por rol de Fase 5 (design §2.2, leccion 1).
  * NO reutiliza el `scopeWhere` privado de `request.service.ts` (que filtra por
@@ -269,6 +272,81 @@ export class CoordinationScopeService {
       throw new BadRequestException(message);
     }
   }
+  /**
+   * Exige que las personas existan y estén activas en GIBO, sin importar su
+   * proceso (participantes de una reunión). Inexistente o inactiva -> 400.
+   */
+  async assertUsersActive(
+    userIds: ReadonlyArray<string>,
+    message: string = PARTICIPANT_NOT_IN_PROCESS_MESSAGE,
+  ): Promise<void> {
+    const ids = Array.from(new Set(userIds));
+    if (ids.length === 0) {
+      return;
+    }
+    const found = await this.prisma.user.count({
+      where: { id: { in: ids }, active: true },
+    });
+    if (found !== ids.length) {
+      throw new BadRequestException(message);
+    }
+  }
+
+  /**
+   * Personas activas de GIBO para invitar a una reunión (cualquier proceso).
+   * Solo id, nombre e identificador.
+   */
+  async listDirectory(): Promise<CoordinationPersonDto[]> {
+    const users = await this.prisma.user.findMany({
+      where: { active: true },
+      select: { id: true, name: true, identifier: true },
+      orderBy: { name: 'asc' },
+    });
+    return users.map((user) => ({
+      id: user.id,
+      name: user.name,
+      identifier: user.identifier,
+    }));
+  }
+
+  /**
+   * Personas a las que se puede asignar un compromiso de un acta: las del
+   * proceso más quienes participan en la reunión (o la responden), aunque sean
+   * de otro proceso. Solo valida las que no encajan en ninguno de los dos casos.
+   */
+  async assertPeopleAssignable(
+    processId: string,
+    sourceMeetingId: string | null | undefined,
+    userIds: ReadonlyArray<string | null | undefined>,
+  ): Promise<void> {
+    const ids = Array.from(
+      new Set(userIds.filter((id): id is string => typeof id === 'string')),
+    );
+    if (ids.length === 0) {
+      return;
+    }
+    let remaining = ids;
+    if (sourceMeetingId) {
+      const meeting = await this.prisma.meeting.findFirst({
+        where: { id: sourceMeetingId },
+        select: {
+          responsibleUserId: true,
+          participants: { select: { userId: true } },
+        },
+      });
+      if (meeting) {
+        const allowed = new Set(meeting.participants.map((p) => p.userId));
+        if (meeting.responsibleUserId) allowed.add(meeting.responsibleUserId);
+        const participantIds = ids.filter((id) => allowed.has(id));
+        if (participantIds.length > 0) {
+          await this.assertUsersActive(participantIds, PERSON_NOT_IN_PROCESS_MESSAGE);
+        }
+        remaining = ids.filter((id) => !allowed.has(id));
+      }
+    }
+    await this.assertPeopleInProcess(processId, remaining);
+  }
+
   /**
    * Indica (sin lanzar) si la persona pertenece al proceso con la misma regla de
    * assertPeopleInProcess. Sirve para aplicar valores por defecto que no deben

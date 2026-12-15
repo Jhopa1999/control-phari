@@ -1,5 +1,6 @@
 import { MeetingController } from './meeting.controller';
 import { MeetingService } from './meeting.service';
+import { MeetingMinutesMailService } from './meeting-minutes-mail.service';
 import { CurrentActor } from '../../auth/current-actor';
 import { RoleCode } from '../../auth/role-code';
 
@@ -25,8 +26,20 @@ describe('MeetingController (delegacion)', () => {
     update: jest.fn().mockResolvedValue('update'),
     remove: jest.fn().mockResolvedValue(undefined),
   } as unknown as MeetingService;
-  const controller = new MeetingController(svc);
+  const mail = {
+    preview: jest.fn().mockResolvedValue('preview'),
+    send: jest.fn().mockResolvedValue('send'),
+  } as unknown as MeetingMinutesMailService;
+  const controller = new MeetingController(svc, mail, {} as never);
   const a = actor();
+
+  it('la vista previa y el envío del acta delegan actor, id y dto', async () => {
+    const dto = {} as never;
+    await expect(controller.minutesMailPreview(a, 'm1')).resolves.toBe('preview');
+    expect(mail.preview).toHaveBeenCalledWith(a, 'm1');
+    await expect(controller.sendMinutes(a, 'm1', dto)).resolves.toBe('send');
+    expect(mail.send).toHaveBeenCalledWith(a, 'm1', dto);
+  });
 
   it('list delega actor y filtros', async () => {
     const filters = {} as never;

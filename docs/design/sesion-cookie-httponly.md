@@ -212,9 +212,9 @@ Justificación directiva a directiva:
 - No se incluye `upgrade-insecure-requests`: rompería el stack por red en http.
 - Las fuentes son `next/font` (autohospedadas, `layout.tsx` importa `./fonts`), por lo que `font-src 'self'` basta.
 
-Dependencia al endurecer con nonces: el acta imprimible de reuniones (`apps/web/src/lib/minutes.ts:83-117`) abre `window.open('')` y escribe con `document.write` un `<style>` y un `<script>` en línea (`window.print()`). Funciona con `'unsafe-inline'` porque la ventana hereda la CSP; al quitarlo habrá que rehacer ese flujo (p. ej. sin script en línea).
+~~Dependencia al endurecer con nonces: el acta imprimible de reuniones (`apps/web/src/lib/minutes.ts:83-117`) abre `window.open('')` y escribe con `document.write` un `<style>` y un `<script>` en línea (`window.print()`).~~ **Resuelto:** el acta imprimible se retiró. «Descargar acta» baja el PDF que genera la API (`GET /meetings/:id/minutes.pdf`), que también sirve para imprimir, y `apps/web/src/lib/minutes.ts` ya no existe. Esta pantalla deja de depender de `'unsafe-inline'`.
 
-Verificación obligatoria antes de dar la CSP por buena: recorrer en navegador, en modo jwt, Panel, Solicitudes, Plan, Mi trabajo, Bitácora, Asistente (SSE y adjunto), Documentos con Markdown, evidencias y Reuniones → imprimir acta, con la consola abierta, sin violaciones de CSP. Si una pantalla exigiera relajar algo, se documenta qué y por qué. Plan B ya decidido: si una violación no se puede resolver sin una relajación inaceptable, la CSP se publica como `Content-Security-Policy-Report-Only` en esta iteración, con la razón anotada en el PR.
+Verificación obligatoria antes de dar la CSP por buena: recorrer en navegador, en modo jwt, Panel, Solicitudes, Plan, Mi trabajo, Bitácora, Asistente (SSE y adjunto), Documentos con Markdown, evidencias y Reuniones → descargar acta (PDF), con la consola abierta, sin violaciones de CSP. Si una pantalla exigiera relajar algo, se documenta qué y por qué. Plan B ya decidido: si una violación no se puede resolver sin una relajación inaceptable, la CSP se publica como `Content-Security-Policy-Report-Only` en esta iteración, con la razón anotada en el PR.
 
 ### 9.3 Otras cabeceras de la web
 

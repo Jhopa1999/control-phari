@@ -10,18 +10,27 @@ import {
   Post,
   Query,
   Res,
+  StreamableFile,
   UseGuards,
 } from '@nestjs/common';
 import {
   ApiBody,
   ApiOperation,
   ApiParam,
+  ApiProduces,
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
 import { HeaderResponse, setPaginationHeaders } from '../../../common/pagination/pagination';
 import { PAGINATION_RESPONSE_HEADERS } from '../../../common/pagination/pagination-openapi';
 import { MeetingService } from './meeting.service';
+import { MeetingMinutesMailService } from './meeting-minutes-mail.service';
+import { MeetingMinutesPdfService } from './meeting-minutes-pdf.service';
+import {
+  MinutesMailPreviewDto,
+  SendMinutesDto,
+  SendMinutesResultDto,
+} from './dto/send-minutes.dto';
 import { CreateMeetingDto } from './dto/create-meeting.dto';
 import { UpdateMeetingDto } from './dto/update-meeting.dto';
 import { ListMeetingsDto } from './dto/list-meetings.dto';
@@ -46,7 +55,11 @@ import { RoleCode } from '../../auth/role-code';
 @UseGuards(CurrentUserGuard, RolesGuard)
 @Roles(RoleCode.JEFE_AREA, RoleCode.LIDER_PROCESO, RoleCode.INTEGRANTE)
 export class MeetingController {
-  constructor(private readonly meetingService: MeetingService) {}
+  constructor(
+    private readonly meetingService: MeetingService,
+    private readonly minutesMail: MeetingMinutesMailService,
+    private readonly minutesPdfService: MeetingMinutesPdfService,
+  ) {}
 
   @Get()
   @ApiOperation({
@@ -144,8 +157,70 @@ export class MeetingController {
     return this.meetingService.close(actor, id);
   }
 
-  @Post(':id/reopen')
+  @Get(':id/minutes-mail')
+  @ApiOperation({
+    summary:
+      'Estado y vista previa del envío del acta por correo: si el correo está habilitado, asunto, destinatarios por defecto, omitidos con su motivo, tope de destinatarios y último envío. Solo quien puede editar el acta, con el acta cerrada.',
+  })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiResponse({ status: 200, description: 'Vista previa del envío.', type: MinutesMailPreviewDto })
+  @ApiResponse({ status: 403, description: 'Solo el responsable, el líder del proceso o el jefe de área.' })
+  @ApiResponse({ status: 404, description: 'Reunion fuera de alcance.' })
+  @ApiResponse({ status: 409, description: 'El acta sigue abierta.' })
+  minutesMailPreview(
+    @CurrentActor() actor: CurrentActorType,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.minutesMail.preview(actor, id);
+  }
+
+  @Get(':id/minutes.pdf')
+  @ApiOperation({
+    summary:
+      'Descarga el acta de la reunión en PDF (el mismo documento que se adjunta al correo): datos de la reunión, participantes, agenda, decisiones, compromisos y observaciones. Mismo alcance de lectura del acta; sirve con el acta abierta o cerrada.',
+  })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiProduces('application/pdf')
+  @ApiResponse({
+    status: 200,
+    description: 'Archivo PDF del acta (Content-Disposition con el nombre Acta_<titulo>_<fecha>.pdf).',
+    content: { 'application/pdf': { schema: { type: 'string', format: 'binary' } } },
+  })
+  @ApiResponse({ status: 404, description: 'Reunión fuera de alcance.' })
+  async minutesPdf(
+    @CurrentActor() actor: CurrentActorType,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<StreamableFile> {
+    const file = await this.minutesPdfService.pdfFor(actor, id);
+    return new StreamableFile(file.content, {
+      type: 'application/pdf',
+      disposition: `attachment; filename="${file.fileName}"; filename*=UTF-8''${encodeURIComponent(file.fileName)}`,
+      length: file.content.length,
+    });
+  }
+
+  @Post(':id/send-minutes')
   @HttpCode(200)
+  @ApiOperation({
+    summary:
+      'Envía el acta cerrada por correo (un correo por destinatario, con el acta en el cuerpo). Sin listas, va a los destinatarios marcados por defecto; permite elegir personas de GIBO y agregar correos externos solo para este envío. Registra auditoría y el último envío. Responde cuántos se enviaron, cuáles fallaron y cuáles se omitieron.',
+  })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiBody({ type: SendMinutesDto })
+  @ApiResponse({ status: 200, description: 'Resultado del envío.', type: SendMinutesResultDto })
+  @ApiResponse({ status: 400, description: 'Correo externo inválido, destinatario no permitido, sin destinatarios o más del máximo por envío.' })
+  @ApiResponse({ status: 403, description: 'Solo el responsable, el líder del proceso o el jefe de área.' })
+  @ApiResponse({ status: 404, description: 'Reunion fuera de alcance.' })
+  @ApiResponse({ status: 409, description: 'El acta sigue abierta o el correo no está configurado.' })
+  sendMinutes(
+    @CurrentActor() actor: CurrentActorType,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: SendMinutesDto,
+  ) {
+    return this.minutesMail.send(actor, id, dto);
+  }
+
+  @Post(':id/reopen')  @HttpCode(200)
   @ApiOperation({ summary: 'Reabre un acta cerrada (líder del proceso o jefe).' })
   @ApiParam({ name: 'id', format: 'uuid' })
   @ApiResponse({ status: 200, description: 'Acta reabierta.', type: MeetingResponseDto })

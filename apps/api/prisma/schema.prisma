@@ -923,6 +923,11 @@ model Meeting {
   agenda                  String?
   decisions               String?
   notes                   String?
+  /// Asistentes que no existen en GIBO (solo nombre, texto libre).
+  externalParticipants    String[] @default([]) @map("external_participants")
+  /// Ultimo envio del acta por correo: fecha y cantidad de personas a las que llego.
+  minutesSentAt           DateTime? @map("minutes_sent_at")
+  minutesSentCount        Int?     @map("minutes_sent_count")
   createdAt               DateTime @default(now()) @map("created_at")
   updatedAt               DateTime @updatedAt @map("updated_at")
 

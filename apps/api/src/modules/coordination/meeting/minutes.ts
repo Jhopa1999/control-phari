@@ -22,6 +22,24 @@ export function isMinutesClosed(state: string): boolean {
   return CLOSED_MINUTES_STATES.has(state);
 }
 
+/** Texto en minúsculas, sin tildes y con guiones; «acta» si queda vacío. */
+export function slugOf(text: string): string {
+  const slug = text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-+)|(-+$)/g, '')
+    .slice(0, 60)
+    .replace(/-+$/g, '');
+  return slug || 'acta';
+}
+
+/** Nombre del PDF del acta: `Acta_<titulo-slug>_<AAAA-MM-DD>.pdf`. */
+export function minutesFileName(title: string, date: string): string {
+  return `Acta_${slugOf(title)}_${date}.pdf`;
+}
+
 /**
  * Hora de fin (HH:mm) de una reunion: `meetingTime + durationMinutes`. `null` si
  * falta la hora o la duracion, si la hora no es valida o si cruza la medianoche.

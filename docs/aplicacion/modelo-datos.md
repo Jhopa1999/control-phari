@@ -385,7 +385,14 @@ Reunión (estado inicial `BORRADOR`); participantes N:M con `User`.
   `responsibleUserId?`, `meetingDate`, `meetingTime?` (texto `HH:mm`),
   `durationMinutes?` (entero; CHECK nulo o entre 15 y 1440 y múltiplo de 15; obligatorio al
   cerrar el acta; las reuniones anteriores quedan en NULL),
-  `relatedProjectRequestId?`, `agenda?`, `decisions?`, `notes?`.
+  `relatedProjectRequestId?`, `agenda?`, `decisions?`, `notes?`,
+  `externalParticipants` (`external_participants`, `text[]` con default vacío: nombres de
+  participantes que no tienen usuario en GIBO; migración
+  `20261128090000_reuniones_participantes_externos`),
+  `minutesSentAt?` (`minutes_sent_at`, `timestamp`) y `minutesSentCount?`
+  (`minutes_sent_count`, entero): fecha y cantidad de personas del último envío del acta por
+  correo; nulos si nunca se envió (migración `20261129090000_reuniones_envio_acta_correo`).
+- Los participantes N:M pueden ser de cualquier proceso; el responsable, del proceso de la reunión.
 - Índices: por `processId`, `state`, `meetingDate`.
 
 ### MeetingParticipant (`meeting_participants`)
@@ -592,7 +599,9 @@ Varios atributos se almacenan como **código de maestra** (`CatalogItem`) y se v
 el service, por ejemplo: `ACTIVITY_CLASS` (incluye `REUNION` y `RECURRENTE`, sembradas por
 migración), `COMMITMENT_PARAM` (`DUE_YEARS_BACK` y `DUE_YEARS_AHEAD`: años que admite el
 vencimiento de un compromiso, número en la etiqueta; Reuniones PR-4), `MEETING_AGENDA_TEMPLATE`
-(plantillas de agenda del acta: `label` es el nombre y `description` el texto), `WORKLOG_PARAM` (`CLOSED_PROJECT_GRACE_DAYS` y `WORKDAY_HOURS`, jornada diaria
+(plantillas de agenda del acta: `label` es el nombre y `description` el texto), `MEETING_MAIL_PARAM`
+(`SUBJECT_TEMPLATE`, `INTRO` y `MAX_RECIPIENTS`: asunto, introducción y tope de destinatarios
+del correo del acta, valor en la etiqueta), `WORKLOG_PARAM` (`CLOSED_PROJECT_GRACE_DAYS` y `WORKDAY_HOURS`, jornada diaria
 en horas; 9 por defecto), `AUTH_PARAM` (umbrales del límite de intentos de login y de
 recuperación de contraseña, `PASSWORD_MIN_LENGTH` y `ACCESS_TOKEN_MAX_DAYS`, tope en días de un token de acceso, 365 por defecto), `PASSWORD_COMMON` (contraseñas comunes
 no permitidas; `code` en mayúsculas sin símbolos, `label` legible), `ISSUE_TYPE`, `RECORD_STATE`,
@@ -734,7 +743,17 @@ tras el activo generico; permanecen sembradas por compatibilidad.)
 `20261127090000_reuniones_calidad_params`: solo datos, aditiva e idempotente (`ON CONFLICT ("catalog", "code") DO NOTHING`, no pisa lo editado en Maestras). Inserta `COMMITMENT_PARAM`/`DUE_YEARS_BACK = 1` y `DUE_YEARS_AHEAD = 5`, y las plantillas `MEETING_AGENDA_TEMPLATE`/`ACTA_SIMPLE` («Acta simple») y `SEGUIMIENTO` («Reunión de seguimiento»). `seed.ts` crea lo mismo en desarrollo, pero no corre en producción: por eso va en migración. Sin cambios de esquema. Verificación: `SELECT catalog, code, label FROM catalog_items WHERE catalog IN ('COMMITMENT_PARAM','MEETING_AGENDA_TEMPLATE') ORDER BY 1,2;` debe dar 4 filas. **Rollback:** `DELETE FROM catalog_items WHERE catalog IN ('COMMITMENT_PARAM','MEETING_AGENDA_TEMPLATE');` (el código vuelve a los valores por defecto 1 y 5 y el selector de plantillas deja de pintarse).
 
 ## Migración de tokens de acceso personales
-`20261128090000_tokens_acceso_personales`: crea la tabla `access_tokens` (índice único de `token_hash`, índice por `user_id`, FK a `users`) e inserta de forma idempotente (`ON CONFLICT ("catalog", "code") DO NOTHING`) el parámetro `AUTH_PARAM`/`ACCESS_TOKEN_MAX_DAYS` = `365`. El despliegue debe aplicarla: `seed.ts` no corre en producción. **Rollback:** `DROP TABLE access_tokens;` y borrar la fila del parámetro.
+
+`20261201090000_tokens_acceso_personales`: crea la tabla `access_tokens` (índice único de `token_hash`, índice por `user_id`, FK a `users`) e inserta de forma idempotente (`ON CONFLICT ("catalog", "code") DO NOTHING`) el parámetro `AUTH_PARAM`/`ACCESS_TOKEN_MAX_DAYS` = `365`. El despliegue debe aplicarla: `seed.ts` no corre en producción. **Rollback:** `DROP TABLE access_tokens;` y borrar la fila del parámetro.
+
+## Migración del envío del acta por correo
+
+`20261129090000_reuniones_envio_acta_correo`: aditiva e idempotente. Añade a `meetings` las columnas nulas `minutes_sent_at` (`TIMESTAMP(3)`) y `minutes_sent_count` (`INTEGER`) con `ADD COLUMN IF NOT EXISTS`, sin backfill. Inserta con `ON CONFLICT ("catalog", "code") DO NOTHING` la maestra `MEETING_MAIL_PARAM`: `SUBJECT_TEMPLATE` = «Acta: {título} ({fecha})», `INTRO` = «Te compartimos el acta de la reunión.» y `MAX_RECIPIENTS` = 50. `seed.ts` crea las mismas filas en desarrollo. Verificación: `SELECT code, label FROM catalog_items WHERE catalog = 'MEETING_MAIL_PARAM' ORDER BY 1;` debe dar 3 filas. **Rollback:** `DELETE FROM catalog_items WHERE catalog = 'MEETING_MAIL_PARAM';` (el código usa los mismos valores por defecto) y `ALTER TABLE meetings DROP COLUMN minutes_sent_at, DROP COLUMN minutes_sent_count;` tras revertir el código.
+
+## Migración del correo del acta con PDF
+
+`20261130090000_reuniones_acta_correo_pdf`: solo datos, sin cambios de esquema. Inserta con `ON CONFLICT ("catalog", "code") DO NOTHING` el parámetro `MEETING_MAIL_PARAM.FOOTER` = «Acta completa adjunta en PDF: {archivo}» (primera línea del pie del correo; `{archivo}` es el nombre del PDF adjunto). No modifica `INTRO`: el valor por defecto nuevo («Te compartimos el acta de la reunión. El documento completo va adjunto en PDF.») solo lo usa `seed.ts` y el código cuando falta la fila; un texto ya guardado en Maestras se conserva. Verificación: `SELECT code, label FROM catalog_items WHERE catalog = 'MEETING_MAIL_PARAM' ORDER BY 1;` debe dar 4 filas. **Rollback:** `DELETE FROM catalog_items WHERE catalog = 'MEETING_MAIL_PARAM' AND code = 'FOOTER';` (el código usa el mismo valor por defecto).
+
 ## Migración de nombres de rol (oleada 5, PR C)
 
 `20261126090000_roles_nombres_con_tildes`: solo datos, idempotente. Cambia `roles.name` de «Jefe de area» a «Jefe de área» y de «Lider de proceso» a «Líder de proceso» solo si todavía tienen el nombre anterior. No toca los códigos. Verificación: `SELECT code, name FROM roles ORDER BY code;`.

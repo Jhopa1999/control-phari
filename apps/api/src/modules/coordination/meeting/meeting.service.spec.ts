@@ -112,6 +112,7 @@ function meetingRow(overrides: Record<string, unknown> = {}) {
     agenda: null,
     decisions: null,
     notes: null,
+    externalParticipants: [],
     createdAt: now,
     updatedAt: now,
     process: { name: 'Proceso' },
@@ -157,7 +158,58 @@ describe('MeetingService', () => {
     });
   });
 
-  it('participante que no es del proceso -> 400 y no crea la reunión', async () => {
+  it('acepta participantes de otro proceso: solo exige que estén activos en GIBO', async () => {
+    m.prismaObj.meeting.create.mockImplementation(({ data }: any) =>
+      Promise.resolve(
+        meetingRow({
+          ...data,
+          participants: (data.participants?.create ?? []).map((p: any) =>
+            participant(p.userId),
+          ),
+        }),
+      ),
+    );
+    const res = await m.service.create(lider(['p1']), {
+      processId: 'p1',
+      title: 'Coordinación multiproceso',
+      meetingDate: '2025-03-10',
+      participantUserIds: ['ubi', 'uia'],
+    });
+    expect(res.participantUserIds).toEqual(['ubi', 'uia']);
+    // La validación no mira grants del proceso: solo existencia y estado activo.
+    const participantCheck = m.prismaObj.user.count.mock.calls.find(
+      ([args]: any[]) => Array.isArray(args.where.id?.in) && args.where.id.in.includes('ubi'),
+    );
+    expect(participantCheck?.[0].where).toEqual({ id: { in: ['ubi', 'uia'] }, active: true });
+  });
+
+  it('guarda los asistentes externos (solo texto) sin repetidos ni vacíos', async () => {
+    m.prismaObj.meeting.create.mockImplementation(({ data }: any) =>
+      Promise.resolve(meetingRow({ ...data })),
+    );
+    const res = await m.service.create(lider(['p1']), {
+      processId: 'p1',
+      title: 'Sync',
+      meetingDate: '2025-03-10',
+      externalParticipants: ['Ana  Pérez', 'ana pérez', ' ', 'Proveedor X'],
+    });
+    expect(m.prismaObj.meeting.create.mock.calls[0][0].data.externalParticipants).toEqual([
+      'Ana Pérez',
+      'Proveedor X',
+    ]);
+    expect(res.externalParticipants).toEqual(['Ana Pérez', 'Proveedor X']);
+  });
+
+  it('PATCH reemplaza los asistentes externos', async () => {
+    m.prismaObj.meeting.findFirst.mockResolvedValue(meetingRow({ externalParticipants: ['Viejo'] }));
+    m.prismaObj.meeting.update.mockImplementation(({ data }: any) =>
+      Promise.resolve(meetingRow({ ...data })),
+    );
+    const res = await m.service.update(lider(['p1']), 'mt1', { externalParticipants: ['Nuevo'] });
+    expect(res.externalParticipants).toEqual(['Nuevo']);
+  });
+
+  it('participante inexistente o inactivo -> 400 y no crea la reunión', async () => {
     m.prismaObj.user.count.mockResolvedValue(0);
     await expect(
       m.service.create(lider(['p1']), {

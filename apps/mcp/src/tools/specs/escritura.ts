@@ -41,12 +41,12 @@ export const ESCRITURA_SPECS: ReadonlyArray<ToolSpec> = [
   escritura(
     'meeting.create',
     'POST /meetings',
-    'Registra una reunión (POST /meetings), con duración opcional en minutos (durationMinutes, múltiplo de 15). El cuerpo debe cumplir el DTO de creación; el backend valida los datos. El processId debe ser uno de tus procesos (403 si no perteneces a él; 400 si el jefe de área indica un proceso inexistente). Si no indicas responsibleUserId, el responsable es quien crea el acta (cuando pertenece al proceso; si no, queda sin responsable). Los participantes (participantUserIds) deben ser personas del proceso (400 si no); cada uno recibe un aviso con el enlace al acta.',
+    'Registra una reunión (POST /meetings), con duración opcional en minutos (durationMinutes, múltiplo de 15). El cuerpo debe cumplir el DTO de creación; el backend valida los datos. El processId debe ser uno de tus procesos (403 si no perteneces a él; 400 si el jefe de área indica un proceso inexistente). Si no indicas responsibleUserId, el responsable es quien crea el acta (cuando pertenece al proceso; si no, queda sin responsable). Los participantes (participantUserIds) pueden ser personas activas de GIBO de cualquier proceso (búscalas con coordination.directory; 400 si alguna no existe o está inactiva); cada uno recibe un aviso con el enlace al acta y solo ve esa reunión y los compromisos que se le asignen. Quien no tiene usuario en GIBO va en externalParticipants (solo nombres, máximo 30 de 120 caracteres; sin aviso ni acceso).',
   ),
   escritura(
     'meeting.update',
     'PATCH /meetings/{id}',
-    'Actualiza los datos de una reunión (PATCH /meetings/{id}), incluida la duración en minutos (durationMinutes, múltiplo de 15; obligatoria para cerrar el acta). Sobre un acta cerrada solo se admite completar la duración. Solo el responsable, el líder del proceso o el jefe de área editan el acta (403 para otros participantes); los participantes nuevos deben ser del proceso y reciben un aviso. El backend valida los datos.',
+    'Actualiza los datos de una reunión (PATCH /meetings/{id}), incluida la duración en minutos (durationMinutes, múltiplo de 15; obligatoria para cerrar el acta). Sobre un acta cerrada solo se admite completar la duración. Solo el responsable, el líder del proceso o el jefe de área editan el acta (403 para otros participantes); los participantes nuevos pueden ser personas activas de cualquier proceso y reciben un aviso. externalParticipants reemplaza la lista de participantes externos (solo nombres). El backend valida los datos.',
   ),
 
   escritura(
@@ -58,6 +58,11 @@ export const ESCRITURA_SPECS: ReadonlyArray<ToolSpec> = [
     'meeting.reopen',
     'POST /meetings/{id}/reopen',
     'Reabre un acta cerrada (POST /meetings/{id}/reopen): vuelve a BORRADOR y se puede editar. Solo el líder del proceso o el jefe de área (403 a los demás); 409 si el acta no está cerrada. No lleva cuerpo.',
+  ),
+  escritura(
+    'meeting.send-minutes',
+    'POST /meetings/{id}/send-minutes',
+    'Envía por correo el acta CERRADA de una reunión (POST /meetings/{id}/send-minutes): un correo por destinatario con el acta en el cuerpo. Solo el responsable, el líder del proceso o el jefe de área (403 a los demás); 409 si el acta está abierta o si el correo (SMTP) no está configurado. Sin cuerpo va a los destinatarios por defecto (participantes activos con correo, responsable y quien envía); recipientUserIds elige entre ellos y externalEmails agrega correos solo para este envío (no se guardan). 400 si un correo no es válido, si no hay destinatarios o si se supera el máximo por envío. Antes de enviar, confirma con el usuario los destinatarios que devuelve meeting.minutes-mail y avisa si ya se envió (lastSentAt). Devuelve enviados, fallidos y omitidos.',
   ),
   // Compromisos
   escritura(

@@ -4,6 +4,7 @@ import type { Transporter } from 'nodemailer';
 import type { MailConfig } from './mail.config';
 import { MailConfigResolver } from './mail-config.resolver';
 import type {
+  MeetingMinutesPayload,
   PasswordResetPayload,
   RecurringActivityNoticePayload,
   UserInvitationPayload,
@@ -104,6 +105,28 @@ export class MailService {
       subject,
       text: this.buildNoticeText(payload.name, intro, action, payload.activityUrl),
       html: this.buildNoticeHtml(payload.name, intro, action, payload.activityUrl),
+    });
+  }
+
+  /**
+   * Envia el acta de una reunion a UN destinatario. A diferencia de los demas
+   * envios NO degrada: si no hay SMTP o el envio falla, lanza, para que quien
+   * llama informe cuales destinatarios no recibieron el correo.
+   */
+  async sendMeetingMinutes(payload: MeetingMinutesPayload): Promise<void> {
+    const cfg = await this.resolver.resolve();
+    if (cfg === null) {
+      throw new Error('Correo deshabilitado: no hay SMTP configurado.');
+    }
+    await this.createTransport(cfg).sendMail({
+      from: this.formatFrom(cfg),
+      to: payload.to,
+      subject: payload.subject,
+      text: payload.text,
+      html: payload.html,
+      ...(payload.attachments?.length
+        ? { attachments: payload.attachments.map((a) => ({ ...a })) }
+        : {}),
     });
   }
 

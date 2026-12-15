@@ -54,3 +54,23 @@ export interface RecurringActivityNoticePayload {
   /** Enlace a la seccion de actividades recurrentes del frontend. */
   readonly activityUrl: string;
 }
+
+/** Adjunto de un correo (en memoria). Con `cid` queda incrustado en el HTML. */
+export interface MailAttachment {
+  readonly filename: string;
+  readonly content: Buffer;
+  readonly contentType: string;
+  readonly contentDisposition: 'attachment' | 'inline';
+  /** Content-ID para referirlo desde el HTML (`cid:...`). */
+  readonly cid?: string;
+}
+
+/** Acta de una reunion para un destinatario (contenido ya construido y escapado). */
+export interface MeetingMinutesPayload {
+  readonly to: string;
+  readonly subject: string;
+  readonly html: string;
+  readonly text: string;
+  /** Acta en PDF y logo incrustado. */
+  readonly attachments?: readonly MailAttachment[];
+}

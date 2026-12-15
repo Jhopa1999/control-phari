@@ -2093,6 +2093,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/coordination/directory": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Personas activas de GIBO de cualquier proceso, para invitarlas como participantes de una reunión (solo id, nombre e identificador). */
+        get: operations["CoordinationLookupController_directory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/coordination/requests": {
         parameters: {
             query?: never;
@@ -2175,6 +2192,57 @@ export interface paths {
         put?: never;
         /** Cierra el acta (responsable, líder del proceso o jefe). */
         post: operations["MeetingController_close"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/meetings/{id}/minutes-mail": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Estado y vista previa del envío del acta por correo: si el correo está habilitado, asunto, destinatarios por defecto, omitidos con su motivo, tope de destinatarios y último envío. Solo quien puede editar el acta, con el acta cerrada. */
+        get: operations["MeetingController_minutesMailPreview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/meetings/{id}/minutes.pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Descarga el acta de la reunión en PDF (el mismo documento que se adjunta al correo): datos de la reunión, participantes, agenda, decisiones, compromisos y observaciones. Mismo alcance de lectura del acta; sirve con el acta abierta o cerrada. */
+        get: operations["MeetingController_minutesPdf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/meetings/{id}/send-minutes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Envía el acta cerrada por correo (un correo por destinatario, con el acta en el cuerpo). Sin listas, va a los destinatarios marcados por defecto; permite elegir personas de GIBO y agregar correos externos solo para este envío. Registra auditoría y el último envío. Responde cuántos se enviaron, cuáles fallaron y cuáles se omitieron. */
+        post: operations["MeetingController_sendMinutes"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6840,6 +6908,8 @@ export interface components {
             participantUserIds: string[];
             /** @description Participantes con su nombre, por orden alfabético. Los ve quien ve el acta. */
             participants: components["schemas"]["MeetingParticipantDto"][];
+            /** @description Asistentes que no existen en GIBO (solo nombre). Los ve quien ve el acta. */
+            externalParticipants: string[];
             /** @description Quien consulta puede editar el acta: es su responsable, líder del proceso o jefe de área. Los demás participantes la leen y completan sus compromisos. */
             viewerCanEdit: boolean;
             /** Format: uuid */
@@ -6859,6 +6929,13 @@ export interface components {
             notes: string | null;
             /** @description El acta está cerrada (COMPLETADO/ARCHIVADO): no admite cambios. */
             closed: boolean;
+            /**
+             * Format: date-time
+             * @description Fecha del último envío del acta por correo; null si nunca se envió.
+             */
+            minutesSentAt: string | null;
+            /** @description Personas a las que llegó el último envío del acta por correo. */
+            minutesSentCount: number | null;
             /** @description Compromisos derivados del acta. */
             commitmentsTotal: number;
             /** @description Compromisos del acta aún abiertos (no completados ni archivados). */
@@ -6934,8 +7011,10 @@ export interface components {
              * @example 60
              */
             durationMinutes?: number;
-            /** @description Participantes (en alcance). */
+            /** @description Participantes: cualquier persona activa de GIBO, sea o no del proceso de la reunión. Cada una ve el acta y recibe un aviso. */
             participantUserIds?: string[];
+            /** @description Asistentes que no existen en GIBO, solo por nombre (hasta 30, 120 caracteres cada uno). No reciben aviso ni acceso. */
+            externalParticipants?: string[];
             /**
              * Format: uuid
              * @description Responsable. Si se omite, es quien crea el acta (cuando pertenece al proceso); asi el integrante conserva la vista de su acta.
@@ -6972,8 +7051,10 @@ export interface components {
             meetingTime?: string;
             /** @description Duración en minutos (múltiplo de 15, entre 15 y 1440). null la borra (solo en borrador). Sobre un acta cerrada se admite como único campo del PATCH. */
             durationMinutes?: number | null;
-            /** @description Reemplaza participantes (en alcance). */
+            /** @description Reemplaza los participantes: cualquier persona activa de GIBO, sea o no del proceso de la reunión. */
             participantUserIds?: string[];
+            /** @description Reemplaza los asistentes externos (personas que no existen en GIBO, solo por nombre; hasta 30, 120 caracteres cada uno). */
+            externalParticipants?: string[];
             /**
              * Format: uuid
              * @description Responsable.
@@ -6995,6 +7076,63 @@ export interface components {
             decisions?: string;
             /** @description Observaciones. */
             notes?: string;
+        };
+        MinutesMailRecipientDto: {
+            /** Format: uuid */
+            userId: string;
+            name: string;
+            /** @description Correo (el identificador de la persona). */
+            email: string;
+            /** @description Por qué es candidata. */
+            roles: ("PARTICIPANTE" | "RESPONSABLE" | "REMITENTE")[];
+        };
+        MinutesMailSkippedDto: {
+            name: string;
+            /** @description Motivo por el que se omite. */
+            reason: string;
+        };
+        MinutesMailPreviewDto: {
+            /** @description El correo está configurado (SMTP). Si no, el envío está desactivado. */
+            enabled: boolean;
+            /** @description Asunto que llevará el correo. */
+            subject: string;
+            /** @description Destinatarios marcados por defecto. */
+            recipients: components["schemas"]["MinutesMailRecipientDto"][];
+            /** @description Personas omitidas y por qué. */
+            skipped: components["schemas"]["MinutesMailSkippedDto"][];
+            /** @description Máximo de destinatarios por envío. */
+            maxRecipients: number;
+            /**
+             * Format: date-time
+             * @description Último envío del acta.
+             */
+            lastSentAt: string | null;
+            /** @description Personas a las que llegó el último envío. */
+            lastSentCount: number | null;
+        };
+        SendMinutesDto: {
+            /** @description Personas de GIBO a las que se envía (deben ser candidatas: participantes, responsable o quien envía). Si se omite, se envía a todas las marcadas por defecto. */
+            recipientUserIds?: string[];
+            /** @description Correos externos escritos a mano, solo para este envío (no se guardan). */
+            externalEmails?: string[];
+        };
+        MinutesMailFailedDto: {
+            email: string;
+            /** @description Motivo, sin detalles del servidor de correo. */
+            reason: string;
+        };
+        SendMinutesResultDto: {
+            /** @description Correos enviados. */
+            sent: number;
+            /** @description Destinatarios a los que no se pudo enviar. */
+            failed: components["schemas"]["MinutesMailFailedDto"][];
+            /** @description Personas omitidas y por qué. */
+            skipped: components["schemas"]["MinutesMailSkippedDto"][];
+            /**
+             * Format: date-time
+             * @description Fecha del envío; null si no se envió ninguno.
+             */
+            sentAt: string | null;
         };
         CommitmentResponseDto: {
             /** Format: uuid */
@@ -15548,6 +15686,33 @@ export interface operations {
             };
         };
     };
+    CoordinationLookupController_directory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Personas activas ordenadas por nombre. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CoordinationPersonDto"][];
+                };
+            };
+            /** @description Rol insuficiente. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     CoordinationLookupController_requests: {
         parameters: {
             query?: {
@@ -15897,6 +16062,132 @@ export interface operations {
                 content?: never;
             };
             /** @description Acta ya cerrada o sin decisiones ni compromisos. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MeetingController_minutesMailPreview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Vista previa del envío. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MinutesMailPreviewDto"];
+                };
+            };
+            /** @description Solo el responsable, el líder del proceso o el jefe de área. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Reunion fuera de alcance. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description El acta sigue abierta. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MeetingController_minutesPdf: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Archivo PDF del acta (Content-Disposition con el nombre Acta_<titulo>_<fecha>.pdf). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+            /** @description Reunión fuera de alcance. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MeetingController_sendMinutes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SendMinutesDto"];
+            };
+        };
+        responses: {
+            /** @description Resultado del envío. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SendMinutesResultDto"];
+                };
+            };
+            /** @description Correo externo inválido, destinatario no permitido, sin destinatarios o más del máximo por envío. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Solo el responsable, el líder del proceso o el jefe de área. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Reunion fuera de alcance. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description El acta sigue abierta o el correo no está configurado. */
             409: {
                 headers: {
                     [name: string]: unknown;

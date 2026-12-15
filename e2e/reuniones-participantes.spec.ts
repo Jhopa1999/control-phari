@@ -116,7 +116,29 @@ test.describe('Reuniones · participantes', () => {
     await expect(page.getByRole('button', { name: 'Editar acta' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Agregar compromiso' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Descargar acta' })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Imprimir/ })).toHaveCount(0);
+
+    // «Descargar acta» baja el PDF que genera la API (el mismo que se adjunta al correo).
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: 'Descargar acta' }).click(),
+    ]);
+    expect(download.suggestedFilename()).toMatch(/^Acta_e2e-acta-con-participantes-\d+_2026-01-15\.pdf$/);
+    const stream = await download.createReadStream();
+    const chunks: Buffer[] = [];
+    for await (const chunk of stream) chunks.push(Buffer.from(chunk as Buffer));
+    const pdf = Buffer.concat(chunks);
+    expect(pdf.subarray(0, 5).toString('latin1')).toBe('%PDF-');
+    expect(pdf.length).toBeGreaterThan(5000);
     await page.context().close();
+
+    // La API sirve el PDF con el mismo alcance de lectura del acta.
+    const res = await request.get(`${API_URL}/meetings/${meeting.id}/minutes.pdf`, {
+      headers: { 'X-Actor-Id': INTEGRANTE },
+    });
+    expect(res.status()).toBe(200);
+    expect(res.headers()['content-type']).toContain('application/pdf');
+    expect(res.headers()['content-disposition']).toContain('attachment');
   });
 
   test('un participante que no dirige el acta no la edita (403) y el responsable sí', async ({ request }) => {
@@ -165,6 +187,112 @@ test.describe('Reuniones · participantes', () => {
     // El compañero invitado la ve en su lista.
     const visibleToLider = await api<{ id: string }[]>(request, LIDER, 'get', '/meetings');
     expect(visibleToLider.some((m) => m.id === meeting.id)).toBe(true);
+  });
+
+  test('el jefe invita a alguien de otro proceso y a un externo; esa persona cumple su compromiso en Mi trabajo', async ({
+    browser,
+    page,
+    request,
+  }) => {
+    // Coordinación multiproceso (FMAA): el integrante del seed solo es de BI.
+    const processes = await api<{ id: string; code: string }[]>(request, JEFE, 'get', '/processes');
+    const fmaaId = processes.find((p) => p.code === 'FMAA')!.id;
+    const fmaaPeople = await api<Person[]>(request, JEFE, 'get', `/coordination/people?processId=${fmaaId}`);
+    expect(fmaaPeople.some((p) => p.id === integrante.id), 'el integrante no es de FMAA').toBe(false);
+    const directory = await api<Person[]>(request, JEFE, 'get', '/coordination/directory');
+    expect(directory.some((p) => p.id === integrante.id)).toBe(true);
+
+    // El formulario ofrece como participante a una persona de otro proceso.
+    await page.goto('/seguimiento/reuniones');
+    await page.getByRole('button', { name: 'Nueva acta' }).first().click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog.getByRole('checkbox', { name: new RegExp(integrante.name) })).toBeVisible();
+    await expect(dialog.getByLabel('Participantes externos')).toBeVisible();
+    await page.keyboard.press('Escape');
+
+    const external = `E2E Proveedor externo ${ts}`;
+    const title = `E2E acta multiproceso ${ts}`;
+    const meeting = await api<{ id: string; externalParticipants: string[]; participantUserIds: string[] }>(
+      request,
+      JEFE,
+      'post',
+      '/meetings',
+      {
+        processId: fmaaId,
+        title,
+        meetingDate: '2026-01-19',
+        participantUserIds: [integrante.id],
+        externalParticipants: [`  ${external}  `],
+      },
+    );
+    meetings.push(meeting.id);
+    expect(meeting.participantUserIds).toEqual([integrante.id]);
+    expect(meeting.externalParticipants).toEqual([external]);
+
+    // Un compromiso del acta asignado al participante de otro proceso.
+    const due = new Date();
+    due.setDate(due.getDate() + 7);
+    const dueDate = `${due.getFullYear()}-${String(due.getMonth() + 1).padStart(2, '0')}-${String(due.getDate()).padStart(2, '0')}`;
+    const commitmentTitle = `E2E compromiso multiproceso ${ts}`;
+    const commitment = await api<{ id: string }>(request, JEFE, 'post', '/commitments', {
+      processId: fmaaId,
+      title: commitmentTitle,
+      dueDate,
+      sourceMeetingId: meeting.id,
+      assignedUserId: integrante.id,
+    });
+    // Sin acta de origen, la persona de otro proceso no se puede asignar.
+    await api(
+      request,
+      JEFE,
+      'post',
+      '/commitments',
+      { processId: fmaaId, title: `E2E sin acta ${ts}`, dueDate, assignedUserId: integrante.id },
+      400,
+    );
+
+    // Otra acta del mismo proceso, sin el integrante: ser participante no amplía su alcance.
+    const other = await api<{ id: string }>(request, JEFE, 'post', '/meetings', {
+      processId: fmaaId,
+      title: `E2E acta FMAA ajena ${ts}`,
+      meetingDate: '2026-01-19',
+    });
+    meetings.push(other.id);
+
+    const member = await pageAs(browser, INTEGRANTE);
+    try {
+      await api(request, INTEGRANTE, 'get', `/meetings/${other.id}`, undefined, 404);
+      const outside = await request.get(`${API_URL}/meetings/${other.id}/minutes.pdf`, {
+        headers: { 'X-Actor-Id': INTEGRANTE },
+      });
+      expect(outside.status()).toBe(404);
+
+      // Ve el acta, con el externo marcado como tal.
+      await member.goto(`/seguimiento/reuniones?meetingId=${meeting.id}`);
+      await expect(member.getByRole('heading', { level: 2, name: title })).toBeVisible();
+      const participantes = member.locator('#acta-participantes-lista');
+      await expect(participantes.getByText(external)).toBeVisible();
+      await expect(participantes.getByText('Externo', { exact: true })).toBeVisible();
+      await expect(member.getByText('Solo puedes leer esta acta')).toBeVisible();
+
+      // Lo encuentra en Mi trabajo y lo completa.
+      await member.goto('/mi-trabajo');
+      const toggle = member.locator('#mt-cola-compromisos-toggle');
+      await expect(toggle).toBeVisible();
+      if ((await toggle.getAttribute('aria-expanded')) === 'false') await toggle.click();
+      const complete = member.getByRole('button', { name: `Completar compromiso: ${commitmentTitle}` });
+      await expect(complete).toBeVisible();
+      await complete.click();
+      await expect(complete).toHaveCount(0);
+
+      const done = await api<{ state: string }>(request, INTEGRANTE, 'get', `/commitments/${commitment.id}`);
+      expect(done.state).toBe('COMPLETADO');
+    } finally {
+      await member.context().close();
+      await request
+        .delete(`${API_URL}/commitments/${commitment.id}`, { headers: { 'X-Actor-Id': JEFE } })
+        .catch(() => undefined);
+    }
   });
 
   test('un integrante que crea un acta sin responsable queda como responsable y la sigue viendo', async ({

@@ -33,6 +33,8 @@ import {
 const PROCESS_ID = '11111111-1111-4111-8111-111111111111';
 const MARTA = '22222222-2222-4222-8222-222222222222';
 const LUIS = '33333333-3333-4333-8333-333333333333';
+/** Participante de otro proceso (no lo devuelve listProcessPeople). */
+const OTRO_PROCESO = '44444444-4444-4444-8444-444444444444';
 
 const actor: CurrentActor = {
   userId: 'u-1',
@@ -106,6 +108,11 @@ function makeService(opts: {
     },
     meeting: { create: writes, update: writes },
     commitment: { create: writes },
+    user: {
+      findMany: jest
+        .fn()
+        .mockResolvedValue([{ id: OTRO_PROCESO, name: 'Ana BI', identifier: 'ana@demo.local' }]),
+    },
   } as unknown as PrismaService;
   const scope = {
     listProcessPeople: jest.fn().mockResolvedValue([
@@ -140,6 +147,30 @@ function makeService(opts: {
 }
 
 describe('MeetingAiService.structure', () => {
+  it('ofrece al modelo los participantes de otro proceso y traduce su alias', async () => {
+    const { service, converse } = makeService({
+      invoke: async () =>
+        JSON.stringify(
+          modelOutput({
+            commitments: [
+              {
+                title: 'Preparar el tablero',
+                assigneeAlias: 1,
+                assigneeText: 'Ana',
+                dueDate: null,
+                expectedResult: null,
+                sourceQuote: 'Ana prepara el tablero',
+              },
+            ],
+          }),
+        ),
+    });
+    const res = await service.structure(actor, { ...dto, participantUserIds: [OTRO_PROCESO] });
+    const sent = JSON.stringify(converse.mock.calls[0]);
+    expect(sent).toContain('Ana BI');
+    expect(res.commitments[0]?.assignedUserId).toBe(OTRO_PROCESO);
+  });
+
   it('caso feliz: devuelve la propuesta, fija modelo y agente, registra consumo y no escribe', async () => {
     const { service, usage, writes } = makeService();
     const res = await service.structure(actor, dto);
