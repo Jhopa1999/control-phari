@@ -186,7 +186,7 @@ export class MeetingController {
     description: 'Archivo PDF del acta (Content-Disposition con el nombre Acta_<titulo>_<fecha>.pdf).',
     content: { 'application/pdf': { schema: { type: 'string', format: 'binary' } } },
   })
-  @ApiResponse({ status: 404, description: 'Reunion fuera de alcance.' })
+  @ApiResponse({ status: 404, description: 'Reunión fuera de alcance.' })
   async minutesPdf(
     @CurrentActor() actor: CurrentActorType,
     @Param('id', ParseUUIDPipe) id: string,

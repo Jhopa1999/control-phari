@@ -8059,7 +8059,7 @@
             }
           },
           "404": {
-            "description": "Reunion fuera de alcance."
+            "description": "Reunión fuera de alcance."
           }
         },
         "summary": "Descarga el acta de la reunión en PDF (el mismo documento que se adjunta al correo): datos de la reunión, participantes, agenda, decisiones, compromisos y observaciones. Mismo alcance de lectura del acta; sirve con el acta abierta o cerrada.",

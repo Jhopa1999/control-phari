@@ -15634,7 +15634,7 @@ export interface operations {
                     "application/pdf": string;
                 };
             };
-            /** @description Reunion fuera de alcance. */
+            /** @description Reunión fuera de alcance. */
             404: {
                 headers: {
                     [name: string]: unknown;
