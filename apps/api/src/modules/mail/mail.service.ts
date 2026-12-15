@@ -124,6 +124,9 @@ export class MailService {
       subject: payload.subject,
       text: payload.text,
       html: payload.html,
+      ...(payload.attachments?.length
+        ? { attachments: payload.attachments.map((a) => ({ ...a })) }
+        : {}),
     });
   }
 

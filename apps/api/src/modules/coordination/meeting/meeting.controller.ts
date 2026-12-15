@@ -10,12 +10,14 @@ import {
   Post,
   Query,
   Res,
+  StreamableFile,
   UseGuards,
 } from '@nestjs/common';
 import {
   ApiBody,
   ApiOperation,
   ApiParam,
+  ApiProduces,
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
@@ -23,6 +25,7 @@ import { HeaderResponse, setPaginationHeaders } from '../../../common/pagination
 import { PAGINATION_RESPONSE_HEADERS } from '../../../common/pagination/pagination-openapi';
 import { MeetingService } from './meeting.service';
 import { MeetingMinutesMailService } from './meeting-minutes-mail.service';
+import { MeetingMinutesPdfService } from './meeting-minutes-pdf.service';
 import {
   MinutesMailPreviewDto,
   SendMinutesDto,
@@ -55,6 +58,7 @@ export class MeetingController {
   constructor(
     private readonly meetingService: MeetingService,
     private readonly minutesMail: MeetingMinutesMailService,
+    private readonly minutesPdfService: MeetingMinutesPdfService,
   ) {}
 
   @Get()
@@ -168,6 +172,31 @@ export class MeetingController {
     @Param('id', ParseUUIDPipe) id: string,
   ) {
     return this.minutesMail.preview(actor, id);
+  }
+
+  @Get(':id/minutes.pdf')
+  @ApiOperation({
+    summary:
+      'Descarga el acta de la reunión en PDF (el mismo documento que se adjunta al correo): datos de la reunión, participantes, agenda, decisiones, compromisos y observaciones. Mismo alcance de lectura del acta; sirve con el acta abierta o cerrada.',
+  })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiProduces('application/pdf')
+  @ApiResponse({
+    status: 200,
+    description: 'Archivo PDF del acta (Content-Disposition con el nombre Acta_<titulo>_<fecha>.pdf).',
+    content: { 'application/pdf': { schema: { type: 'string', format: 'binary' } } },
+  })
+  @ApiResponse({ status: 404, description: 'Reunion fuera de alcance.' })
+  async minutesPdf(
+    @CurrentActor() actor: CurrentActorType,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<StreamableFile> {
+    const file = await this.minutesPdfService.pdfFor(actor, id);
+    return new StreamableFile(file.content, {
+      type: 'application/pdf',
+      disposition: `attachment; filename="${file.fileName}"; filename*=UTF-8''${encodeURIComponent(file.fileName)}`,
+      length: file.content.length,
+    });
   }
 
   @Post(':id/send-minutes')

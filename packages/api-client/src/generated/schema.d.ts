@@ -2128,6 +2128,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/meetings/{id}/minutes.pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Descarga el acta de la reunión en PDF (el mismo documento que se adjunta al correo): datos de la reunión, participantes, agenda, decisiones, compromisos y observaciones. Mismo alcance de lectura del acta; sirve con el acta abierta o cerrada. */
+        get: operations["MeetingController_minutesPdf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/meetings/{id}/send-minutes": {
         parameters: {
             query?: never;
@@ -15590,6 +15607,35 @@ export interface operations {
             };
             /** @description El acta sigue abierta. */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MeetingController_minutesPdf: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Archivo PDF del acta (Content-Disposition con el nombre Acta_<titulo>_<fecha>.pdf). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+            /** @description Reunion fuera de alcance. */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

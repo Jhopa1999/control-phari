@@ -114,7 +114,7 @@ export function configureApp(app: INestApplication): void {
       // paginados el total en X-Total-Count (y X-Page, X-Page-Size,
       // X-Truncated); sin exponerlas, la web (otro origen en desarrollo) no
       // puede leerlas.
-      exposedHeaders: ['Retry-After', ...PAGINATION_EXPOSED_HEADERS],
+      exposedHeaders: ['Retry-After', 'Content-Disposition', ...PAGINATION_EXPOSED_HEADERS],
     });
   }
 }

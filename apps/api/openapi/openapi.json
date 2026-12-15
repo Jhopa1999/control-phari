@@ -8032,6 +8032,42 @@
         ]
       }
     },
+    "/meetings/{id}/minutes.pdf": {
+      "get": {
+        "operationId": "MeetingController_minutesPdf",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Archivo PDF del acta (Content-Disposition con el nombre Acta_<titulo>_<fecha>.pdf).",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Reunion fuera de alcance."
+          }
+        },
+        "summary": "Descarga el acta de la reunión en PDF (el mismo documento que se adjunta al correo): datos de la reunión, participantes, agenda, decisiones, compromisos y observaciones. Mismo alcance de lectura del acta; sirve con el acta abierta o cerrada.",
+        "tags": [
+          "meetings"
+        ]
+      }
+    },
     "/meetings/{id}/send-minutes": {
       "post": {
         "operationId": "MeetingController_sendMinutes",

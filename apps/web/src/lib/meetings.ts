@@ -266,6 +266,47 @@ export async function getMinutesMailPreview(id: string): Promise<MinutesMailPrev
   }
 }
 
+/** Nombre del archivo en un Content-Disposition (`filename*` UTF-8 o `filename`). */
+function fileNameFromDisposition(header: string | null): string | null {
+  if (!header) return null;
+  const utf8 = /filename\*=UTF-8''([^;]+)/i.exec(header);
+  if (utf8) {
+    try {
+      return decodeURIComponent(utf8[1]);
+    } catch {
+      /* se prueba con filename */
+    }
+  }
+  return /filename="?([^";]+)"?/i.exec(header)?.[1] ?? null;
+}
+
+/**
+ * Descarga el acta en PDF (GET /meetings/:id/minutes.pdf): el mismo documento
+ * que se adjunta al correo, generado por la API.
+ */
+export async function downloadMinutesPdf(id: string): Promise<void> {
+  try {
+    const { data, error, response } = await api.GET('/meetings/{id}/minutes.pdf', {
+      params: { path: { id } },
+      parseAs: 'blob',
+    });
+    if (error || !data) throw toMeetingError(response.status, error);
+    const url = URL.createObjectURL(data as Blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download =
+      fileNameFromDisposition(response.headers.get('content-disposition')) ?? 'Acta.pdf';
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    // Se libera después: revocarlo en el mismo tick corta la descarga en algunos navegadores.
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  } catch (err) {
+    if (err instanceof MeetingError) throw err;
+    throw toMeetingError(undefined);
+  }
+}
+
 /** Envía el acta cerrada por correo (POST /meetings/:id/send-minutes). */
 export async function sendMinutes(id: string, input: SendMinutes): Promise<SendMinutesResult> {
   try {

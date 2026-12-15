@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { createPortal } from 'react-dom';
 import { useResetOnChange } from '@/lib/use-reset-on-change';
-import { Download, Eye, Lock, LockOpen, Mail, Plus, Printer, Trash2, UserCheck, Users } from 'lucide-react';
+import { Download, Eye, Lock, LockOpen, Mail, Plus, Trash2, UserCheck, Users } from 'lucide-react';
 import Link from 'next/link';
 import { toast } from 'sonner';
 import { BlockedReasonLine } from '@/components/blocked-reason';
@@ -49,6 +49,7 @@ import {
   MeetingError,
   PARTICIPANT_NOT_IN_PROCESS_MESSAGE,
   closeMeeting,
+  downloadMinutesPdf,
   createMeeting,
   deleteMeeting,
   getMeeting,
@@ -58,7 +59,6 @@ import {
   sendMinutes,
   updateMeeting,
 } from '@/lib/meetings';
-import { downloadMinutes, printMinutes } from '@/lib/minutes';
 import { nextStates, stateLabel } from '@/lib/record-state';
 import { PERSON_NOT_IN_PROCESS_MESSAGE } from '@/lib/use-person-error';
 import { ActaResumen } from './acta-resumen';
@@ -530,10 +530,6 @@ export function ActasPanel({
     }
   }
 
-  function exportCtx(m: Meeting) {
-    return { processName: meetingProcessName(m), personName: (id: string | null) => meetingPersonName(m, id) };
-  }
-
   function renderCommitments(m: Meeting): React.ReactNode {
     return (
       <div className="flex flex-col gap-3 border-t pt-4">
@@ -795,22 +791,16 @@ export function ActasPanel({
             <p className="text-meta text-muted-foreground">{meetingMeta(m)}</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <Button type="button" variant="outline" size="sm" onClick={() => downloadMinutes(m, exportCtx(m))}>
-              <Download aria-hidden="true" />
-              Descargar acta
-            </Button>
             <Button
               type="button"
               variant="outline"
               size="sm"
               onClick={() => {
-                if (!printMinutes(m, exportCtx(m))) {
-                  toast.error('El navegador bloqueó la ventana de impresión. Permite las ventanas emergentes e inténtalo de nuevo.');
-                }
+                void downloadMinutesPdf(m.id).catch((err: unknown) => toast.error(messageOf(err)));
               }}
             >
-              <Printer aria-hidden="true" />
-              Imprimir / PDF
+              <Download aria-hidden="true" />
+              Descargar acta
             </Button>
             {!m.closed && canEdit ? (
               <Button

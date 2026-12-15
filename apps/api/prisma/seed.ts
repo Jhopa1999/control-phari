@@ -502,7 +502,8 @@ async function main(): Promise<void> {
     { catalog: 'MEETING_AGENDA_TEMPLATE', code: 'ACTA_SIMPLE', label: 'Acta simple', description: '1. Revisión de compromisos anteriores\n2. Temas a tratar\n3. Acuerdos y responsables\n4. Próximos pasos y fecha de la siguiente reunión' },
     { catalog: 'MEETING_AGENDA_TEMPLATE', code: 'SEGUIMIENTO', label: 'Reunión de seguimiento', description: '1. Avances desde la última reunión\n2. Bloqueos y riesgos\n3. Decisiones que se necesitan\n4. Compromisos nuevos: quién, qué y para cuándo' },
     { catalog: 'MEETING_MAIL_PARAM', code: 'SUBJECT_TEMPLATE', label: 'Acta: {título} ({fecha})', description: 'Asunto del correo del acta. Admite {título}, {fecha} y {proceso}.' },
-    { catalog: 'MEETING_MAIL_PARAM', code: 'INTRO', label: 'Te compartimos el acta de la reunión.', description: 'Texto con el que empieza el correo del acta.' },
+    { catalog: 'MEETING_MAIL_PARAM', code: 'INTRO', label: 'Te compartimos el acta de la reunión. El documento completo va adjunto en PDF.', description: 'Texto con el que empieza el correo del acta.' },
+    { catalog: 'MEETING_MAIL_PARAM', code: 'FOOTER', label: 'Acta completa adjunta en PDF: {archivo}', description: 'Primera línea del pie del correo del acta. {archivo} se sustituye por el nombre del PDF adjunto.' },
     { catalog: 'MEETING_MAIL_PARAM', code: 'MAX_RECIPIENTS', label: '50', description: 'Máximo de destinatarios por envío del acta (1 a 200).' },
   ];
   for (const [index, param] of meetingParams.entries()) {
