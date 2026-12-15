@@ -53,3 +53,7 @@ enviar correos.
 - [`muestras/acta-correo-pdf/captura-correo-movil.png`](muestras/acta-correo-pdf/captura-correo-movil.png)
 - [`muestras/acta-correo-pdf/captura-correo-oscuro.png`](muestras/acta-correo-pdf/captura-correo-oscuro.png)
 - [`muestras/acta-correo-pdf/acta-muestra.pdf`](muestras/acta-correo-pdf/acta-muestra.pdf)
+- [`muestras/acta-correo-pdf/correo-acta.html`](muestras/acta-correo-pdf/correo-acta.html): HTML tal como se envía (logo por `cid:`).
+- [`muestras/acta-correo-pdf/correo-acta-vista.html`](muestras/acta-correo-pdf/correo-acta-vista.html): mismo correo con el logo embebido, para abrirlo en el navegador.
+- [`muestras/acta-correo-pdf/correo-acta-externo-vista.html`](muestras/acta-correo-pdf/correo-acta-externo-vista.html): correo para un destinatario externo.
+- [`muestras/acta-correo-pdf/correo-acta.txt`](muestras/acta-correo-pdf/correo-acta.txt): versión de texto plano.
