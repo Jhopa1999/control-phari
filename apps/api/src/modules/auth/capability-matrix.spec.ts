@@ -1,5 +1,6 @@
 import 'reflect-metadata';
 import { AreaController } from '../area/area.controller';
+import { CapacityWeeklyController } from '../capacity/capacity-weekly.controller';
 import { CatalogController } from '../catalog/catalog.controller';
 import { ClosureController } from '../closure/closure.controller';
 import { WorklogController } from '../coordination/worklog/worklog.controller';
@@ -22,6 +23,7 @@ import { RoleCode } from './role-code';
 
 const CONTROLLERS: Record<string, { prototype: object }> = {
   AreaController,
+  CapacityWeeklyController,
   CatalogController,
   ClosureController,
   WorklogController,
@@ -91,6 +93,12 @@ describe('capability-matrix', () => {
     expect(keys).not.toContain('request.triage');
     expect(keys).not.toContain('request.approve');
     expect(keys).not.toContain('task.review');
+    expect(keys).not.toContain('capacity.schedule.manage');
+  });
+
+  it('jefe y líder definen horarios de trabajo', () => {
+    expect(allowedKeys([RoleCode.LIDER_PROCESO])).toContain('capacity.schedule.manage');
+    expect(allowedKeys([RoleCode.JEFE_AREA])).toContain('capacity.schedule.manage');
   });
 
   it('el líder decide triage y revisa tareas, pero no aprueba cierres', () => {

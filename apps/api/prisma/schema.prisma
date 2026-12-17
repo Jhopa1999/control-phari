@@ -216,6 +216,11 @@ model User {
   accessTokens        AccessToken[] @relation("AccessTokenOwner")
   accessTokensRevoked AccessToken[] @relation("AccessTokenRevokedBy")
 
+  // Capacidad semanal (BL-087): versiones del horario de trabajo de la persona
+  // y sus ausencias (fase 2). Las filas con user_id NULL son globales.
+  workSchedules      WorkSchedule[]      @relation("WorkScheduleOwner")
+  capacityExceptions CapacityException[] @relation("CapacityExceptionOwner")
+
   // IA Fase 1 (FEAT-001): configuracion global y de agentes de IA actualizadas
   // por este usuario. Dos modelos (AiGlobalConfig, AiAgentConfig) apuntan a User
   // por updated_by_user_id, por eso cada relacion inversa lleva `name` propio
@@ -717,6 +722,63 @@ model MonthlyAvailability {
   @@unique([userId, month], name: "monthly_availability_user_month_unique")
   @@index([month])
   @@map("monthly_availabilities")
+}
+
+/// Capacidad semanal (BL-087): versión del horario de trabajo de una persona.
+/// `userId` NULL = plantilla por defecto. Un cambio crea una versión nueva con
+/// su `effectiveFrom`; para una fecha rige la versión más reciente que no la
+/// supere. `useDefault` = la persona usa la plantilla desde esa fecha (sin días).
+model WorkSchedule {
+  id              String   @id @default(uuid()) @db.Uuid
+  userId          String?  @map("user_id") @db.Uuid
+  effectiveFrom   DateTime @map("effective_from") @db.Date
+  useDefault      Boolean  @default(false) @map("use_default")
+  createdAt       DateTime @default(now()) @map("created_at")
+  createdByUserId String?  @map("created_by_user_id") @db.Uuid
+
+  user User?             @relation("WorkScheduleOwner", fields: [userId], references: [id], onDelete: Restrict)
+  days WorkScheduleDay[]
+
+  // Para la plantilla (user_id NULL) Postgres no detecta el duplicado; el
+  // servicio lo comprueba dentro de la transacción.
+  @@unique([userId, effectiveFrom])
+  @@index([userId])
+  @@map("work_schedules")
+}
+
+/// Día de trabajo de una versión de horario. ISO: 1 = lunes. Si falta el día,
+/// no se trabaja. Minutos desde medianoche; `breakMinutes` es el almuerzo.
+model WorkScheduleDay {
+  id           String @id @default(uuid()) @db.Uuid
+  scheduleId   String @map("schedule_id") @db.Uuid
+  weekday      Int
+  startMinute  Int    @map("start_minute")
+  endMinute    Int    @map("end_minute")
+  breakMinutes Int    @map("break_minutes")
+
+  schedule WorkSchedule @relation(fields: [scheduleId], references: [id], onDelete: Cascade)
+
+  @@unique([scheduleId, weekday])
+  @@map("work_schedule_days")
+}
+
+/// Excepción de calendario: festivo (0 %) o medio día (50 %). `userId` NULL =
+/// global (fase 1); con valor, ausencia de esa persona (fase 2). Rango inclusivo.
+model CapacityException {
+  id              String   @id @default(uuid()) @db.Uuid
+  userId          String?  @map("user_id") @db.Uuid
+  dateFrom        DateTime @map("date_from") @db.Date
+  dateTo          DateTime @map("date_to") @db.Date
+  workPercent     Int      @map("work_percent")
+  reason          String
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+  createdByUserId String?  @map("created_by_user_id") @db.Uuid
+
+  user User? @relation("CapacityExceptionOwner", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([dateFrom, dateTo])
+  @@map("capacity_exceptions")
 }
 
 /// Horas comprometidas de una persona en un mes, en un proceso (requerido) y

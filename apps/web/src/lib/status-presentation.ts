@@ -1,6 +1,7 @@
 import type { LucideIcon } from 'lucide-react';
 import {
   AlarmClock,
+  ArrowDownRight,
   Ban,
   CalendarClock,
   CalendarX,
@@ -10,6 +11,7 @@ import {
   CircleDot,
   CircleMinus,
   CirclePlay,
+  OctagonAlert,
   Pause,
   Play,
   TriangleAlert,
@@ -53,6 +55,7 @@ export type StatusKind =
   | 'document'
   | 'gate'
   | 'capacity'
+  | 'capacityWeek'
   | 'band'
   | 'active'
   | 'recurringDefinition'
@@ -120,6 +123,14 @@ const CAPACITY_LABELS: Record<string, string> = {
   SOBRECARGA: 'Sobrecarga',
   SIN_DISPONIBILIDAD: 'Sin disponibilidad',
   CARGA_PARCIAL: 'Carga parcial',
+};
+// Estados de la semana (BL-087): los decide la API; aquí solo se presentan.
+const CAPACITY_WEEK_LABELS: Record<string, string> = {
+  HOLGURA: 'Holgura',
+  NORMAL: 'Normal',
+  EN_LIMITE: 'En el límite',
+  SOBRECARGA: 'Sobrecarga',
+  SIN_CAPACIDAD: 'Sin capacidad',
 };
 const BAND_LABELS: Record<string, string> = {
   P1: 'P1',
@@ -289,6 +300,14 @@ const STATUS_TABLES: Record<
     SOBRECARGA: { tone: 'danger', icon: TriangleAlert },
     SIN_DISPONIBILIDAD: 'neutral',
     CARGA_PARCIAL: 'warning',
+  }),
+  // Cada estado lleva etiqueta + icono (nunca solo color).
+  capacityWeek: statusTable(CAPACITY_WEEK_LABELS, {
+    HOLGURA: { tone: 'info', icon: ArrowDownRight },
+    NORMAL: { tone: 'success', icon: CircleCheck },
+    EN_LIMITE: { tone: 'warning', icon: TriangleAlert },
+    SOBRECARGA: { tone: 'danger', icon: OctagonAlert },
+    SIN_CAPACIDAD: { tone: 'neutral', icon: Ban },
   }),
   band: statusTable(BAND_LABELS, {
     P1: 'danger',

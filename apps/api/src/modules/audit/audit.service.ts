@@ -60,7 +60,10 @@ export type AuditObjectType =
   | 'ACCESS_TOKEN'
   | 'AI_CONFIG'
   | 'RECURRING_ACTIVITY'
-  | 'RECURRING_ACTIVITY_OCCURRENCE';
+  | 'RECURRING_ACTIVITY_OCCURRENCE'
+  // Capacidad semanal (BL-087): versiones de horario y festivos o medios días.
+  | 'WORK_SCHEDULE'
+  | 'CAPACITY_EXCEPTION';
 
 /** Verbos de mutacion registrados (design 1.2 / 4.2.1). */
 export type AuditAction =

@@ -182,6 +182,31 @@ export const LECTURA_SPECS: ReadonlyArray<ToolSpec> = [
     'GET /capacity/assignments',
     'Lista las asignaciones de capacidad (GET /capacity/assignments).',
   ),
+  lectura(
+    'capacity.schedules.list',
+    'GET /capacity/schedules',
+    'Lista el horario de trabajo vigente hoy de cada persona del alcance y la plantilla por defecto (GET /capacity/schedules): días, entrada y salida (HH:mm), almuerzo, horas netas y total semanal. usaPlantillaPorDefecto indica que la persona no tiene horario propio. El integrante solo ve su propia fila.',
+  ),
+  lectura(
+    'capacity.exceptions.list',
+    'GET /capacity/exceptions',
+    'Lista los festivos y medios días globales que solapan un rango (GET /capacity/exceptions?from=YYYY-MM-DD&to=YYYY-MM-DD). workPercent es el porcentaje de la jornada que se trabaja: 0 = festivo, 50 = medio día.',
+  ),
+  lectura(
+    'capacity.weekly',
+    'GET /capacity/weekly',
+    'Matriz de capacidad semanal (GET /capacity/weekly): por persona y semana, capacidad (horario × festivos × factor de dedicación), planificado (horas restantes de tareas no terminadas de planes autorizados, repartidas por día según la jornada), utilización, estado (HOLGURA hasta el umbral de holgura, NORMAL, EN_LIMITE desde el umbral de límite hasta 100 %, SOBRECARGA sobre 100 %, SIN_CAPACIDAD si hay horas sin jornada; null si no hay ni jornada ni horas) y días sobre capacidad, más el atrasado por persona (tareas con fin anterior al lunes actual, que no suman a ninguna semana). parametros trae los umbrales vigentes. weekStart se lleva al lunes; weeks de 1 a 26; userId=me para la propia fila. El integrante solo ve su fila.',
+  ),
+  lectura(
+    'capacity.weekly.detail',
+    'GET /capacity/weekly/detail',
+    'Detalle de una celda de la matriz semanal (GET /capacity/weekly/detail?userId=&weekStart=): los siete días con capacidad, planificado, si es laborable y el festivo que aplica, y las tareas con su código (PRY-0008-T07), solicitud y horasEnSemana, que suman el planificado de la celda. fueraDeHorario marca tareas con fechas en días sin jornada. userId admite me; fuera del alcance responde 404.',
+  ),
+  lectura(
+    'capacity.data-gaps',
+    'GET /capacity/data-gaps',
+    'Lista las tareas de planes autorizados vivos, no terminadas, que no pesan en la capacidad (GET /capacity/data-gaps), con su código, la solicitud y los motivos: SIN_RESPONSABLE, SIN_FECHAS o SIN_HORAS (los hitos no requieren horas). Solo jefe de área y líder de proceso.',
+  ),
 
   // Bitácora y reportes semanales
   lectura(

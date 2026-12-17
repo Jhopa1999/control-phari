@@ -1730,6 +1730,127 @@ export interface paths {
         patch: operations["CapacityController_updateAssignment"];
         trace?: never;
     };
+    "/capacity/weekly": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Matriz de capacidad semanal: por persona y semana, capacidad (horario × festivos × factor de dedicación), horas planificadas de planes autorizados, utilización, estado y días sobre capacidad, más el atrasado por persona. El integrante solo ve su fila; userId=me filtra a quien consulta. */
+        get: operations["CapacityWeeklyController_weekly"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/capacity/weekly/detail": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Detalle de una celda de la matriz: los siete días (capacidad, planificado, festivo) y las tareas con las horas que caen en la semana. Las horas de las tareas suman el planificado de la celda. */
+        get: operations["CapacityWeeklyController_detail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/capacity/data-gaps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tareas de planes autorizados vivos, no terminadas, que no pesan en la capacidad por falta de responsable, de fechas o de horas estimadas (los hitos no requieren horas). */
+        get: operations["CapacityWeeklyController_dataGaps"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/capacity/schedules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Horario de trabajo vigente hoy de cada persona en alcance, con su total semanal, y la plantilla por defecto que rige para quien no tiene horario propio. */
+        get: operations["CapacityWeeklyController_listSchedules"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/capacity/schedules/{userId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Crea una versión del horario de una persona (o de la plantilla con userId=default) que rige desde effectiveFrom. No edita la anterior. useDefault=true devuelve a la persona a la plantilla. Jefe y líder en su alcance; la plantilla, solo el jefe. */
+        put: operations["CapacityWeeklyController_upsertSchedule"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/capacity/exceptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Festivos y medios días globales que solapan el rango pedido. */
+        get: operations["CapacityWeeklyController_listExceptions"];
+        put?: never;
+        /** Registra un festivo o medio día global (solo jefe de área). */
+        post: operations["CapacityWeeklyController_createException"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/capacity/exceptions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Elimina un festivo o medio día global (solo jefe de área, 204 sin cuerpo). */
+        delete: operations["CapacityWeeklyController_removeException"];
+        options?: never;
+        head?: never;
+        /** Edita un festivo o medio día global (solo jefe de área). */
+        patch: operations["CapacityWeeklyController_updateException"];
+        trace?: never;
+    };
     "/coordination/people": {
         parameters: {
             query?: never;
@@ -3398,7 +3519,7 @@ export interface components {
          * @description Clave estable de la acción.
          * @enum {string}
          */
-        CapabilityKey: "request.create" | "request.triage" | "request.prioritize" | "request.approve" | "plan.manage" | "plan.authorize" | "task.execute" | "task.review" | "log.record" | "gate.manage" | "closure.approve" | "asset.manage" | "document.review" | "team.manage" | "admin.catalogs" | "admin.structure" | "system.settings";
+        CapabilityKey: "request.create" | "request.triage" | "request.prioritize" | "request.approve" | "plan.manage" | "plan.authorize" | "task.execute" | "task.review" | "capacity.schedule.manage" | "log.record" | "gate.manage" | "closure.approve" | "asset.manage" | "document.review" | "team.manage" | "admin.catalogs" | "admin.structure" | "system.settings";
         MyCapabilityRoleDto: {
             /**
              * @description Código del rol.
@@ -6238,6 +6359,343 @@ export interface components {
             committedHours?: number;
             /** @description Distribucion del esfuerzo por periodo (texto libre). */
             description?: string;
+        };
+        CapacityParamsDto: {
+            /**
+             * @description Porcentaje planificable de la jornada.
+             * @example 100
+             */
+            factorDedicacion: number;
+            /**
+             * @description Utilización menor o igual: HOLGURA.
+             * @example 70
+             */
+            umbralHolgura: number;
+            /**
+             * @description Utilización desde aquí hasta 100: EN_LIMITE.
+             * @example 90
+             */
+            umbralLimite: number;
+            /**
+             * @description Semanas que muestra la matriz.
+             * @example 6
+             */
+            semanasVista: number;
+        };
+        WeekRangeDto: {
+            /**
+             * Format: date
+             * @description Lunes.
+             */
+            weekStart: string;
+            /**
+             * Format: date
+             * @description Domingo.
+             */
+            weekEnd: string;
+        };
+        OverdueSummaryDto: {
+            /** @description Horas restantes de tareas cuyo fin es anterior al lunes actual. */
+            horas: number;
+            /** @description Cantidad de esas tareas. */
+            tareas: number;
+        };
+        WeekCellDto: {
+            /**
+             * Format: date
+             * @description Lunes.
+             */
+            weekStart: string;
+            /**
+             * Format: date
+             * @description Domingo.
+             */
+            weekEnd: string;
+            /** @description Horas de capacidad de la semana (horario × excepciones × factor). */
+            capacidad: number;
+            /** @description Horas restantes planificadas que caen en la semana. */
+            planificado: number;
+            /** @description planificado / capacidad × 100, con un decimal; null si la capacidad es 0. */
+            utilizacion: number | null;
+            /**
+             * @description Estado de la semana; null cuando capacidad y planificado son 0.
+             * @enum {string|null}
+             */
+            estado: "HOLGURA" | "NORMAL" | "EN_LIMITE" | "SOBRECARGA" | "SIN_CAPACIDAD" | null;
+            /** @description Días cuyo planificado supera su capacidad. */
+            diasSobreCapacidad: number;
+            /** @description Algún día de la semana tiene festivo o medio día. */
+            semanaTieneExcepcion: boolean;
+        };
+        WeeklyPersonDto: {
+            /** Format: uuid */
+            userId: string;
+            userName: string;
+            /** @description Hoy rige la plantilla por defecto (sin horario propio). */
+            usaPlantillaPorDefecto: boolean;
+            /** @description Total semanal del horario vigente hoy. */
+            horasSemanales: number;
+            /**
+             * Format: date
+             * @description Fecha desde la que rige el horario vigente hoy.
+             */
+            vigenteDesde: string | null;
+            /** @description Atrasado: no suma a ninguna semana. */
+            atrasado: components["schemas"]["OverdueSummaryDto"];
+            /** @description Una celda por semana pedida. */
+            celdas: components["schemas"]["WeekCellDto"][];
+        };
+        WeeklyResponseDto: {
+            parametros: components["schemas"]["CapacityParamsDto"];
+            /**
+             * Format: date
+             * @description Lunes de la semana actual (UTC).
+             */
+            semanaActual: string;
+            /** @description Semanas de la matriz, en orden. */
+            semanas: components["schemas"]["WeekRangeDto"][];
+            /** @description Personas en alcance, ordenadas por nombre. El integrante solo recibe su fila. */
+            personas: components["schemas"]["WeeklyPersonDto"][];
+        };
+        WeekDayExceptionDto: {
+            motivo: string;
+            workPercent: number;
+        };
+        WeekDayDto: {
+            /** Format: date */
+            fecha: string;
+            capacidad: number;
+            planificado: number;
+            /** @description El planificado del día supera su capacidad. */
+            sobreCapacidad: boolean;
+            /** @description El horario trabaja ese día (antes de excepciones). */
+            laborable: boolean;
+            /** @description Festivo o medio día que aplica. */
+            excepcion: components["schemas"]["WeekDayExceptionDto"] | null;
+        };
+        WeekTaskDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example PRY-0008-T07 */
+            code: string;
+            title: string;
+            /** Format: uuid */
+            requestId: string;
+            /** @example PRY-0008 */
+            requestCode: string;
+            requestTitle: string;
+            /** Format: uuid */
+            phaseId: string;
+            /** Format: date */
+            startDate: string | null;
+            /** Format: date */
+            endDate: string | null;
+            /** @description Avance (0 a 100). */
+            progress: number;
+            /** @description Estado de la tarea. */
+            status: string;
+            /** @description Horas de la tarea que caen en esta semana. */
+            horasEnSemana: number;
+            /** @description Horas restantes de la tarea (estimación × (100 − avance) / 100). */
+            horasRestantes: number;
+            /** @description Sus fechas caen en días sin jornada; se cargó al primer día laborable. */
+            fueraDeHorario: boolean;
+        };
+        WeeklyDetailResponseDto: {
+            /** Format: uuid */
+            userId: string;
+            userName: string;
+            /** @description Hoy rige la plantilla por defecto (sin horario propio). */
+            usaPlantillaPorDefecto: boolean;
+            /** @description Total semanal del horario vigente hoy. */
+            horasSemanales: number;
+            /**
+             * Format: date
+             * @description Fecha desde la que rige el horario vigente hoy.
+             */
+            vigenteDesde: string | null;
+            celda: components["schemas"]["WeekCellDto"];
+            /** @description Los siete días, de lunes a domingo. */
+            dias: components["schemas"]["WeekDayDto"][];
+            /** @description Tareas con horas en la semana; sus horasEnSemana suman el planificado de la celda. */
+            tareas: components["schemas"]["WeekTaskDto"][];
+        };
+        DataGapDto: {
+            /** Format: uuid */
+            taskId: string;
+            /** @example PRY-0042-T07 */
+            taskCode: string;
+            title: string;
+            /** Format: uuid */
+            requestId: string;
+            /** @example PRY-0042 */
+            requestCode: string;
+            requestTitle: string;
+            /** Format: uuid */
+            phaseId: string;
+            /** @description Nombre del responsable, si lo hay. */
+            responsableNombre: string | null;
+            /** @description Motivos: sin responsable, sin fechas o sin horas estimadas. */
+            motivos: ("SIN_RESPONSABLE" | "SIN_FECHAS" | "SIN_HORAS")[];
+        };
+        ScheduleDayResponseDto: {
+            /** @description Día ISO de la semana: 1 = lunes … 7 = domingo. */
+            weekday: number;
+            /**
+             * @description Hora de entrada (HH:mm).
+             * @example 07:30
+             */
+            start: string;
+            /**
+             * @description Hora de salida (HH:mm).
+             * @example 17:00
+             */
+            end: string;
+            /** @description Minutos de almuerzo. */
+            breakMinutes: number;
+            /**
+             * @description Horas netas del día (jornada menos almuerzo).
+             * @example 8.5
+             */
+            netHours: number;
+        };
+        ScheduleVersionDto: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: uuid
+             * @description Persona; null = plantilla por defecto.
+             */
+            userId: string | null;
+            /**
+             * Format: date
+             * @description Rige desde esta fecha (YYYY-MM-DD).
+             */
+            effectiveFrom: string;
+            /** @description La persona usa la plantilla desde esta fecha (versión sin días). */
+            useDefault: boolean;
+            /** @description Días de trabajo, de lunes a domingo. */
+            days: components["schemas"]["ScheduleDayResponseDto"][];
+            /**
+             * @description Total semanal de horas netas.
+             * @example 42
+             */
+            weeklyHours: number;
+        };
+        SchedulePersonDto: {
+            /** Format: uuid */
+            userId: string;
+            userName: string;
+            /** @description No tiene horario propio vigente: rige la plantilla por defecto. */
+            usaPlantillaPorDefecto: boolean;
+            /** @description Versión que rige hoy (la propia o la plantilla); null si no hay ninguna. */
+            horario: components["schemas"]["ScheduleVersionDto"] | null;
+            /** @description Total semanal del horario vigente (0 si no hay horario). */
+            horasSemanales: number;
+            /**
+             * Format: date
+             * @description Fecha desde la que rige el horario vigente.
+             */
+            vigenteDesde: string | null;
+        };
+        SchedulesResponseDto: {
+            /** @description Plantilla por defecto vigente hoy; null si no se ha creado. */
+            plantilla: components["schemas"]["ScheduleVersionDto"] | null;
+            /** @description Personas en alcance, ordenadas por nombre. */
+            personas: components["schemas"]["SchedulePersonDto"][];
+        };
+        ScheduleDayDto: {
+            /**
+             * @description Día ISO de la semana: 1 = lunes … 7 = domingo.
+             * @example 1
+             */
+            weekday: number;
+            /**
+             * @description Hora de entrada (HH:mm).
+             * @example 07:30
+             */
+            start: string;
+            /**
+             * @description Hora de salida (HH:mm, hasta 24:00).
+             * @example 17:00
+             */
+            end: string;
+            /**
+             * @description Minutos de almuerzo; deben ser menos que la jornada.
+             * @example 60
+             */
+            breakMinutes: number;
+        };
+        UpsertWorkScheduleDto: {
+            /**
+             * Format: date
+             * @description Fecha desde la que rige la versión (YYYY-MM-DD). Se admiten fechas pasadas.
+             * @example 2026-12-21
+             */
+            effectiveFrom: string;
+            /**
+             * @description true = la persona usa la plantilla por defecto desde esa fecha (sin días propios).
+             * @default false
+             */
+            useDefault: boolean;
+            /** @description Días de trabajo (máximo 7, sin repetir el día). Un día ausente no se trabaja. Obligatorio salvo con useDefault. */
+            days?: components["schemas"]["ScheduleDayDto"][];
+        };
+        CapacityExceptionDto: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: uuid
+             * @description null = global (festivo o medio día). Las ausencias por persona llegan en la fase 2.
+             */
+            userId: string | null;
+            /** Format: date */
+            dateFrom: string;
+            /** Format: date */
+            dateTo: string;
+            /** @description Porcentaje de la jornada que se trabaja (0 a 100). */
+            workPercent: number;
+            reason: string;
+        };
+        CreateCapacityExceptionDto: {
+            /**
+             * Format: date
+             * @description Primer día (YYYY-MM-DD).
+             * @example 2026-12-25
+             */
+            dateFrom: string;
+            /**
+             * Format: date
+             * @description Último día, inclusive (YYYY-MM-DD).
+             * @example 2026-12-25
+             */
+            dateTo: string;
+            /**
+             * @description Porcentaje de la jornada que se trabaja: 0 = no se trabaja, 50 = medio día.
+             * @example 0
+             */
+            workPercent: number;
+            /**
+             * @description Motivo, por ejemplo «Navidad».
+             * @example Navidad
+             */
+            reason: string;
+        };
+        UpdateCapacityExceptionDto: {
+            /**
+             * Format: date
+             * @description Primer día (YYYY-MM-DD).
+             */
+            dateFrom?: string;
+            /**
+             * Format: date
+             * @description Último día, inclusive (YYYY-MM-DD).
+             */
+            dateTo?: string;
+            /** @description Porcentaje de la jornada que se trabaja. */
+            workPercent?: number;
+            /** @description Motivo. */
+            reason?: string;
         };
         CoordinationPersonDto: {
             /**
@@ -9594,7 +10052,7 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description Filtra por tipo de objeto. */
-                objectType?: "PROCESS" | "AREA" | "REQUESTER" | "PROJECT_CLOSURE" | "USER" | "GRANT" | "CATALOG_ITEM" | "REQUEST" | "TRIAGE" | "PRIORITY_EVALUATION" | "APPROVAL" | "PLAN" | "PLAN_PHASE" | "TASK" | "TASK_DEPENDENCY" | "MONTHLY_AVAILABILITY" | "ASSIGNMENT" | "DAILY_LOG" | "DAILY_LOG_ACTIVITY" | "WEEKLY_REPORT" | "ISSUE" | "MEETING" | "COMMITMENT" | "ASSET" | "DOCUMENT" | "DOCUMENT_VERSION" | "GATE_CHECK" | "GATE_PENDING_ITEM" | "VALIDATION_RECORD" | "RECURRING_ACTIVITY" | "RECURRING_ACTIVITY_OCCURRENCE" | "ACCESS_TOKEN";
+                objectType?: "PROCESS" | "AREA" | "REQUESTER" | "PROJECT_CLOSURE" | "USER" | "GRANT" | "CATALOG_ITEM" | "REQUEST" | "TRIAGE" | "PRIORITY_EVALUATION" | "APPROVAL" | "PLAN" | "PLAN_PHASE" | "TASK" | "TASK_DEPENDENCY" | "MONTHLY_AVAILABILITY" | "ASSIGNMENT" | "DAILY_LOG" | "DAILY_LOG_ACTIVITY" | "WEEKLY_REPORT" | "ISSUE" | "MEETING" | "COMMITMENT" | "ASSET" | "DOCUMENT" | "DOCUMENT_VERSION" | "GATE_CHECK" | "GATE_PENDING_ITEM" | "VALIDATION_RECORD" | "RECURRING_ACTIVITY" | "RECURRING_ACTIVITY_OCCURRENCE" | "ACCESS_TOKEN" | "WORK_SCHEDULE" | "CAPACITY_EXCEPTION";
                 /** @description Filtra por verbo de la mutacion. */
                 action?: "CREATE" | "UPDATE" | "DELETE" | "REVOKE" | "LOGIN_FAILED" | "PASSWORD_RESET_THROTTLED" | "PASSWORD_CHANGE_REQUIRED" | "PASSWORD_CHANGE_CLEARED" | "PASSWORD_CHANGED";
                 /** @description Código visible del objeto (PRY-0012, ACT-0007, DOC-0003...). */
@@ -14516,6 +14974,360 @@ export interface operations {
                 content?: never;
             };
             /** @description Asignacion/proceso/solicitud fuera de alcance. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CapacityWeeklyController_weekly: {
+        parameters: {
+            query?: {
+                /** @description Primera semana (YYYY-MM-DD); se lleva al lunes de esa semana. Por defecto, el lunes actual. */
+                weekStart?: string;
+                /** @description Número de semanas (por defecto, el parámetro SEMANAS_VISTA). */
+                weeks?: number;
+                /** @description Solo esta persona (UUID) o «me» para quien consulta. Se interseca con el alcance. */
+                userId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Matriz semanal. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeeklyResponseDto"];
+                };
+            };
+            /** @description Parámetros inválidos. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Rol insuficiente. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CapacityWeeklyController_detail: {
+        parameters: {
+            query: {
+                /** @description Persona (UUID) o «me». */
+                userId: string;
+                /** @description Semana (YYYY-MM-DD); se lleva al lunes de esa semana. */
+                weekStart: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Detalle de la semana. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeeklyDetailResponseDto"];
+                };
+            };
+            /** @description Parámetros inválidos. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Rol insuficiente. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description La persona está fuera de tu alcance. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CapacityWeeklyController_dataGaps: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Tareas con datos faltantes. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataGapDto"][];
+                };
+            };
+            /** @description Solo jefe de área y líder de proceso. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CapacityWeeklyController_listSchedules: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Horarios vigentes. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchedulesResponseDto"];
+                };
+            };
+            /** @description Rol insuficiente. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CapacityWeeklyController_upsertSchedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description UUID de la persona o «default» para la plantilla por defecto. */
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpsertWorkScheduleDto"];
+            };
+        };
+        responses: {
+            /** @description Versión creada. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScheduleVersionDto"];
+                };
+            };
+            /** @description Horario inválido (sin días, día repetido, salida antes de la entrada o almuerzo mayor que la jornada). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Rol insuficiente o plantilla editada por alguien que no es jefe. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Persona inexistente o fuera de tu alcance. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Ya existe un horario que rige desde esa fecha. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CapacityWeeklyController_listExceptions: {
+        parameters: {
+            query: {
+                /** @description Desde (YYYY-MM-DD). */
+                from: string;
+                /** @description Hasta, inclusive (YYYY-MM-DD). */
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Excepciones del rango. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CapacityExceptionDto"][];
+                };
+            };
+            /** @description Rango inválido. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Rol insuficiente. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CapacityWeeklyController_createException: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCapacityExceptionDto"];
+            };
+        };
+        responses: {
+            /** @description Excepción creada. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CapacityExceptionDto"];
+                };
+            };
+            /** @description Datos inválidos. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Solo el jefe de área. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CapacityWeeklyController_removeException: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Excepción eliminada. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Solo el jefe de área. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No se encontró la excepción. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CapacityWeeklyController_updateException: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCapacityExceptionDto"];
+            };
+        };
+        responses: {
+            /** @description Excepción actualizada. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CapacityExceptionDto"];
+                };
+            };
+            /** @description Datos inválidos. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Solo el jefe de área. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No se encontró la excepción. */
             404: {
                 headers: {
                     [name: string]: unknown;

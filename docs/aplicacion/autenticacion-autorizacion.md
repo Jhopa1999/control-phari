@@ -386,6 +386,14 @@ la matriz no coincide, así un cambio de `@Roles` sin actualizar la matriz rompe
 El administrador solo tiene `admin.structure` y `system.settings`: no participa en
 solicitudes ni en planes.
 
+`capacity.schedule.manage` (grupo «Ejecución», alcance `PROCESS`, BL-087): jefe de área y
+líder de proceso definen el horario de trabajo de las personas de su alcance
+(`PUT /capacity/schedules/:userId`; el líder recibe `404` fuera de su alcance). La plantilla
+por defecto (`:userId = default`) y los festivos y medios días (`POST`, `PATCH` y `DELETE
+/capacity/exceptions`) son solo del jefe de área (`403` a los demás). Las lecturas de la
+capacidad semanal son de los tres roles con su alcance; `GET /capacity/data-gaps`, de jefe y
+líder.
+
 Uso directo de la matriz en la API: `POST /catalog-items` y `PATCH /catalog-items/:id`
 declaran `@Roles(...MODULE_MATRIX.admin)`, de modo que la escritura de Maestras sigue a
 la fila `admin` (hoy solo `JEFE_AREA`; integrante, líder y administrador reciben `403`).

@@ -43,6 +43,8 @@ export const OBJECT_TYPES = [
   'RECURRING_ACTIVITY',
   'RECURRING_ACTIVITY_OCCURRENCE',
   'ACCESS_TOKEN',
+  'WORK_SCHEDULE',
+  'CAPACITY_EXCEPTION',
 ] as const;
 
 /** Verbos de mutacion filtrables (design 1.2 / 4.2.1). */

@@ -320,6 +320,35 @@ una Request). Se agregan por periodo/proceso (varias filas por persona/mes).
   `description?`.
 - Índices: por `(userId, month)`, `processId`, `requestId`.
 
+### WorkSchedule (`work_schedules`)
+Versión del horario de trabajo de una persona (capacidad semanal, BL-087). `userId`
+nulo = plantilla por defecto para quien no tiene horario propio. Un cambio crea una
+versión nueva con su `effectiveFrom`; para una fecha rige la versión más reciente que no
+la supere.
+- Campos clave: `userId?` (FK a `users`, `RESTRICT`), `effectiveFrom` (`@db.Date`),
+  `useDefault` (la persona vuelve a la plantilla desde esa fecha; versión sin días),
+  `createdAt`, `createdByUserId?`.
+- Restricciones: único `(userId, effectiveFrom)`; índice por `userId`. Para la plantilla
+  (`user_id` nulo) Postgres no detecta el duplicado y el servicio lo comprueba en la
+  transacción.
+
+### WorkScheduleDay (`work_schedule_days`)
+Día de trabajo de una versión. Si falta un día, no se trabaja.
+- Campos clave: `scheduleId` (FK con borrado en cascada), `weekday` (ISO, 1 = lunes),
+  `startMinute`, `endMinute`, `breakMinutes` (minutos desde medianoche; el contrato usa
+  `HH:mm`).
+- Restricciones: único `(scheduleId, weekday)`; `CHECK` de `weekday` 1 a 7,
+  `start_minute` 0 a 1439, `end_minute` 1 a 1440 y mayor que el inicio, y almuerzo de 0
+  a menos que la jornada.
+
+### CapacityException (`capacity_exceptions`)
+Festivo o medio día. `userId` nulo = global (fase 1); con valor, ausencia de la persona
+(fase 2, sin endpoint todavía).
+- Campos clave: `userId?` (FK a `users`, cascada), `dateFrom`, `dateTo` (`@db.Date`,
+  rango inclusivo), `workPercent` (0 a 100), `reason` (1 a 120 caracteres), `createdAt`,
+  `updatedAt`, `createdByUserId?`.
+- Índice por `(dateFrom, dateTo)`; `CHECK` de porcentaje, fechas y largo del motivo.
+
 ## Trabajo y coordinación
 
 ### DailyLog (`daily_logs`)
@@ -602,7 +631,8 @@ vencimiento de un compromiso, número en la etiqueta; Reuniones PR-4), `MEETING_
 (plantillas de agenda del acta: `label` es el nombre y `description` el texto), `MEETING_MAIL_PARAM`
 (`SUBJECT_TEMPLATE`, `INTRO` y `MAX_RECIPIENTS`: asunto, introducción y tope de destinatarios
 del correo del acta, valor en la etiqueta), `WORKLOG_PARAM` (`CLOSED_PROJECT_GRACE_DAYS` y `WORKDAY_HOURS`, jornada diaria
-en horas; 9 por defecto), `AUTH_PARAM` (umbrales del límite de intentos de login y de
+en horas; 9 por defecto), `CAPACITY_PARAM` (capacidad semanal: `FACTOR_DEDICACION` 100,
+`UMBRAL_HOLGURA` 70, `UMBRAL_LIMITE` 90 y `SEMANAS_VISTA` 6; valor en la etiqueta), `AUTH_PARAM` (umbrales del límite de intentos de login y de
 recuperación de contraseña, `PASSWORD_MIN_LENGTH` y `ACCESS_TOKEN_MAX_DAYS`, tope en días de un token de acceso, 365 por defecto), `PASSWORD_COMMON` (contraseñas comunes
 no permitidas; `code` en mayúsculas sin símbolos, `label` legible), `ISSUE_TYPE`, `RECORD_STATE`,
 `GOVERNANCE_ROUTE`, `RECURRING_ACTIVITY_TYPE` y los tipos/tecnologías/fuentes/frecuencias
@@ -745,6 +775,10 @@ tras el activo generico; permanecen sembradas por compatibilidad.)
 ## Migración de tokens de acceso personales
 
 `20261201090000_tokens_acceso_personales`: crea la tabla `access_tokens` (índice único de `token_hash`, índice por `user_id`, FK a `users`) e inserta de forma idempotente (`ON CONFLICT ("catalog", "code") DO NOTHING`) el parámetro `AUTH_PARAM`/`ACCESS_TOKEN_MAX_DAYS` = `365`. El despliegue debe aplicarla: `seed.ts` no corre en producción. **Rollback:** `DROP TABLE access_tokens;` y borrar la fila del parámetro.
+
+## Migración de la capacidad semanal (BL-087)
+
+`20261217150908_capacidad_semanal`: aditiva. Crea `work_schedules`, `work_schedule_days` y `capacity_exceptions` con sus índices, FK y `CHECK`, e inserta con `ON CONFLICT ("catalog", "code") DO NOTHING` la maestra `CAPACITY_PARAM`: `FACTOR_DEDICACION` = 100, `UMBRAL_HOLGURA` = 70, `UMBRAL_LIMITE` = 90 y `SEMANAS_VISTA` = 6. No toca la disponibilidad ni las asignaciones mensuales. El despliegue debe aplicarla: `seed.ts` no corre en producción. Verificación: `SELECT count(*) FROM catalog_items WHERE catalog = 'CAPACITY_PARAM';` debe dar 4. La plantilla por defecto y los festivos se cargan desde la plataforma, no en la migración. **Rollback:** `DROP TABLE capacity_exceptions, work_schedule_days, work_schedules;` y `DELETE FROM catalog_items WHERE catalog = 'CAPACITY_PARAM';` (el código usa los mismos valores por defecto).
 
 ## Migración del envío del acta por correo
 
