@@ -116,6 +116,29 @@ export type UpdateAssignment = components['schemas']['UpdateAssignmentDto'];
 export type CapacityPerson = components['schemas']['CapacityPersonDto'];
 export type CapacitySummaryRow =
   components['schemas']['CapacitySummaryRowDto'];
+// --- Capacidad semanal (BL-087): tipos derivados del contrato OpenAPI ---
+export type CapacityParams = components['schemas']['CapacityParamsDto'];
+export type CapacityWeekRange = components['schemas']['WeekRangeDto'];
+export type CapacityWeekCell = components['schemas']['WeekCellDto'];
+export type CapacityWeeklyPerson = components['schemas']['WeeklyPersonDto'];
+export type CapacityWeekly = components['schemas']['WeeklyResponseDto'];
+export type CapacityWeekDay = components['schemas']['WeekDayDto'];
+export type CapacityWeekTask = components['schemas']['WeekTaskDto'];
+export type CapacityWeekDetail = components['schemas']['WeeklyDetailResponseDto'];
+export type CapacityDataGap = components['schemas']['DataGapDto'];
+/** Estado semanal de una celda (la API lo calcula; la web solo lo presenta). */
+export type CapacityWeekStatus = NonNullable<CapacityWeekCell['estado']>;
+export type WorkScheduleDay = components['schemas']['ScheduleDayResponseDto'];
+export type WorkScheduleVersion = components['schemas']['ScheduleVersionDto'];
+export type WorkSchedulePerson = components['schemas']['SchedulePersonDto'];
+export type WorkSchedules = components['schemas']['SchedulesResponseDto'];
+export type UpsertWorkSchedule = components['schemas']['UpsertWorkScheduleDto'];
+export type UpsertWorkScheduleDay = components['schemas']['ScheduleDayDto'];
+export type CapacityException = components['schemas']['CapacityExceptionDto'];
+export type CreateCapacityException =
+  components['schemas']['CreateCapacityExceptionDto'];
+export type UpdateCapacityException =
+  components['schemas']['UpdateCapacityExceptionDto'];
 // --- Fase 5 (trabajo y coordinacion): tipos derivados del contrato OpenAPI ---
 /** Solicitud o proyecto relacionable con un acta o un compromiso (GET /coordination/requests). */
 export type CoordinationRequest = components['schemas']['CoordinationRequestDto'];

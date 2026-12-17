@@ -154,7 +154,7 @@ test.describe('oleada 3 · móvil 375×800', () => {
 
   test('Capacidad: resumen en tarjetas, la sobrecarga lleva su badge', async ({ page }) => {
     await mockOleada3Data(page);
-    await page.goto('/activos/capacidad');
+    await page.goto('/activos/capacidad?vista=mensual');
     const list = page.getByRole('list', { name: 'Resumen de carga por persona' });
     await expect(list).toBeVisible({ timeout: 15_000 });
     await expect(page.getByRole('region', { name: 'Tabla del resumen de carga' })).toBeHidden();

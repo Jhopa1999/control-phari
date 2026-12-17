@@ -181,7 +181,7 @@ test.describe.serial('Capacidad: solo planes autorizados y todas las personas (D
   });
 
   test('la web filtra por defecto y permite ver a todas las personas', async ({ page }) => {
-    await page.goto('/activos/capacidad');
+    await page.goto('/activos/capacidad?vista=mensual');
     await page.locator('#capacidad-month').fill(MONTH);
 
     const filtro = page.getByLabel('Solo con carga o sin disponibilidad registrada');
@@ -219,7 +219,7 @@ test.describe.serial('Capacidad: solo planes autorizados y todas las personas (D
   });
 
   test('el diálogo de disponibilidad rechaza más de 744 horas junto al campo', async ({ page }) => {
-    await page.goto('/activos/capacidad');
+    await page.goto('/activos/capacidad?vista=mensual');
     await page.locator('#capacidad-month').fill(MONTH);
     await page.getByRole('button', { name: 'Registrar disponibilidad' }).click();
     const dialog = page.getByRole('dialog');

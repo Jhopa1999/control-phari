@@ -45,6 +45,8 @@ export interface DataCard {
   actions?: React.ReactNode;
   /** Contenido libre bajo los badges (p. ej. el motivo de un bloqueo). */
   note?: React.ReactNode;
+  /** Contenido libre entre los badges y los metadatos (p. ej. la lista de semanas de la capacidad). */
+  body?: React.ReactNode;
   /** Botones a todo el ancho al pie (acciones que son el motivo de la pantalla). */
   footer?: React.ReactNode;
   /** `danger`: borde y fondo de alerta; siempre acompañado de un badge con texto. */
@@ -181,6 +183,7 @@ export function DataCardList<T, K extends string = string>({
               {isFilled(data.note) ? (
                 <div className="mt-2 line-clamp-2 text-meta text-muted-foreground">{data.note}</div>
               ) : null}
+              {isFilled(data.body) ? <div className="mt-2">{data.body}</div> : null}
               {meta.length > 0 ? (
                 <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1.5 text-meta">
                   {meta.map((item) => (

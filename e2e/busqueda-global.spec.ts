@@ -413,7 +413,7 @@ test.describe('IdChip en Triage, Aprobaciones y Capacidad', () => {
   });
 
   test('Capacidad carga (sin asignaciones de demo no hay chips que comprobar)', async ({ page }) => {
-    await page.goto('/activos/capacidad');
+    await page.goto('/activos/capacidad?vista=mensual');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   });
 

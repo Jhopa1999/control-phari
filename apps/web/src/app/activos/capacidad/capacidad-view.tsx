@@ -68,6 +68,7 @@ import {
   AsignacionFormDialog,
   type AsignacionFormValues,
 } from './asignacion-form-dialog';
+import { CapacidadVistasNav } from './capacidad-vistas-nav';
 
 type LoadState = 'loading' | 'success' | 'error';
 type SummarySortKey = 'person' | 'utilization' | 'planUtilization';
@@ -461,6 +462,7 @@ function CapacidadViewContent(): React.ReactElement {
         title="Capacidad"
         description="Disponibilidad y carga del equipo por mes, dentro de tu alcance."
       />
+      <CapacidadVistasNav actual="mensual" />
 
       <Toolbar
         label="Mes de capacidad"
