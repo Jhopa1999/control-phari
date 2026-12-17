@@ -492,6 +492,24 @@ async function main(): Promise<void> {
       });
     }
   }
+  // Capacidad semanal (BL-087): factor de dedicación, umbrales del estado y
+  // semanas de la matriz (el valor es la etiqueta). También los siembra la
+  // migración 20261217150908_capacidad_semanal (seed.ts no corre en producción).
+  // Solo se crean si no existen: no pisan lo que se cambie desde Maestras.
+  const capacityParams = [
+    { code: 'FACTOR_DEDICACION', label: '100', description: 'Porcentaje de la jornada que se puede planificar (entre 1 y 100). Reuniones y soporte consumen el resto.' },
+    { code: 'UMBRAL_HOLGURA', label: '70', description: 'Utilización semanal (%) hasta la cual la persona está con holgura (entre 0 y 100, menor que el umbral de límite).' },
+    { code: 'UMBRAL_LIMITE', label: '90', description: 'Utilización semanal (%) desde la cual la persona está en el límite, hasta 100 (entre 0 y 100).' },
+    { code: 'SEMANAS_VISTA', label: '6', description: 'Semanas que muestra la matriz de capacidad semanal (entre 1 y 26).' },
+  ];
+  for (const [index, param] of capacityParams.entries()) {
+    const where = { catalog: 'CAPACITY_PARAM', code: param.code };
+    if (!(await prisma.catalogItem.findFirst({ where }))) {
+      await prisma.catalogItem.create({
+        data: { ...where, label: param.label, description: param.description, sortOrder: index + 1 },
+      });
+    }
+  }
   // Reuniones y compromisos (PR-4): limites de fecha del compromiso (el valor es la
   // etiqueta, en años) y plantillas de agenda del acta (el texto va en la
   // descripcion). Tambien los siembra la migracion

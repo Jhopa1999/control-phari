@@ -14,6 +14,7 @@ import { RoleCode } from '../auth/role-code';
 import { PlanStatus } from '../plan/plan-status';
 import { TaskStatus } from '../plan/task-status';
 import { CapacityScopeService } from './capacity-scope.service';
+import { DEAD_REQUEST_STATES } from './capacity-rules';
 import { dateToMonthString, monthStringToDate } from './month';
 import { CreateAvailabilityDto } from './dto/create-availability.dto';
 import { UpdateAvailabilityDto } from './dto/update-availability.dto';
@@ -29,8 +30,6 @@ import {
   CapacitySummaryRowDto,
 } from './dto/capacity-summary-row.dto';
 
-/** Estados en que una solicitud ya no esta viva: su plan no suma a «planificado» (D7). */
-const DEAD_REQUEST_STATES = ['RECHAZADA', 'RETIRADA', 'CERRADA'] as const;
 
 /** Asignación con la solicitud ligada (ID visible y título para la respuesta). */
 const ASSIGNMENT_INCLUDE = { request: { select: { code: true, title: true } } } as const;

@@ -719,7 +719,9 @@
                 "VALIDATION_RECORD",
                 "RECURRING_ACTIVITY",
                 "RECURRING_ACTIVITY_OCCURRENCE",
-                "ACCESS_TOKEN"
+                "ACCESS_TOKEN",
+                "WORK_SCHEDULE",
+                "CAPACITY_EXCEPTION"
               ],
               "type": "string"
             }
@@ -6359,6 +6361,397 @@
           }
         },
         "summary": "Borra una asignacion en alcance (204 sin body).",
+        "tags": [
+          "capacity"
+        ]
+      }
+    },
+    "/capacity/weekly": {
+      "get": {
+        "operationId": "CapacityWeeklyController_weekly",
+        "parameters": [
+          {
+            "name": "weekStart",
+            "required": false,
+            "in": "query",
+            "description": "Primera semana (YYYY-MM-DD); se lleva al lunes de esa semana. Por defecto, el lunes actual.",
+            "schema": {
+              "format": "date",
+              "example": "2026-12-21",
+              "type": "string"
+            }
+          },
+          {
+            "name": "weeks",
+            "required": false,
+            "in": "query",
+            "description": "Número de semanas (por defecto, el parámetro SEMANAS_VISTA).",
+            "schema": {
+              "minimum": 1,
+              "maximum": 26,
+              "type": "number"
+            }
+          },
+          {
+            "name": "userId",
+            "required": false,
+            "in": "query",
+            "description": "Solo esta persona (UUID) o «me» para quien consulta. Se interseca con el alcance.",
+            "schema": {
+              "example": "me",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matriz semanal.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeeklyResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parámetros inválidos."
+          },
+          "403": {
+            "description": "Rol insuficiente."
+          }
+        },
+        "summary": "Matriz de capacidad semanal: por persona y semana, capacidad (horario × festivos × factor de dedicación), horas planificadas de planes autorizados, utilización, estado y días sobre capacidad, más el atrasado por persona. El integrante solo ve su fila; userId=me filtra a quien consulta.",
+        "tags": [
+          "capacity"
+        ]
+      }
+    },
+    "/capacity/weekly/detail": {
+      "get": {
+        "operationId": "CapacityWeeklyController_detail",
+        "parameters": [
+          {
+            "name": "userId",
+            "required": true,
+            "in": "query",
+            "description": "Persona (UUID) o «me».",
+            "schema": {
+              "example": "me",
+              "type": "string"
+            }
+          },
+          {
+            "name": "weekStart",
+            "required": true,
+            "in": "query",
+            "description": "Semana (YYYY-MM-DD); se lleva al lunes de esa semana.",
+            "schema": {
+              "format": "date",
+              "example": "2026-12-21",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Detalle de la semana.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeeklyDetailResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parámetros inválidos."
+          },
+          "403": {
+            "description": "Rol insuficiente."
+          },
+          "404": {
+            "description": "La persona está fuera de tu alcance."
+          }
+        },
+        "summary": "Detalle de una celda de la matriz: los siete días (capacidad, planificado, festivo) y las tareas con las horas que caen en la semana. Las horas de las tareas suman el planificado de la celda.",
+        "tags": [
+          "capacity"
+        ]
+      }
+    },
+    "/capacity/data-gaps": {
+      "get": {
+        "operationId": "CapacityWeeklyController_dataGaps",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Tareas con datos faltantes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DataGapDto"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Solo jefe de área y líder de proceso."
+          }
+        },
+        "summary": "Tareas de planes autorizados vivos, no terminadas, que no pesan en la capacidad por falta de responsable, de fechas o de horas estimadas (los hitos no requieren horas).",
+        "tags": [
+          "capacity"
+        ]
+      }
+    },
+    "/capacity/schedules": {
+      "get": {
+        "operationId": "CapacityWeeklyController_listSchedules",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Horarios vigentes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchedulesResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rol insuficiente."
+          }
+        },
+        "summary": "Horario de trabajo vigente hoy de cada persona en alcance, con su total semanal, y la plantilla por defecto que rige para quien no tiene horario propio.",
+        "tags": [
+          "capacity"
+        ]
+      }
+    },
+    "/capacity/schedules/{userId}": {
+      "put": {
+        "operationId": "CapacityWeeklyController_upsertSchedule",
+        "parameters": [
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "description": "UUID de la persona o «default» para la plantilla por defecto.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertWorkScheduleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Versión creada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduleVersionDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Horario inválido (sin días, día repetido, salida antes de la entrada o almuerzo mayor que la jornada)."
+          },
+          "403": {
+            "description": "Rol insuficiente o plantilla editada por alguien que no es jefe."
+          },
+          "404": {
+            "description": "Persona inexistente o fuera de tu alcance."
+          },
+          "409": {
+            "description": "Ya existe un horario que rige desde esa fecha."
+          }
+        },
+        "summary": "Crea una versión del horario de una persona (o de la plantilla con userId=default) que rige desde effectiveFrom. No edita la anterior. useDefault=true devuelve a la persona a la plantilla. Jefe y líder en su alcance; la plantilla, solo el jefe.",
+        "tags": [
+          "capacity"
+        ]
+      }
+    },
+    "/capacity/exceptions": {
+      "get": {
+        "operationId": "CapacityWeeklyController_listExceptions",
+        "parameters": [
+          {
+            "name": "from",
+            "required": true,
+            "in": "query",
+            "description": "Desde (YYYY-MM-DD).",
+            "schema": {
+              "format": "date",
+              "example": "2026-12-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": true,
+            "in": "query",
+            "description": "Hasta, inclusive (YYYY-MM-DD).",
+            "schema": {
+              "format": "date",
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Excepciones del rango.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CapacityExceptionDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Rango inválido."
+          },
+          "403": {
+            "description": "Rol insuficiente."
+          }
+        },
+        "summary": "Festivos y medios días globales que solapan el rango pedido.",
+        "tags": [
+          "capacity"
+        ]
+      },
+      "post": {
+        "operationId": "CapacityWeeklyController_createException",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCapacityExceptionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Excepción creada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CapacityExceptionDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos."
+          },
+          "403": {
+            "description": "Solo el jefe de área."
+          }
+        },
+        "summary": "Registra un festivo o medio día global (solo jefe de área).",
+        "tags": [
+          "capacity"
+        ]
+      }
+    },
+    "/capacity/exceptions/{id}": {
+      "patch": {
+        "operationId": "CapacityWeeklyController_updateException",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCapacityExceptionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Excepción actualizada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CapacityExceptionDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos."
+          },
+          "403": {
+            "description": "Solo el jefe de área."
+          },
+          "404": {
+            "description": "No se encontró la excepción."
+          }
+        },
+        "summary": "Edita un festivo o medio día global (solo jefe de área).",
+        "tags": [
+          "capacity"
+        ]
+      },
+      "delete": {
+        "operationId": "CapacityWeeklyController_removeException",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Excepción eliminada."
+          },
+          "403": {
+            "description": "Solo el jefe de área."
+          },
+          "404": {
+            "description": "No se encontró la excepción."
+          }
+        },
+        "summary": "Elimina un festivo o medio día global (solo jefe de área, 204 sin cuerpo).",
         "tags": [
           "capacity"
         ]
@@ -12468,6 +12861,7 @@
           "plan.authorize",
           "task.execute",
           "task.review",
+          "capacity.schedule.manage",
           "log.record",
           "gate.manage",
           "closure.approve",
@@ -17963,6 +18357,770 @@
             "type": "string",
             "description": "Distribucion del esfuerzo por periodo (texto libre).",
             "maxLength": 2000
+          }
+        }
+      },
+      "CapacityParamsDto": {
+        "type": "object",
+        "properties": {
+          "factorDedicacion": {
+            "type": "number",
+            "description": "Porcentaje planificable de la jornada.",
+            "example": 100
+          },
+          "umbralHolgura": {
+            "type": "number",
+            "description": "Utilización menor o igual: HOLGURA.",
+            "example": 70
+          },
+          "umbralLimite": {
+            "type": "number",
+            "description": "Utilización desde aquí hasta 100: EN_LIMITE.",
+            "example": 90
+          },
+          "semanasVista": {
+            "type": "number",
+            "description": "Semanas que muestra la matriz.",
+            "example": 6
+          }
+        },
+        "required": [
+          "factorDedicacion",
+          "umbralHolgura",
+          "umbralLimite",
+          "semanasVista"
+        ]
+      },
+      "WeekRangeDto": {
+        "type": "object",
+        "properties": {
+          "weekStart": {
+            "type": "string",
+            "format": "date",
+            "description": "Lunes."
+          },
+          "weekEnd": {
+            "type": "string",
+            "format": "date",
+            "description": "Domingo."
+          }
+        },
+        "required": [
+          "weekStart",
+          "weekEnd"
+        ]
+      },
+      "OverdueSummaryDto": {
+        "type": "object",
+        "properties": {
+          "horas": {
+            "type": "number",
+            "description": "Horas restantes de tareas cuyo fin es anterior al lunes actual."
+          },
+          "tareas": {
+            "type": "number",
+            "description": "Cantidad de esas tareas."
+          }
+        },
+        "required": [
+          "horas",
+          "tareas"
+        ]
+      },
+      "WeekCellDto": {
+        "type": "object",
+        "properties": {
+          "weekStart": {
+            "type": "string",
+            "format": "date",
+            "description": "Lunes."
+          },
+          "weekEnd": {
+            "type": "string",
+            "format": "date",
+            "description": "Domingo."
+          },
+          "capacidad": {
+            "type": "number",
+            "description": "Horas de capacidad de la semana (horario × excepciones × factor)."
+          },
+          "planificado": {
+            "type": "number",
+            "description": "Horas restantes planificadas que caen en la semana."
+          },
+          "utilizacion": {
+            "type": "number",
+            "nullable": true,
+            "description": "planificado / capacidad × 100, con un decimal; null si la capacidad es 0."
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "HOLGURA",
+              "NORMAL",
+              "EN_LIMITE",
+              "SOBRECARGA",
+              "SIN_CAPACIDAD"
+            ],
+            "nullable": true,
+            "description": "Estado de la semana; null cuando capacidad y planificado son 0."
+          },
+          "diasSobreCapacidad": {
+            "type": "number",
+            "description": "Días cuyo planificado supera su capacidad."
+          },
+          "semanaTieneExcepcion": {
+            "type": "boolean",
+            "description": "Algún día de la semana tiene festivo o medio día."
+          }
+        },
+        "required": [
+          "weekStart",
+          "weekEnd",
+          "capacidad",
+          "planificado",
+          "utilizacion",
+          "estado",
+          "diasSobreCapacidad",
+          "semanaTieneExcepcion"
+        ]
+      },
+      "WeeklyPersonDto": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userName": {
+            "type": "string"
+          },
+          "usaPlantillaPorDefecto": {
+            "type": "boolean",
+            "description": "Hoy rige la plantilla por defecto (sin horario propio)."
+          },
+          "horasSemanales": {
+            "type": "number",
+            "description": "Total semanal del horario vigente hoy."
+          },
+          "vigenteDesde": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "Fecha desde la que rige el horario vigente hoy."
+          },
+          "atrasado": {
+            "description": "Atrasado: no suma a ninguna semana.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OverdueSummaryDto"
+              }
+            ]
+          },
+          "celdas": {
+            "description": "Una celda por semana pedida.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WeekCellDto"
+            }
+          }
+        },
+        "required": [
+          "userId",
+          "userName",
+          "usaPlantillaPorDefecto",
+          "horasSemanales",
+          "vigenteDesde",
+          "atrasado",
+          "celdas"
+        ]
+      },
+      "WeeklyResponseDto": {
+        "type": "object",
+        "properties": {
+          "parametros": {
+            "$ref": "#/components/schemas/CapacityParamsDto"
+          },
+          "semanaActual": {
+            "type": "string",
+            "format": "date",
+            "description": "Lunes de la semana actual (UTC)."
+          },
+          "semanas": {
+            "description": "Semanas de la matriz, en orden.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WeekRangeDto"
+            }
+          },
+          "personas": {
+            "description": "Personas en alcance, ordenadas por nombre. El integrante solo recibe su fila.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WeeklyPersonDto"
+            }
+          }
+        },
+        "required": [
+          "parametros",
+          "semanaActual",
+          "semanas",
+          "personas"
+        ]
+      },
+      "WeekDayExceptionDto": {
+        "type": "object",
+        "properties": {
+          "motivo": {
+            "type": "string"
+          },
+          "workPercent": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "motivo",
+          "workPercent"
+        ]
+      },
+      "WeekDayDto": {
+        "type": "object",
+        "properties": {
+          "fecha": {
+            "type": "string",
+            "format": "date"
+          },
+          "capacidad": {
+            "type": "number"
+          },
+          "planificado": {
+            "type": "number"
+          },
+          "sobreCapacidad": {
+            "type": "boolean",
+            "description": "El planificado del día supera su capacidad."
+          },
+          "laborable": {
+            "type": "boolean",
+            "description": "El horario trabaja ese día (antes de excepciones)."
+          },
+          "excepcion": {
+            "nullable": true,
+            "description": "Festivo o medio día que aplica.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WeekDayExceptionDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "fecha",
+          "capacidad",
+          "planificado",
+          "sobreCapacidad",
+          "laborable",
+          "excepcion"
+        ]
+      },
+      "WeekTaskDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string",
+            "example": "PRY-0008-T07"
+          },
+          "title": {
+            "type": "string"
+          },
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "requestCode": {
+            "type": "string",
+            "example": "PRY-0008"
+          },
+          "requestTitle": {
+            "type": "string"
+          },
+          "phaseId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "progress": {
+            "type": "number",
+            "description": "Avance (0 a 100)."
+          },
+          "status": {
+            "type": "string",
+            "description": "Estado de la tarea."
+          },
+          "horasEnSemana": {
+            "type": "number",
+            "description": "Horas de la tarea que caen en esta semana."
+          },
+          "horasRestantes": {
+            "type": "number",
+            "description": "Horas restantes de la tarea (estimación × (100 − avance) / 100)."
+          },
+          "fueraDeHorario": {
+            "type": "boolean",
+            "description": "Sus fechas caen en días sin jornada; se cargó al primer día laborable."
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "title",
+          "requestId",
+          "requestCode",
+          "requestTitle",
+          "phaseId",
+          "startDate",
+          "endDate",
+          "progress",
+          "status",
+          "horasEnSemana",
+          "horasRestantes",
+          "fueraDeHorario"
+        ]
+      },
+      "WeeklyDetailResponseDto": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userName": {
+            "type": "string"
+          },
+          "usaPlantillaPorDefecto": {
+            "type": "boolean",
+            "description": "Hoy rige la plantilla por defecto (sin horario propio)."
+          },
+          "horasSemanales": {
+            "type": "number",
+            "description": "Total semanal del horario vigente hoy."
+          },
+          "vigenteDesde": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "Fecha desde la que rige el horario vigente hoy."
+          },
+          "celda": {
+            "$ref": "#/components/schemas/WeekCellDto"
+          },
+          "dias": {
+            "description": "Los siete días, de lunes a domingo.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WeekDayDto"
+            }
+          },
+          "tareas": {
+            "description": "Tareas con horas en la semana; sus horasEnSemana suman el planificado de la celda.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WeekTaskDto"
+            }
+          }
+        },
+        "required": [
+          "userId",
+          "userName",
+          "usaPlantillaPorDefecto",
+          "horasSemanales",
+          "vigenteDesde",
+          "celda",
+          "dias",
+          "tareas"
+        ]
+      },
+      "DataGapDto": {
+        "type": "object",
+        "properties": {
+          "taskId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "taskCode": {
+            "type": "string",
+            "example": "PRY-0042-T07"
+          },
+          "title": {
+            "type": "string"
+          },
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "requestCode": {
+            "type": "string",
+            "example": "PRY-0042"
+          },
+          "requestTitle": {
+            "type": "string"
+          },
+          "phaseId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "responsableNombre": {
+            "type": "string",
+            "nullable": true,
+            "description": "Nombre del responsable, si lo hay."
+          },
+          "motivos": {
+            "type": "array",
+            "description": "Motivos: sin responsable, sin fechas o sin horas estimadas.",
+            "items": {
+              "type": "string",
+              "enum": [
+                "SIN_RESPONSABLE",
+                "SIN_FECHAS",
+                "SIN_HORAS"
+              ]
+            }
+          }
+        },
+        "required": [
+          "taskId",
+          "taskCode",
+          "title",
+          "requestId",
+          "requestCode",
+          "requestTitle",
+          "phaseId",
+          "responsableNombre",
+          "motivos"
+        ]
+      },
+      "ScheduleDayResponseDto": {
+        "type": "object",
+        "properties": {
+          "weekday": {
+            "type": "number",
+            "description": "Día ISO de la semana: 1 = lunes … 7 = domingo."
+          },
+          "start": {
+            "type": "string",
+            "description": "Hora de entrada (HH:mm).",
+            "example": "07:30"
+          },
+          "end": {
+            "type": "string",
+            "description": "Hora de salida (HH:mm).",
+            "example": "17:00"
+          },
+          "breakMinutes": {
+            "type": "number",
+            "description": "Minutos de almuerzo."
+          },
+          "netHours": {
+            "type": "number",
+            "description": "Horas netas del día (jornada menos almuerzo).",
+            "example": 8.5
+          }
+        },
+        "required": [
+          "weekday",
+          "start",
+          "end",
+          "breakMinutes",
+          "netHours"
+        ]
+      },
+      "ScheduleVersionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Persona; null = plantilla por defecto."
+          },
+          "effectiveFrom": {
+            "type": "string",
+            "format": "date",
+            "description": "Rige desde esta fecha (YYYY-MM-DD)."
+          },
+          "useDefault": {
+            "type": "boolean",
+            "description": "La persona usa la plantilla desde esta fecha (versión sin días)."
+          },
+          "days": {
+            "description": "Días de trabajo, de lunes a domingo.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScheduleDayResponseDto"
+            }
+          },
+          "weeklyHours": {
+            "type": "number",
+            "description": "Total semanal de horas netas.",
+            "example": 42
+          }
+        },
+        "required": [
+          "id",
+          "userId",
+          "effectiveFrom",
+          "useDefault",
+          "days",
+          "weeklyHours"
+        ]
+      },
+      "SchedulePersonDto": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userName": {
+            "type": "string"
+          },
+          "usaPlantillaPorDefecto": {
+            "type": "boolean",
+            "description": "No tiene horario propio vigente: rige la plantilla por defecto."
+          },
+          "horario": {
+            "nullable": true,
+            "description": "Versión que rige hoy (la propia o la plantilla); null si no hay ninguna.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ScheduleVersionDto"
+              }
+            ]
+          },
+          "horasSemanales": {
+            "type": "number",
+            "description": "Total semanal del horario vigente (0 si no hay horario)."
+          },
+          "vigenteDesde": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "Fecha desde la que rige el horario vigente."
+          }
+        },
+        "required": [
+          "userId",
+          "userName",
+          "usaPlantillaPorDefecto",
+          "horario",
+          "horasSemanales",
+          "vigenteDesde"
+        ]
+      },
+      "SchedulesResponseDto": {
+        "type": "object",
+        "properties": {
+          "plantilla": {
+            "nullable": true,
+            "description": "Plantilla por defecto vigente hoy; null si no se ha creado.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ScheduleVersionDto"
+              }
+            ]
+          },
+          "personas": {
+            "description": "Personas en alcance, ordenadas por nombre.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SchedulePersonDto"
+            }
+          }
+        },
+        "required": [
+          "plantilla",
+          "personas"
+        ]
+      },
+      "ScheduleDayDto": {
+        "type": "object",
+        "properties": {
+          "weekday": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 7,
+            "description": "Día ISO de la semana: 1 = lunes … 7 = domingo.",
+            "example": 1
+          },
+          "start": {
+            "type": "string",
+            "description": "Hora de entrada (HH:mm).",
+            "example": "07:30"
+          },
+          "end": {
+            "type": "string",
+            "description": "Hora de salida (HH:mm, hasta 24:00).",
+            "example": "17:00"
+          },
+          "breakMinutes": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Minutos de almuerzo; deben ser menos que la jornada.",
+            "example": 60
+          }
+        },
+        "required": [
+          "weekday",
+          "start",
+          "end",
+          "breakMinutes"
+        ]
+      },
+      "UpsertWorkScheduleDto": {
+        "type": "object",
+        "properties": {
+          "effectiveFrom": {
+            "type": "string",
+            "format": "date",
+            "description": "Fecha desde la que rige la versión (YYYY-MM-DD). Se admiten fechas pasadas.",
+            "example": "2026-12-21"
+          },
+          "useDefault": {
+            "type": "boolean",
+            "default": false,
+            "description": "true = la persona usa la plantilla por defecto desde esa fecha (sin días propios)."
+          },
+          "days": {
+            "description": "Días de trabajo (máximo 7, sin repetir el día). Un día ausente no se trabaja. Obligatorio salvo con useDefault.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScheduleDayDto"
+            }
+          }
+        },
+        "required": [
+          "effectiveFrom"
+        ]
+      },
+      "CapacityExceptionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "null = global (festivo o medio día). Las ausencias por persona llegan en la fase 2."
+          },
+          "dateFrom": {
+            "type": "string",
+            "format": "date"
+          },
+          "dateTo": {
+            "type": "string",
+            "format": "date"
+          },
+          "workPercent": {
+            "type": "number",
+            "description": "Porcentaje de la jornada que se trabaja (0 a 100)."
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "userId",
+          "dateFrom",
+          "dateTo",
+          "workPercent",
+          "reason"
+        ]
+      },
+      "CreateCapacityExceptionDto": {
+        "type": "object",
+        "properties": {
+          "dateFrom": {
+            "type": "string",
+            "format": "date",
+            "description": "Primer día (YYYY-MM-DD).",
+            "example": "2026-12-25"
+          },
+          "dateTo": {
+            "type": "string",
+            "format": "date",
+            "description": "Último día, inclusive (YYYY-MM-DD).",
+            "example": "2026-12-25"
+          },
+          "workPercent": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Porcentaje de la jornada que se trabaja: 0 = no se trabaja, 50 = medio día.",
+            "example": 0
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "description": "Motivo, por ejemplo «Navidad».",
+            "example": "Navidad"
+          }
+        },
+        "required": [
+          "dateFrom",
+          "dateTo",
+          "workPercent",
+          "reason"
+        ]
+      },
+      "UpdateCapacityExceptionDto": {
+        "type": "object",
+        "properties": {
+          "dateFrom": {
+            "type": "string",
+            "format": "date",
+            "description": "Primer día (YYYY-MM-DD)."
+          },
+          "dateTo": {
+            "type": "string",
+            "format": "date",
+            "description": "Último día, inclusive (YYYY-MM-DD)."
+          },
+          "workPercent": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Porcentaje de la jornada que se trabaja."
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "description": "Motivo."
           }
         }
       },

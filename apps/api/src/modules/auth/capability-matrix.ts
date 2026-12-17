@@ -11,6 +11,7 @@ export enum CapabilityKey {
   PLAN_AUTHORIZE = 'plan.authorize',
   TASK_EXECUTE = 'task.execute',
   TASK_REVIEW = 'task.review',
+  CAPACITY_SCHEDULE_MANAGE = 'capacity.schedule.manage',
   LOG_RECORD = 'log.record',
   GATE_MANAGE = 'gate.manage',
   CLOSURE_APPROVE = 'closure.approve',
@@ -131,6 +132,16 @@ export const CAPABILITY_CATALOG: readonly CapabilityDef[] = [
     scope: 'PROCESS',
     roles: [JEFE, LIDER],
     enforcedBy: [{ controller: 'TaskController', handler: 'accept' }],
+  },
+  {
+    key: CapabilityKey.CAPACITY_SCHEDULE_MANAGE,
+    label: 'Definir horarios de trabajo',
+    description:
+      'Definir el horario de trabajo de las personas de tu alcance. La plantilla por defecto y los festivos los gestiona el jefe de área.',
+    group: 'Ejecución',
+    scope: 'PROCESS',
+    roles: [JEFE, LIDER],
+    enforcedBy: [{ controller: 'CapacityWeeklyController', handler: 'upsertSchedule' }],
   },
   {
     key: CapabilityKey.LOG_RECORD,

@@ -183,6 +183,15 @@ export const EXCLUSIONS: ReadonlyArray<Exclusion> = [
       'GET /meetings/ai/availability',
     ],
   ),
+  ...permanente(
+    'Horarios de trabajo, plantilla por defecto y festivos: se gestiona desde la web en esta fase. Se revisa cuando exista el flujo de propuestas confirmadas del asistente.',
+    [
+      'PUT /capacity/schedules/{userId}',
+      'POST /capacity/exceptions',
+      'PATCH /capacity/exceptions/{id}',
+      'DELETE /capacity/exceptions/{id}',
+    ],
+  ),
 
   // ------------------------------------------ pendientes: escritura (posterior)
   ...pendiente(

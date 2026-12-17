@@ -1283,6 +1283,17 @@
           "apps/mcp/README.md"
         ],
         "summary": "Tokens de acceso personales: endpoints /me/access-tokens y /admin/access-tokens (excluidos del MCP), tabla access_tokens y parámetro ACCESS_TOKEN_MAX_DAYS (lo inserta la migración 20261201090000_tokens_acceso_personales), Bearer cphpat_ sin sesión web, y las pantallas /perfil y /administracion/tokens-acceso."
+      },
+      {
+        "timestamp": "2026-12-17T15:45:00Z",
+        "trigger_file": "apps/api/src/modules/capacity/capacity-weekly.controller.ts",
+        "updated_docs": [
+          "docs/aplicacion/modulos-backend.md",
+          "docs/aplicacion/modelo-datos.md",
+          "docs/aplicacion/autenticacion-autorizacion.md",
+          "apps/mcp/README.md"
+        ],
+        "summary": "Capacidad semanal (BL-087, fase 1, API): horario de trabajo por persona con vigencia y plantilla por defecto, festivos y medios días globales, matriz semanal (GET /capacity/weekly), detalle de la semana y datos faltantes; tablas work_schedules, work_schedule_days y capacity_exceptions y parámetros CAPACITY_PARAM (los inserta la migración 20261217150908_capacidad_semanal); capacidad capacity.schedule.manage; auditoría WORK_SCHEDULE y CAPACITY_EXCEPTION; contrato regenerado; cinco tools de lectura en el MCP y las escrituras excluidas (se gestionan desde la web). La vista web llega en el bloque B: /activos/capacidad abrirá la vista Semanal y la mensual pasará a ?vista=mensual."
       }
     ]
   }

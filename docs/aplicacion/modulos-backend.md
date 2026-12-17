@@ -396,6 +396,54 @@ Reglas: la disponibilidad es por persona/mes (una fila única); las asignaciones
 agregan por periodo/proceso (varias filas por persona/mes). El mes se maneja como
 `YYYY-MM` en el contrato externo.
 
+### Capacidad semanal (BL-087, `capacity-weekly.controller.ts`)
+
+Horario base por persona contra las horas que el plan le asigna cada semana. El
+cálculo es una función pura (`capacity/weekly/capacity-weekly.calc.ts`); los
+servicios `CapacityScheduleService`, `CapacityWeeklyService` y
+`CapacityParamsService` cargan los datos con un número fijo de consultas. Las rutas
+mensuales anteriores no cambian.
+
+| Método | Ruta | Descripción |
+| --- | --- | --- |
+| GET | `/capacity/weekly` | Matriz: por persona y semana, `capacidad`, `planificado`, `utilizacion` (un decimal), `estado`, `diasSobreCapacidad` y `semanaTieneExcepcion`, más `atrasado { horas, tareas }`, `usaPlantillaPorDefecto`, `horasSemanales` y `vigenteDesde` por persona. Incluye `parametros` (los cuatro `CAPACITY_PARAM` vigentes), `semanaActual` y `semanas`. Query: `weekStart` (se lleva al lunes; por defecto el actual), `weeks` (1 a 26; por defecto `SEMANAS_VISTA`) y `userId` (UUID o `me`; solo interseca el alcance: fuera de él la lista sale vacía). Los tres roles. |
+| GET | `/capacity/weekly/detail` | Una celda: `celda`, los siete `dias` (`fecha`, `capacidad`, `planificado`, `sobreCapacidad`, `laborable`, `excepcion { motivo, workPercent }`) y las `tareas` (`id`, `code`, `title`, `requestId`, `requestCode`, `requestTitle`, `phaseId`, fechas, `progress`, `status`, `horasEnSemana`, `horasRestantes`, `fueraDeHorario`). La suma de `horasEnSemana` es el `planificado` de la celda. `userId` (UUID o `me`) y `weekStart` obligatorios; persona fuera de alcance `404`. Los tres roles. |
+| GET | `/capacity/data-gaps` | Tareas de planes autorizados vivos, no terminadas, con `motivos` `SIN_RESPONSABLE`, `SIN_FECHAS` o `SIN_HORAS` (un hito no requiere horas), con `taskCode`, `requestCode`, `phaseId` y `responsableNombre`. Alcance de solicitudes de `requestScopeWhere`. Orden: sin responsable, sin fechas, sin horas; empates por código. Jefe y líder (integrante `403`). |
+| GET | `/capacity/schedules` | Horario vigente hoy de cada persona en alcance (`horario`, `horasSemanales`, `vigenteDesde`, `usaPlantillaPorDefecto`) y la `plantilla` por defecto vigente (`null` si no hay). Días con `start`/`end` en `HH:mm`, `breakMinutes` y `netHours`. Los tres roles (el integrante, solo su fila). |
+| PUT | `/capacity/schedules/:userId` | Crea una versión del horario desde `effectiveFrom` (no edita la anterior). `:userId` = UUID o `default` (plantilla). `useDefault: true` devuelve a la persona a la plantilla desde esa fecha (versión sin días; `400` en la plantilla). Acepta fechas pasadas. `400`: sin días («Marca al menos un día de trabajo.»), día repetido, salida no posterior a la entrada, almuerzo no menor que la jornada. `403` plantilla editada por alguien que no es jefe; `404` persona inexistente o fuera del alcance del líder; `409` «Ya existe un horario que rige desde esa fecha. Elige otra fecha.». Jefe y líder (capacidad `capacity.schedule.manage`). Audita `WORK_SCHEDULE`/`CREATE`. |
+| GET | `/capacity/exceptions` | Festivos y medios días globales que solapan `from`–`to` (obligatorios). Los tres roles. |
+| POST | `/capacity/exceptions` | Crea una excepción global: `dateFrom`, `dateTo` (inclusivo, no anterior a `dateFrom`), `workPercent` 0 a 100 y `reason` de 1 a 120 caracteres («El motivo no puede superar 120 caracteres.»). Solo jefe. Audita `CAPACITY_EXCEPTION`/`CREATE`. |
+| PATCH | `/capacity/exceptions/:id` | Edición parcial (mismas reglas). Solo jefe; `404` si no existe. Audita `UPDATE` con antes y después. |
+| DELETE | `/capacity/exceptions/:id` | Borra la excepción (`204`). Solo jefe; `404` si no existe. Audita `DELETE`. |
+
+Reglas del cálculo (fechas UTC, semana de lunes a domingo):
+
+- **Personas:** usuarios activos con al menos un grant activo, intersecados con
+  `CapacityScopeService.scopedUserIds` (jefe todos; líder él y las personas de sus
+  procesos; integrante él).
+- **Capacidad del día** = horas netas del horario vigente ese día × `workPercent` de la
+  excepción (la menor si hay varias) / 100 × `FACTOR_DEDICACION` / 100. Rige la versión
+  con `effectiveFrom` más reciente que no supere la fecha; sin versión propia (o con
+  `useDefault`), la plantilla vigente; sin ninguna, 0.
+- **Tareas que cuentan:** de planes `AUTORIZADO` en solicitudes no eliminadas ni
+  `RECHAZADA`, `RETIRADA` o `CERRADA`, con responsable en alcance, no `TERMINADA` y con
+  horas restantes = `estimateHours × (100 − progress) / 100` (un decimal) mayores que 0.
+- **Reparto:** las horas restantes se reparten entre los días de [inicio, fin] con
+  capacidad, en proporción a la capacidad de cada día. Sin ninguno, todo va al primer
+  día con capacidad desde el inicio (hasta un año) y la tarea lleva `fueraDeHorario`.
+- **Atrasado:** fin (o inicio si falta) anterior al lunes actual; no suma a ninguna semana.
+- **Estado:** capacidad 0 con planificado → `SIN_CAPACIDAD` (utilización `null`); ambos 0
+  → `utilizacion` y `estado` `null`. Si no: hasta `UMBRAL_HOLGURA` `HOLGURA`; por debajo
+  de `UMBRAL_LIMITE` `NORMAL`; hasta 100 `EN_LIMITE`; más de 100 `SOBRECARGA`. El
+  planificado de la celda es la suma de los `horasEnSemana` redondeados de sus tareas.
+- **Parámetros** (maestra `CAPACITY_PARAM`, valor en la etiqueta): `FACTOR_DEDICACION` 100
+  (1 a 100), `UMBRAL_HOLGURA` 70, `UMBRAL_LIMITE` 90 (0 a 100, holgura menor que límite)
+  y `SEMANAS_VISTA` 6 (1 a 26). Un valor ausente, inactivo o inválido usa el defecto.
+- **MCP:** las cinco lecturas son tools (`capacity.weekly`, `capacity.weekly.detail`,
+  `capacity.data-gaps`, `capacity.schedules.list`, `capacity.exceptions.list`); las
+  escrituras de horarios y excepciones están excluidas: se gestionan desde la web en
+  esta fase.
+
 ## coordination — Trabajo diario y coordinación
 
 Agrupa tres submódulos: bitácora/semanal (worklog), reuniones
