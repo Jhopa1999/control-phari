@@ -18,7 +18,10 @@ const API_URL = process.env.E2E_API_URL ?? 'http://localhost:3001';
 const JEFE = 'jefe@demo.local';
 const WEEK = '2030-01-14';
 const ts = Date.now();
-const person = { id: '', name: `E2E Capacidad semanal ${ts}` };
+// Las tarjetas móviles paginan a 25 personas (UI §10.2) y la BD de e2e acumula personas
+// de corridas anteriores. «0» y el sufijo decreciente dejan a la persona de la corrida
+// más reciente al principio del orden por nombre, en la primera página.
+const person = { id: '', name: `E2E 0 Capacidad semanal ${9_999_999_999_999 - ts}` };
 
 async function ok<T = Record<string, unknown>>(
   api: APIRequestContext,
@@ -127,6 +130,8 @@ async function capture(page: Page, name: string, width: number): Promise<void> {
   for (const scheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme: scheme });
     await page.screenshot({ path: `${dir}/${name}-${scheme}-${width}.png`, fullPage: true });
+    // En móvil la página completa es demasiado alta para revisarla: también el viewport.
+    if (width < 768) await page.screenshot({ path: `${dir}/${name}-${scheme}-${width}-viewport.png` });
   }
   await page.emulateMedia({ colorScheme: 'light' });
 }
@@ -141,6 +146,9 @@ for (const viewport of VIEWPORTS) {
     test.use({ viewport: { width: viewport.width, height: viewport.height } });
 
     test('matriz, detalle de la celda y edición del horario', async ({ page }) => {
+      // Tres pasadas de axe en dos temas y, con E2E_CAPTURAS_DIR, capturas de página
+      // completa (a 375 px pasan de 13 000 px de alto) superan el tope de 30 s.
+      test.setTimeout(90_000);
       await page.goto(`/activos/capacidad?semana=${WEEK}`);
       // El indicador de Next en modo dev (nextjs-portal, abajo a la izquierda) tapa el pie
       // del diálogo a pantalla completa en 375 px; no existe en el build de producción.
@@ -163,6 +171,7 @@ for (const viewport of VIEWPORTS) {
         expect(scroll).toBeLessThanOrEqual(1);
       }
       await axeClean(page);
+      await cell.scrollIntoViewIfNeeded();
       await capture(page, 'capacidad-semanal', viewport.width);
 
       // Detalle de la celda: la suma de las tareas es el planificado de la celda.
@@ -207,7 +216,12 @@ for (const viewport of VIEWPORTS) {
       await page.goto('/activos/capacidad?vista=horarios');
       await expect(page.getByRole('heading', { name: /Horarios del equipo/ })).toBeVisible();
       await expect(page.getByRole('heading', { name: 'Festivos y medios días' })).toBeVisible();
-      await expect(page.getByText(person.name).locator('visible=true').first()).toBeVisible({ timeout: 15_000 });
+      // La lista pagina a 25 filas y E2E_CATALOG acumula personas de otras corridas:
+      // la persona de la prueba puede quedar en otra página. Basta con que la lista cargue.
+      await expect(page.getByRole('heading', { name: /Horarios del equipo \(\d+\)/ })).toBeVisible({ timeout: 15_000 });
+      await expect(
+        page.getByRole('button', { name: /^Editar horario de / }).locator('visible=true').first(),
+      ).toBeVisible();
       await axeClean(page);
       await capture(page, 'capacidad-horarios', viewport.width);
     });
