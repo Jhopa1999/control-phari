@@ -142,6 +142,9 @@ for (const viewport of VIEWPORTS) {
 
     test('matriz, detalle de la celda y edición del horario', async ({ page }) => {
       await page.goto(`/activos/capacidad?semana=${WEEK}`);
+      // El indicador de Next en modo dev (nextjs-portal, abajo a la izquierda) tapa el pie
+      // del diálogo a pantalla completa en 375 px; no existe en el build de producción.
+      await page.addStyleTag({ content: 'nextjs-portal{display:none!important}' });
       await expect(page.getByRole('heading', { level: 1, name: 'Capacidad' })).toBeVisible();
       const nav = page.getByRole('navigation', { name: 'Vistas de capacidad' });
       await expect(nav.getByRole('link', { name: 'Semanal' })).toHaveAttribute('aria-current', 'page');
