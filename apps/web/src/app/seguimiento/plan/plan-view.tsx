@@ -14,6 +14,7 @@ import {
   Link2,
   ListChecks,
   Lock,
+  NotebookPen,
   Plus,
   Upload,
   Users,
@@ -1655,13 +1656,26 @@ export function PlanView(): React.ReactElement {
             ) : null
           }
           actions={
-            selected && allowedModules.has('requests') ? (
-              <Link
-                href={`/demanda/solicitudes/${encodeURIComponent(selected.id)}`}
-                className={buttonVariants({ variant: 'outline', size: 'sm' })}
-              >
-                Ver ficha completa
-              </Link>
+            selected && (allowedModules.has('requests') || allowedModules.has('portfolio')) ? (
+              <div className="flex flex-wrap items-center gap-2">
+                {allowedModules.has('requests') ? (
+                  <Link
+                    href={`/demanda/solicitudes/${encodeURIComponent(selected.id)}`}
+                    className={buttonVariants({ variant: 'outline', size: 'sm' })}
+                  >
+                    Ver ficha completa
+                  </Link>
+                ) : null}
+                <Link
+                  href={`${
+                    allowedModules.has('requests') ? '/demanda/solicitudes' : '/seguimiento/portafolio'
+                  }/${encodeURIComponent(selected.id)}?tab=bitacora`}
+                  className={buttonVariants({ variant: 'outline', size: 'sm' })}
+                >
+                  <NotebookPen aria-hidden="true" />
+                  Bitácora del proyecto
+                </Link>
+              </div>
             ) : null
           }
         >

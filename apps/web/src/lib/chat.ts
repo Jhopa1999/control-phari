@@ -160,6 +160,29 @@ export function listChatChannels(q: string, page: number): Promise<ChatChannelPa
 
 // ------------------------------------------------------------ tiempo real
 
+/** Avisos de la bitácora del proyecto (BL-095): llevan solo identificadores, nunca texto. */
+export const PROJECT_STREAM_EVENTS = [
+  'project_note.created',
+  'project_note.updated',
+  'project_note.deleted',
+  'restriction.opened',
+  'restriction.closed',
+] as const;
+export type ProjectStreamEventName = (typeof PROJECT_STREAM_EVENTS)[number];
+export interface ProjectStreamSignal {
+  requestId: string;
+  taskId: string | null;
+  noteId?: string;
+  periodId?: string;
+  actorUserId: string;
+}
+
+export function isProjectStreamEvent(
+  event: ChatStreamEvent,
+): event is Extract<ChatStreamEvent, { event: ProjectStreamEventName }> {
+  return (PROJECT_STREAM_EVENTS as readonly string[]).includes(event.event);
+}
+
 /** Evento del flujo, ya interpretado según su nombre. */
 export type ChatStreamEvent =
   | { event: 'message.created'; data: { conversationId: string; message: ChatMessage } }
@@ -167,7 +190,8 @@ export type ChatStreamEvent =
   | { event: 'message.deleted'; data: { conversationId: string; messageId: string } }
   | { event: 'conversation.updated'; data: { conversationId: string; reason?: string } }
   | { event: 'conversation.read'; data: { conversationId: string; userId: string; messageId: string } }
-  | { event: 'unread.changed'; data: ChatUnread };
+  | { event: 'unread.changed'; data: ChatUnread }
+  | { event: ProjectStreamEventName; data: ProjectStreamSignal };
 
 const STREAM_EVENTS: readonly string[] = [
   'message.created',
@@ -176,6 +200,7 @@ const STREAM_EVENTS: readonly string[] = [
   'conversation.updated',
   'conversation.read',
   'unread.changed',
+  ...PROJECT_STREAM_EVENTS,
 ];
 
 /**

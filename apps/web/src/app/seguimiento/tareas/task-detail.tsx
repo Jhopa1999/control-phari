@@ -5,6 +5,8 @@ import { useResetOnChange } from '@/lib/use-reset-on-change';
 import Link from 'next/link';
 import { AlarmClock, CircleCheck, Clock, ExternalLink, Link2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { BitacoraPanel, useTaskBitacora } from '@/components/bitacora/bitacora-panel';
+import { ClosingNoteField } from '@/components/bitacora/closing-note-field';
 import { BlockedReasonBox } from '@/components/blocked-reason';
 import { DisabledReason } from '@/components/disabled-reason';
 import { ErrorState } from '@/components/error-state';
@@ -31,6 +33,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { progressTone } from '@/components/task-progress';
 import type { CoordinationPerson, Task, TaskHistoryEntry, TaskStatus } from '@/lib/api-client';
 import { useActor } from '@/lib/actor-context';
+import { countLiveNotes } from '@/lib/bitacora-format';
 import { formatDateOnly, formatHours, formatPercent, localDateInputValue } from '@/lib/format';
 import { dueLabel, taskDueInfo } from '@/lib/task-due';
 import { cn } from '@/lib/utils';
@@ -75,6 +78,11 @@ function defaultNextStatus(status: string, canApprove: boolean): string {
   return nextTaskStatuses(status as TaskStatus, canApprove)[0] ?? '';
 }
 
+/** La nota de cierre solo se usa al sacar la tarea de «Bloqueada» hacia Por hacer o En curso (regla de la API). */
+function closingNoteApplies(current: string, next: string): boolean {
+  return current === 'BLOQUEADA' && (next === 'EN_CURSO' || next === 'POR_HACER');
+}
+
 function isWebUrl(value: string): boolean {
   try {
     const url = new URL(value);
@@ -106,7 +114,9 @@ export interface TaskDetailProps {
    */
   readOnlyReason?: string;
   /** Pestaña con la que se abre el detalle (p. ej. «evidencia» desde el diálogo de requisitos). */
-  initialTab?: 'resumen' | 'evidencia';
+  initialTab?: 'resumen' | 'bitacora' | 'evidencia';
+  /** Nota de la Bitácora que se resalta al abrir (enlace de una notificación). */
+  initialNoteId?: string | null;
   /** Se invoca cuando cambia si la tarea tiene evidencia (archivo subido o borrado). */
   onEvidenceChange?: (taskId: string, hasEvidence: boolean) => void;
 }
@@ -124,6 +134,7 @@ export function TaskDetail({
   onChanged,
   readOnlyReason,
   initialTab = 'resumen',
+  initialNoteId = null,
   onEvidenceChange,
 }: TaskDetailProps): React.ReactElement {
   const [task, setTask] = React.useState<Task | null>(null);
@@ -134,6 +145,11 @@ export function TaskDetail({
   const [blockOpen, setBlockOpen] = React.useState(false);
   const [reviewOpen, setReviewOpen] = React.useState(false);
   const [tab, setTab] = React.useState<string>(initialTab);
+  const [highlightNoteId, setHighlightNoteId] = React.useState<string | null>(initialNoteId);
+  // Nota de cierre al sacar la tarea de «Bloqueada» (opcional; la API informa si es obligatoria).
+  const [closingNote, setClosingNote] = React.useState('');
+  const [closingNoteError, setClosingNoteError] = React.useState<string | null>(null);
+  const bitacora = useTaskBitacora({ taskId, requestId: task?.requestId ?? null, active: tab === 'bitacora' });
   // Número de archivos de evidencia (null = aún no se sabe: no se acusa de lo que no se sabe).
   const [fileCount, setFileCount] = React.useState<{ taskId: string; count: number } | null>(null);
   const [people, setPeople] = React.useState<CoordinationPerson[]>([]);
@@ -183,6 +199,8 @@ export function TaskDetail({
         setTask(data);
         setEvidenceUrl(data.evidenceUrl ?? '');
         setNextStatus('');
+        setClosingNote('');
+        setClosingNoteError(null);
         setFieldErrors({});
         setFormError(null);
         setState('success');
@@ -231,9 +249,13 @@ export function TaskDetail({
     setTask(updated);
     setEvidenceUrl(updated.evidenceUrl ?? '');
     setNextStatus('');
+    setClosingNote('');
+    setClosingNoteError(null);
     toast.success('Estado de la tarea actualizado.');
     onChanged?.(updated);
     void loadHistory(updated.id);
+    // El periodo de restricción se abre o se cierra con el cambio de estado.
+    void bitacora.refresh();
   }
 
   /** Confirma el diálogo de motivo: devuelve el error del servidor o null si salió bien. */
@@ -293,6 +315,14 @@ export function TaskDetail({
       return;
     }
     setFormError(null);
+    // Nota de cierre de la restricción: solo al salir de «Bloqueada» hacia Por hacer o En curso.
+    const closing = closingNoteApplies(task.status, chosen) ? closingNote.trim() : '';
+    if (closingNoteApplies(task.status, chosen) && bitacora.closingNoteRequired && closing === '') {
+      setClosingNoteError('Escribe cómo se resolvió la restricción.');
+      document.getElementById(`${formId}-closing`)?.focus();
+      return;
+    }
+    setClosingNoteError(null);
     // Bloquear pide antes el motivo (obligatorio en la interfaz).
     if (chosen === 'BLOQUEADA') {
       setBlockOpen(true);
@@ -309,6 +339,7 @@ export function TaskDetail({
       const updated = await updateTaskStatus(task.id, {
         status: chosen as TaskStatus,
         evidenceUrl: evidenceUrl.trim() || undefined,
+        ...(closing !== '' ? { closingNote: closing } : {}),
       });
       afterStatusUpdate(updated);
     } catch (err) {
@@ -429,7 +460,14 @@ export function TaskDetail({
       </div>
 
       {task.status === 'BLOQUEADA' ? (
-        <BlockedReasonBox reason={task.blockedReason} label="Motivo del bloqueo" clamp={false} />
+        <div className="flex flex-col items-start gap-1">
+          <BlockedReasonBox reason={task.blockedReason} label="Motivo del bloqueo" clamp={false} />
+          {bitacora.restrictions.status === 'ready' && bitacora.restrictions.openCount > 0 ? (
+            <Button type="button" variant="link" size="sm" onClick={() => setTab('bitacora')}>
+              Ver el seguimiento en la Bitácora
+            </Button>
+          ) : null}
+        </div>
       ) : null}
 
       <div className="grid gap-1.5">
@@ -632,6 +670,19 @@ export function TaskDetail({
         )}
       </Field>
 
+      {closingNoteApplies(task.status, chosenStatus) ? (
+        <ClosingNoteField
+          id={`${formId}-closing`}
+          value={closingNote}
+          onChange={(value) => {
+            setClosingNote(value);
+            if (closingNoteError) setClosingNoteError(null);
+          }}
+          required={bitacora.closingNoteRequired}
+          error={closingNoteError}
+        />
+      ) : null}
+
       <Field
         id={`${formId}-evidence`}
         label={task.evidenceRequired ? 'Nota o enlace de evidencia' : 'Nota o enlace de evidencia (opcional)'}
@@ -713,10 +764,17 @@ export function TaskDetail({
   const historyCount =
     history === null ? null : history.filter((e) => e.action !== 'UPDATE' || e.changes.length > 0).length;
 
+  // Contador de notas vivas: solo es exacto con todas las páginas cargadas; si hay más, se marca con «+».
+  const liveNotes = bitacora.status === 'ready' ? countLiveNotes(bitacora.items) : null;
+  const bitacoraLabel =
+    liveNotes === null ? 'Bitácora' : `Bitácora (${liveNotes}${bitacora.nextCursor ? '+' : ''})`;
+
+
   const tabs = (
     <Tabs value={tab} onValueChange={setTab} className="flex min-w-0 flex-col gap-4">
       <TabsList className="overflow-x-auto">
         <TabsTrigger value="resumen">Resumen</TabsTrigger>
+        <TabsTrigger value="bitacora">{bitacoraLabel}</TabsTrigger>
         <TabsTrigger value="historial">
           {historyCount === null ? 'Historial' : `Historial (${historyCount})`}
         </TabsTrigger>
@@ -725,6 +783,22 @@ export function TaskDetail({
         </TabsTrigger>
       </TabsList>
       <TabsContent value="resumen">{resumen}</TabsContent>
+      <TabsContent value="bitacora" forceMount className="data-[state=inactive]:hidden">
+        <BitacoraPanel
+          controller={bitacora}
+          code={task.code ?? task.requestCode}
+          highlightNoteId={highlightNoteId}
+          onClearHighlight={() => {
+            setHighlightNoteId(null);
+            if (!embedded) {
+              const url = new URL(window.location.href);
+              url.searchParams.delete('nota');
+              window.history.replaceState(null, '', url);
+            }
+          }}
+          onGoSummary={() => setTab('resumen')}
+        />
+      </TabsContent>
       <TabsContent value="historial">
         <TaskHistory
           entries={history}

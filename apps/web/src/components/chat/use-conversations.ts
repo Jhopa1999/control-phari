@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { useChat } from '@/components/chat/chat-provider';
-import { listChatConversations, type ChatConversation } from '@/lib/chat';
+import { isProjectStreamEvent, listChatConversations, type ChatConversation } from '@/lib/chat';
 
 export type ListStatus = 'loading' | 'ready' | 'error';
 
@@ -67,7 +67,7 @@ export function useConversations(archived: boolean): {
     if (!enabled) return;
     let timer: number | undefined;
     const off = subscribe((event) => {
-      if (event.event === 'conversation.read') return;
+      if (event.event === 'conversation.read' || isProjectStreamEvent(event)) return;
       window.clearTimeout(timer);
       timer = window.setTimeout(() => fetchList(false), 300);
     });

@@ -1341,6 +1341,14 @@
           "apps/mcp/README.md"
         ],
         "summary": "Bitácora del proyecto (BL-095, fases 1 y 2, backend): módulo project-note con notas, respuestas, menciones, citas, versiones y borrado lógico, línea de tiempo con eventos de la auditoría, periodos de restricción abiertos y cerrados en la misma transacción de PATCH /tasks/{id}/status y POST /requests/{id}/block|unblock (closingNote opcional), notificaciones agrupadas, aviso en tiempo real por el SSE del chat, migración 20261219090000_bitacora_proyecto con periodos MIGRACION para los bloqueos vigentes, y cinco tools de lectura del MCP."
+      },
+      {
+        "timestamp": "2026-12-19T18:00:00Z",
+        "trigger_file": "apps/web/src/components/bitacora/bitacora-panel.tsx",
+        "updated_docs": [
+          "docs/aplicacion/frontend-pantallas.md"
+        ],
+        "summary": "Bitácora del proyecto (BL-095, fases 1 y 2, web): pestaña «Bitácora» en la ficha de la solicitud y en el detalle de la tarea con caja de escritura (tipo, menciones y citas), línea de tiempo con filtros, versiones, bloque «Restricciones» con periodo abierto y cerrados, campo opcional «Nota de cierre» en «Actualizar estado» y enlace desde Planificación. El render seguro del chat se extrae a RichText y se comparte; cliente tipado sin tipos copiados."
       }
     ]
   }
