@@ -45,7 +45,7 @@ function startText(detail: ChatConversationDetail): string {
 /** Lista de mensajes con día, agrupación, «Mensajes nuevos», historial y botón de nuevos. */
 export function MessageList(props: MessageListProps): React.ReactElement {
   const { detail, messages, pending, myUserId, firstUnreadId, jumpToId, hasOlder, onMarkRead } = props;
-  const containerRef = React.useRef<HTMLOListElement>(null);
+  const containerRef = React.useRef<HTMLDivElement>(null);
   const [atBottom, setAtBottom] = React.useState(false);
   const atBottomRef = React.useRef(false);
   const [newCount, setNewCount] = React.useState(0);
@@ -254,7 +254,7 @@ export function MessageList(props: MessageListProps): React.ReactElement {
 
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
-      <ol
+      <div
         ref={containerRef}
         role="log"
         aria-live={props.busy ? 'off' : 'polite'}
@@ -265,6 +265,7 @@ export function MessageList(props: MessageListProps): React.ReactElement {
         tabIndex={-1}
         className="min-h-0 flex-1 overflow-y-auto bg-background px-3 py-4 focus:outline-none md:px-6"
       >
+        <ol>
         {hasOlder ? (
           <li className="flex flex-col items-center gap-2 pb-2">
             <Button
@@ -303,7 +304,8 @@ export function MessageList(props: MessageListProps): React.ReactElement {
             onDiscard={() => props.onDiscard(item.tempId)}
           />
         ))}
-      </ol>
+        </ol>
+      </div>
       {newCount > 0 ? (
         <Button
           type="button"

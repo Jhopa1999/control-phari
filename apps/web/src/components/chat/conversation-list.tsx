@@ -51,19 +51,20 @@ function ConversationRow({
   const name = conversationName(c);
   const preview = previewOf(c, myName);
   const time = c.lastMessageAt ? rowTime(c.lastMessageAt) : '';
-  const parts = [
-    `${name}, ${typeLabel(c)}`,
+  // El nombre accesible sale del texto visible (WCAG 2.5.3); este resumen solo
+  // añade lo que la fila comunica con iconos o números sueltos.
+  const summary = [
+    typeLabel(c),
     c.unreadCount > 0 ? `${formatBadge(c.unreadCount)} sin leer` : '',
     c.mentionCount > 0 ? `${formatBadge(c.mentionCount)} con mención` : '',
     c.archivedAt ? 'archivada' : '',
-    time ? `último mensaje ${time}` : '',
-  ].filter(Boolean);
-  const label = `${parts.join(', ')}: ${preview}`;
+  ]
+    .filter(Boolean)
+    .join(', ');
   return (
     <li>
       <Link
         href={`/chat?c=${c.id}${c.archivedAt ? '&archivadas=1' : ''}`}
-        aria-label={label}
         aria-current={selected ? 'true' : undefined}
         data-conversation-id={c.id}
         className={cn(
@@ -73,7 +74,7 @@ function ConversationRow({
         )}
       >
         {avatarOf(c)}
-        <span className="flex min-w-0 flex-1 flex-col gap-0.5" aria-hidden="true">
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="flex items-baseline justify-between gap-2">
             <span className={cn('truncate text-sm', c.unreadCount > 0 ? 'font-semibold' : 'font-medium')}>
               {name}
@@ -90,7 +91,8 @@ function ConversationRow({
               ) : null}
               <span className="truncate">{preview}</span>
             </span>
-            <span className="flex shrink-0 items-center gap-1">
+            <span className="sr-only">{`, ${summary}`}</span>
+            <span aria-hidden="true" className="flex shrink-0 items-center gap-1">
               {c.mentionCount > 0 ? (
                 <span className="rounded-full bg-destructive px-1.5 text-[11px] font-semibold leading-[1.125rem] text-destructive-foreground tabular-nums">
                   @ {formatBadge(c.mentionCount)}

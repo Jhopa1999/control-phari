@@ -257,7 +257,6 @@ Mensajería entre personas (BL-091, fase 1). Pantalla de la app «Chat» del sel
 - **Render seguro.** `MessageBody` genera nodos de React con un parser propio (`lib/chat-format.ts`); nunca usa HTML inyectado. Formato mínimo (negrita, cursiva, código, listas), enlaces solo `http`/`https` con `rel="noopener noreferrer"`, códigos `PRY-xxxx` como `IdChip` y ficha (`GET /codes/{code}`, con caché por sesión; sin permiso no hay ficha).
 - **Diálogos.** Nueva conversación (directo, grupo, canal; «Público» solo con la capacidad `chat.channel.public.create`), añadir personas, renombrar y explorar canales.
 - **Datos.** Cliente tipado de `packages/api-client` (`lib/chat.ts`); solo el SSE usa `fetch`. Pruebas: `e2e/chat-lib.spec.ts`.
-- **Limitación conocida.** La API aún no devuelve `permissions`, `postBlock`, `limits`, `canEdit` ni `canDelete` (sección 13 de la especificación visual). La web deduce qué botones ofrecer de `canPost`, `isMember`, `myRole`, `processId` y la autoría del mensaje, y usa 4 000 caracteres como tope visual; la API valida y su mensaje se muestra tal cual.
 ## Catálogos (`/catalogs`) — funcionalidad base
 
 | Ruta | Pantalla | Qué permite hacer |
