@@ -133,7 +133,7 @@ export function editNote(id: string, body: string, mentionUserIds: string[]): Pr
   return call(() =>
     api.PATCH('/project-notes/{id}', {
       params: { path: { id } },
-      body: { body, ...(mentionUserIds.length > 0 ? { mentionUserIds } : {}) },
+      body: { body, mentionUserIds },
     }),
   );
 }
