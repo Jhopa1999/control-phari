@@ -222,5 +222,29 @@ for (const viewport of [
       await expect(page.getByRole('combobox', { name: 'Nota', exact: true })).toBeVisible();
       expect(await seriousViolations(page)).toEqual([]);
     });
+    test('tema oscuro: una nota y una restricción abierta no tienen violaciones serias de accesibilidad', async ({
+      page,
+    }) => {
+      await page.addInitScript(() => window.localStorage.setItem('theme', 'dark'));
+      const dark = await createFixture(page.request, `${viewport.width}-oscuro`);
+      await call(page.request, 'patch', `/tasks/${dark.taskId}/status`, {
+        status: 'BLOQUEADA',
+        blockedReason: `Espera de aprobación ${Date.now()}`,
+      });
+
+      await page.goto(`/demanda/solicitudes/${dark.requestId}?tab=bitacora`);
+      await publish(page, `Nota en tema oscuro sobre ${dark.taskCode}`);
+      await expect(page.getByText(`Nota en tema oscuro sobre ${dark.taskCode}`)).toBeVisible();
+      await expect(page.getByRole('article').filter({ hasText: 'Restricción abierta' }).first()).toBeVisible({
+        timeout: 15_000,
+      });
+      expect(await page.evaluate(() => document.documentElement.classList.contains('dark'))).toBe(true);
+      expect(await seriousViolations(page)).toEqual([]);
+
+      await page.goto(`/seguimiento/tareas?taskId=${dark.taskId}&tab=bitacora`);
+      await expect(page.getByRole('article').filter({ hasText: 'Restricción abierta' })).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.classList.contains('dark'))).toBe(true);
+      expect(await seriousViolations(page, '[role="tabpanel"][data-state="active"]')).toEqual([]);
+    });
   });
 }
