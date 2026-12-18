@@ -1205,6 +1205,74 @@ grant, que ya queda auditado como `GRANT`.
 `apps/mcp/src/tools/exclusions.ts`): mensajería entre personas, se usa desde la web en esta fase;
 `GET /chat/stream` además no cabe en una tool.
 
+## project-note — Bitácora del proyecto (notas con trazabilidad y periodos de restricción, BL-095, fases 1 y 2)
+Notas fechadas y firmadas en una solicitud y en sus tareas, referencias entre tareas, línea de tiempo que
+mezcla notas con los eventos que el sistema ya audita y periodos de restricción (bloqueos con inicio, fin,
+duración y notas de seguimiento). Especificación: `docs/design/bitacora-proyecto.md`. Módulo
+`apps/api/src/modules/project-note`. Los endpoints llevan `CurrentUserGuard` + `RolesGuard` **sin `@Roles`**:
+la decisión de acceso es el **alcance de lectura de solicitudes** (`RequestScopeService`, el mismo `where`
+que usa el resto del portal; no hay un segundo alcance). Quien puede ver la solicitud lee y escribe su
+bitácora y la de sus tareas, incluido el integrante; fuera de alcance responde `404`. `ADMIN` no amplía el alcance.
+**Notas.** Tipos `COMENTARIO` (por defecto), `DECISION`, `AVANCE` y `RESTRICCION`. `RESTRICCION` solo vale
+dentro de un periodo abierto (`400` fuera de uno); con un periodo abierto en el objeto, la API asocia la nota
+al periodo (`restrictionPeriodId`) y, si no se indica tipo, la marca `RESTRICCION`. Texto de 1 a
+`NOTA_MAX_CARACTERES` (4000), recortado, sin HTML (se guarda literal: `<script>` no se interpreta). Respuestas
+en hilo de un solo nivel (`parentId` de una nota raíz viva del mismo objeto; siempre `COMENTARIO`). Menciones
+(`mentionUserIds`): solo personas activas que ven la solicitud, nunca el autor. Citas: la API busca en el texto
+`PRY-0042`, `PRY-0042-T07` (la de fase `-F2` no se guarda) y guarda las que **quien escribe puede ver**
+(alcance de lectura); una nota que cita una tarea o solicitud aparece también en la bitácora de esa tarea o
+solicitud como referencia (`viaReference`), sin duplicarla y solo para quien puede ver el proyecto de origen.
+Edición: solo el autor, dentro de `EDICION_MINUTOS` (15), guarda la versión anterior y recalcula menciones y
+citas sin renotificar a quien ya estaba mencionado. Borrado lógico: el autor sin límite de tiempo o el
+`JEFE_AREA`; la nota queda «eliminada» sin texto. Solicitud `CERRADA`, `RETIRADA` o eliminada: solo lectura
+(`409` al escribir, editar o eliminar). Límite `ENVIO_MAX_POR_MINUTO` (20): `429`.
+Cada nota trae `canEdit`, `canDelete` y `canReply` calculados por la API, el autor, los códigos visibles de la
+solicitud y la tarea y `taskDeleted` si la tarea ya no existe.
+| Método | Ruta | Descripción |
+| --- | --- | --- |
+| GET | `/requests/{id}/timeline` | Línea de tiempo del proyecto, de la fecha más reciente a la más antigua, paginada por cursor (`limit` 30 por defecto, máximo 100; `nextCursor`). Filtros: `include` (`notes,system,restrictions`, todo por defecto), `type` de nota, `scope` (`project` o `project+tasks`, por defecto; el «+» va como `%2B`), `taskId`. Devuelve también `writeBlockedReason` y `closingNoteRequired`. |
+| GET | `/tasks/{id}/timeline` | Línea de tiempo de la tarea: sus notas, las notas que la citan, sus eventos y sus periodos. |
+| POST | `/requests/{id}/notes` | Nota (o respuesta) en la solicitud: `body`, `type?`, `parentId?`, `mentionUserIds?`. `201`. `400`, `404`, `409` (proyecto de solo lectura), `429`. |
+| POST | `/tasks/{id}/notes` | Nota en la tarea; además `restrictionPeriodId?` (`409` si ese periodo ya no está abierto). |
+| PATCH | `/project-notes/{id}` | Editar (autor, ventana de edición): `403` si es de otra persona, `409` vencida la ventana, eliminada o proyecto cerrado. |
+| DELETE | `/project-notes/{id}` | Eliminación lógica (autor o jefe de área); audita `PROJECT_NOTE`/`DELETE`. Idempotente. |
+| GET | `/project-notes/{id}/revisions` | Versiones anteriores (la más reciente primero); vacío si la nota fue eliminada. |
+| GET | `/requests/{id}/restrictions` | Periodos de restricción (abiertos primero) con duración en días, nota de cierre y `notesCount`/`lastNoteAt`; `scope` (`project+tasks` por defecto), `status` (`all`, `open`, `closed`) y `openCount`. |
+| GET | `/tasks/{id}/restrictions` | Periodos de restricción de la tarea. |
+**Línea de tiempo.** Combina (1) notas con sus respuestas agrupadas bajo la raíz, (2) notas de otros objetos que
+citan este, (3) **eventos del sistema derivados de `audit_events`**, sin tabla nueva (estado de la solicitud,
+triage, priorización, aprobación, plan enviado, autorizado o devuelto, bloqueo y desbloqueo, cierre y reapertura,
+y de las tareas: creación, revisión, aprobación, devolución, reapertura, bloqueo, responsable y fechas; la
+descripción de la tarea reutiliza `task-history.ts`) y (4) la apertura y el cierre de periodos de restricción.
+**Periodos de restricción.** `PATCH /tasks/{id}/status` a `BLOQUEADA` y `POST /requests/{id}/block` abren un
+periodo **en la misma transacción** que el cambio, con inicio, quién bloqueó y el motivo (también como primera nota
+`RESTRICCION`); al sacar la tarea de `BLOQUEADA` hacia `POR_HACER` o `EN_CURSO` y en `POST /requests/{id}/unblock`
+se cierra con fin, quién desbloqueó y la nota de cierre opcional `closingNote` (cierre `DESBLOQUEO`). Una tarea que
+se elimina del plan (borrado de la tarea o reemplazo del plan por Excel) cierra su periodo con `CAMBIO_ESTADO`.
+`Task.blockedReason` y `Request.blockedReason` no cambian. Un objeto tiene a lo sumo un periodo abierto (índice
+único parcial). Con el parámetro `CIERRE_RESTRICCION_OBLIGATORIO` = 1, desbloquear sin `closingNote` responde `400`;
+sin `closingNote` y con el parámetro en 0 el comportamiento de los endpoints de estado y bloqueo es el de siempre.
+Si un objeto se bloqueó antes de existir la bitácora, el periodo lo creó la migración (`origin = MIGRACION`).
+**Tareas eliminadas.** Las tareas se borran de verdad; por eso `task_id` de notas, citas y periodos no lleva clave
+foránea y se guarda su ID visible (`task_code`): las notas y los periodos se conservan en la bitácora de la solicitud
+con la tarea marcada como eliminada (`taskDeleted`).
+**Notificaciones** (agrupadas: una no leída por tipo y objeto se actualiza en vez de duplicarse; el autor no se
+notifica y un fallo no revierte la nota): `PROJECT_NOTE_MENTION` (mención) y `PROJECT_NOTE_ON_MY_TASK` (nota nueva en
+una tarea de la que eres responsable). Enlace: `/demanda/solicitudes/{id}?tab=bitacora&nota={nota}` o
+`/seguimiento/tareas?taskId={id}&tab=bitacora&nota={nota}`.
+**Tiempo real.** Reutiliza el bus y el stream SSE del chat (`GET /chat/stream`) con los eventos
+`project_note.created`, `project_note.updated`, `project_note.deleted`, `restriction.opened` y `restriction.closed`.
+El aviso lleva **solo ids** (`requestId`, `taskId`, `noteId`/`periodId`, `actorUserId`) y se entrega únicamente a
+las personas con el flujo abierto que pueden ver la solicitud según el alcance de lectura; la web vuelve a pedir
+la línea de tiempo con su propio alcance.
+**Auditoría.** `PROJECT_NOTE` (editar, eliminar) y `RESTRICTION_PERIOD` (abrir y cerrar); crear una nota no se
+audita aparte (la nota es su registro).
+**Parámetros** (maestra `PROJECT_NOTE_PARAM`, valor en la etiqueta, editables en Maestras): `EDICION_MINUTOS` (15),
+`NOTA_MAX_CARACTERES` (4000), `ENVIO_MAX_POR_MINUTO` (20) y `CIERRE_RESTRICCION_OBLIGATORIO` (0).
+**MCP.** Solo lectura: `project.timeline`, `task.timeline`, `project.restrictions`, `task.restrictions` y
+`project-note.revisions`. Las escrituras están excluidas (bitácora escrita por personas desde la web en esta fase).
+**Cambio en endpoints existentes.** `PATCH /tasks/{id}/status` y `POST /requests/{id}/unblock` aceptan `closingNote`
+opcional (hasta 2000 caracteres).
 ## Errores (transversal)
 
 `AllExceptionsFilter` (`src/common/filters/all-exceptions.filter.ts`) se registra en `configureApp` (`app.config.ts`) y vale para toda la API, el generador de OpenAPI y los e2e de Jest.

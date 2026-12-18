@@ -15,6 +15,7 @@ import { AUDIT_SPECS } from './audit.js';
 import { GOVERNANCE_SPECS } from './governance.js';
 import { LECTURA_SPECS } from './lectura.js';
 import { ESCRITURA_SPECS } from './escritura.js';
+import { BITACORA_SPECS } from './bitacora.js';
 
 export const TOOL_SPECS: ReadonlyArray<ToolSpec> = [
   ...USER_SPECS,
@@ -27,4 +28,5 @@ export const TOOL_SPECS: ReadonlyArray<ToolSpec> = [
   ...GOVERNANCE_SPECS,
   ...LECTURA_SPECS,
   ...ESCRITURA_SPECS,
+  ...BITACORA_SPECS,
 ];

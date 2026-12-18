@@ -2,8 +2,10 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { Send } from 'lucide-react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { OctagonAlert, Send } from 'lucide-react';
 import { toast } from 'sonner';
+import { RequestBitacoraPanel } from '@/components/bitacora/bitacora-panel';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { DisabledReason } from '@/components/disabled-reason';
 import { ErrorState } from '@/components/error-state';
@@ -15,8 +17,10 @@ import { RequestFacts } from '@/components/request-context-bar';
 import { Section } from '@/components/section';
 import { VerAuditoriaLink } from '@/components/ver-auditoria-link';
 import { PriorityBadge, StatusBadge } from '@/components/status-badge';
+import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useActor } from '@/lib/actor-context';
 import type {
   Approval,
@@ -29,6 +33,7 @@ import type {
   Triage,
 } from '@/lib/api-client';
 import { listApprovals } from '@/lib/approval';
+import { getRestrictions } from '@/lib/bitacora';
 import { listCatalogItems } from '@/lib/catalog';
 import { formatDate } from '@/lib/format';
 import {
@@ -151,6 +156,50 @@ export function FichaView({
   const [data, setData] = React.useState<StageData>(EMPTY_STAGE);
   const [errorMessage, setErrorMessage] = React.useState<unknown>(null);
 
+  // Pestañas «Ficha» y «Bitácora»: `?tab=bitacora` abre la bitácora y `&nota=<id>` resalta una nota.
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const tab = searchParams.get('tab') === 'bitacora' ? 'bitacora' : 'ficha';
+  const noteParam = searchParams.get('nota');
+  // La bitácora se monta al abrirla por primera vez y queda montada (conserva el borrador y la lectura).
+  const [bitacoraVisited, setBitacoraVisited] = React.useState(false);
+  const bitacoraMounted = bitacoraVisited || tab === 'bitacora';
+  const [openRestrictions, setOpenRestrictions] = React.useState(0);
+  const changeTab = React.useCallback(
+    (next: string): void => {
+      if (next === 'bitacora' || tab === 'bitacora') setBitacoraVisited(true);
+      const params = new URLSearchParams(searchParams.toString());
+      if (next === 'bitacora') params.set('tab', 'bitacora');
+      else {
+        params.delete('tab');
+        params.delete('nota');
+      }
+      const query = params.toString();
+      router.replace(query === '' ? pathname : `${pathname}?${query}`, { scroll: false });
+    },
+    [pathname, router, searchParams, tab],
+  );
+  const clearNote = React.useCallback((): void => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete('nota');
+    const query = params.toString();
+    router.replace(query === '' ? pathname : `${pathname}?${query}`, { scroll: false });
+  }, [pathname, router, searchParams]);
+  // Insignia de la pestaña: restricciones abiertas, visibles sin abrir la bitácora. Si falla, no se muestra.
+  React.useEffect(() => {
+    let active = true;
+    getRestrictions({ kind: 'request', id }, { scope: 'project+tasks', status: 'open' })
+      .then((data) => {
+        if (active) setOpenRestrictions(data.openCount);
+      })
+      .catch(() => {
+        if (active) setOpenRestrictions(0);
+      });
+    return () => {
+      active = false;
+    };
+  }, [id]);
   const loadData = React.useCallback(() => {
     // getRequest es el dato troncal: si falla, es error global de la ficha.
     return getRequest(id)
@@ -383,6 +432,23 @@ export function FichaView({
         </InlineNotice>
       ) : null}
 
+      <Tabs value={tab} onValueChange={changeTab} className="flex min-w-0 flex-col gap-6">
+        <TabsList aria-label="Secciones de la solicitud" className="self-start overflow-x-auto">
+          <TabsTrigger value="ficha">Ficha</TabsTrigger>
+          <TabsTrigger value="bitacora">
+            Bitácora
+            {openRestrictions > 0 ? (
+              <Badge variant="danger" className="ml-1.5">
+                <OctagonAlert aria-hidden="true" />
+                {openRestrictions}
+                <span className="sr-only">
+                  {openRestrictions === 1 ? ' restricción abierta' : ' restricciones abiertas'}
+                </span>
+              </Badge>
+            ) : null}
+          </TabsTrigger>
+        </TabsList>
+        <TabsContent value="ficha" className="flex flex-col gap-6">
       <Section title="Ficha de la solicitud">
         <div className="rounded-xl border bg-card p-4 shadow-card">
           <RequestFacts request={request} processName={processName} columns={4} />
@@ -400,7 +466,20 @@ export function FichaView({
         ) : null}
         <ClosurePanel request={request} onChanged={() => void load()} />
       </div>
-
+        </TabsContent>
+        <TabsContent value="bitacora" forceMount className="data-[state=inactive]:hidden">
+          {bitacoraMounted ? (
+            <RequestBitacoraPanel
+              requestId={request.id}
+              code={request.code}
+              active={tab === 'bitacora'}
+              highlightNoteId={noteParam}
+              onClearHighlight={clearNote}
+              onOpenCountChange={setOpenRestrictions}
+            />
+          ) : null}
+        </TabsContent>
+      </Tabs>
 
       <SolicitudFormDialog
         open={editOpen}

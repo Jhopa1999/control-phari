@@ -3,6 +3,7 @@ import { PrismaModule } from '../../database/prisma.module';
 import { AuthModule } from '../auth/auth.module';
 import { AuditModule } from '../audit/audit.module';
 import { RequestModule } from '../request/request.module';
+import { ProjectNoteModule } from '../project-note/project-note.module';
 import { GovernanceScopeService } from './governance-scope.service';
 import { GovernanceStateService } from './governance-state.service';
 import { GateCheckController } from './gate-check/gate-check.controller';
@@ -19,7 +20,7 @@ import { ValidationService } from './validation/validation.service';
  * otros controllers por el orden de registro en AppModule.
  */
 @Module({
-  imports: [PrismaModule, AuthModule, AuditModule, RequestModule],
+  imports: [PrismaModule, AuthModule, AuditModule, RequestModule, ProjectNoteModule],
   controllers: [GateCheckController, ValidationController],
   providers: [
     GovernanceScopeService,

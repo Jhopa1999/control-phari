@@ -4,6 +4,7 @@ import { AuthModule } from '../auth/auth.module';
 import { AuditModule } from '../audit/audit.module';
 import { RequestModule } from '../request/request.module';
 import { StorageModule } from '../storage/storage.module';
+import { ProjectNoteModule } from '../project-note/project-note.module';
 import { PlanController } from './plan.controller';
 import { PlanService } from './plan.service';
 import { PlanExcelService } from './plan-excel.service';
@@ -32,7 +33,7 @@ import { CodeResolutionService } from './code-resolution/code-resolution.service
  * (design §3.2); el test de modulo fija este contrato.
  */
 @Module({
-  imports: [PrismaModule, AuthModule, AuditModule, RequestModule, StorageModule],
+  imports: [PrismaModule, AuthModule, AuditModule, RequestModule, StorageModule, ProjectNoteModule],
   controllers: [
     TaskController,
     PlanController,

@@ -31,4 +31,16 @@ export class UnblockRequestDto {
   @IsString()
   @MaxLength(2000)
   note?: string;
+
+  @ApiPropertyOptional({
+    type: String,
+    description:
+      'Nota de cierre de la restricción (queda en el periodo de restricción de la bitácora). Opcional; es obligatoria si el parámetro CIERRE_RESTRICCION_OBLIGATORIO vale 1.',
+    maxLength: 2000,
+  })
+  @IsOptional()
+  @Transform(trim)
+  @IsString()
+  @MaxLength(2000)
+  closingNote?: string;
 }

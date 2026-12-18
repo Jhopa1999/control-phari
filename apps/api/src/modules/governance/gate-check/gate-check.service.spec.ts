@@ -47,6 +47,7 @@ type Mocks = {
   user: { findUnique: jest.Mock };
   projectClosure: { findFirst: jest.Mock };
   auditRecord: jest.Mock;
+  restrictions: Record<'open' | 'close' | 'assertClosingNote' | 'afterCommit', jest.Mock>;
   service: GateCheckService;
 };
 
@@ -121,9 +122,16 @@ function setup(): Mocks {
   const scope = new GovernanceScopeService(prisma);
   const state = new RequestStateService(withReferenceLookups(prisma));
   const governanceState = new GovernanceStateService(state);
-  const service = new GateCheckService(prisma, audit, scope, state, governanceState);
+  const restrictions = {
+    open: jest.fn().mockResolvedValue(null),
+    close: jest.fn().mockResolvedValue(null),
+    assertClosingNote: jest.fn().mockResolvedValue(undefined),
+    afterCommit: jest.fn().mockResolvedValue(undefined),
+  };
+  const service = new GateCheckService(prisma, audit, scope, state, governanceState, restrictions as never);
 
   return {
+    restrictions,
     prisma,
     gateCheck,
     gatePendingItem,
@@ -701,6 +709,57 @@ describe('GateCheckService', () => {
       const updateArg = m.request.update.mock.calls[0][0];
       expect(updateArg.data).not.toHaveProperty('operationalState');
       expect(updateArg.data.blockedResolvedAt).toBeInstanceOf(Date);
+    });
+    describe('periodos de restricción de la bitácora (BL-095)', () => {
+      it('block abre el periodo de la solicitud en la misma transacción con el motivo', async () => {
+        const m = setup();
+        m.request.findFirst
+          .mockResolvedValueOnce(makeRequest())
+          .mockResolvedValue(makeRequest({ blockedAt: new Date(), blockedReason: 'motivo' }));
+        m.request.update.mockResolvedValue({});
+        stubUpsert(m.gateCheck);
+        await m.service.block(JEFE, 'req-1', { blockReason: 'Falta presupuesto' });
+        expect((m.prisma as any).$transaction).toHaveBeenCalledTimes(1);
+        expect(m.restrictions.open).toHaveBeenCalledWith(
+          m.prisma,
+          expect.objectContaining({ requestId: 'req-1', mainProcessId: 'proc-1', reason: 'Falta presupuesto' }),
+        );
+        expect(m.restrictions.afterCommit).toHaveBeenCalledTimes(1);
+      });
+
+      it('unblock cierra el periodo con la nota de cierre (DESBLOQUEO) en la misma transacción', async () => {
+        const m = setup();
+        m.request.findFirst
+          .mockResolvedValueOnce(makeRequest({ blockedAt: new Date(), blockedResolvedAt: null }))
+          .mockResolvedValue(makeRequest());
+        m.request.update.mockResolvedValue({});
+        stubUpsert(m.gateCheck);
+        await m.service.unblock(JEFE, 'req-1', { closingNote: 'Se aprobó el presupuesto' });
+        expect(m.restrictions.assertClosingNote).toHaveBeenCalledWith('Se aprobó el presupuesto');
+        expect(m.restrictions.close).toHaveBeenCalledWith(
+          m.prisma,
+          expect.objectContaining({ requestId: 'req-1', taskId: null, closingNote: 'Se aprobó el presupuesto', closedBy: 'DESBLOQUEO' }),
+        );
+      });
+
+      it('unblock sin closingNote funciona igual que antes', async () => {
+        const m = setup();
+        m.request.findFirst
+          .mockResolvedValueOnce(makeRequest({ blockedAt: new Date(), blockedResolvedAt: null }))
+          .mockResolvedValue(makeRequest());
+        m.request.update.mockResolvedValue({});
+        stubUpsert(m.gateCheck);
+        await expect(m.service.unblock(JEFE, 'req-1', {})).resolves.toBeDefined();
+        expect(m.request.update.mock.calls[0][0].data.blockedResolvedAt).toBeInstanceOf(Date);
+      });
+
+      it('con la nota obligatoria, unblock sin nota responde 400 y la solicitud sigue bloqueada', async () => {
+        const m = setup();
+        m.request.findFirst.mockResolvedValue(makeRequest({ blockedAt: new Date(), blockedResolvedAt: null }));
+        m.restrictions.assertClosingNote.mockRejectedValue(new BadRequestException('Escribe cómo se resolvió la restricción (nota de cierre).'));
+        await expect(m.service.unblock(JEFE, 'req-1', {})).rejects.toBeInstanceOf(BadRequestException);
+        expect(m.request.update).not.toHaveBeenCalled();
+      });
     });
   });
 });

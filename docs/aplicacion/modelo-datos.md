@@ -646,6 +646,40 @@ Cuatro tablas aditivas. Sin borrado en cascada desde `users` (todas las FK a `us
 
 Parámetros en la maestra `CHAT_PARAM` (ver la migración abajo y la sección `chat` de `modulos-backend.md`). Auditoría: `CHAT_CONVERSATION` y `CHAT_MESSAGE`. Notificaciones: tipos `CHAT_MENTION` y `CHAT_DIRECT_MESSAGE` (cadenas; sin cambio de esquema).
 
+## Bitácora del proyecto (BL-095)
+Cinco tablas aditivas. `taskId` y `taskCode` (y `refTaskId`/`refTaskCode`) **no llevan clave foránea** a propósito: las tareas
+se borran de verdad y las notas y periodos deben sobrevivir; `taskCode` conserva el ID visible. El resto de FK (`users`,
+`requests`) es `RESTRICT`.
+### ProjectNote (`project_notes`)
+| Campo | Tipo | Notas |
+| --- | --- | --- |
+| `id` | uuid | PK. |
+| `requestId` | uuid | FK a `requests` (`RESTRICT`). |
+| `taskId`, `taskCode` | uuid, texto | Nulos si la nota es del proyecto; ambos o ninguno (`CHECK`). Sin FK. |
+| `type` | texto | `COMENTARIO`, `DECISION`, `AVANCE`, `RESTRICCION` (`CHECK`). |
+| `body` | texto | 1 a 20000 (`CHECK`); el tope efectivo es `NOTA_MAX_CARACTERES`. |
+| `authorUserId` | uuid | FK a `users` (`RESTRICT`). |
+| `parentId` | uuid? | Nota raíz a la que responde (un nivel). |
+| `restrictionPeriodId` | uuid? | FK a `restriction_periods`. |
+| `editedAt`, `deletedAt`, `deletedByUserId` | fecha?, fecha?, uuid? | Edición y borrado lógico. |
+| `createdAt` | fecha | Índices por (`requestId`, `createdAt` desc), (`taskId`, `createdAt` desc), `restrictionPeriodId`, `parentId`. |
+### ProjectNoteRevision (`project_note_revisions`)
+`id`, `noteId` (cascada), `body` (versión anterior), `editedByUserId`, `editedAt`.
+### ProjectNoteRef (`project_note_refs`)
+`id`, `noteId` (cascada), `refRequestId?` (FK a `requests`), `refTaskId?` y `refTaskCode?` (sin FK); al menos uno de los dos (`CHECK`); únicos por nota y objeto.
+### ProjectNoteMention (`project_note_mentions`)
+PK (`noteId`, `userId`); FK a `project_notes` (cascada) y `users` (`RESTRICT`).
+### RestrictionPeriod (`restriction_periods`)
+| Campo | Tipo | Notas |
+| --- | --- | --- |
+| `requestId` | uuid | FK a `requests`. |
+| `taskId`, `taskCode` | uuid?, texto? | Nulos si el periodo es de la solicitud. Sin FK. |
+| `startedAt`, `startedByUserId`, `reason` | fecha, uuid?, texto | Inicio, quién bloqueó y motivo («Sin motivo registrado.» si no se escribió). |
+| `endedAt`, `endedByUserId`, `closingNote` | fecha?, uuid?, texto? | Cierre. |
+| `closedBy` | texto? | `DESBLOQUEO` o `CAMBIO_ESTADO`; nulo si está abierto (`CHECK`: abierto si y solo si no tiene fin). |
+| `origin` | texto | `SISTEMA` (por defecto) o `MIGRACION`. |
+Índices únicos parciales (solo en SQL): un periodo abierto por tarea (`task_id` con `ended_at IS NULL`) y uno por solicitud sin tarea.
+Parámetros en la maestra `PROJECT_NOTE_PARAM` (ver la migración abajo y la sección `project-note` de `modulos-backend.md`). Auditoría: `PROJECT_NOTE` y `RESTRICTION_PERIOD`. Notificaciones: tipos `PROJECT_NOTE_MENTION` y `PROJECT_NOTE_ON_MY_TASK` (cadenas; sin cambio de esquema).
 ## Enums y estados (valores lógicos, no enums de Prisma)
 
 - **Roles** (`Role.code`, enum TypeScript `RoleCode`): `JEFE_AREA`, `LIDER_PROCESO`,
@@ -833,6 +867,22 @@ tras el activo generico; permanecen sembradas por compatibilidad.)
 
 `20261218090000_chat_gibo`: aditiva. Crea `chat_conversations`, `chat_members`, `chat_messages` y `chat_mentions` con sus índices, FK (`RESTRICT` desde `users`) y `CHECK` de tipo, visibilidad, clave de directo, nombre, rol, tipo de mensaje y menciones, e inserta con `ON CONFLICT ("catalog", "code") DO NOTHING` la maestra `CHAT_PARAM`: `CANALES_PROCESO` = 1, `EDICION_MINUTOS` = 15, `MENSAJE_MAX_CARACTERES` = 4000, `GRUPO_MAX_MIEMBROS` = 20, `ENVIO_MAX_POR_MINUTO` = 30, `MENCION_CANAL_MAX` = 50 y `RETENCION_DIAS` = 0. No toca ninguna tabla existente. El despliegue debe aplicarla (`seed.ts` no corre en producción) con respaldo y ensayo previos. Verificación: `SELECT count(*) FROM catalog_items WHERE catalog = 'CHAT_PARAM';` debe dar 7. Tras migrar, la reconciliación que corre al arrancar la API crea los canales de proceso de los procesos activos. **Rollback:** `DROP TABLE chat_mentions, chat_messages, chat_members, chat_conversations;` y `DELETE FROM catalog_items WHERE catalog = 'CHAT_PARAM';` (el código usa los mismos valores por defecto).
 
+## Migración de la bitácora del proyecto (BL-095)
+`20261219090000_bitacora_proyecto`: aditiva. Crea `project_notes`, `project_note_revisions`, `project_note_refs`, `project_note_mentions` y `restriction_periods` con sus índices, FK (`RESTRICT` desde `users` y `requests`; sin FK en `task_id`) y `CHECK`, los **índices únicos parciales** de un periodo abierto por objeto, e inserta con `ON CONFLICT ("catalog", "code") DO NOTHING` la maestra `PROJECT_NOTE_PARAM`: `EDICION_MINUTOS` = 15, `NOTA_MAX_CARACTERES` = 4000, `ENVIO_MAX_POR_MINUTO` = 20 y `CIERRE_RESTRICCION_OBLIGATORIO` = 0. Además **crea periodos con `origin = 'MIGRACION'` para los bloqueos vigentes**: una por cada tarea en `BLOQUEADA` (inicio: el último evento de auditoría que la dejó bloqueada o, si no hay, `updated_at`; motivo: `blocked_reason`) y una por cada solicitud con `blocked_at` y sin `blocked_resolved_at`. Los bloqueos pasados ya cerrados no se reconstruyen. No toca ninguna tabla existente. El despliegue debe aplicarla (`seed.ts` no corre en producción) con respaldo y ensayo previos.
+Verificación (las dos primeras cifras deben ser iguales; las dos últimas, 0), también al final del `migration.sql`:
+```sql
+SELECT
+  (SELECT count(*) FROM tasks WHERE status = 'BLOQUEADA')
+    + (SELECT count(*) FROM requests WHERE blocked_at IS NOT NULL AND blocked_resolved_at IS NULL) AS bloqueos_vigentes,
+  (SELECT count(*) FROM restriction_periods WHERE ended_at IS NULL) AS periodos_abiertos,
+  (SELECT count(*) FROM (SELECT COALESCE(task_id::text, 'R:' || request_id::text) FROM restriction_periods
+     WHERE ended_at IS NULL GROUP BY 1 HAVING count(*) > 1) d) AS objetos_con_periodo_duplicado,
+  (SELECT count(*) FROM restriction_periods rp WHERE rp.ended_at IS NULL AND rp.origin = 'MIGRACION'
+     AND NOT ((rp.task_id IS NOT NULL AND EXISTS (SELECT 1 FROM tasks t WHERE t.id = rp.task_id AND t.status = 'BLOQUEADA'))
+           OR (rp.task_id IS NULL AND EXISTS (SELECT 1 FROM requests r WHERE r.id = rp.request_id AND r.blocked_at IS NOT NULL AND r.blocked_resolved_at IS NULL)))) AS periodos_sin_bloqueo_vigente;
+SELECT count(*) FROM catalog_items WHERE catalog = 'PROJECT_NOTE_PARAM'; -- 4
+```
+**Rollback:** `DROP TABLE project_note_mentions, project_note_refs, project_note_revisions, project_notes, restriction_periods;` y `DELETE FROM catalog_items WHERE catalog = 'PROJECT_NOTE_PARAM';` (el código usa los mismos valores por defecto) tras revertir el código.
 ## Migración del envío del acta por correo
 
 `20261129090000_reuniones_envio_acta_correo`: aditiva e idempotente. Añade a `meetings` las columnas nulas `minutes_sent_at` (`TIMESTAMP(3)`) y `minutes_sent_count` (`INTEGER`) con `ADD COLUMN IF NOT EXISTS`, sin backfill. Inserta con `ON CONFLICT ("catalog", "code") DO NOTHING` la maestra `MEETING_MAIL_PARAM`: `SUBJECT_TEMPLATE` = «Acta: {título} ({fecha})», `INTRO` = «Te compartimos el acta de la reunión.» y `MAX_RECIPIENTS` = 50. `seed.ts` crea las mismas filas en desarrollo. Verificación: `SELECT code, label FROM catalog_items WHERE catalog = 'MEETING_MAIL_PARAM' ORDER BY 1;` debe dar 3 filas. **Rollback:** `DELETE FROM catalog_items WHERE catalog = 'MEETING_MAIL_PARAM';` (el código usa los mismos valores por defecto) y `ALTER TABLE meetings DROP COLUMN minutes_sent_at, DROP COLUMN minutes_sent_count;` tras revertir el código.

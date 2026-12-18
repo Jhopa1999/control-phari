@@ -421,6 +421,18 @@ El módulo de navegación `chat` (`MODULE_MATRIX.chat`) está abierto a los tres
 
 `GET /chat/stream` se autentica como el resto (cookie `portal_session` o Bearer). Un token de acceso personal también sirve: el MCP no expone el chat, pero el Bearer no se rechaza. Una persona desactivada sale de todas sus conversaciones y su flujo SSE deja de valer al reconectar. La capacidad nueva aparece en `/me/permissions` con grupo «Comunicación» y alcance `AREA`.
 
+## Bitácora del proyecto: visibilidad y permisos (BL-095)
+La API de la bitácora (`/requests/{id}/timeline`, `/tasks/{id}/timeline`, `/requests/{id}/notes`, `/tasks/{id}/notes`, `/project-notes/*`, `/requests/{id}/restrictions` y `/tasks/{id}/restrictions`) no declara `@Roles`: la decisión de acceso es el alcance de lectura de solicitudes (`RequestScopeService`), el mismo del resto del portal. `ADMIN` no lo amplía.
+| Qué | Quién |
+| --- | --- |
+| Leer la línea de tiempo, las notas, las versiones y las restricciones | Quien puede ver la solicitud (jefe y líder: todas las no eliminadas; integrante: las de sus procesos y las que creó). Fuera de alcance, `404`. |
+| Escribir una nota o una respuesta | Igual, si la solicitud no está `CERRADA`, `RETIRADA` ni eliminada (`409` si lo está). El integrante también escribe. |
+| Mencionar a una persona | Solo cuentan las personas activas que pueden ver la solicitud; las demás se ignoran. |
+| Editar una nota | Solo su autor, dentro de `EDICION_MINUTOS` (nadie más, tampoco el jefe). |
+| Eliminar una nota (borrado lógico) | Su autor sin límite de tiempo o `JEFE_AREA`; queda en auditoría. Nadie borra de forma definitiva. |
+| Abrir o cerrar un periodo de restricción | Automático, con los permisos de `PATCH /tasks/{id}/status` y de `POST /requests/{id}/block` y `unblock`. |
+| Notas que citan un proyecto | Una nota de otro proyecto que cita este solo aparece a quien puede ver también ese proyecto de origen. |
+Un token de acceso personal puede leer la bitácora (el MCP expone solo la lectura); la escritura es de personas desde la web. El aviso en tiempo real (SSE) lleva solo ids y llega únicamente a quien puede ver la solicitud.
 ## Resumen de cómo se decide el acceso
 
 1. El guard resuelve el actor (header según `AUTH_MODE`) → `401` si no es válido.

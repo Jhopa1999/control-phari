@@ -17,15 +17,18 @@ export function MentionListbox({
   activeId,
   query,
   onSelect,
+  className,
 }: {
   id: string;
   options: MentionOption[];
   activeId: string | null;
   query: string;
   onSelect: (option: MentionOption) => void;
+  /** Coloca el listado; sin valor, el del chat (inset-x-3 md:inset-x-6). */
+  className?: string;
 }): React.ReactElement {
   return (
-    <div className="absolute inset-x-3 bottom-full z-20 mb-1 md:inset-x-6">
+    <div className={className ?? 'absolute inset-x-3 bottom-full z-20 mb-1 md:inset-x-6'}>
       <div className="w-[min(24rem,100%)] rounded-xl bg-card shadow-card ring-1 ring-border">
         <p className="px-3 pt-2 text-xs font-semibold text-muted-foreground">Mencionar</p>
         <ul id={id} role="listbox" aria-label="Sugerencias de menciones" className="max-h-60 overflow-y-auto p-1">

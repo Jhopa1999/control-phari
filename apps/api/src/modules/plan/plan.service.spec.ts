@@ -22,7 +22,7 @@ function createMocks() {
       count: jest.fn().mockResolvedValue(0),
     },
     task: {
-      findMany: jest.fn(),
+      findMany: jest.fn().mockResolvedValue([]),
       deleteMany: jest.fn(),
       create: jest.fn(),
       count: jest.fn().mockResolvedValue(0),
@@ -117,7 +117,7 @@ describe('PlanService', () => {
 
   beforeEach(() => {
     m = createMocks();
-    service = new PlanService(m.prisma, m.audit, m.requestState, m.planState, m.guide, { notify: jest.fn(), areaHeadsForProcess: jest.fn().mockResolvedValue([]), processLeaders: jest.fn().mockResolvedValue([]) } as never);
+    service = new PlanService(m.prisma, m.audit, m.requestState, m.planState, m.guide, { notify: jest.fn(), areaHeadsForProcess: jest.fn().mockResolvedValue([]), processLeaders: jest.fn().mockResolvedValue([]) } as never, { open: jest.fn().mockResolvedValue(null), close: jest.fn().mockResolvedValue(null), closeForDeletedTasks: jest.fn().mockResolvedValue([]), assertClosingNote: jest.fn().mockResolvedValue(undefined), afterCommit: jest.fn().mockResolvedValue(undefined) } as never);
   });
 
   describe('create', () => {

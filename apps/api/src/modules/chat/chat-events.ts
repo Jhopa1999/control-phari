@@ -10,6 +10,12 @@ export const CHAT_EVENT_NAMES = [
   'conversation.updated',
   'conversation.read',
   'unread.changed',
+  // Bitácora del proyecto (BL-095): avisos sin contenido (solo ids) para refrescar la pestaña.
+  'project_note.created',
+  'project_note.updated',
+  'project_note.deleted',
+  'restriction.opened',
+  'restriction.closed',
 ] as const;
 export type ChatEventName = (typeof CHAT_EVENT_NAMES)[number];
 
@@ -29,6 +35,8 @@ export interface ChatEventBus {
   subscribe(userId: string, listener: ChatEventListener): () => void;
   /** ¿La persona tiene el chat abierto en algún flujo? (para @aqui) */
   hasSubscribers(userId: string): boolean;
+  /** Personas con algún flujo abierto (para repartir avisos de la bitácora). */
+  subscriberIds(): string[];
 }
 
 /** Token de inyección del bus. */

@@ -66,7 +66,10 @@ export type AuditObjectType =
   | 'CAPACITY_EXCEPTION'
   // Chat (BL-091): altas y cambios de conversaciones; mensajes eliminados.
   | 'CHAT_CONVERSATION'
-  | 'CHAT_MESSAGE';
+  | 'CHAT_MESSAGE'
+  // Bitácora del proyecto (BL-095): notas editadas o eliminadas y periodos de restricción.
+  | 'PROJECT_NOTE'
+  | 'RESTRICTION_PERIOD';
 
 /** Verbos de mutacion registrados (design 1.2 / 4.2.1). */
 export type AuditAction =

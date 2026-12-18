@@ -30,6 +30,6 @@ import { ChatController } from './chat.controller';
     ChatConversationsService,
     ChatProcessSyncService,
   ],
-  exports: [ChatProcessSyncService],
+  exports: [ChatProcessSyncService, ChatEventsService, CHAT_EVENT_BUS],
 })
 export class ChatModule {}

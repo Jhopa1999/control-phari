@@ -63,5 +63,14 @@ export function TareasView(): React.ReactElement {
     );
   }
 
-  return <TaskDetail taskId={taskIdParam} breadcrumbs={breadcrumbs} />;
+  // Enlaces de notificación: ?tab=bitacora&nota=<id> abre la Bitácora y resalta la nota.
+  const tabParam = searchParams.get('tab');
+  return (
+    <TaskDetail
+      taskId={taskIdParam}
+      breadcrumbs={breadcrumbs}
+      initialTab={tabParam === 'bitacora' ? 'bitacora' : 'resumen'}
+      initialNoteId={searchParams.get('nota')}
+    />
+  );
 }
