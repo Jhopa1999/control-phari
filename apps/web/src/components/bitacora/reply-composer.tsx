@@ -42,11 +42,15 @@ export function ReplyComposer({
     setSending(true);
     setError(null);
     try {
-      await controller.publish({
-        body,
-        parentId: note.id,
-        mentionUserIds: handle.current?.mentionIds(body) ?? [],
-      });
+      // La respuesta va al objeto de la nota (una nota de tarea vista desde la solicitud).
+      await controller.publish(
+        {
+          body,
+          parentId: note.id,
+          mentionUserIds: handle.current?.mentionIds(body) ?? [],
+        },
+        note.taskId ? { kind: 'task', id: note.taskId } : undefined,
+      );
       onDone(true);
     } catch (err) {
       setError(err instanceof Error && err.message ? err.message : 'No fue posible publicar la respuesta.');

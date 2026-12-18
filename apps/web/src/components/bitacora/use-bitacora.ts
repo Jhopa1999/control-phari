@@ -325,6 +325,10 @@ export function useBitacora(options: {
       setHeld(waiting);
       if (pages >= pagesRef.current) setNextCursor(page.nextCursor);
       setMeta({ writeBlockedReason: page.writeBlockedReason, closingNoteRequired: page.closingNoteRequired });
+      // Este refresco invalidó cualquier carga en vuelo: debe dejar el estado consistente.
+      setStatus('ready');
+      setError(null);
+      setBusy(false);
       if (announced) announce(announced);
     } catch {
       // Un refresco silencioso que falla no molesta: el siguiente lo reintenta.
