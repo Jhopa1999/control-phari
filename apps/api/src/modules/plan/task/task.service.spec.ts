@@ -128,14 +128,22 @@ describe('TaskService', () => {
     processLeaders: jest.Mock;
   };
 
+  let restrictions: Record<'open' | 'close' | 'closeForDeletedTasks' | 'assertClosingNote' | 'afterCommit', jest.Mock>;
   beforeEach(() => {
     m = createMocks();
+    restrictions = {
+      open: jest.fn().mockResolvedValue(null),
+      close: jest.fn().mockResolvedValue(null),
+      closeForDeletedTasks: jest.fn().mockResolvedValue([]),
+      assertClosingNote: jest.fn().mockResolvedValue(undefined),
+      afterCommit: jest.fn().mockResolvedValue(undefined),
+    };
     notifier = {
       notify: jest.fn(),
       areaHeadsForProcess: jest.fn().mockResolvedValue(['jefe1']),
       processLeaders: jest.fn().mockResolvedValue(['lider1']),
     };
-    service = new TaskService(m.prisma, m.audit, m.planState, notifier as never);
+    service = new TaskService(m.prisma, m.audit, m.planState, notifier as never, restrictions as never);
   });
 
   describe('create (regla hito, AC-011)', () => {
@@ -976,6 +984,96 @@ describe('TaskService', () => {
     });
   });
 
+  describe('changeStatus (periodos de restricción, BL-095)', () => {
+    function scope(status: string) {
+      (m.planState.requireTaskInScope as jest.Mock).mockResolvedValue({
+        task: makeTask({ responsibleUserId: 'u1', status, blockedReason: status === 'BLOQUEADA' ? 'Falta acceso' : null }),
+        planId: 'plan1',
+        requestId: 'r1',
+        mainProcessId: 'p1',
+      });
+      (m.prismaObj.task as any).update.mockResolvedValue(makeTask({ status }));
+      (m.prismaObj.task as any).findFirst.mockResolvedValue(makeTaskWithDeps({ status }));
+    }
+    const actor = () => actorWith(RoleCode.INTEGRANTE, 'u1');
+
+    it('bloquear abre el periodo EN LA MISMA transacción con el motivo', async () => {
+      scope(TaskStatus.EN_CURSO);
+      await service.changeStatus(actor(), 't1', { status: TaskStatus.BLOQUEADA, blockedReason: 'Falta acceso' });
+      expect(m.prismaObj.$transaction).toHaveBeenCalledTimes(1);
+      expect(restrictions.open).toHaveBeenCalledWith(
+        m.prismaObj,
+        expect.objectContaining({
+          requestId: 'r1',
+          mainProcessId: 'p1',
+          task: { id: 't1', code: 'PRY-0012-T01' },
+          reason: 'Falta acceso',
+        }),
+      );
+      expect(restrictions.close).not.toHaveBeenCalled();
+      expect(restrictions.afterCommit).toHaveBeenCalledTimes(1);
+    });
+
+    it('desbloquear con nota de cierre cierra el periodo (DESBLOQUEO) en la misma transacción', async () => {
+      scope(TaskStatus.BLOQUEADA);
+      await service.changeStatus(actor(), 't1', { status: TaskStatus.EN_CURSO, closingNote: 'Llegó el acceso' });
+      expect(restrictions.assertClosingNote).toHaveBeenCalledWith('Llegó el acceso');
+      expect(restrictions.close).toHaveBeenCalledWith(
+        m.prismaObj,
+        expect.objectContaining({ taskId: 't1', closingNote: 'Llegó el acceso', closedBy: 'DESBLOQUEO' }),
+      );
+      expect(restrictions.open).not.toHaveBeenCalled();
+    });
+
+    it('sin closingNote el comportamiento es el de siempre (nota opcional)', async () => {
+      scope(TaskStatus.BLOQUEADA);
+      await service.changeStatus(actor(), 't1', { status: TaskStatus.POR_HACER });
+      expect((m.prismaObj.task as any).update.mock.calls[0][0].data.blockedReason).toBeNull();
+      expect(restrictions.close).toHaveBeenCalledWith(
+        m.prismaObj,
+        expect.objectContaining({ closingNote: undefined, closedBy: 'DESBLOQUEO' }),
+      );
+    });
+
+    it('con la nota de cierre obligatoria, desbloquear sin nota da 400 y no escribe nada', async () => {
+      scope(TaskStatus.BLOQUEADA);
+      restrictions.assertClosingNote.mockRejectedValue(new BadRequestException('Escribe cómo se resolvió la restricción (nota de cierre).'));
+      await expect(service.changeStatus(actor(), 't1', { status: TaskStatus.EN_CURSO })).rejects.toBeInstanceOf(
+        BadRequestException,
+      );
+      expect((m.prismaObj.task as any).update).not.toHaveBeenCalled();
+      expect(restrictions.close).not.toHaveBeenCalled();
+    });
+
+    it('un cambio que no toca BLOQUEADA no abre ni cierra periodos', async () => {
+      scope(TaskStatus.POR_HACER);
+      await service.changeStatus(actor(), 't1', { status: TaskStatus.EN_CURSO });
+      expect(restrictions.open).not.toHaveBeenCalled();
+      expect(restrictions.close).not.toHaveBeenCalled();
+      expect(restrictions.assertClosingNote).not.toHaveBeenCalled();
+    });
+
+    it('si el periodo falla, el cambio de estado se revierte (la transacción lo propaga)', async () => {
+      scope(TaskStatus.EN_CURSO);
+      restrictions.open.mockRejectedValue(new Error('boom'));
+      await expect(service.changeStatus(actor(), 't1', { status: TaskStatus.BLOQUEADA })).rejects.toThrow('boom');
+      expect(restrictions.afterCommit).not.toHaveBeenCalled();
+    });
+
+    it('borrar una tarea cierra sus restricciones abiertas dentro de la transacción y conserva las notas', async () => {
+      (m.planState.requireTaskInScope as jest.Mock).mockResolvedValue({
+        task: makeTask(), planId: 'plan1', requestId: 'r1', mainProcessId: 'p1', planStatus: 'BORRADOR', requestState: 'EN_EJECUCION',
+      });
+      (m.prismaObj.taskDependency as any).count.mockResolvedValue(0);
+      (m.prismaObj.task as any).delete.mockResolvedValue({ id: 't1' });
+      await service.remove(actorWith(RoleCode.LIDER_PROCESO), 't1');
+      expect(restrictions.closeForDeletedTasks).toHaveBeenCalledWith(
+        m.prismaObj,
+        expect.objectContaining({ requestId: 'r1', taskIds: ['t1'] }),
+      );
+      expect(restrictions.afterCommit).toHaveBeenCalled();
+    });
+  });
   describe('changeStatus (progress y evidenceUrl opcionales)', () => {
     it('propaga progress y evidenceUrl al update', async () => {
       (m.planState.requireTaskInScope as jest.Mock).mockResolvedValue({

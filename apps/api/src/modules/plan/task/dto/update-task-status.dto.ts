@@ -53,4 +53,20 @@ export class UpdateTaskStatusDto {
   @IsString()
   @MaxLength(500)
   blockedReason?: string;
+
+  @ApiPropertyOptional({
+    type: String,
+    description:
+      'Nota de cierre de la restricción (hasta 2000 caracteres tras recortar). Opcional y solo se usa al sacar la tarea de BLOQUEADA hacia POR_HACER o EN_CURSO: queda en el periodo de restricción de la bitácora. Es obligatoria si el parámetro CIERRE_RESTRICCION_OBLIGATORIO vale 1. En otras transiciones se ignora.',
+    maxLength: 2000,
+  })
+  @IsOptional()
+  @Transform(({ value }: { value: unknown }): unknown => {
+    if (typeof value !== 'string') return value;
+    const trimmed = value.trim();
+    return trimmed === '' ? undefined : trimmed;
+  })
+  @IsString()
+  @MaxLength(2000)
+  closingNote?: string;
 }

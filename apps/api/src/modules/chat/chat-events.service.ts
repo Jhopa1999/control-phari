@@ -43,6 +43,10 @@ export class ChatEventsService implements ChatEventBus {
     };
   }
 
+  subscriberIds(): string[] {
+    return [...this.listeners.keys()];
+  }
+
   hasSubscribers(userId: string): boolean {
     return (this.listeners.get(userId)?.size ?? 0) > 0;
   }

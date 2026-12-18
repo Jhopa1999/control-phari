@@ -12,6 +12,10 @@ import type { RequestModel } from '../../../generated/prisma/models/Request';
 import type { ValidationRecordModel } from '../../../generated/prisma/models/ValidationRecord';
 import { AuditService } from '../../audit/audit.service';
 import { CurrentActor } from '../../auth/current-actor';
+import {
+  RestrictionPeriodService,
+  type RestrictionChange,
+} from '../../project-note/restriction-period.service';
 import { RequestState } from '../../request/request-state';
 import { RequestStateService } from '../../request/request-state.service';
 import {
@@ -83,6 +87,7 @@ export class GateCheckService {
     private readonly scope: GovernanceScopeService,
     private readonly state: RequestStateService,
     private readonly governanceState: GovernanceStateService,
+    private readonly restrictions: RestrictionPeriodService,
   ) {}
 
   private rank(stateCode: string): number {
@@ -667,6 +672,7 @@ export class GateCheckService {
       throw new ConflictException('La solicitud ya está bloqueada.');
     }
 
+    let change: RestrictionChange | null = null;
     await this.prisma.$transaction(async (tx) => {
       await tx.request.update({
         where: { id: requestId },
@@ -687,7 +693,15 @@ export class GateCheckService {
         before: { blocked: false },
         after: { blocked: true, blockedReason: dto.blockReason },
       });
+      // Bitácora (BL-095): el periodo de restricción se abre en la misma transacción.
+      change = await this.restrictions.open(tx, {
+        requestId,
+        mainProcessId: request.mainProcessId,
+        actor,
+        reason: dto.blockReason,
+      });
     });
+    await this.restrictions.afterCommit([change]);
 
     return this.getForRequest(actor, requestId);
   }
@@ -699,7 +713,7 @@ export class GateCheckService {
   async unblock(
     actor: CurrentActor,
     requestId: string,
-    _dto: UnblockRequestDto,
+    dto: UnblockRequestDto,
   ): Promise<GovernanceBoardResponseDto> {
     const request = await this.scope.requireInScope(actor, requestId);
     this.scope.requireRequestManager(actor, request);
@@ -710,7 +724,10 @@ export class GateCheckService {
     if (!isBlocked) {
       throw new ConflictException('La solicitud no está bloqueada.');
     }
+    // Con CIERRE_RESTRICCION_OBLIGATORIO activo exige la nota de cierre (400).
+    await this.restrictions.assertClosingNote(dto.closingNote);
 
+    let change: RestrictionChange | null = null;
     await this.prisma.$transaction(async (tx) => {
       await tx.request.update({
         where: { id: requestId },
@@ -728,7 +745,17 @@ export class GateCheckService {
         before: { blocked: true },
         after: { blocked: false },
       });
+      // Bitácora (BL-095): el periodo de restricción se cierra en la misma transacción.
+      change = await this.restrictions.close(tx, {
+        requestId,
+        mainProcessId: request.mainProcessId,
+        taskId: null,
+        actor,
+        closingNote: dto.closingNote,
+        closedBy: 'DESBLOQUEO',
+      });
     });
+    await this.restrictions.afterCommit([change]);
 
     return this.getForRequest(actor, requestId);
   }

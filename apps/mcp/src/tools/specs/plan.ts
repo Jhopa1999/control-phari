@@ -193,7 +193,10 @@ export const PLAN_SPECS: ReadonlyArray<ToolSpec> = [
     description:
       'Actualiza el estado de una tarea (PATCH /tasks/{id}/status). El cuerpo ' +
       'debe cumplir UpdateTaskStatusDto { status, progress?, evidenceUrl?, ' +
-      'blockedReason? }; blockedReason (max 500, opcional) solo es valido con ' +
+      'blockedReason?, closingNote? }; closingNote (max 2000, opcional) es la nota de cierre de la ' +
+      'restriccion al sacar la tarea de BLOQUEADA hacia POR_HACER o EN_CURSO (queda en la bitacora; ' +
+      'si el parametro CIERRE_RESTRICCION_OBLIGATORIO vale 1 y falta, responde 400); ' +
+      'blockedReason (max 500, opcional) solo es valido con ' +
       'status BLOQUEADA (con otro estado el backend responde 400) y se limpia ' +
       'al salir de ese estado. REGLA DE CIERRE: pasar a EN_REVISION exige avance 100 % ' +
       '(el del mismo PATCH o el guardado) y, si la tarea tiene criterios de aceptacion o ' +

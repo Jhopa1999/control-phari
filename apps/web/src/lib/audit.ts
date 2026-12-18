@@ -57,6 +57,8 @@ const AUDIT_OBJECT_TYPE_FILTER: Record<AuditObjectType, true> = {
   CAPACITY_EXCEPTION: true,
   CHAT_CONVERSATION: true,
   CHAT_MESSAGE: true,
+  PROJECT_NOTE: true,
+  RESTRICTION_PERIOD: true,
 };
 
 export const AUDIT_OBJECT_TYPE_OPTIONS = Object.keys(
@@ -127,6 +129,8 @@ const AUDIT_OBJECT_LABELS: Record<string, string> = {
   CAPACITY_EXCEPTION: 'Festivo o medio día',
   CHAT_CONVERSATION: 'Conversación del chat',
   CHAT_MESSAGE: 'Mensaje del chat',
+  PROJECT_NOTE: 'Nota de la bitácora',
+  RESTRICTION_PERIOD: 'Periodo de restricción',
   VALIDATION_RECORD: 'Validación',
   WEEKLY_REPORT: 'Reporte semanal',
 };

@@ -723,7 +723,9 @@
                 "WORK_SCHEDULE",
                 "CAPACITY_EXCEPTION",
                 "CHAT_CONVERSATION",
-                "CHAT_MESSAGE"
+                "CHAT_MESSAGE",
+                "PROJECT_NOTE",
+                "RESTRICTION_PERIOD"
               ],
               "type": "string"
             }
@@ -6704,6 +6706,587 @@
         "summary": "Detalle de una fase a partir de su ID visible (p. ej. PRY-0012-F2), sin distinguir mayúsculas. Mismo alcance que la solicitud del plan.",
         "tags": [
           "codes"
+        ]
+      }
+    },
+    "/requests/{id}/timeline": {
+      "get": {
+        "operationId": "ProjectNoteController_requestTimeline",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Id de la solicitud.",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "include",
+            "required": false,
+            "in": "query",
+            "description": "Qué incluir, separado por comas: notes (notas), system (eventos del sistema tomados de la auditoría) y restrictions (apertura y cierre de periodos). Por defecto todo.",
+            "schema": {
+              "example": "notes,system,restrictions",
+              "type": "string"
+            }
+          },
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "description": "Solo notas de este tipo (no afecta a los eventos).",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "COMENTARIO",
+                "DECISION",
+                "AVANCE",
+                "RESTRICCION"
+              ]
+            }
+          },
+          {
+            "name": "scope",
+            "required": false,
+            "in": "query",
+            "description": "Solo en la solicitud: project (el proyecto) o project+tasks (el proyecto y sus tareas, por defecto). El «+» debe ir codificado como %2B en la URL.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "project",
+                "project+tasks"
+              ]
+            }
+          },
+          {
+            "name": "taskId",
+            "required": false,
+            "in": "query",
+            "description": "Solo en la solicitud: limita la línea de tiempo a una tarea de su plan.",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "Cursor opaco que devuelve la página anterior (nextCursor) para pedir la siguiente.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Elementos por página (30 por defecto).",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimelinePageDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Filtro o cursor no válido."
+          },
+          "404": {
+            "description": "La solicitud no existe o está fuera de alcance."
+          }
+        },
+        "summary": "Línea de tiempo del proyecto: notas con sus respuestas, notas de otros objetos que lo citan, eventos del sistema (de la auditoría) y apertura y cierre de restricciones, de la más reciente a la más antigua, paginada por cursor.",
+        "tags": [
+          "project-notes"
+        ]
+      }
+    },
+    "/tasks/{id}/timeline": {
+      "get": {
+        "operationId": "ProjectNoteController_taskTimeline",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Id de la tarea.",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "include",
+            "required": false,
+            "in": "query",
+            "description": "Qué incluir, separado por comas: notes (notas), system (eventos del sistema tomados de la auditoría) y restrictions (apertura y cierre de periodos). Por defecto todo.",
+            "schema": {
+              "example": "notes,system,restrictions",
+              "type": "string"
+            }
+          },
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "description": "Solo notas de este tipo (no afecta a los eventos).",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "COMENTARIO",
+                "DECISION",
+                "AVANCE",
+                "RESTRICCION"
+              ]
+            }
+          },
+          {
+            "name": "scope",
+            "required": false,
+            "in": "query",
+            "description": "Solo en la solicitud: project (el proyecto) o project+tasks (el proyecto y sus tareas, por defecto). El «+» debe ir codificado como %2B en la URL.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "project",
+                "project+tasks"
+              ]
+            }
+          },
+          {
+            "name": "taskId",
+            "required": false,
+            "in": "query",
+            "description": "Solo en la solicitud: limita la línea de tiempo a una tarea de su plan.",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "Cursor opaco que devuelve la página anterior (nextCursor) para pedir la siguiente.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Elementos por página (30 por defecto).",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimelinePageDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Filtro o cursor no válido."
+          },
+          "404": {
+            "description": "La tarea no existe o su solicitud está fuera de alcance."
+          }
+        },
+        "summary": "Línea de tiempo de la tarea: sus notas, las notas de otros objetos que la citan, sus eventos de estado, responsable y fechas, y sus periodos de restricción.",
+        "tags": [
+          "project-notes"
+        ]
+      }
+    },
+    "/requests/{id}/notes": {
+      "post": {
+        "operationId": "ProjectNoteController_createOnRequest",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Id de la solicitud.",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProjectNoteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectNoteDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Texto vacío o demasiado largo, tipo no válido o respuesta a una nota de otro objeto."
+          },
+          "404": {
+            "description": "La solicitud no existe o está fuera de alcance."
+          },
+          "409": {
+            "description": "El proyecto está cerrado, retirado o eliminado (solo lectura)."
+          },
+          "429": {
+            "description": "Demasiadas notas en el último minuto."
+          }
+        },
+        "summary": "Escribe una nota (o una respuesta) en la bitácora de la solicitud.",
+        "tags": [
+          "project-notes"
+        ]
+      }
+    },
+    "/tasks/{id}/notes": {
+      "post": {
+        "operationId": "ProjectNoteController_createOnTask",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Id de la tarea.",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTaskNoteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectNoteDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Texto vacío o demasiado largo, tipo no válido o respuesta a una nota de otro objeto."
+          },
+          "404": {
+            "description": "La tarea no existe o su solicitud está fuera de alcance."
+          },
+          "409": {
+            "description": "Proyecto de solo lectura o la restricción indicada ya no está abierta."
+          },
+          "429": {
+            "description": "Demasiadas notas en el último minuto."
+          }
+        },
+        "summary": "Escribe una nota (o una respuesta) en la bitácora de la tarea. Si la tarea tiene una restricción abierta, la nota queda asociada a ese periodo.",
+        "tags": [
+          "project-notes"
+        ]
+      }
+    },
+    "/project-notes/{id}": {
+      "patch": {
+        "operationId": "ProjectNoteController_edit",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Id de la nota.",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EditProjectNoteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectNoteDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Texto vacío o demasiado largo."
+          },
+          "403": {
+            "description": "La nota es de otra persona."
+          },
+          "404": {
+            "description": "La nota no existe o su proyecto está fuera de alcance."
+          },
+          "409": {
+            "description": "Venció la ventana de edición, la nota fue eliminada o el proyecto es de solo lectura."
+          }
+        },
+        "summary": "Edita el texto de una nota. Solo el autor, dentro de la ventana EDICION_MINUTOS; guarda la versión anterior.",
+        "tags": [
+          "project-notes"
+        ]
+      },
+      "delete": {
+        "operationId": "ProjectNoteController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Id de la nota.",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectNoteDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Solo el autor o el jefe de área."
+          },
+          "404": {
+            "description": "La nota no existe o su proyecto está fuera de alcance."
+          },
+          "409": {
+            "description": "El proyecto es de solo lectura."
+          }
+        },
+        "summary": "Elimina una nota de forma lógica (queda «Nota eliminada por…» y el evento en auditoría). Solo el autor o el jefe de área; nadie la borra de forma definitiva.",
+        "tags": [
+          "project-notes"
+        ]
+      }
+    },
+    "/project-notes/{id}/revisions": {
+      "get": {
+        "operationId": "ProjectNoteController_revisions",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Id de la nota.",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectNoteRevisionListDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "La nota no existe o su proyecto está fuera de alcance."
+          }
+        },
+        "summary": "Versiones anteriores de una nota editada (vacío si la nota fue eliminada).",
+        "tags": [
+          "project-notes"
+        ]
+      }
+    },
+    "/requests/{id}/restrictions": {
+      "get": {
+        "operationId": "ProjectNoteController_requestRestrictions",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Id de la solicitud.",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "scope",
+            "required": false,
+            "in": "query",
+            "description": "Solo en la solicitud: project (los de la solicitud) o project+tasks (también los de sus tareas, por defecto). El «+» debe ir codificado como %2B.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "project",
+                "project+tasks"
+              ]
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "description": "Periodos a devolver (todos por defecto).",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "all",
+                "open",
+                "closed"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestrictionListDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "La solicitud no existe o está fuera de alcance."
+          }
+        },
+        "summary": "Periodos de restricción de la solicitud (y de sus tareas con scope=project+tasks): abiertos primero, con duración en días y conteo de notas de seguimiento.",
+        "tags": [
+          "project-notes"
+        ]
+      }
+    },
+    "/tasks/{id}/restrictions": {
+      "get": {
+        "operationId": "ProjectNoteController_taskRestrictions",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Id de la tarea.",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "scope",
+            "required": false,
+            "in": "query",
+            "description": "Solo en la solicitud: project (los de la solicitud) o project+tasks (también los de sus tareas, por defecto). El «+» debe ir codificado como %2B.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "project",
+                "project+tasks"
+              ]
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "description": "Periodos a devolver (todos por defecto).",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "all",
+                "open",
+                "closed"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestrictionListDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "La tarea no existe o su solicitud está fuera de alcance."
+          }
+        },
+        "summary": "Periodos de restricción de la tarea: abiertos primero, con duración y notas de seguimiento.",
+        "tags": [
+          "project-notes"
         ]
       }
     },
@@ -18433,6 +19016,11 @@
             "type": "string",
             "description": "Motivo del bloqueo (1 a 500 caracteres tras recortar). Opcional y solo valido con status BLOQUEADA; con otro estado se responde 400. Un texto vacio o solo espacios se trata como ausente. Se limpia al salir de BLOQUEADA.",
             "maxLength": 500
+          },
+          "closingNote": {
+            "type": "string",
+            "description": "Nota de cierre de la restricción (hasta 2000 caracteres tras recortar). Opcional y solo se usa al sacar la tarea de BLOQUEADA hacia POR_HACER o EN_CURSO: queda en el periodo de restricción de la bitácora. Es obligatoria si el parámetro CIERRE_RESTRICCION_OBLIGATORIO vale 1. En otras transiciones se ignora.",
+            "maxLength": 2000
           }
         },
         "required": [
@@ -19572,6 +20160,640 @@
           "requestCode",
           "requestTitle",
           "requestStatus"
+        ]
+      },
+      "ProjectNotePersonDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "ProjectNoteRefDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "REQUEST",
+              "TASK"
+            ],
+            "description": "Qué se citó."
+          },
+          "code": {
+            "type": "string",
+            "description": "ID visible citado (PRY-0042 o PRY-0042-T07)."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Id del elemento citado; nulo si la tarea ya se eliminó o la persona que lee no puede verla."
+          },
+          "title": {
+            "type": "string",
+            "nullable": true,
+            "description": "Título del elemento citado; nulo si no existe o la persona que lee no puede verlo."
+          }
+        },
+        "required": [
+          "kind",
+          "code",
+          "id",
+          "title"
+        ]
+      },
+      "ProjectNoteDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "requestCode": {
+            "type": "string",
+            "description": "ID visible de la solicitud (PRY-0042)."
+          },
+          "taskId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Tarea de la nota; nulo si es del proyecto."
+          },
+          "taskCode": {
+            "type": "string",
+            "nullable": true,
+            "description": "ID visible de la tarea (PRY-0042-T07)."
+          },
+          "taskDeleted": {
+            "type": "boolean",
+            "description": "La tarea de la nota ya no existe en el plan (la nota se conserva)."
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "COMENTARIO",
+              "DECISION",
+              "AVANCE",
+              "RESTRICCION"
+            ]
+          },
+          "body": {
+            "type": "string",
+            "nullable": true,
+            "description": "Texto de la nota; nulo si fue eliminada."
+          },
+          "deleted": {
+            "type": "boolean",
+            "description": "La nota fue eliminada (borrado lógico)."
+          },
+          "deletedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "deletedByName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Quién la eliminó."
+          },
+          "author": {
+            "$ref": "#/components/schemas/ProjectNotePersonDto"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "edited": {
+            "type": "boolean",
+            "description": "La nota fue editada (tiene versiones anteriores)."
+          },
+          "editedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "revisionCount": {
+            "type": "number",
+            "description": "Versiones anteriores guardadas."
+          },
+          "parentId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Nota raíz a la que responde."
+          },
+          "restrictionPeriodId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Periodo de restricción al que pertenece."
+          },
+          "mentions": {
+            "description": "Personas mencionadas.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProjectNotePersonDto"
+            }
+          },
+          "refs": {
+            "description": "Tareas y solicitudes citadas en el texto.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProjectNoteRefDto"
+            }
+          },
+          "replies": {
+            "description": "Respuestas de la nota raíz, de la más antigua a la más reciente (vacío en una respuesta).",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProjectNoteDto"
+            }
+          },
+          "canEdit": {
+            "type": "boolean",
+            "description": "La persona puede editarla (autor, dentro de la ventana y proyecto abierto)."
+          },
+          "canDelete": {
+            "type": "boolean",
+            "description": "La persona puede eliminarla (autor o jefe de área, proyecto abierto)."
+          },
+          "canReply": {
+            "type": "boolean",
+            "description": "La persona puede responder (proyecto abierto y nota no eliminada)."
+          }
+        },
+        "required": [
+          "id",
+          "requestId",
+          "requestCode",
+          "taskId",
+          "taskCode",
+          "taskDeleted",
+          "type",
+          "body",
+          "deleted",
+          "deletedAt",
+          "deletedByName",
+          "author",
+          "createdAt",
+          "edited",
+          "editedAt",
+          "revisionCount",
+          "parentId",
+          "restrictionPeriodId",
+          "mentions",
+          "refs",
+          "replies",
+          "canEdit",
+          "canDelete",
+          "canReply"
+        ]
+      },
+      "TimelineEventDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Identificador estable del evento."
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "SOLICITUD",
+              "TRIAGE",
+              "PRIORIZACION",
+              "APROBACION",
+              "PLAN",
+              "BLOQUEO",
+              "TAREA",
+              "CIERRE",
+              "RESTRICCION"
+            ],
+            "description": "Familia del evento, para el icono y el filtro."
+          },
+          "text": {
+            "type": "string",
+            "description": "Texto corto en español."
+          },
+          "actorUserId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "actorName": {
+            "type": "string",
+            "nullable": true
+          },
+          "requestCode": {
+            "type": "string",
+            "description": "ID visible de la solicitud."
+          },
+          "taskCode": {
+            "type": "string",
+            "nullable": true,
+            "description": "ID visible de la tarea si el evento es de una tarea."
+          }
+        },
+        "required": [
+          "id",
+          "category",
+          "text",
+          "actorUserId",
+          "actorName",
+          "requestCode",
+          "taskCode"
+        ]
+      },
+      "RestrictionPeriodDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "requestCode": {
+            "type": "string"
+          },
+          "taskId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Tarea bloqueada; nulo si es de la solicitud."
+          },
+          "taskCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "taskTitle": {
+            "type": "string",
+            "nullable": true,
+            "description": "Título de la tarea; nulo si ya no existe."
+          },
+          "taskDeleted": {
+            "type": "boolean"
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "startedBy": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProjectNotePersonDto"
+              }
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "description": "Motivo del bloqueo."
+          },
+          "endedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "endedBy": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProjectNotePersonDto"
+              }
+            ]
+          },
+          "closingNote": {
+            "type": "string",
+            "nullable": true,
+            "description": "Nota de cierre o texto «cerrado por cambio de estado»."
+          },
+          "closedBy": {
+            "type": "string",
+            "enum": [
+              "DESBLOQUEO",
+              "CAMBIO_ESTADO"
+            ],
+            "nullable": true,
+            "description": "Cómo se cerró; nulo si sigue abierto."
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "SISTEMA",
+              "MIGRACION"
+            ],
+            "description": "MIGRACION: periodo creado al desplegar la bitácora para un bloqueo ya vigente."
+          },
+          "open": {
+            "type": "boolean"
+          },
+          "durationDays": {
+            "type": "number",
+            "description": "Días calendario con un decimal, desde el inicio hasta el fin (o hasta hoy si sigue abierto)."
+          },
+          "notesCount": {
+            "type": "number",
+            "description": "Notas de seguimiento escritas en el periodo (sin contar el motivo ni las eliminadas)."
+          },
+          "lastNoteAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Fecha de la última nota de seguimiento."
+          }
+        },
+        "required": [
+          "id",
+          "requestId",
+          "requestCode",
+          "taskId",
+          "taskCode",
+          "taskTitle",
+          "taskDeleted",
+          "startedAt",
+          "startedBy",
+          "reason",
+          "endedAt",
+          "endedBy",
+          "closingNote",
+          "closedBy",
+          "origin",
+          "open",
+          "durationDays",
+          "notesCount",
+          "lastNoteAt"
+        ]
+      },
+      "TimelineItemDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "Clave única del elemento en la línea de tiempo."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "NOTE",
+              "EVENT",
+              "RESTRICTION_OPENED",
+              "RESTRICTION_CLOSED"
+            ]
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Fecha con la que se ordena."
+          },
+          "note": {
+            "description": "Presente cuando kind es NOTE.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProjectNoteDto"
+              }
+            ]
+          },
+          "viaReference": {
+            "type": "boolean",
+            "description": "La nota es de otro objeto y cita a este («Mencionada desde…»); no se duplica."
+          },
+          "event": {
+            "description": "Presente en los eventos del sistema y en los de restricción.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TimelineEventDto"
+              }
+            ]
+          },
+          "restriction": {
+            "description": "Presente en los eventos de restricción.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RestrictionPeriodDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "key",
+          "kind",
+          "at"
+        ]
+      },
+      "TimelinePageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "De la fecha más reciente a la más antigua.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TimelineItemDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "description": "Cursor de la página siguiente; nulo si no hay más."
+          },
+          "writeBlockedReason": {
+            "type": "string",
+            "nullable": true,
+            "description": "Por qué no se puede escribir (proyecto cerrado, retirado o eliminado); nulo si se puede."
+          },
+          "closingNoteRequired": {
+            "type": "boolean",
+            "description": "La nota de cierre de una restricción es obligatoria (parámetro CIERRE_RESTRICCION_OBLIGATORIO)."
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor",
+          "writeBlockedReason",
+          "closingNoteRequired"
+        ]
+      },
+      "CreateProjectNoteDto": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "string",
+            "description": "Texto de la nota (1 a NOTA_MAX_CARACTERES, 4000 por defecto), texto plano sin HTML. Se recorta."
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "COMENTARIO",
+              "DECISION",
+              "AVANCE",
+              "RESTRICCION"
+            ],
+            "description": "Tipo de la nota. Por defecto COMENTARIO, o RESTRICCION si el objeto tiene un periodo de restricción abierto. RESTRICCION solo vale dentro de un periodo abierto (400 si no lo hay). Las respuestas son siempre COMENTARIO."
+          },
+          "parentId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Nota raíz a la que se responde (un solo nivel, del mismo objeto)."
+          },
+          "mentionUserIds": {
+            "maxItems": 50,
+            "description": "Personas mencionadas con @. Solo cuentan las activas que pueden ver la solicitud; las demás se ignoran.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "required": [
+          "body"
+        ]
+      },
+      "CreateTaskNoteDto": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "string",
+            "description": "Texto de la nota (1 a NOTA_MAX_CARACTERES, 4000 por defecto), texto plano sin HTML. Se recorta."
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "COMENTARIO",
+              "DECISION",
+              "AVANCE",
+              "RESTRICCION"
+            ],
+            "description": "Tipo de la nota. Por defecto COMENTARIO, o RESTRICCION si el objeto tiene un periodo de restricción abierto. RESTRICCION solo vale dentro de un periodo abierto (400 si no lo hay). Las respuestas son siempre COMENTARIO."
+          },
+          "parentId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Nota raíz a la que se responde (un solo nivel, del mismo objeto)."
+          },
+          "mentionUserIds": {
+            "maxItems": 50,
+            "description": "Personas mencionadas con @. Solo cuentan las activas que pueden ver la solicitud; las demás se ignoran.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "restrictionPeriodId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Periodo de restricción abierto de la tarea al que se asocia la nota. Si se omite y hay un periodo abierto, la API lo asocia sola. 409 si ese periodo ya no está abierto."
+          }
+        },
+        "required": [
+          "body"
+        ]
+      },
+      "EditProjectNoteDto": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "string",
+            "description": "Texto nuevo de la nota."
+          },
+          "mentionUserIds": {
+            "maxItems": 50,
+            "description": "Personas mencionadas tras la edición. Si se omite se conservan las actuales. A quien ya estaba mencionado no se le vuelve a notificar.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "required": [
+          "body"
+        ]
+      },
+      "ProjectNoteRevisionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "body": {
+            "type": "string",
+            "description": "Texto anterior de la nota."
+          },
+          "editedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Cuándo se reemplazó esta versión."
+          },
+          "editedBy": {
+            "description": "Quién hizo la edición.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProjectNotePersonDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "body",
+          "editedAt",
+          "editedBy"
+        ]
+      },
+      "ProjectNoteRevisionListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "Versiones anteriores, la más reciente primero. Vacío si la nota fue eliminada.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProjectNoteRevisionDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "RestrictionListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "Abiertos primero (los más antiguos arriba) y luego cerrados (los más recientes arriba).",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RestrictionPeriodDto"
+            }
+          },
+          "openCount": {
+            "type": "number",
+            "description": "Periodos abiertos entre los que cumplen el alcance (sin importar `status`)."
+          }
+        },
+        "required": [
+          "items",
+          "openCount"
         ]
       },
       "CapacitySummaryRowDto": {
@@ -23809,6 +25031,11 @@
           "note": {
             "type": "string",
             "description": "Nota opcional.",
+            "maxLength": 2000
+          },
+          "closingNote": {
+            "type": "string",
+            "description": "Nota de cierre de la restricción (queda en el periodo de restricción de la bitácora). Opcional; es obligatoria si el parámetro CIERRE_RESTRICCION_OBLIGATORIO vale 1.",
             "maxLength": 2000
           }
         }

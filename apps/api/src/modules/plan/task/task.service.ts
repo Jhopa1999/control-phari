@@ -12,6 +12,11 @@ import type { TaskModel } from '../../../generated/prisma/models/Task';
 import { AuditService } from '../../audit/audit.service';
 import { entityRef, withCode } from '../../notification/notification-text';
 import { CurrentActor } from '../../auth/current-actor';
+import {
+  RestrictionPeriodService,
+  type RestrictionChange,
+} from '../../project-note/restriction-period.service';
+import { TASK_STATUS_LABELS } from '../../project-note/timeline-events';
 import { RoleCode } from '../../auth/role-code';
 import { PlanStateService } from '../plan-state.service';
 import {
@@ -103,6 +108,7 @@ export class TaskService {
     private readonly audit: AuditService,
     private readonly planState: PlanStateService,
     private readonly notifications: NotificationService,
+    private readonly restrictions: RestrictionPeriodService,
   ) {}
 
   private isPlanManager(actor: CurrentActor): boolean {
@@ -547,7 +553,7 @@ export class TaskService {
   }
 
   async remove(actor: CurrentActor, taskId: string): Promise<void> {
-    const { task, mainProcessId, requestState, planStatus } =
+    const { task, mainProcessId, requestState, planStatus, requestId } =
       await this.planState.requireTaskInScope(actor, taskId);
     this.planState.assertProjectOpen(requestState);
     assertPlanStructureEditable(planStatus);
@@ -562,7 +568,16 @@ export class TaskService {
       );
     }
 
+    let changes: RestrictionChange[] = [];
     await this.prisma.$transaction(async (tx) => {
+      // Bitácora (BL-095): una tarea que se elimina cierra su restricción abierta; sus notas y
+      // periodos se conservan (task_id no tiene clave foránea) y se muestran como «tarea eliminada».
+      changes = await this.restrictions.closeForDeletedTasks(tx, {
+        requestId,
+        mainProcessId,
+        taskIds: [task.id],
+        actor,
+      });
       await tx.task.delete({ where: { id: task.id } });
       await this.audit.record(tx, {
         actorUserId: actor.userId,
@@ -574,6 +589,7 @@ export class TaskService {
         after: null,
       });
     });
+    await this.restrictions.afterCommit(changes);
   }
 
   /**
@@ -652,6 +668,7 @@ export class TaskService {
       { task, mainProcessId, requestId, planId },
       data,
       nextStatus,
+      { note: dto.closingNote, reason: dto.blockedReason ?? null },
     );
   }
 
@@ -665,8 +682,17 @@ export class TaskService {
     scope: { task: TaskModel; mainProcessId: string | null; requestId: string; planId: string },
     data: Prisma.TaskUpdateInput,
     nextStatus: TaskStatus,
+    closing: { note?: string; reason?: string | null } = {},
   ): Promise<TaskResponseDto> {
     const { task, mainProcessId, requestId, planId } = scope;
+    const opensRestriction = nextStatus === TaskStatus.BLOQUEADA && task.status !== TaskStatus.BLOQUEADA;
+    const leavesRestriction = task.status === TaskStatus.BLOQUEADA && nextStatus !== TaskStatus.BLOQUEADA;
+    const explicitUnblock =
+      leavesRestriction &&
+      (nextStatus === TaskStatus.POR_HACER || nextStatus === TaskStatus.EN_CURSO);
+    // Con CIERRE_RESTRICCION_OBLIGATORIO activo, desbloquear sin nota de cierre responde 400.
+    if (explicitUnblock) await this.restrictions.assertClosingNote(closing.note);
+    let change: RestrictionChange | null = null;
     await this.prisma.$transaction(async (tx) => {
       const next = await tx.task.update({ where: { id: task.id }, data });
       await this.audit.record(tx, {
@@ -688,7 +714,30 @@ export class TaskService {
           blockedReason: next.blockedReason,
         },
       });
+      // Bitácora (BL-095): el periodo de restricción se abre o se cierra en la misma transacción.
+      if (opensRestriction) {
+        change = await this.restrictions.open(tx, {
+          requestId,
+          mainProcessId,
+          task: { id: task.id, code: task.code },
+          actor,
+          reason: closing.reason ?? null,
+        });
+      } else if (leavesRestriction) {
+        change = await this.restrictions.close(tx, {
+          requestId,
+          mainProcessId,
+          taskId: task.id,
+          actor,
+          closingNote: closing.note,
+          closedBy: explicitUnblock ? 'DESBLOQUEO' : 'CAMBIO_ESTADO',
+          defaultNote: explicitUnblock
+            ? null
+            : `Cerrado por cambio de estado a «${TASK_STATUS_LABELS[nextStatus] ?? nextStatus}».`,
+        });
+      }
     });
+    await this.restrictions.afterCommit([change]);
 
     if (nextStatus === TaskStatus.TERMINADA && task.status !== TaskStatus.TERMINADA) {
       await this.notifyIfPlanCompleted(actor, planId, requestId, mainProcessId);

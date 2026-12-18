@@ -154,6 +154,15 @@ export const EXCLUSIONS: ReadonlyArray<Exclusion> = [
     ],
   ),
   ...permanente(
+    'Bitácora del proyecto (BL-095): bitácora escrita por personas desde la web en esta fase. Las notas se escriben, editan y eliminan desde la ficha; un agente solo las lee con project.timeline, task.timeline, project.restrictions, task.restrictions y project-note.revisions.',
+    [
+      'POST /requests/{id}/notes',
+      'POST /tasks/{id}/notes',
+      'PATCH /project-notes/{id}',
+      'DELETE /project-notes/{id}',
+    ],
+  ),
+  ...permanente(
     'Subida multipart/form-data de un archivo: una tool MCP no transporta binarios.',
     [
       'POST /tasks/{taskId}/evidence',

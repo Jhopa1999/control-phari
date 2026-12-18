@@ -63,6 +63,10 @@ export enum NotificationType {
   CHAT_MENTION = 'CHAT_MENTION',
   /** Mensaje nuevo en un directo o un grupo (agrupada por conversación). */
   CHAT_DIRECT_MESSAGE = 'CHAT_DIRECT_MESSAGE',
+  /** Te mencionaron en la bitácora de un proyecto o de una tarea (agrupada por objeto). */
+  PROJECT_NOTE_MENTION = 'PROJECT_NOTE_MENTION',
+  /** Nota nueva en una tarea de la que eres responsable (agrupada por tarea). */
+  PROJECT_NOTE_ON_MY_TASK = 'PROJECT_NOTE_ON_MY_TASK',
 }
 
 export interface NotifyInput {

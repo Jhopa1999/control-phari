@@ -9,6 +9,10 @@ import type { PlanModel } from '../../generated/prisma/models/Plan';
 import { AuditService } from '../audit/audit.service';
 import { entityRef, withCode } from '../notification/notification-text';
 import { CurrentActor } from '../auth/current-actor';
+import {
+  RestrictionPeriodService,
+  type RestrictionChange,
+} from '../project-note/restriction-period.service';
 import { RequestState } from '../request/request-state';
 import { RequestStateService } from '../request/request-state.service';
 import { CreatePlanDto } from './dto/create-plan.dto';
@@ -69,6 +73,7 @@ export class PlanService {
     private readonly planState: PlanStateService,
     private readonly guide: PlanGuideService,
     private readonly notifications: NotificationService,
+    private readonly restrictions: RestrictionPeriodService,
   ) {}
 
   private toResponse(plan: PlanWithUsers): PlanResponseDto {
@@ -727,7 +732,20 @@ export class PlanService {
       }),
     };
 
+    let restrictionChanges: RestrictionChange[] = [];
     const result = await this.prisma.$transaction(async (tx) => {
+      // Bitácora (BL-095): las tareas del plan se reemplazan, así que sus restricciones abiertas
+      // se cierran; las notas y los periodos se conservan como «tarea eliminada».
+      const replacedTasks = await tx.task.findMany({
+        where: { phase: { planId: plan.id } },
+        select: { id: true },
+      });
+      restrictionChanges = await this.restrictions.closeForDeletedTasks(tx, {
+        requestId,
+        mainProcessId,
+        taskIds: replacedTasks.map((t) => t.id),
+        actor,
+      });
       // (a) Borrado hijo->padre (REPLACE).
       await tx.taskDependency.deleteMany({
         where: { dependent: { phase: { planId: plan.id } } },
@@ -838,6 +856,7 @@ export class PlanService {
 
       return { phasesCreated, tasksCreated, dependenciesCreated };
     });
+    await this.restrictions.afterCommit(restrictionChanges);
 
     return {
       requestId,

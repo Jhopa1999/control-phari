@@ -29,6 +29,7 @@ import { HelpModule } from './modules/help/help.module';
 import { SearchModule } from './modules/search/search.module';
 import { RecurringActivityModule } from './modules/recurring-activity/recurring-activity.module';
 import { ChatModule } from './modules/chat/chat.module';
+import { ProjectNoteModule } from './modules/project-note/project-note.module';
 
 @Module({
   imports: [
@@ -62,6 +63,7 @@ import { ChatModule } from './modules/chat/chat.module';
     SearchModule,
     RecurringActivityModule,
     ChatModule,
+    ProjectNoteModule,
   ],
   providers: [
     // Defensa en profundidad: ninguna respuesta lleva credenciales.

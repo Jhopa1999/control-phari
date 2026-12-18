@@ -251,6 +251,16 @@ model User {
   chatMessagesDeleted      ChatMessage[]      @relation("ChatMessageDeletedBy")
   chatMentions             ChatMention[]      @relation("ChatMentionUser")
 
+  // Bitácora del proyecto (BL-095): notas escritas, eliminadas, versiones
+  // editadas, menciones recibidas y periodos de restricción abiertos o
+  // cerrados por la persona. Sin borrado en cascada.
+  projectNotes              ProjectNote[]         @relation("ProjectNoteAuthor")
+  projectNotesDeleted       ProjectNote[]         @relation("ProjectNoteDeletedBy")
+  projectNoteRevisions      ProjectNoteRevision[] @relation("ProjectNoteRevisionEditor")
+  projectNoteMentions       ProjectNoteMention[]  @relation("ProjectNoteMentionUser")
+  restrictionPeriodsStarted RestrictionPeriod[]   @relation("RestrictionPeriodStartedBy")
+  restrictionPeriodsEnded   RestrictionPeriod[]   @relation("RestrictionPeriodEndedBy")
+
   @@unique([identifier], name: "user_identifier_unique")
   @@index([active])
   @@map("users")
@@ -442,6 +452,11 @@ model Request {
   validationRecords ValidationRecord[]
   blockedBy         User?              @relation("RequestBlockedBy", fields: [blockedByUserId], references: [id], onDelete: Restrict)
   blockedResolvedBy User?              @relation("RequestBlockedResolvedBy", fields: [blockedResolvedByUserId], references: [id], onDelete: Restrict)
+
+  // Bitácora del proyecto (BL-095): notas, citas recibidas y periodos de restricción.
+  projectNotes       ProjectNote[]
+  projectNoteRefs    ProjectNoteRef[]
+  restrictionPeriods RestrictionPeriod[]
 
   @@index([mainProcessId])
   @@index([operationalState])
@@ -1836,4 +1851,118 @@ model ChatMention {
   @@id([messageId, userId])
   @@index([userId])
   @@map("chat_mentions")
+}
+
+/// Bitácora del proyecto (BL-095): nota escrita en una solicitud o en una tarea.
+/// `taskId` y `taskCode` no llevan FK a propósito: las tareas se borran de verdad
+/// (task.remove, reemplazo del plan por Excel) y la nota debe sobrevivir a la tarea;
+/// `taskCode` conserva el ID visible para mostrar «tarea eliminada».
+model ProjectNote {
+  id                  String    @id @default(uuid()) @db.Uuid
+  requestId           String    @map("request_id") @db.Uuid
+  taskId              String?   @map("task_id") @db.Uuid
+  taskCode            String?   @map("task_code")
+  type                String
+  body                String
+  authorUserId        String    @map("author_user_id") @db.Uuid
+  parentId            String?   @map("parent_id") @db.Uuid
+  restrictionPeriodId String?   @map("restriction_period_id") @db.Uuid
+  editedAt            DateTime? @map("edited_at")
+  deletedAt           DateTime? @map("deleted_at")
+  deletedByUserId     String?   @map("deleted_by_user_id") @db.Uuid
+  createdAt           DateTime  @default(now()) @map("created_at")
+
+  request           Request               @relation(fields: [requestId], references: [id], onDelete: Restrict)
+  author            User                  @relation("ProjectNoteAuthor", fields: [authorUserId], references: [id], onDelete: Restrict)
+  deletedBy         User?                 @relation("ProjectNoteDeletedBy", fields: [deletedByUserId], references: [id], onDelete: Restrict)
+  parent            ProjectNote?          @relation("ProjectNoteReplies", fields: [parentId], references: [id], onDelete: Restrict)
+  replies           ProjectNote[]         @relation("ProjectNoteReplies")
+  restrictionPeriod RestrictionPeriod?    @relation(fields: [restrictionPeriodId], references: [id], onDelete: Restrict)
+  revisions         ProjectNoteRevision[]
+  refs              ProjectNoteRef[]
+  mentions          ProjectNoteMention[]
+
+  @@index([requestId, createdAt(sort: Desc)])
+  @@index([taskId, createdAt(sort: Desc)])
+  @@index([restrictionPeriodId])
+  @@index([parentId])
+  @@index([authorUserId, createdAt])
+  @@map("project_notes")
+}
+
+/// Versión anterior de una nota editada (se guarda al editar).
+model ProjectNoteRevision {
+  id             String   @id @default(uuid()) @db.Uuid
+  noteId         String   @map("note_id") @db.Uuid
+  body           String
+  editedByUserId String   @map("edited_by_user_id") @db.Uuid
+  editedAt       DateTime @default(now()) @map("edited_at")
+
+  note     ProjectNote @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  editedBy User        @relation("ProjectNoteRevisionEditor", fields: [editedByUserId], references: [id], onDelete: Restrict)
+
+  @@index([noteId, editedAt])
+  @@map("project_note_revisions")
+}
+
+/// Tarea o solicitud citada por una nota (por su ID visible). Una cita a tarea
+/// guarda `refTaskId` y `refTaskCode` (sin FK, igual que `ProjectNote.taskId`);
+/// una cita a solicitud guarda `refRequestId`. Al menos uno de los dos.
+model ProjectNoteRef {
+  id           String  @id @default(uuid()) @db.Uuid
+  noteId       String  @map("note_id") @db.Uuid
+  refRequestId String? @map("ref_request_id") @db.Uuid
+  refTaskId    String? @map("ref_task_id") @db.Uuid
+  refTaskCode  String? @map("ref_task_code")
+
+  note       ProjectNote @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  refRequest Request?    @relation(fields: [refRequestId], references: [id], onDelete: Restrict)
+
+  @@unique([noteId, refRequestId])
+  @@unique([noteId, refTaskId])
+  @@index([refTaskId])
+  @@index([refRequestId])
+  @@map("project_note_refs")
+}
+
+/// Persona mencionada con @ en una nota.
+model ProjectNoteMention {
+  noteId String @map("note_id") @db.Uuid
+  userId String @map("user_id") @db.Uuid
+
+  note ProjectNote @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  user User        @relation("ProjectNoteMentionUser", fields: [userId], references: [id], onDelete: Restrict)
+
+  @@id([noteId, userId])
+  @@index([userId])
+  @@map("project_note_mentions")
+}
+
+/// Periodo de restricción (bloqueo) de una tarea o de una solicitud: inicio, fin,
+/// motivo y nota de cierre. Un objeto tiene a lo sumo un periodo abierto (índice
+/// único parcial en la migración). `taskId`/`taskCode` sin FK, como en ProjectNote.
+model RestrictionPeriod {
+  id              String    @id @default(uuid()) @db.Uuid
+  requestId       String    @map("request_id") @db.Uuid
+  taskId          String?   @map("task_id") @db.Uuid
+  taskCode        String?   @map("task_code")
+  startedAt       DateTime  @map("started_at")
+  startedByUserId String?   @map("started_by_user_id") @db.Uuid
+  reason          String
+  endedAt         DateTime? @map("ended_at")
+  endedByUserId   String?   @map("ended_by_user_id") @db.Uuid
+  closingNote     String?   @map("closing_note")
+  closedBy        String?   @map("closed_by")
+  origin          String    @default("SISTEMA")
+  createdAt       DateTime  @default(now()) @map("created_at")
+
+  request   Request       @relation(fields: [requestId], references: [id], onDelete: Restrict)
+  startedBy User?         @relation("RestrictionPeriodStartedBy", fields: [startedByUserId], references: [id], onDelete: Restrict)
+  endedBy   User?         @relation("RestrictionPeriodEndedBy", fields: [endedByUserId], references: [id], onDelete: Restrict)
+  notes     ProjectNote[]
+
+  @@index([requestId])
+  @@index([taskId])
+  @@index([endedAt])
+  @@map("restriction_periods")
 }

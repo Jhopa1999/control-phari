@@ -1850,6 +1850,143 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/requests/{id}/timeline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Línea de tiempo del proyecto: notas con sus respuestas, notas de otros objetos que lo citan, eventos del sistema (de la auditoría) y apertura y cierre de restricciones, de la más reciente a la más antigua, paginada por cursor. */
+        get: operations["ProjectNoteController_requestTimeline"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tasks/{id}/timeline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Línea de tiempo de la tarea: sus notas, las notas de otros objetos que la citan, sus eventos de estado, responsable y fechas, y sus periodos de restricción. */
+        get: operations["ProjectNoteController_taskTimeline"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/requests/{id}/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Escribe una nota (o una respuesta) en la bitácora de la solicitud. */
+        post: operations["ProjectNoteController_createOnRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tasks/{id}/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Escribe una nota (o una respuesta) en la bitácora de la tarea. Si la tarea tiene una restricción abierta, la nota queda asociada a ese periodo. */
+        post: operations["ProjectNoteController_createOnTask"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/project-notes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Elimina una nota de forma lógica (queda «Nota eliminada por…» y el evento en auditoría). Solo el autor o el jefe de área; nadie la borra de forma definitiva. */
+        delete: operations["ProjectNoteController_remove"];
+        options?: never;
+        head?: never;
+        /** Edita el texto de una nota. Solo el autor, dentro de la ventana EDICION_MINUTOS; guarda la versión anterior. */
+        patch: operations["ProjectNoteController_edit"];
+        trace?: never;
+    };
+    "/project-notes/{id}/revisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Versiones anteriores de una nota editada (vacío si la nota fue eliminada). */
+        get: operations["ProjectNoteController_revisions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/requests/{id}/restrictions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Periodos de restricción de la solicitud (y de sus tareas con scope=project+tasks): abiertos primero, con duración en días y conteo de notas de seguimiento. */
+        get: operations["ProjectNoteController_requestRestrictions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tasks/{id}/restrictions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Periodos de restricción de la tarea: abiertos primero, con duración y notas de seguimiento. */
+        get: operations["ProjectNoteController_taskRestrictions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/capacity/summary": {
         parameters: {
             query?: never;
@@ -6096,6 +6233,8 @@ export interface components {
             evidenceUrl?: string;
             /** @description Motivo del bloqueo (1 a 500 caracteres tras recortar). Opcional y solo valido con status BLOQUEADA; con otro estado se responde 400. Un texto vacio o solo espacios se trata como ausente. Se limpia al salir de BLOQUEADA. */
             blockedReason?: string;
+            /** @description Nota de cierre de la restricción (hasta 2000 caracteres tras recortar). Opcional y solo se usa al sacar la tarea de BLOQUEADA hacia POR_HACER o EN_CURSO: queda en el periodo de restricción de la bitácora. Es obligatoria si el parámetro CIERRE_RESTRICCION_OBLIGATORIO vale 1. En otras transiciones se ignora. */
+            closingNote?: string;
         };
         UpdateTaskProgressDto: {
             /**
@@ -6665,6 +6804,244 @@ export interface components {
             requestTitle: string;
             /** @description Estado operativo de la solicitud. */
             requestStatus: string;
+        };
+        ProjectNotePersonDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
+        ProjectNoteRefDto: {
+            /**
+             * @description Qué se citó.
+             * @enum {string}
+             */
+            kind: "REQUEST" | "TASK";
+            /** @description ID visible citado (PRY-0042 o PRY-0042-T07). */
+            code: string;
+            /**
+             * Format: uuid
+             * @description Id del elemento citado; nulo si la tarea ya se eliminó o la persona que lee no puede verla.
+             */
+            id: string | null;
+            /** @description Título del elemento citado; nulo si no existe o la persona que lee no puede verlo. */
+            title: string | null;
+        };
+        ProjectNoteDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            requestId: string;
+            /** @description ID visible de la solicitud (PRY-0042). */
+            requestCode: string;
+            /**
+             * Format: uuid
+             * @description Tarea de la nota; nulo si es del proyecto.
+             */
+            taskId: string | null;
+            /** @description ID visible de la tarea (PRY-0042-T07). */
+            taskCode: string | null;
+            /** @description La tarea de la nota ya no existe en el plan (la nota se conserva). */
+            taskDeleted: boolean;
+            /** @enum {string} */
+            type: "COMENTARIO" | "DECISION" | "AVANCE" | "RESTRICCION";
+            /** @description Texto de la nota; nulo si fue eliminada. */
+            body: string | null;
+            /** @description La nota fue eliminada (borrado lógico). */
+            deleted: boolean;
+            /** Format: date-time */
+            deletedAt: string | null;
+            /** @description Quién la eliminó. */
+            deletedByName: string | null;
+            author: components["schemas"]["ProjectNotePersonDto"];
+            /** Format: date-time */
+            createdAt: string;
+            /** @description La nota fue editada (tiene versiones anteriores). */
+            edited: boolean;
+            /** Format: date-time */
+            editedAt: string | null;
+            /** @description Versiones anteriores guardadas. */
+            revisionCount: number;
+            /**
+             * Format: uuid
+             * @description Nota raíz a la que responde.
+             */
+            parentId: string | null;
+            /**
+             * Format: uuid
+             * @description Periodo de restricción al que pertenece.
+             */
+            restrictionPeriodId: string | null;
+            /** @description Personas mencionadas. */
+            mentions: components["schemas"]["ProjectNotePersonDto"][];
+            /** @description Tareas y solicitudes citadas en el texto. */
+            refs: components["schemas"]["ProjectNoteRefDto"][];
+            /** @description Respuestas de la nota raíz, de la más antigua a la más reciente (vacío en una respuesta). */
+            replies: components["schemas"]["ProjectNoteDto"][];
+            /** @description La persona puede editarla (autor, dentro de la ventana y proyecto abierto). */
+            canEdit: boolean;
+            /** @description La persona puede eliminarla (autor o jefe de área, proyecto abierto). */
+            canDelete: boolean;
+            /** @description La persona puede responder (proyecto abierto y nota no eliminada). */
+            canReply: boolean;
+        };
+        TimelineEventDto: {
+            /** @description Identificador estable del evento. */
+            id: string;
+            /**
+             * @description Familia del evento, para el icono y el filtro.
+             * @enum {string}
+             */
+            category: "SOLICITUD" | "TRIAGE" | "PRIORIZACION" | "APROBACION" | "PLAN" | "BLOQUEO" | "TAREA" | "CIERRE" | "RESTRICCION";
+            /** @description Texto corto en español. */
+            text: string;
+            /** Format: uuid */
+            actorUserId: string | null;
+            actorName: string | null;
+            /** @description ID visible de la solicitud. */
+            requestCode: string;
+            /** @description ID visible de la tarea si el evento es de una tarea. */
+            taskCode: string | null;
+        };
+        RestrictionPeriodDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            requestId: string;
+            requestCode: string;
+            /**
+             * Format: uuid
+             * @description Tarea bloqueada; nulo si es de la solicitud.
+             */
+            taskId: string | null;
+            taskCode: string | null;
+            /** @description Título de la tarea; nulo si ya no existe. */
+            taskTitle: string | null;
+            taskDeleted: boolean;
+            /** Format: date-time */
+            startedAt: string;
+            startedBy: components["schemas"]["ProjectNotePersonDto"] | null;
+            /** @description Motivo del bloqueo. */
+            reason: string;
+            /** Format: date-time */
+            endedAt: string | null;
+            endedBy: components["schemas"]["ProjectNotePersonDto"] | null;
+            /** @description Nota de cierre o texto «cerrado por cambio de estado». */
+            closingNote: string | null;
+            /**
+             * @description Cómo se cerró; nulo si sigue abierto.
+             * @enum {string|null}
+             */
+            closedBy: "DESBLOQUEO" | "CAMBIO_ESTADO" | null;
+            /**
+             * @description MIGRACION: periodo creado al desplegar la bitácora para un bloqueo ya vigente.
+             * @enum {string}
+             */
+            origin: "SISTEMA" | "MIGRACION";
+            open: boolean;
+            /** @description Días calendario con un decimal, desde el inicio hasta el fin (o hasta hoy si sigue abierto). */
+            durationDays: number;
+            /** @description Notas de seguimiento escritas en el periodo (sin contar el motivo ni las eliminadas). */
+            notesCount: number;
+            /**
+             * Format: date-time
+             * @description Fecha de la última nota de seguimiento.
+             */
+            lastNoteAt: string | null;
+        };
+        TimelineItemDto: {
+            /** @description Clave única del elemento en la línea de tiempo. */
+            key: string;
+            /** @enum {string} */
+            kind: "NOTE" | "EVENT" | "RESTRICTION_OPENED" | "RESTRICTION_CLOSED";
+            /**
+             * Format: date-time
+             * @description Fecha con la que se ordena.
+             */
+            at: string;
+            /** @description Presente cuando kind es NOTE. */
+            note?: components["schemas"]["ProjectNoteDto"];
+            /** @description La nota es de otro objeto y cita a este («Mencionada desde…»); no se duplica. */
+            viaReference?: boolean;
+            /** @description Presente en los eventos del sistema y en los de restricción. */
+            event?: components["schemas"]["TimelineEventDto"];
+            /** @description Presente en los eventos de restricción. */
+            restriction?: components["schemas"]["RestrictionPeriodDto"];
+        };
+        TimelinePageDto: {
+            /** @description De la fecha más reciente a la más antigua. */
+            items: components["schemas"]["TimelineItemDto"][];
+            /** @description Cursor de la página siguiente; nulo si no hay más. */
+            nextCursor: string | null;
+            /** @description Por qué no se puede escribir (proyecto cerrado, retirado o eliminado); nulo si se puede. */
+            writeBlockedReason: string | null;
+            /** @description La nota de cierre de una restricción es obligatoria (parámetro CIERRE_RESTRICCION_OBLIGATORIO). */
+            closingNoteRequired: boolean;
+        };
+        CreateProjectNoteDto: {
+            /** @description Texto de la nota (1 a NOTA_MAX_CARACTERES, 4000 por defecto), texto plano sin HTML. Se recorta. */
+            body: string;
+            /**
+             * @description Tipo de la nota. Por defecto COMENTARIO, o RESTRICCION si el objeto tiene un periodo de restricción abierto. RESTRICCION solo vale dentro de un periodo abierto (400 si no lo hay). Las respuestas son siempre COMENTARIO.
+             * @enum {string}
+             */
+            type?: "COMENTARIO" | "DECISION" | "AVANCE" | "RESTRICCION";
+            /**
+             * Format: uuid
+             * @description Nota raíz a la que se responde (un solo nivel, del mismo objeto).
+             */
+            parentId?: string;
+            /** @description Personas mencionadas con @. Solo cuentan las activas que pueden ver la solicitud; las demás se ignoran. */
+            mentionUserIds?: string[];
+        };
+        CreateTaskNoteDto: {
+            /** @description Texto de la nota (1 a NOTA_MAX_CARACTERES, 4000 por defecto), texto plano sin HTML. Se recorta. */
+            body: string;
+            /**
+             * @description Tipo de la nota. Por defecto COMENTARIO, o RESTRICCION si el objeto tiene un periodo de restricción abierto. RESTRICCION solo vale dentro de un periodo abierto (400 si no lo hay). Las respuestas son siempre COMENTARIO.
+             * @enum {string}
+             */
+            type?: "COMENTARIO" | "DECISION" | "AVANCE" | "RESTRICCION";
+            /**
+             * Format: uuid
+             * @description Nota raíz a la que se responde (un solo nivel, del mismo objeto).
+             */
+            parentId?: string;
+            /** @description Personas mencionadas con @. Solo cuentan las activas que pueden ver la solicitud; las demás se ignoran. */
+            mentionUserIds?: string[];
+            /**
+             * Format: uuid
+             * @description Periodo de restricción abierto de la tarea al que se asocia la nota. Si se omite y hay un periodo abierto, la API lo asocia sola. 409 si ese periodo ya no está abierto.
+             */
+            restrictionPeriodId?: string;
+        };
+        EditProjectNoteDto: {
+            /** @description Texto nuevo de la nota. */
+            body: string;
+            /** @description Personas mencionadas tras la edición. Si se omite se conservan las actuales. A quien ya estaba mencionado no se le vuelve a notificar. */
+            mentionUserIds?: string[];
+        };
+        ProjectNoteRevisionDto: {
+            /** Format: uuid */
+            id: string;
+            /** @description Texto anterior de la nota. */
+            body: string;
+            /**
+             * Format: date-time
+             * @description Cuándo se reemplazó esta versión.
+             */
+            editedAt: string;
+            /** @description Quién hizo la edición. */
+            editedBy: components["schemas"]["ProjectNotePersonDto"];
+        };
+        ProjectNoteRevisionListDto: {
+            /** @description Versiones anteriores, la más reciente primero. Vacío si la nota fue eliminada. */
+            items: components["schemas"]["ProjectNoteRevisionDto"][];
+        };
+        RestrictionListDto: {
+            /** @description Abiertos primero (los más antiguos arriba) y luego cerrados (los más recientes arriba). */
+            items: components["schemas"]["RestrictionPeriodDto"][];
+            /** @description Periodos abiertos entre los que cumplen el alcance (sin importar `status`). */
+            openCount: number;
         };
         CapacitySummaryRowDto: {
             /**
@@ -8440,6 +8817,8 @@ export interface components {
         UnblockRequestDto: {
             /** @description Nota opcional. */
             note?: string;
+            /** @description Nota de cierre de la restricción (queda en el periodo de restricción de la bitácora). Opcional; es obligatoria si el parámetro CIERRE_RESTRICCION_OBLIGATORIO vale 1. */
+            closingNote?: string;
         };
         SetRouteDto: {
             /** @description Code de la ruta proporcional (catalogo GOVERNANCE_ROUTE). */
@@ -10552,7 +10931,7 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description Filtra por tipo de objeto. */
-                objectType?: "PROCESS" | "AREA" | "REQUESTER" | "PROJECT_CLOSURE" | "USER" | "GRANT" | "CATALOG_ITEM" | "REQUEST" | "TRIAGE" | "PRIORITY_EVALUATION" | "APPROVAL" | "PLAN" | "PLAN_PHASE" | "TASK" | "TASK_DEPENDENCY" | "MONTHLY_AVAILABILITY" | "ASSIGNMENT" | "DAILY_LOG" | "DAILY_LOG_ACTIVITY" | "WEEKLY_REPORT" | "ISSUE" | "MEETING" | "COMMITMENT" | "ASSET" | "DOCUMENT" | "DOCUMENT_VERSION" | "GATE_CHECK" | "GATE_PENDING_ITEM" | "VALIDATION_RECORD" | "RECURRING_ACTIVITY" | "RECURRING_ACTIVITY_OCCURRENCE" | "ACCESS_TOKEN" | "WORK_SCHEDULE" | "CAPACITY_EXCEPTION" | "CHAT_CONVERSATION" | "CHAT_MESSAGE";
+                objectType?: "PROCESS" | "AREA" | "REQUESTER" | "PROJECT_CLOSURE" | "USER" | "GRANT" | "CATALOG_ITEM" | "REQUEST" | "TRIAGE" | "PRIORITY_EVALUATION" | "APPROVAL" | "PLAN" | "PLAN_PHASE" | "TASK" | "TASK_DEPENDENCY" | "MONTHLY_AVAILABILITY" | "ASSIGNMENT" | "DAILY_LOG" | "DAILY_LOG_ACTIVITY" | "WEEKLY_REPORT" | "ISSUE" | "MEETING" | "COMMITMENT" | "ASSET" | "DOCUMENT" | "DOCUMENT_VERSION" | "GATE_CHECK" | "GATE_PENDING_ITEM" | "VALIDATION_RECORD" | "RECURRING_ACTIVITY" | "RECURRING_ACTIVITY_OCCURRENCE" | "ACCESS_TOKEN" | "WORK_SCHEDULE" | "CAPACITY_EXCEPTION" | "CHAT_CONVERSATION" | "CHAT_MESSAGE" | "PROJECT_NOTE" | "RESTRICTION_PERIOD";
                 /** @description Filtra por verbo de la mutacion. */
                 action?: "CREATE" | "UPDATE" | "DELETE" | "REVOKE" | "LOGIN_FAILED" | "PASSWORD_RESET_THROTTLED" | "PASSWORD_CHANGE_REQUIRED" | "PASSWORD_CHANGE_CLEARED" | "PASSWORD_CHANGED";
                 /** @description Código visible del objeto (PRY-0012, ACT-0007, DOC-0003...). */
@@ -15788,6 +16167,406 @@ export interface operations {
                 content?: never;
             };
             /** @description Fase inexistente o fuera de alcance. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ProjectNoteController_requestTimeline: {
+        parameters: {
+            query?: {
+                /** @description Qué incluir, separado por comas: notes (notas), system (eventos del sistema tomados de la auditoría) y restrictions (apertura y cierre de periodos). Por defecto todo. */
+                include?: string;
+                /** @description Solo notas de este tipo (no afecta a los eventos). */
+                type?: "COMENTARIO" | "DECISION" | "AVANCE" | "RESTRICCION";
+                /** @description Solo en la solicitud: project (el proyecto) o project+tasks (el proyecto y sus tareas, por defecto). El «+» debe ir codificado como %2B en la URL. */
+                scope?: "project" | "project+tasks";
+                /** @description Solo en la solicitud: limita la línea de tiempo a una tarea de su plan. */
+                taskId?: string;
+                /** @description Cursor opaco que devuelve la página anterior (nextCursor) para pedir la siguiente. */
+                cursor?: string;
+                /** @description Elementos por página (30 por defecto). */
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                /** @description Id de la solicitud. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimelinePageDto"];
+                };
+            };
+            /** @description Filtro o cursor no válido. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description La solicitud no existe o está fuera de alcance. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ProjectNoteController_taskTimeline: {
+        parameters: {
+            query?: {
+                /** @description Qué incluir, separado por comas: notes (notas), system (eventos del sistema tomados de la auditoría) y restrictions (apertura y cierre de periodos). Por defecto todo. */
+                include?: string;
+                /** @description Solo notas de este tipo (no afecta a los eventos). */
+                type?: "COMENTARIO" | "DECISION" | "AVANCE" | "RESTRICCION";
+                /** @description Solo en la solicitud: project (el proyecto) o project+tasks (el proyecto y sus tareas, por defecto). El «+» debe ir codificado como %2B en la URL. */
+                scope?: "project" | "project+tasks";
+                /** @description Solo en la solicitud: limita la línea de tiempo a una tarea de su plan. */
+                taskId?: string;
+                /** @description Cursor opaco que devuelve la página anterior (nextCursor) para pedir la siguiente. */
+                cursor?: string;
+                /** @description Elementos por página (30 por defecto). */
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                /** @description Id de la tarea. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimelinePageDto"];
+                };
+            };
+            /** @description Filtro o cursor no válido. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description La tarea no existe o su solicitud está fuera de alcance. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ProjectNoteController_createOnRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Id de la solicitud. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateProjectNoteDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectNoteDto"];
+                };
+            };
+            /** @description Texto vacío o demasiado largo, tipo no válido o respuesta a una nota de otro objeto. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description La solicitud no existe o está fuera de alcance. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description El proyecto está cerrado, retirado o eliminado (solo lectura). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Demasiadas notas en el último minuto. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ProjectNoteController_createOnTask: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Id de la tarea. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateTaskNoteDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectNoteDto"];
+                };
+            };
+            /** @description Texto vacío o demasiado largo, tipo no válido o respuesta a una nota de otro objeto. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description La tarea no existe o su solicitud está fuera de alcance. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Proyecto de solo lectura o la restricción indicada ya no está abierta. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Demasiadas notas en el último minuto. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ProjectNoteController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Id de la nota. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectNoteDto"];
+                };
+            };
+            /** @description Solo el autor o el jefe de área. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description La nota no existe o su proyecto está fuera de alcance. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description El proyecto es de solo lectura. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ProjectNoteController_edit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Id de la nota. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EditProjectNoteDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectNoteDto"];
+                };
+            };
+            /** @description Texto vacío o demasiado largo. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description La nota es de otra persona. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description La nota no existe o su proyecto está fuera de alcance. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Venció la ventana de edición, la nota fue eliminada o el proyecto es de solo lectura. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ProjectNoteController_revisions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Id de la nota. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectNoteRevisionListDto"];
+                };
+            };
+            /** @description La nota no existe o su proyecto está fuera de alcance. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ProjectNoteController_requestRestrictions: {
+        parameters: {
+            query?: {
+                /** @description Solo en la solicitud: project (los de la solicitud) o project+tasks (también los de sus tareas, por defecto). El «+» debe ir codificado como %2B. */
+                scope?: "project" | "project+tasks";
+                /** @description Periodos a devolver (todos por defecto). */
+                status?: "all" | "open" | "closed";
+            };
+            header?: never;
+            path: {
+                /** @description Id de la solicitud. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RestrictionListDto"];
+                };
+            };
+            /** @description La solicitud no existe o está fuera de alcance. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ProjectNoteController_taskRestrictions: {
+        parameters: {
+            query?: {
+                /** @description Solo en la solicitud: project (los de la solicitud) o project+tasks (también los de sus tareas, por defecto). El «+» debe ir codificado como %2B. */
+                scope?: "project" | "project+tasks";
+                /** @description Periodos a devolver (todos por defecto). */
+                status?: "all" | "open" | "closed";
+            };
+            header?: never;
+            path: {
+                /** @description Id de la tarea. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RestrictionListDto"];
+                };
+            };
+            /** @description La tarea no existe o su solicitud está fuera de alcance. */
             404: {
                 headers: {
                     [name: string]: unknown;

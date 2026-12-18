@@ -1330,6 +1330,17 @@
           "docs/aplicacion/frontend-pantallas.md"
         ],
         "summary": "Chat de GIBO (BL-091, fase 1): la API entrega permissions, postBlock y limits en el detalle de la conversación y canEdit y canDelete en cada mensaje; la web los lee sin replicar reglas. Contrato y cliente regenerados."
+      },
+      {
+        "timestamp": "2026-12-19T15:00:00Z",
+        "trigger_file": "apps/api/src/modules/project-note/project-note.controller.ts",
+        "updated_docs": [
+          "docs/aplicacion/modulos-backend.md",
+          "docs/aplicacion/modelo-datos.md",
+          "docs/aplicacion/autenticacion-autorizacion.md",
+          "apps/mcp/README.md"
+        ],
+        "summary": "Bitácora del proyecto (BL-095, fases 1 y 2, backend): módulo project-note con notas, respuestas, menciones, citas, versiones y borrado lógico, línea de tiempo con eventos de la auditoría, periodos de restricción abiertos y cerrados en la misma transacción de PATCH /tasks/{id}/status y POST /requests/{id}/block|unblock (closingNote opcional), notificaciones agrupadas, aviso en tiempo real por el SSE del chat, migración 20261219090000_bitacora_proyecto con periodos MIGRACION para los bloqueos vigentes, y cinco tools de lectura del MCP."
       }
     ]
   }
