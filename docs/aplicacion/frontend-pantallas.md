@@ -245,6 +245,19 @@ motivo en un tooltip y el campo se deshabilita; un fallo antes de empezar la res
 mensaje y ofrece «Reintentar». La región viva anuncia hitos (no el texto). Cambiar de conversación
 o de pantalla durante una respuesta la detiene; lo recibido se conserva.
 
+## Chat (`/chat`)
+
+Mensajería entre personas (BL-091, fase 1). Pantalla de la app «Chat» del selector (módulo `chat`: jefe de área, líder, integrante y `ADMIN`). Especificación: `docs/design/chat-gibo.md` y `docs/design/chat-gibo-ui.md`. La web solo presenta: permisos, ventana de edición, límites y no leídos los decide la API.
+
+- **Estructura.** Lista de conversaciones (filtro Todas/Directos/Grupos/Canales, búsqueda local por nombre, archivadas con `?archivadas=1`), hilo y panel de detalles. A 1280 px o más son tres columnas; por debajo, dos y los detalles en un cajón; en móvil, lista o hilo según `?c=`. `?m=` salta a un mensaje. Sin `PageHeader`: el `h1` «Chat» está en la lista. `layout.tsx` declara `interactiveWidget: 'resizes-content'`.
+- **Cabecera de todas las pantallas.** `ChatTrigger` (junto a la campana) con el contador de no leídos (`bg-primary`; `bg-destructive` si hay menciones). `AppSwitcher` y `/aplicaciones` muestran los no leídos en la entrada de «Chat». En móvil, la marca se oculta por debajo de 400 px.
+- **Tiempo real.** `ChatProvider` (en `AppShell`) abre un solo `GET /chat/stream` por pestaña con `fetch` y `credentials: 'include'`; reconecta con espera creciente (1, 2, 5, 10 y 20 s), pasa a sondeo cada 20 s tras 5 fallos y, al recuperar, el hilo y la lista piden lo posterior al último mensaje. `ConnectionBanner` (solo en `/chat`) informa reconexión, sondeo, sin internet y recuperación.
+- **Hilo.** `role="log"`, mensajes agrupados por autor y día, separador «Mensajes nuevos», historial por cursor, botón de mensajes nuevos, marcado de lectura solo con la pestaña visible y el final a la vista, «Leído» en directos, envío optimista con «Reintentar» y «Descartar», edición en línea y eliminación con confirmación (solo mensajes propios).
+- **Compositor.** Texto plano, menciones con patrón combobox (`@persona`, `@canal`, `@aqui`; envía `mentionUserIds`), contador desde el 80 %, borrador por conversación solo en memoria. Enter envía con puntero fino. Los avisos de la API (429, 403, 409) se muestran en español.
+- **Render seguro.** `MessageBody` genera nodos de React con un parser propio (`lib/chat-format.ts`); nunca usa HTML inyectado. Formato mínimo (negrita, cursiva, código, listas), enlaces solo `http`/`https` con `rel="noopener noreferrer"`, códigos `PRY-xxxx` como `IdChip` y ficha (`GET /codes/{code}`, con caché por sesión; sin permiso no hay ficha).
+- **Diálogos.** Nueva conversación (directo, grupo, canal; «Público» solo con la capacidad `chat.channel.public.create`), añadir personas, renombrar y explorar canales.
+- **Datos.** Cliente tipado de `packages/api-client` (`lib/chat.ts`); solo el SSE usa `fetch`. Pruebas: `e2e/chat-lib.spec.ts`.
+- **Limitación conocida.** La API aún no devuelve `permissions`, `postBlock`, `limits`, `canEdit` ni `canDelete` (sección 13 de la especificación visual). La web deduce qué botones ofrecer de `canPost`, `isMember`, `myRole`, `processId` y la autoría del mensaje, y usa 4 000 caracteres como tope visual; la API valida y su mensaje se muestra tal cual.
 ## Catálogos (`/catalogs`) — funcionalidad base
 
 | Ruta | Pantalla | Qué permite hacer |

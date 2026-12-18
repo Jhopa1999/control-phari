@@ -20,6 +20,7 @@ import {
   ListFilter,
   ListTodo,
   ListTree,
+  MessagesSquare,
   NotebookPen,
   ScrollText,
   ShieldCheck,
@@ -73,7 +74,8 @@ export type ModuleKey =
   | 'processesAdmin'
   | 'requesters'
   | 'aiSettings'
-  | 'recurring';
+  | 'recurring'
+  | 'chat';
 
 export interface NavItem {
   href: string;
@@ -87,7 +89,7 @@ export interface NavItem {
 }
 
 /** Aplicaciones del workspace GIBO. Ampliable: 'demanda' | 'servicedesk' | … */
-export type AppId = 'demanda';
+export type AppId = 'demanda' | 'chat';
 
 /**
  * Aplicación del workspace. Las URLs no cambian: la pertenencia a una app se
@@ -129,6 +131,16 @@ export const NAV_APPS: readonly NavApp[] = [
     homeHref: '/inicio',
     moduleKey: 'dashboard',
   },
+  {
+    id: 'chat',
+    name: 'Chat',
+    icon: MessagesSquare,
+    description:
+      'Conversa con tu equipo dentro de GIBO: mensajes directos, grupos y canales por proceso.',
+    shortDescription: 'Mensajes directos, grupos y canales.',
+    homeHref: '/chat',
+    moduleKey: 'chat',
+  },
 ];
 
 /**
@@ -161,7 +173,7 @@ export const NAV_UPCOMING_APPS: readonly UpcomingApp[] = [
 ];
 
 /**
- * Menú del portal: 7 grupos y 26 ítems. «Tareas» (/seguimiento/tareas) no es un
+ * Menú del portal: 8 grupos y 27 ítems. «Tareas» (/seguimiento/tareas) no es un
  * ítem porque es una página de detalle sin listado: se llega desde Mi trabajo y
  * Planificación, y «Mi trabajo» queda activo en ella. /catalogs sigue fuera del
  * menú, operativa, y marca «Maestras».
@@ -237,6 +249,12 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: '/activos/catalogo', label: 'Activos', moduleKey: 'asset', icon: Database },
       { href: '/activos/documentos', label: 'Documentos', moduleKey: 'docs', icon: FileText },
     ],
+  },
+  {
+    id: 'chat',
+    appId: 'chat',
+    label: 'Chat',
+    items: [{ href: '/chat', label: 'Conversaciones', moduleKey: 'chat', icon: MessagesSquare }],
   },
   {
     id: 'gobierno',
@@ -332,9 +350,10 @@ export const MODULE_LABELS: Record<ModuleKey, string> = {
   requesters: 'Solicitantes',
   aiSettings: 'Agentes de IA',
   recurring: 'Actividades recurrentes',
+  chat: 'Chat',
 };
 
-/** Las 25 claves de módulo, sin repetidos, en el orden de MODULE_LABELS. */
+/** Las claves de módulo, sin repetidos, en el orden de MODULE_LABELS. */
 export const MODULE_ORDER: readonly ModuleKey[] = Object.keys(MODULE_LABELS) as ModuleKey[];
 
 /** Grupos con sus ítems permitidos; los grupos que quedan vacíos no se devuelven. */

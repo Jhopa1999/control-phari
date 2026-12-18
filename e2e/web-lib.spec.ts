@@ -341,7 +341,7 @@ test.describe('navigation', () => {
     }
   });
 
-  test('los href del menu son exactamente las rutas esperadas, en sus 7 grupos', () => {
+  test('los href del menu son exactamente las rutas esperadas, en sus 8 grupos', () => {
     // Protege las URLs: el rediseño reagrupa el menú, pero ninguna ruta cambia.
     expect(allItems().map((item) => item.href)).toEqual([
       '/inicio',
@@ -360,6 +360,7 @@ test.describe('navigation', () => {
       '/seguimiento/reuniones',
       '/activos/catalogo',
       '/activos/documentos',
+      '/chat',
       '/administracion/frameworks',
       '/gobierno/auditoria',
       '/gobierno/mis-permisos',
@@ -378,6 +379,7 @@ test.describe('navigation', () => {
       'Ejecución',
       'Seguimiento',
       'Activos y conocimiento',
+      'Chat',
       'Gobierno',
       'Administración',
     ]);

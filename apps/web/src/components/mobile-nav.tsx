@@ -7,6 +7,7 @@ import { Menu } from 'lucide-react';
 import { AppSidebar } from '@/components/app-sidebar';
 import { AssistantTrigger } from '@/components/assistant/assistant-trigger';
 import { BrandName } from '@/components/brand';
+import { ChatTrigger } from '@/components/chat/chat-trigger';
 import { GlobalCodeSearch } from '@/components/global-code-search';
 import { NotificationBell } from '@/components/notification-bell';
 import { ThemeToggle } from '@/components/theme-toggle';
@@ -58,13 +59,14 @@ export function MobileNav(): React.ReactElement {
           <AppSidebar variant="drawer" onNavigate={() => setOpen(false)} />
         </SheetContent>
       </Sheet>
-      <BrandName showTagline={false} className="min-w-0" />
+      <BrandName showTagline={false} className="hidden min-w-0 min-[400px]:flex" />
       <div className="ml-auto flex items-center gap-1">
         {/* La lupa abre la paleta a pantalla completa; la barra no cambia de forma. */}
         <React.Suspense fallback={null}>
           <GlobalCodeSearch placement="mobile" />
         </React.Suspense>
         <AssistantTrigger iconOnly />
+        <ChatTrigger tooltip={false} />
         <NotificationBell />
       </div>
       <ThemeToggle />
