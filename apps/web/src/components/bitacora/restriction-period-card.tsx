@@ -9,7 +9,7 @@ import { RichText } from '@/components/rich-text';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import type { RestrictionPeriod } from '@/lib/bitacora';
-import { followUpSummary, formatRestrictionDays, periodAriaLabel, periodRangeLabel } from '@/lib/bitacora-format';
+import { followUpSummary, formatRestrictionDays, periodRangeLabel } from '@/lib/bitacora-format';
 import { formatDateOnlyWithWeekday, formatDateTime } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
@@ -137,7 +137,6 @@ export function ClosedPeriodRow({
     <li>
       <details className="group">
         <summary
-          aria-label={periodAriaLabel(period)}
           className="flex min-h-11 cursor-pointer flex-wrap items-center gap-x-2 gap-y-1 rounded-lg px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-[-2px]"
         >
           <span className="font-medium tabular-nums">{periodRangeLabel(period)}</span>

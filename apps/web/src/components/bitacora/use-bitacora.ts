@@ -40,6 +40,11 @@ export const DEFAULT_FILTERS: BitacoraFilters = {
 };
 
 /** Número de filtros distintos del valor por defecto (el botón «Filtros (n)» del móvil). */
+/** El objeto se recrea en cada render: se compara por tipo e id, no por identidad. */
+function sameTarget(a: BitacoraTarget, b: BitacoraTarget): boolean {
+  return a.kind === b.kind && a.id === b.id;
+}
+
 export function activeFilterCount(filters: BitacoraFilters, kind: BitacoraTarget['kind']): number {
   let count = 0;
   if (!filters.notes) count += 1;
@@ -271,11 +276,11 @@ export function useBitacora(options: {
     const current = targetRef.current;
     try {
       const data = await getRestrictions(current, current.kind === 'request' ? { scope: 'project+tasks' } : {});
-      if (targetRef.current !== current) return;
+      if (sameTarget(targetRef.current, current) === false) return;
       rememberTasks([], data.items);
       setRestrictions({ status: 'ready', items: data.items, openCount: data.openCount });
     } catch (err) {
-      if (targetRef.current !== current) return;
+      if (sameTarget(targetRef.current, current) === false) return;
       setRestrictions((previous) => (previous.status === 'ready' ? previous : { status: 'error', error: err }));
     }
   }, [rememberTasks]);

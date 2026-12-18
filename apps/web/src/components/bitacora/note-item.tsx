@@ -180,7 +180,7 @@ function ReplyRow({ reply, ctx }: { reply: ProjectNote; ctx: NoteContext }): Rea
                 type="button"
                 variant="link"
                 size="sm"
-                aria-label="Ver versiones de la nota"
+                aria-label="Nota editada, ver versiones"
                 className="text-meta"
                 onClick={() => s.setVersionsOpen(true)}
               >
@@ -309,7 +309,7 @@ export function NoteItem({
               type="button"
               variant="link"
               size="sm"
-              aria-label="Ver versiones de la nota"
+              aria-label="Nota editada, ver versiones"
               className="text-meta pointer-coarse:min-h-11"
               onClick={() => s.setVersionsOpen(true)}
             >

@@ -42,13 +42,6 @@ export function periodRangeLabel(period: Pick<RestrictionPeriod, 'startedAt' | '
   return `${shortDate(period.startedAt)} → ${shortDate(period.endedAt)}`;
 }
 
-/** Texto accesible completo de un periodo cerrado. */
-export function periodAriaLabel(period: RestrictionPeriod): string {
-  const days = formatRestrictionDays(period.durationDays);
-  if (!period.endedAt) return `Restricción abierta desde el ${shortDate(period.startedAt)}, ${days}`;
-  return `Restricción del ${shortDate(period.startedAt)} al ${shortDate(period.endedAt)}, ${days}`;
-}
-
 /** «Restricción del 3 dic 2026» (abierta) o «Restricción del 9 nov al 13 nov 2026» (cerrada). */
 export function notePeriodLabel(period: Pick<RestrictionPeriod, 'startedAt' | 'endedAt'>): string {
   if (!period.endedAt) return `Restricción del ${shortDate(period.startedAt)}`;
