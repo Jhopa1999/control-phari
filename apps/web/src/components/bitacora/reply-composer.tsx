@@ -1,9 +1,10 @@
 'use client';
 
 import * as React from 'react';
+import { InlineNotice } from '@/components/inline-notice';
 import { Button } from '@/components/ui/button';
 import type { ProjectNote } from '@/lib/bitacora';
-import { NOTE_MAX_CHARS_DEFAULT } from '@/lib/bitacora-format';
+import { missingMentionsNotice, NOTE_MAX_CHARS_DEFAULT } from '@/lib/bitacora-format';
 import { formatThousands } from '@/lib/chat-format';
 import { BitacoraTextarea, type BitacoraTextareaHandle } from './bitacora-textarea';
 import type { BitacoraController } from './use-bitacora';
@@ -24,6 +25,7 @@ export function ReplyComposer({
   const [text, setText] = React.useState('');
   const [sending, setSending] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
+  const [mentionWarning, setMentionWarning] = React.useState<string | null>(null);
   const over = text.length - NOTE_MAX_CHARS_DEFAULT;
 
   React.useEffect(() => {
@@ -38,20 +40,26 @@ export function ReplyComposer({
       handle.current?.focus();
       return;
     }
-    if (over > 0) return;
     setSending(true);
     setError(null);
+    setMentionWarning(null);
     try {
       // La respuesta va al objeto de la nota (una nota de tarea vista desde la solicitud).
-      await controller.publish(
+      const sent = handle.current?.mentionPeople(body) ?? [];
+      const reply = await controller.publish(
         {
           body,
           parentId: note.id,
-          mentionUserIds: handle.current?.mentionIds(body) ?? [],
+          mentionUserIds: sent.map((p) => p.id),
         },
         note.taskId ? { kind: 'task', id: note.taskId } : undefined,
       );
-      onDone(true);
+      const notice = missingMentionsNotice(sent, reply);
+      if (notice) {
+        setMentionWarning(notice);
+        setText('');
+        handle.current?.reset();
+      } else onDone(true);
     } catch (err) {
       setError(err instanceof Error && err.message ? err.message : 'No fue posible publicar la respuesta.');
     } finally {
@@ -73,12 +81,17 @@ export function ReplyComposer({
         onSubmit={() => void send()}
         onCancel={() => onDone(false)}
         rows={2}
-        invalid={Boolean(error) || over > 0}
+        invalid={Boolean(error)}
       />
       {over > 0 ? (
-        <p role="alert" className="text-meta text-danger">
-          {`La respuesta supera el límite de ${formatThousands(NOTE_MAX_CHARS_DEFAULT)} caracteres por ${formatThousands(over)}.`}
+        <p className="text-meta text-muted-foreground">
+          {`La respuesta supera los ${formatThousands(NOTE_MAX_CHARS_DEFAULT)} caracteres habituales. Si el límite vigente no lo permite, el servidor lo indicará al publicar.`}
         </p>
+      ) : null}
+      {mentionWarning ? (
+        <InlineNotice tone="warning" role="status">
+          {mentionWarning}
+        </InlineNotice>
       ) : null}
       {error ? (
         <p role="alert" className="text-meta text-danger">
@@ -89,8 +102,8 @@ export function ReplyComposer({
         <Button type="button" size="sm" className="max-sm:min-h-11" loading={sending} onClick={() => void send()}>
           {sending ? 'Publicando…' : 'Responder'}
         </Button>
-        <Button type="button" variant="ghost" size="sm" className="max-sm:min-h-11" onClick={() => onDone(false)}>
-          Cancelar
+        <Button type="button" variant="ghost" size="sm" className="max-sm:min-h-11" onClick={() => onDone(mentionWarning !== null)}>
+          {mentionWarning ? 'Cerrar' : 'Cancelar'}
         </Button>
       </div>
     </div>

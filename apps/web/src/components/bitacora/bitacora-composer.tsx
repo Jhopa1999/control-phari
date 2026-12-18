@@ -9,7 +9,13 @@ import { Label } from '@/components/ui/label';
 import { SegmentedRadio } from '@/components/ui/segmented-radio';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import type { ProjectNoteType } from '@/lib/bitacora';
-import { NOTE_MAX_CHARS_DEFAULT, NOTE_TYPE_LABEL, NOTE_TYPE_ORDER, unmatchedMentions } from '@/lib/bitacora-format';
+import {
+  missingMentionsNotice,
+  NOTE_MAX_CHARS_DEFAULT,
+  NOTE_TYPE_LABEL,
+  NOTE_TYPE_ORDER,
+  unmatchedMentions,
+} from '@/lib/bitacora-format';
 import { formatThousands } from '@/lib/chat-format';
 import { useMediaQuery } from '@/lib/use-media-query';
 import { useResetOnChange } from '@/lib/use-reset-on-change';
@@ -70,6 +76,7 @@ export function BitacoraComposer({
   const [apiError, setApiError] = React.useState<string | null>(null);
   const [labels, setLabels] = React.useState<string[]>([]);
   const [published, setPublished] = React.useState('');
+  const [mentionWarning, setMentionWarning] = React.useState<string | null>(null);
   const max = NOTE_MAX_CHARS_DEFAULT;
 
   // El tipo «Seguimiento de la restricción» solo existe con un periodo abierto: al abrirse se preselecciona y al cerrarse se abandona.
@@ -107,15 +114,16 @@ export function BitacoraComposer({
       handle.current?.focus();
       return;
     }
-    if (over > 0) return;
     setFieldError(null);
+    setMentionWarning(null);
     setPublishing(true);
     try {
-      await controller.publish(
+      const sent = handle.current?.mentionPeople(body) ?? [];
+      const note = await controller.publish(
         {
           body,
           type,
-          mentionUserIds: handle.current?.mentionIds(body) ?? [],
+          mentionUserIds: sent.map((p) => p.id),
           ...(openPeriodId ? { restrictionPeriodId: openPeriodId } : {}),
         },
         follow ? { kind: 'task', id: follow.taskId } : undefined,
@@ -125,7 +133,9 @@ export function BitacoraComposer({
       handle.current?.reset();
       setPreview(false);
       setType(openPeriodId ? 'RESTRICCION' : 'COMENTARIO');
-      setPublished('Nota publicada.');
+      const notice = missingMentionsNotice(sent, note);
+      setMentionWarning(notice);
+      setPublished(notice ?? 'Nota publicada.');
       window.setTimeout(() => setPublished(''), 4000);
       handle.current?.focus();
     } catch (err) {
@@ -136,7 +146,7 @@ export function BitacoraComposer({
     }
   }
 
-  const describedBy = [fieldError || over > 0 ? errorId : null, !coarse && wide ? helpId : null]
+  const describedBy = [fieldError ? errorId : null, !coarse && wide ? helpId : null]
     .filter(Boolean)
     .join(' ');
   const showCounter = text.length > max * 0.8;
@@ -201,7 +211,7 @@ export function BitacoraComposer({
           onSubmit={() => void publish()}
           rows={3}
           placeholder="Qué pasó, qué se decidió o qué sigue. Usa @ para mencionar y # para citar una tarea."
-          invalid={Boolean(fieldError) || over > 0}
+          invalid={Boolean(fieldError)}
           describedBy={describedBy || undefined}
         />
         {unknownMentions.length > 0 ? (
@@ -215,8 +225,8 @@ export function BitacoraComposer({
           </p>
         ) : null}
         {over > 0 ? (
-          <p id={errorId} role="alert" className="text-meta text-danger">
-            {`La nota supera el límite de ${formatThousands(max)} caracteres por ${formatThousands(over)}.`}
+          <p className="text-meta text-muted-foreground">
+            {`La nota supera los ${formatThousands(max)} caracteres habituales. Si el límite vigente no lo permite, el servidor lo indicará al publicar.`}
           </p>
         ) : null}
       </div>
@@ -239,6 +249,11 @@ export function BitacoraComposer({
         </div>
       ) : null}
 
+      {mentionWarning ? (
+        <InlineNotice tone="warning" role="status">
+          {mentionWarning}
+        </InlineNotice>
+      ) : null}
       {apiError ? (
         <InlineNotice tone="danger" role="alert">
           {apiError}
@@ -283,8 +298,6 @@ export function BitacoraComposer({
           type="button"
           className="max-sm:min-h-11 max-sm:w-full sm:ml-auto"
           loading={publishing}
-          unavailable={over > 0}
-          aria-describedby={over > 0 ? errorId : undefined}
           onClick={() => void publish()}
         >
           {publishing ? 'Publicando…' : 'Publicar nota'}

@@ -8,8 +8,8 @@ import type { ProjectNote, ProjectNoteType, RestrictionPeriod, TimelineItem } fr
  */
 
 /**
- * Defectos de presentación (los mismos que los parámetros de la API: NOTA_MAX_CARACTERES y
- * tope de la nota de cierre). Si el parámetro cambia en Maestras, el servidor responde 400 con su mensaje.
+ * Referencia de presentación (el defecto del parámetro NOTA_MAX_CARACTERES): solo orienta con el contador y
+ * el aviso. Nunca bloquea el envío: el límite vigente lo decide el servidor, que responde 400 con su mensaje.
  */
 export const NOTE_MAX_CHARS_DEFAULT = 4000;
 export const CLOSING_NOTE_MAX_CHARS = 2000;
@@ -136,4 +136,23 @@ export function unmatchedMentions(text: string, pickedLabels: readonly string[])
     match = pattern.exec(text);
   }
   return [...new Set(out)];
+}
+/**
+ * Aviso de las menciones que la API no guardó (la persona no puede ver el proyecto). Compara las personas
+ * enviadas con las que devuelve la nota; la autora no cuenta porque no se avisa a sí misma.
+ */
+export function missingMentionsNotice(
+  sent: ReadonlyArray<{ id: string; label: string }>,
+  note: Pick<ProjectNote, 'mentions' | 'author'>,
+): string | null {
+  const saved = new Set(note.mentions.map((m) => m.id));
+  const names = sent.filter((p) => p.id !== note.author.id && !saved.has(p.id)).map((p) => p.label);
+  if (names.length === 0) return null;
+  const verb = names.length === 1 ? 'puede' : 'pueden';
+  return `Publicada. No se avisó a ${joinNames(names)}: no ${verb} ver este proyecto.`;
+}
+
+function joinNames(names: string[]): string {
+  if (names.length === 1) return names[0];
+  return `${names.slice(0, -1).join(', ')} y ${names[names.length - 1]}`;
 }

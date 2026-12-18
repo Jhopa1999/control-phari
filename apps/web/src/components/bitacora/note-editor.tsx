@@ -5,7 +5,7 @@ import { DisabledReason } from '@/components/disabled-reason';
 import { InlineNotice } from '@/components/inline-notice';
 import { Button } from '@/components/ui/button';
 import type { ProjectNote } from '@/lib/bitacora';
-import { NOTE_MAX_CHARS_DEFAULT } from '@/lib/bitacora-format';
+import { missingMentionsNotice, NOTE_MAX_CHARS_DEFAULT } from '@/lib/bitacora-format';
 import { formatThousands } from '@/lib/chat-format';
 import { BitacoraTextarea, type BitacoraTextareaHandle } from './bitacora-textarea';
 import type { BitacoraController } from './use-bitacora';
@@ -33,6 +33,7 @@ export function NoteEditor({
   const [text, setText] = React.useState(original);
   const [saving, setSaving] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
+  const [mentionWarning, setMentionWarning] = React.useState<string | null>(null);
   const over = text.length - NOTE_MAX_CHARS_DEFAULT;
   const unchanged = text.trim() === original.trim();
   const initialMentions = React.useMemo(
@@ -45,12 +46,20 @@ export function NoteEditor({
   }, []);
 
   async function save(): Promise<void> {
-    if (saving || unchanged || text.trim() === '' || over > 0) return;
+    if (saving || unchanged || text.trim() === '') return;
     setSaving(true);
     setError(null);
+    setMentionWarning(null);
     try {
-      await controller.edit(note.id, text.trim(), handle.current?.mentionIds(text.trim()) ?? []);
-      onClose(true);
+      const sent = handle.current?.mentionPeople(text.trim()) ?? [];
+      const saved = await controller.edit(
+        note.id,
+        text.trim(),
+        sent.map((p) => p.id),
+      );
+      const notice = missingMentionsNotice(sent, saved);
+      if (notice) setMentionWarning(notice.replace('Publicada.', 'Guardada.'));
+      else onClose(true);
     } catch (err) {
       setError(err instanceof Error && err.message ? err.message : 'No fue posible guardar los cambios.');
       void controller.refresh();
@@ -60,7 +69,7 @@ export function NoteEditor({
   }
 
   const reasonId = `${baseId}-motivo`;
-  const blocked = unchanged || text.trim() === '' || over > 0;
+  const blocked = unchanged || text.trim() === '';
   return (
     <div className="flex flex-col gap-2">
       {changedWhileEditing ? (
@@ -78,12 +87,17 @@ export function NoteEditor({
         onSubmit={() => void save()}
         onCancel={() => onClose(false)}
         rows={3}
-        invalid={Boolean(error) || over > 0}
+        invalid={Boolean(error)}
       />
       {over > 0 ? (
-        <p role="alert" className="text-meta text-danger">
-          {`La nota supera el límite de ${formatThousands(NOTE_MAX_CHARS_DEFAULT)} caracteres por ${formatThousands(over)}.`}
+        <p className="text-meta text-muted-foreground">
+          {`La nota supera los ${formatThousands(NOTE_MAX_CHARS_DEFAULT)} caracteres habituales. Si el límite vigente no lo permite, el servidor lo indicará al guardar.`}
         </p>
+      ) : null}
+      {mentionWarning ? (
+        <InlineNotice tone="warning" role="status">
+          {mentionWarning}
+        </InlineNotice>
       ) : null}
       {error ? (
         <p role="alert" className="text-meta text-danger">
@@ -102,8 +116,8 @@ export function NoteEditor({
         >
           {saving ? 'Guardando…' : 'Guardar cambios'}
         </Button>
-        <Button type="button" variant="ghost" size="sm" className="max-sm:min-h-11" onClick={() => onClose(false)}>
-          Cancelar
+        <Button type="button" variant="ghost" size="sm" className="max-sm:min-h-11" onClick={() => onClose(mentionWarning !== null)}>
+          {mentionWarning ? 'Cerrar' : 'Cancelar'}
         </Button>
       </div>
       {unchanged ? <DisabledReason id={reasonId}>No hay cambios que guardar.</DisabledReason> : null}

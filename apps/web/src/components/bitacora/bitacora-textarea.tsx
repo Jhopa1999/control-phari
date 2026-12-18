@@ -16,6 +16,8 @@ export interface BitacoraTextareaHandle {
   insertTrigger: (trigger: '@' | '#') => void;
   /** Ids de las personas elegidas cuyo `@Nombre` sigue en el texto. */
   mentionIds: (text: string) => string[];
+  /** Personas elegidas cuyo `@Nombre` sigue en el texto (id y nombre). */
+  mentionPeople: (text: string) => Array<{ id: string; label: string }>;
   /** Nombres de las personas elegidas (para pintar las menciones y avisar de las no elegidas). */
   pickedLabels: () => string[];
   reset: () => void;
@@ -223,6 +225,7 @@ export const BitacoraTextarea = React.forwardRef<BitacoraTextareaHandle, Props>(
       focusAt(position);
     },
     mentionIds: (text) => pickedMentionIds(text, pickedRef.current),
+    mentionPeople: (text) => pickedRef.current.filter((p) => text.includes(`@${p.label}`)),
     pickedLabels: () => pickedRef.current.map((p) => p.label),
     reset: () => setPicked([]),
   }));
