@@ -46,8 +46,8 @@ function startText(detail: ChatConversationDetail): string {
 export function MessageList(props: MessageListProps): React.ReactElement {
   const { detail, messages, pending, myUserId, firstUnreadId, jumpToId, hasOlder, onMarkRead } = props;
   const containerRef = React.useRef<HTMLOListElement>(null);
-  const [atBottom, setAtBottom] = React.useState(true);
-  const atBottomRef = React.useRef(true);
+  const [atBottom, setAtBottom] = React.useState(false);
+  const atBottomRef = React.useRef(false);
   const [newCount, setNewCount] = React.useState(0);
   const [tabVisible, setTabVisible] = React.useState(true);
   const [editingId, setEditingId] = React.useState<string | null>(null);
@@ -90,6 +90,8 @@ export function MessageList(props: MessageListProps): React.ReactElement {
       setAtBottom(atBottomRef.current);
     } else {
       node.scrollTop = node.scrollHeight;
+      atBottomRef.current = true;
+      setAtBottom(true);
     }
   }, [messages.length, jumpToId, firstUnreadId]);
 

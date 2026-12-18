@@ -143,8 +143,13 @@ export function ChatProvider({ children }: { children: React.ReactNode }): React
       }
     };
 
-    const onOffline = (): void => updateConnection('offline');
+    const onOffline = (): void => {
+      updateConnection('offline');
+      // Se corta el flujo para entrar en la ruta de reconexión y recuperación.
+      controller?.abort();
+    };
     const onOnline = (): void => {
+      failures = 0;
       updateConnection('reconnecting');
       wake.current?.();
     };
