@@ -141,7 +141,8 @@ test('una respuesta anterior que llega tarde no pisa la del filtro elegido', asy
 
   releaseInitial();
   await initialFulfilled;
-  await page.waitForLoadState('networkidle');
+  // El flujo SSE del chat impide esperar «red en reposo»: se deja un margen para el render.
+  await page.waitForTimeout(500);
   // La respuesta tardía (120) no reemplaza la del filtro (3).
   await expect(page.getByText('3 eventos', { exact: true })).toBeVisible();
   await expect(page.getByText('120 eventos', { exact: true })).toHaveCount(0);
