@@ -2,6 +2,7 @@ import { NotFoundException, ConflictException } from '@nestjs/common';
 import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../database/prisma.service';
 import { AuditService } from '../audit/audit.service';
+import { ChatProcessSyncService } from '../chat/chat-process-sync.service';
 import { ProcessService } from './process.service';
 import { CurrentActor } from '../auth/current-actor';
 import { RoleCode } from '../auth/role-code';
@@ -46,8 +47,10 @@ function createMocks() {
   const prisma = prismaObj as unknown as PrismaService;
 
   const audit = { record: jest.fn() } as unknown as AuditService;
+  const chatSync = { syncProcess: jest.fn(), syncUser: jest.fn() };
+  const chatSyncService = chatSync as unknown as ChatProcessSyncService;
   const auditRecord = audit.record as unknown as jest.Mock;
-  return { prisma, process, area, assignment, request, task, audit, auditRecord };
+  return { prisma, process, area, assignment, request, task, audit, auditRecord, chatSync, chatSyncService };
 }
 
 function makeProcess(overrides: Record<string, unknown> = {}) {
@@ -122,7 +125,7 @@ describe('ProcessService', () => {
 
   beforeEach(() => {
     mocks = createMocks();
-    service = new ProcessService(mocks.prisma, mocks.audit);
+    service = new ProcessService(mocks.prisma, mocks.audit, mocks.chatSyncService);
   });
 
   describe('findMany', () => {
@@ -255,12 +258,26 @@ describe('ProcessService', () => {
     });
   });
 
+  describe('chat (BL-091)', () => {
+    it('crea el canal del proceso al crearlo', async () => {
+      mocks.area.findUnique.mockResolvedValue({ id: 'a1' });
+      mocks.process.create.mockResolvedValue(makeProcess({ id: 'pnew', code: 'FINEW' }));
+      await service.create(jefe(), { code: 'finew', name: 'Nuevo', areaId: 'a1' });
+      expect(mocks.chatSync.syncProcess).toHaveBeenCalledWith('pnew');
+    });
+    it('ajusta el canal al editar, activar o desactivar el proceso', async () => {
+      mocks.process.findUnique.mockResolvedValue(makeProcess());
+      mocks.process.update.mockResolvedValue(makeProcess({ name: 'BI v2' }));
+      await service.update(jefe(), 'p1', { name: 'BI v2' });
+      expect(mocks.chatSync.syncProcess).toHaveBeenCalledWith('p1');
+    });
+  });
   describe('desactivar con trabajo en curso (D21)', () => {
     async function intentar(
       mocks: ReturnType<typeof createMocks>,
       dto: Record<string, unknown>,
     ) {
-      const service = new ProcessService(mocks.prisma, mocks.audit);
+      const service = new ProcessService(mocks.prisma, mocks.audit, mocks.chatSyncService);
       return service.update(jefe(), 'p1', dto);
     }
 

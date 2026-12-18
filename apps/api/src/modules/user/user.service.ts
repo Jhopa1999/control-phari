@@ -7,6 +7,7 @@ import { PrismaService } from '../../database/prisma.service';
 import { Prisma } from '../../generated/prisma/client';
 import type { UserModel } from '../../generated/prisma/models/User';
 import { AuditService } from '../audit/audit.service';
+import { ChatProcessSyncService } from '../chat/chat-process-sync.service';
 import { CurrentActor } from '../auth/current-actor';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
@@ -18,6 +19,7 @@ export class UserService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
+    private readonly chatSync: ChatProcessSyncService,
   ) {}
 
   private snapshot(user: UserModel): Prisma.InputJsonValue {
@@ -91,7 +93,7 @@ export class UserService {
       throw new NotFoundException('No se encontró el usuario.');
     }
 
-    return this.prisma.$transaction(async (tx) => {
+    const result = await this.prisma.$transaction(async (tx) => {
       const updated = await tx.user.update({
         where: { id },
         data: {
@@ -112,5 +114,10 @@ export class UserService {
 
       return toUserResponse(updated);
     });
+    // Activar o desactivar: sale de sus conversaciones o vuelve a los canales de proceso.
+    if (dto.active !== undefined && dto.active !== existing.active) {
+      await this.chatSync.syncUser(id);
+    }
+    return result;
   }
 }

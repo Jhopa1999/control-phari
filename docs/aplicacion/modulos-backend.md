@@ -1108,6 +1108,103 @@ de la ventana y los desgloses por actividad, por responsable y por persona que c
 (`byPerson`). El alcance lo acota el service: ADMIN sin
 restricción; JEFE_AREA solo sus áreas.
 
+## chat — Chat de GIBO (mensajería entre personas, BL-091, fase 1)
+
+Mensajes directos, grupos y canales entre las personas de GIBO, con tiempo real por SSE.
+Especificación: `docs/design/chat-gibo.md`. Módulo `apps/api/src/modules/chat`. Todos los
+endpoints llevan `CurrentUserGuard` + `RolesGuard` **sin `@Roles`**: están abiertos a
+`JEFE_AREA`, `LIDER_PROCESO`, `INTEGRANTE` y `ADMIN`; qué conversaciones ve cada persona lo
+decide el servicio por membresía. **Ni el jefe ni el ADMIN leen conversaciones de las que no
+son miembros** (decisión D4). Una conversación ajena (o inexistente) responde `404`, salvo los
+canales públicos, que cualquier usuario activo puede explorar y leer.
+
+**Tipos.** `DIRECTO` (dos personas, único por pareja mediante `directKey`; sin nombre, sin
+salir ni añadir gente), `GRUPO` (privado, de 3 a `GRUPO_MAX_MIEMBROS` personas, nombre
+opcional) y `CANAL` (nombre obligatorio de 2 a 60 caracteres, `PUBLICO` o `PRIVADO`, opción
+`announceOnly`). Roles de miembro: `DUENO` (quien crea) y `MIEMBRO`. Si el último dueño sale,
+la propiedad pasa al miembro más antiguo.
+
+| Método | Ruta | Descripción |
+| --- | --- | --- |
+| GET | `/chat/conversations` | Mis conversaciones (no archivadas; `?archived=true` las archivadas) con último mensaje, no leídos, menciones sin leer, `canPost` y, en directos, la otra persona. Orden por último mensaje. |
+| GET | `/chat/unread` | `{ total, mentions }` de las conversaciones no archivadas (contador de la cabecera). |
+| POST | `/chat/direct` | `{ userId }`: abre o reutiliza el directo. `400` consigo mismo; `404` si la persona no existe o está inactiva. Reactiva a quien salió por estar inactivo. |
+| POST | `/chat/conversations` | Crea grupo o canal (`type`, `name`, `description`, `visibility`, `announceOnly`, `memberIds`). `403` si crea un canal `PUBLICO` sin la capacidad `chat.channel.public.create`; `409` si ya hay un canal público con ese nombre (sin distinguir mayúsculas); `400` por nombre, miembros inactivos o tope del grupo. Sin `visibility`, el canal nace `PRIVADO`. Audita `CHAT_CONVERSATION`/`CREATE`. |
+| GET | `/chat/conversations/{id}` | Detalle y miembros (solo si eres miembro; quien explora un canal público ve `memberCount` y `members` vacío). |
+| PATCH | `/chat/conversations/{id}` | Renombrar, descripción, `announceOnly`, ceder la propiedad (`ownerUserId`), archivar o desarchivar (`archived`; solo canales; el dueño o el `JEFE_AREA`). Deja un mensaje del sistema y audita `UPDATE`. `403` en canales de proceso. |
+| POST | `/chat/conversations/{id}/members` | `{ userIds }`: cualquier miembro añade a un grupo; solo el dueño a un canal. `400` en directos o al superar `GRUPO_MAX_MIEMBROS`; `403` en canales de proceso. |
+| DELETE | `/chat/conversations/{id}/members/{userId}` | El dueño quita a otra persona o uno mismo sale (salida lógica `leftAt`). `204`. `400` en directos; `403` en canales de proceso. |
+| POST | `/chat/conversations/{id}/join` | Unirse a un canal público (`403` si no es público; `409` si está archivado). |
+| GET | `/chat/channels` | Explorar canales públicos no archivados (`q`, `page`, `pageSize`): nombre, descripción, miembros y si ya eres miembro. |
+| GET | `/chat/conversations/{id}/messages` | Mensajes por cursor (id del mensaje): `before` hacia atrás, `after` para recuperar tras reconectar, `limit` (50 por defecto, máximo 100). Orden cronológico y `hasMore`. Un mensaje eliminado sale sin texto (`deleted: true`). |
+| POST | `/chat/conversations/{id}/messages` | Enviar (`body`, `mentionUserIds`). `400` vacío o más largo que `MENSAJE_MAX_CARACTERES`; `403` si no eres miembro, el canal es de solo anuncios y no puedes publicar, o usas `@canal` sin permiso; `409` archivada o el directo con la otra persona inactiva; `429` por `ENVIO_MAX_POR_MINUTO`. |
+| PATCH | `/chat/messages/{id}` | Editar el propio mensaje dentro de `EDICION_MINUTOS` (`409` fuera de la ventana, eliminado o archivada; `403` si no es tuyo). Queda `editedAt`. |
+| DELETE | `/chat/messages/{id}` | Eliminar el propio mensaje (borrado lógico `deletedAt`, el texto se vacía en las respuestas). Audita `CHAT_MESSAGE`/`DELETE` sin el texto. |
+| POST | `/chat/conversations/{id}/read` | `{ messageId }`: marca leído hasta ese mensaje (nunca retrocede) y las notificaciones de chat de esa conversación. `204`. |
+| GET | `/chat/people` | Personas activas (`q` por nombre, máximo 50), solo `id`, `name` y `active`; nunca identificador, credenciales ni datos de contacto. |
+| GET | `/chat/stream` | SSE de la persona (ver abajo). |
+
+**Menciones.** `mentionUserIds` trae las personas elegidas en el autocompletado (se ignoran las
+que no son miembros ni el propio autor); `@canal` (todos los miembros) y `@aqui` (los miembros con
+el chat abierto, es decir con un flujo SSE activo) se detectan en el texto y no aplican en
+directos. `@canal` lo usan el dueño, el `JEFE_AREA` y el `LIDER_PROCESO` siempre; el resto solo
+si la conversación tiene hasta `MENCION_CANAL_MAX` personas (`403` si no). Se guarda una fila de
+`chat_mentions` por persona y gana la más específica (persona sobre canal sobre aquí).
+
+**No leídos.** Mensajes de personas (no del sistema), de otros, no eliminados, posteriores a
+`lastReadMessageId` (o al ingreso, si nunca leyó). Una sola consulta SQL para todas las
+personas pedidas. El autor de un mensaje lo tiene leído al enviarlo. Los directos informan
+`lastReadMessageId` de cada miembro para mostrar «Leído».
+
+**Tiempo real.** El envío es por REST y la recepción por `GET /chat/stream`: `text/event-stream`
+con `Cache-Control: no-cache`, `X-Accel-Buffering: no` y un latido (comentario) cada 25 s. Autenticación
+igual que el resto (cookie `portal_session` o Bearer; al ser `GET` no exige CSRF). Eventos
+(`id` incremental en memoria): `message.created`, `message.updated`, `message.deleted`,
+`conversation.updated`, `conversation.read` y `unread.changed` (`{ total, mentions }` por
+persona). El bus (`ChatEventsService`) vive en memoria de la instancia detrás de la interfaz
+`ChatEventBus` (token `CHAT_EVENT_BUS`), para cambiarlo por `LISTEN/NOTIFY` de PostgreSQL si
+algún día hay varias instancias de la API. Tras reconectar, el cliente pide `after` por
+conversación abierta y `GET /chat/unread`: la fuente de verdad es la API.
+
+**Notificaciones** (centro de notificaciones existente, `NotificationService.notifyGrouped`):
+`CHAT_MENTION` a las personas mencionadas y `CHAT_DIRECT_MESSAGE` a los demás miembros de un
+directo o un grupo. Mientras exista una no leída del mismo tipo y conversación se **actualiza**
+(«3 mensajes nuevos de Rafael») en lugar de crear otra. Los mensajes de canales sin mención no
+notifican. El autor no se notifica y un fallo al notificar nunca revierte el envío. Enlace:
+`/chat?c={conversationId}` (`&m={messageId}` en menciones). Al leer la conversación se marcan
+leídas sus notificaciones de chat.
+
+**Canales de proceso (automáticos, decisión D3).** `ChatProcessSyncService` mantiene un canal
+`CANAL` `PRIVADO` por proceso activo (`processId` único, nombre «#{proceso}», sin creador) cuyos
+miembros son las personas activas con grant activo en el proceso. Se sincroniza al conceder,
+revocar o reactivar un grant (`GrantService`), al crear, renombrar, activar o desactivar un
+proceso (`ProcessService`) y al activar o desactivar una persona (`UserService`), más una
+**reconciliación idempotente al arrancar la API** (`OnApplicationBootstrap`). Un proceso inactivo
+archiva su canal (solo lectura); una persona desactivada sale de **todas** sus conversaciones
+(sus mensajes se conservan). Nadie sale, añade gente, renombra ni archiva un canal de proceso a
+mano (`403`). Si `CANALES_PROCESO` vale 0 deja de sincronizar y archiva los existentes. La
+sincronización es un efecto secundario: registra el fallo y nunca revierte el grant, el proceso
+o la persona; la reconciliación lo repara.
+
+**Parámetros** (maestra `CHAT_PARAM`, el valor va en `label`; los inserta la migración y el
+código lleva el mismo valor por defecto): `CANALES_PROCESO` (1), `EDICION_MINUTOS` (15),
+`MENSAJE_MAX_CARACTERES` (4000), `GRUPO_MAX_MIEMBROS` (20), `ENVIO_MAX_POR_MINUTO` (30),
+`MENCION_CANAL_MAX` (50) y `RETENCION_DIAS` (0 = indefinida; la purga aún no se implementa).
+
+**Códigos vivos.** El texto puede citar `PRY-0042`, `PRY-0042-F2` o `PRY-0042-T07`. La API no los
+resuelve al enviar: la web pide la ficha con `GET /codes/{code}`, que aplica el alcance de quien
+mira (`RequestScopeService`); sin permiso, la web muestra solo el código.
+
+**Auditoría.** Tipos `CHAT_CONVERSATION` (crear, renombrar, archivar y cambiar miembros) y
+`CHAT_MESSAGE` (eliminar). No se audita cada envío. La auditoría no guarda el texto de los
+mensajes y solo guarda el nombre de los canales públicos, para no revelar conversaciones
+privadas a quien lee la auditoría. Los cambios de miembros de un canal de proceso los provoca un
+grant, que ya queda auditado como `GRANT`.
+
+**MCP.** Las 17 operaciones de `/chat/*` están excluidas del MCP (exclusión permanente en
+`apps/mcp/src/tools/exclusions.ts`): mensajería entre personas, se usa desde la web en esta fase;
+`GET /chat/stream` además no cabe en una tool.
+
 ## Errores (transversal)
 
 `AllExceptionsFilter` (`src/common/filters/all-exceptions.filter.ts`) se registra en `configureApp` (`app.config.ts`) y vale para toda la API, el generador de OpenAPI y los e2e de Jest.

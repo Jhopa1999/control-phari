@@ -33,3 +33,12 @@ export function truncateText(text: string, max: number): string {
   const cut = lastSpace >= Math.floor(limit * 0.5) ? slice.slice(0, lastSpace) : slice;
   return `${cut.trimEnd()}…`;
 }
+
+/**
+ * Cantidad de eventos que resume una notificación agrupada: el título empieza
+ * por el número (3 mensajes nuevos de Rafael); sin número vale 1.
+ */
+export function groupedCount(title: string): number {
+  const match = /^(\d+)\s/.exec(title);
+  return match ? Math.max(Number(match[1]), 1) : 1;
+}

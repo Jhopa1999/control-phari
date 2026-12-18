@@ -2,6 +2,7 @@ import { ConflictException, NotFoundException } from '@nestjs/common';
 import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../database/prisma.service';
 import { AuditService } from '../audit/audit.service';
+import { ChatProcessSyncService } from '../chat/chat-process-sync.service';
 import { UserService } from './user.service';
 import { CurrentActor } from '../auth/current-actor';
 import { RoleCode } from '../auth/role-code';
@@ -28,8 +29,10 @@ function createMocks() {
   );
   const prisma = prismaObj as unknown as PrismaService;
   const audit = { record: jest.fn() } as unknown as AuditService;
+  const chatSync = { syncProcess: jest.fn(), syncUser: jest.fn() };
+  const chatSyncService = chatSync as unknown as ChatProcessSyncService;
   const auditRecord = audit.record as unknown as jest.Mock;
-  return { prisma, user, audit, auditRecord };
+  return { prisma, user, audit, auditRecord, chatSync, chatSyncService };
 }
 
 function makeUser(overrides: Record<string, unknown> = {}) {
@@ -72,7 +75,7 @@ describe('UserService', () => {
 
   beforeEach(() => {
     mocks = createMocks();
-    service = new UserService(mocks.prisma, mocks.audit);
+    service = new UserService(mocks.prisma, mocks.audit, mocks.chatSyncService);
   });
 
   it('findMany no aplica filtro de proceso (Plano B)', async () => {
@@ -161,6 +164,20 @@ describe('UserService', () => {
     });
   });
 
+  describe('chat (BL-091)', () => {
+    it('sincroniza los canales al desactivar a la persona', async () => {
+      mocks.user.findUnique.mockResolvedValue(makeUser({ active: true }));
+      mocks.user.update.mockResolvedValue(makeUser({ active: false }));
+      await service.update(jefe(), 'u1', { active: false });
+      expect(mocks.chatSync.syncUser).toHaveBeenCalledWith('u1');
+    });
+    it('no toca el chat si no cambia el estado activo', async () => {
+      mocks.user.findUnique.mockResolvedValue(makeUser());
+      mocks.user.update.mockResolvedValue(makeUser({ name: 'Nuevo' }));
+      await service.update(jefe(), 'u1', { name: 'Nuevo' });
+      expect(mocks.chatSync.syncUser).not.toHaveBeenCalled();
+    });
+  });
   describe('no filtra credenciales (hotfix passwordHash)', () => {
     const secret = { passwordHash: '$2b$10$hash-bcrypt-secreto' };
 

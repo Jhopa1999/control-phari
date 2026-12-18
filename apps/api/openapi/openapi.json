@@ -721,7 +721,9 @@
                 "RECURRING_ACTIVITY_OCCURRENCE",
                 "ACCESS_TOKEN",
                 "WORK_SCHEDULE",
-                "CAPACITY_EXCEPTION"
+                "CAPACITY_EXCEPTION",
+                "CHAT_CONVERSATION",
+                "CHAT_MESSAGE"
               ],
               "type": "string"
             }
@@ -3706,6 +3708,744 @@
         "summary": "Edita name/framework/active/sortOrder (ADMIN o JEFE_AREA).",
         "tags": [
           "processes"
+        ]
+      }
+    },
+    "/chat/stream": {
+      "get": {
+        "operationId": "ChatController_stream",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Flujo de eventos del chat."
+          },
+          "401": {
+            "description": "No hay un usuario actual válido."
+          }
+        },
+        "summary": "Flujo en tiempo real (text/event-stream) de la persona. Eventos: message.created, message.updated, message.deleted, conversation.updated, conversation.read y unread.changed. Latido cada 25 s.",
+        "tags": [
+          "chat"
+        ]
+      }
+    },
+    "/chat/unread": {
+      "get": {
+        "operationId": "ChatController_getUnread",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatUnreadDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No hay un usuario actual válido."
+          }
+        },
+        "summary": "Total de mensajes y menciones sin leer (contador de la cabecera).",
+        "tags": [
+          "chat"
+        ]
+      }
+    },
+    "/chat/people": {
+      "get": {
+        "operationId": "ChatController_listPeople",
+        "parameters": [
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Texto contenido en el nombre de la persona.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ChatPersonDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No hay un usuario actual válido."
+          }
+        },
+        "summary": "Personas activas para iniciar un directo o añadir miembros (solo id y nombre).",
+        "tags": [
+          "chat"
+        ]
+      }
+    },
+    "/chat/channels": {
+      "get": {
+        "operationId": "ChatController_listChannels",
+        "parameters": [
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Texto contenido en el nombre del canal.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Página (desde 1).",
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "description": "Por defecto 25.",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatChannelPageDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No hay un usuario actual válido."
+          }
+        },
+        "summary": "Explora los canales públicos (no archivados), con búsqueda por nombre.",
+        "tags": [
+          "chat"
+        ]
+      }
+    },
+    "/chat/direct": {
+      "post": {
+        "operationId": "ChatController_openDirect",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OpenDirectDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatConversationDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Es la propia persona o el identificador no es válido."
+          },
+          "404": {
+            "description": "La persona no existe o está inactiva."
+          }
+        },
+        "summary": "Abre el mensaje directo con una persona o reutiliza el que ya existe.",
+        "tags": [
+          "chat"
+        ]
+      }
+    },
+    "/chat/conversations": {
+      "get": {
+        "operationId": "ChatController_listConversations",
+        "parameters": [
+          {
+            "name": "archived",
+            "required": false,
+            "in": "query",
+            "description": "true lista las archivadas; por defecto las activas.",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ChatConversationDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No hay un usuario actual válido."
+          }
+        },
+        "summary": "Mis conversaciones con el último mensaje, no leídos, menciones sin leer y, en directos, la otra persona. Orden por último mensaje. Con archived=true, las archivadas.",
+        "tags": [
+          "chat"
+        ]
+      },
+      "post": {
+        "operationId": "ChatController_createConversation",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateConversationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatConversationDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos no válidos (nombre, miembros o tope del grupo)."
+          },
+          "403": {
+            "description": "Solo jefe de área y líder de proceso crean canales públicos."
+          },
+          "409": {
+            "description": "Ya existe un canal público con ese nombre."
+          }
+        },
+        "summary": "Crea un grupo (3 a 20 personas) o un canal. Los canales públicos exigen la capacidad chat.channel.public.create.",
+        "tags": [
+          "chat"
+        ]
+      }
+    },
+    "/chat/conversations/{id}": {
+      "get": {
+        "operationId": "ChatController_getConversation",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatConversationDetailDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe o no tienes acceso."
+          }
+        },
+        "summary": "Detalle y miembros de una conversación (miembros, o canal público que se explora).",
+        "tags": [
+          "chat"
+        ]
+      },
+      "patch": {
+        "operationId": "ChatController_updateConversation",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateConversationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatConversationDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos no válidos."
+          },
+          "403": {
+            "description": "Sin permiso, o es un canal de proceso (automático)."
+          },
+          "404": {
+            "description": "No existe o no tienes acceso."
+          },
+          "409": {
+            "description": "Nombre público repetido o conversación archivada."
+          }
+        },
+        "summary": "Renombra, cambia la descripción o los anuncios, cede la propiedad, archiva o desarchiva (según el rol).",
+        "tags": [
+          "chat"
+        ]
+      }
+    },
+    "/chat/conversations/{id}/members": {
+      "post": {
+        "operationId": "ChatController_addMembers",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddMembersDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatConversationDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Personas no válidas, directo o tope del grupo superado."
+          },
+          "403": {
+            "description": "Sin permiso, o es un canal de proceso (automático)."
+          },
+          "404": {
+            "description": "No existe o no tienes acceso."
+          },
+          "409": {
+            "description": "Conversación archivada."
+          }
+        },
+        "summary": "Añade personas a un grupo (cualquier miembro) o a un canal (el dueño).",
+        "tags": [
+          "chat"
+        ]
+      }
+    },
+    "/chat/conversations/{id}/members/{userId}": {
+      "delete": {
+        "operationId": "ChatController_removeMember",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Miembro quitado."
+          },
+          "400": {
+            "description": "No se sale de un mensaje directo."
+          },
+          "403": {
+            "description": "Sin permiso, o es un canal de proceso (automático)."
+          },
+          "404": {
+            "description": "No existe o no tienes acceso."
+          },
+          "409": {
+            "description": "Conversación archivada."
+          }
+        },
+        "summary": "Quita a una persona (el dueño) o sale de la conversación (la propia persona).",
+        "tags": [
+          "chat"
+        ]
+      }
+    },
+    "/chat/conversations/{id}/join": {
+      "post": {
+        "operationId": "ChatController_join",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatConversationDetailDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No es un canal público."
+          },
+          "404": {
+            "description": "No existe o no tienes acceso."
+          },
+          "409": {
+            "description": "El canal está archivado."
+          }
+        },
+        "summary": "Se une a un canal público.",
+        "tags": [
+          "chat"
+        ]
+      }
+    },
+    "/chat/conversations/{id}/messages": {
+      "get": {
+        "operationId": "ChatController_listMessages",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "before",
+            "required": false,
+            "in": "query",
+            "description": "Devuelve los mensajes anteriores a este (cursor).",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "after",
+            "required": false,
+            "in": "query",
+            "description": "Devuelve los mensajes posteriores a este (recuperación tras reconectar).",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Por defecto 50.",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatMessagePageDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Cursor no válido."
+          },
+          "404": {
+            "description": "No existe o no tienes acceso."
+          }
+        },
+        "summary": "Mensajes por cursor, 50 por página: los más recientes (o anteriores a «before»), o los posteriores a «after» para recuperar tras reconectar.",
+        "tags": [
+          "chat"
+        ]
+      },
+      "post": {
+        "operationId": "ChatController_sendMessage",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendMessageDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatMessageDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Mensaje vacío o demasiado largo."
+          },
+          "403": {
+            "description": "No eres miembro, el canal es de solo anuncios o usas @canal sin permiso."
+          },
+          "404": {
+            "description": "No existe o no tienes acceso."
+          },
+          "409": {
+            "description": "Conversación archivada o la otra persona ya no está activa."
+          },
+          "429": {
+            "description": "Superaste los mensajes por minuto permitidos."
+          }
+        },
+        "summary": "Envía un mensaje a la conversación.",
+        "tags": [
+          "chat"
+        ]
+      }
+    },
+    "/chat/conversations/{id}/read": {
+      "post": {
+        "operationId": "ChatController_markRead",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarkReadDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Lectura registrada."
+          },
+          "403": {
+            "description": "No eres miembro."
+          },
+          "404": {
+            "description": "No existe la conversación o el mensaje."
+          }
+        },
+        "summary": "Marca la conversación como leída hasta un mensaje.",
+        "tags": [
+          "chat"
+        ]
+      }
+    },
+    "/chat/messages/{id}": {
+      "patch": {
+        "operationId": "ChatController_editMessage",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EditMessageDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatMessageDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Mensaje vacío o demasiado largo."
+          },
+          "403": {
+            "description": "El mensaje no es tuyo."
+          },
+          "404": {
+            "description": "No existe o no tienes acceso."
+          },
+          "409": {
+            "description": "Fuera de la ventana de edición, eliminado o conversación archivada."
+          }
+        },
+        "summary": "Edita un mensaje propio dentro de la ventana de edición (15 minutos por defecto).",
+        "tags": [
+          "chat"
+        ]
+      },
+      "delete": {
+        "operationId": "ChatController_deleteMessage",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatMessageDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "El mensaje no es tuyo."
+          },
+          "404": {
+            "description": "No existe o no tienes acceso."
+          },
+          "409": {
+            "description": "Conversación archivada."
+          }
+        },
+        "summary": "Elimina un mensaje propio (borrado lógico: queda «Mensaje eliminado» y se audita).",
+        "tags": [
+          "chat"
         ]
       }
     },
@@ -12870,7 +13610,8 @@
           "team.manage",
           "admin.catalogs",
           "admin.structure",
-          "system.settings"
+          "system.settings",
+          "chat.channel.public.create"
         ],
         "description": "Clave estable de la acción."
       },
@@ -15902,6 +16643,725 @@
             "minimum": 0
           }
         }
+      },
+      "ChatUnreadDto": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "number",
+            "description": "Total de mensajes sin leer en las conversaciones no archivadas."
+          },
+          "mentions": {
+            "type": "number",
+            "description": "Menciones sin leer."
+          }
+        },
+        "required": [
+          "total",
+          "mentions"
+        ]
+      },
+      "ChatPersonDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "active": {
+            "type": "boolean",
+            "description": "false: la web muestra el nombre con «(inactivo)»."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "active"
+        ]
+      },
+      "ChatChannelDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "announceOnly": {
+            "type": "boolean"
+          },
+          "memberCount": {
+            "type": "number"
+          },
+          "isMember": {
+            "type": "boolean"
+          },
+          "lastMessageAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "announceOnly",
+          "memberCount",
+          "isMember",
+          "lastMessageAt"
+        ]
+      },
+      "ChatChannelPageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChatChannelDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          },
+          "page": {
+            "type": "number"
+          },
+          "pageSize": {
+            "type": "number"
+          },
+          "hasMore": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "pageSize",
+          "hasMore"
+        ]
+      },
+      "OpenDirectDto": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Persona con la que se abre el mensaje directo."
+          }
+        },
+        "required": [
+          "userId"
+        ]
+      },
+      "ChatLastMessageDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "USUARIO",
+              "SISTEMA"
+            ]
+          },
+          "authorName": {
+            "type": "string",
+            "nullable": true
+          },
+          "body": {
+            "type": "string",
+            "description": "Vacío si fue eliminado."
+          },
+          "deleted": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "authorName",
+          "body",
+          "deleted",
+          "createdAt"
+        ]
+      },
+      "ChatMemberDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "active": {
+            "type": "boolean",
+            "description": "false: la web muestra el nombre con «(inactivo)»."
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "DUENO",
+              "MIEMBRO"
+            ]
+          },
+          "joinedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastReadMessageId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Hasta qué mensaje leyó. Solo se informa en directos (para «Leído»); nulo en lo demás."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "active",
+          "role",
+          "joinedAt",
+          "lastReadMessageId"
+        ]
+      },
+      "ChatConversationDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "DIRECTO",
+              "GRUPO",
+              "CANAL"
+            ]
+          },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "PUBLICO",
+              "PRIVADO"
+            ],
+            "nullable": true,
+            "description": "Solo en canales."
+          },
+          "name": {
+            "type": "string",
+            "description": "Nombre para mostrar: en un directo, el de la otra persona; en un grupo sin nombre, el de sus miembros."
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "processId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Proceso del canal automático."
+          },
+          "processCode": {
+            "type": "string",
+            "nullable": true,
+            "description": "Código del proceso del canal automático."
+          },
+          "announceOnly": {
+            "type": "boolean"
+          },
+          "archivedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "lastMessageAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastMessage": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ChatLastMessageDto"
+              }
+            ]
+          },
+          "unreadCount": {
+            "type": "number",
+            "description": "Mensajes de otras personas sin leer."
+          },
+          "mentionCount": {
+            "type": "number",
+            "description": "Menciones tuyas sin leer."
+          },
+          "memberCount": {
+            "type": "number"
+          },
+          "isMember": {
+            "type": "boolean",
+            "description": "false: canal público que se está explorando."
+          },
+          "myRole": {
+            "type": "string",
+            "enum": [
+              "DUENO",
+              "MIEMBRO"
+            ],
+            "nullable": true
+          },
+          "canPost": {
+            "type": "boolean",
+            "description": "Puedes publicar ahora (miembro, no archivada, y si es de anuncios, con permiso)."
+          },
+          "otherUser": {
+            "nullable": true,
+            "description": "La otra persona, en un directo.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ChatPersonDto"
+              }
+            ]
+          },
+          "members": {
+            "description": "Miembros actuales. Vacío si no eres miembro (solo se informa memberCount).",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChatMemberDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "visibility",
+          "name",
+          "description",
+          "processId",
+          "processCode",
+          "announceOnly",
+          "archivedAt",
+          "lastMessageAt",
+          "createdAt",
+          "lastMessage",
+          "unreadCount",
+          "mentionCount",
+          "memberCount",
+          "isMember",
+          "myRole",
+          "canPost",
+          "otherUser",
+          "members"
+        ]
+      },
+      "ChatConversationDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "DIRECTO",
+              "GRUPO",
+              "CANAL"
+            ]
+          },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "PUBLICO",
+              "PRIVADO"
+            ],
+            "nullable": true,
+            "description": "Solo en canales."
+          },
+          "name": {
+            "type": "string",
+            "description": "Nombre para mostrar: en un directo, el de la otra persona; en un grupo sin nombre, el de sus miembros."
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "processId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Proceso del canal automático."
+          },
+          "processCode": {
+            "type": "string",
+            "nullable": true,
+            "description": "Código del proceso del canal automático."
+          },
+          "announceOnly": {
+            "type": "boolean"
+          },
+          "archivedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "lastMessageAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastMessage": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ChatLastMessageDto"
+              }
+            ]
+          },
+          "unreadCount": {
+            "type": "number",
+            "description": "Mensajes de otras personas sin leer."
+          },
+          "mentionCount": {
+            "type": "number",
+            "description": "Menciones tuyas sin leer."
+          },
+          "memberCount": {
+            "type": "number"
+          },
+          "isMember": {
+            "type": "boolean",
+            "description": "false: canal público que se está explorando."
+          },
+          "myRole": {
+            "type": "string",
+            "enum": [
+              "DUENO",
+              "MIEMBRO"
+            ],
+            "nullable": true
+          },
+          "canPost": {
+            "type": "boolean",
+            "description": "Puedes publicar ahora (miembro, no archivada, y si es de anuncios, con permiso)."
+          },
+          "otherUser": {
+            "nullable": true,
+            "description": "La otra persona, en un directo.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ChatPersonDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "visibility",
+          "name",
+          "description",
+          "processId",
+          "processCode",
+          "announceOnly",
+          "archivedAt",
+          "lastMessageAt",
+          "createdAt",
+          "lastMessage",
+          "unreadCount",
+          "mentionCount",
+          "memberCount",
+          "isMember",
+          "myRole",
+          "canPost",
+          "otherUser"
+        ]
+      },
+      "CreateConversationDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "GRUPO",
+              "CANAL"
+            ],
+            "description": "Los directos se abren con POST /chat/direct."
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 60,
+            "description": "Obligatorio en un canal (2 a 60 caracteres); opcional en un grupo."
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "PUBLICO",
+              "PRIVADO"
+            ],
+            "description": "Solo en canales (por defecto PRIVADO). Crear un canal PUBLICO exige la capacidad chat.channel.public.create."
+          },
+          "announceOnly": {
+            "type": "boolean",
+            "description": "Canal de solo anuncios: publican el dueño, el jefe de área y el líder de proceso."
+          },
+          "memberIds": {
+            "description": "Personas que se añaden además de quien crea. Un grupo necesita al menos dos.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "UpdateConversationDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "announceOnly": {
+            "type": "boolean",
+            "description": "Solo en canales."
+          },
+          "archived": {
+            "type": "boolean",
+            "description": "Archivar (true) o desarchivar (false) un canal. Lo hace el dueño o el jefe de área."
+          },
+          "ownerUserId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Cede la propiedad a otro miembro."
+          }
+        }
+      },
+      "AddMembersDto": {
+        "type": "object",
+        "properties": {
+          "userIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "required": [
+          "userIds"
+        ]
+      },
+      "ChatMentionDto": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "PERSONA",
+              "CANAL",
+              "AQUI"
+            ]
+          }
+        },
+        "required": [
+          "userId",
+          "name",
+          "kind"
+        ]
+      },
+      "ChatMessageDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "conversationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "USUARIO",
+              "SISTEMA"
+            ]
+          },
+          "authorUserId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Nulo en mensajes del sistema."
+          },
+          "authorName": {
+            "type": "string",
+            "nullable": true
+          },
+          "authorActive": {
+            "type": "boolean",
+            "description": "false: la web muestra el nombre con «(inactivo)»."
+          },
+          "body": {
+            "type": "string",
+            "description": "Vacío si el mensaje fue eliminado."
+          },
+          "deleted": {
+            "type": "boolean"
+          },
+          "editedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "mentions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChatMentionDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "conversationId",
+          "kind",
+          "authorUserId",
+          "authorName",
+          "authorActive",
+          "body",
+          "deleted",
+          "editedAt",
+          "createdAt",
+          "mentions"
+        ]
+      },
+      "ChatMessagePageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "En orden cronológico (el más antiguo primero).",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChatMessageDto"
+            }
+          },
+          "hasMore": {
+            "type": "boolean",
+            "description": "Con `before` o sin cursor: hay mensajes más antiguos. Con `after`: hay más recientes."
+          }
+        },
+        "required": [
+          "items",
+          "hasMore"
+        ]
+      },
+      "SendMessageDto": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "string",
+            "description": "Texto plano de 1 a MENSAJE_MAX_CARACTERES caracteres. La web lo renderiza sin inyectar HTML."
+          },
+          "mentionUserIds": {
+            "description": "Personas elegidas en el autocompletado de @persona. Se ignoran las que no son miembros. @canal y @aqui se detectan en el texto.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "required": [
+          "body"
+        ]
+      },
+      "MarkReadDto": {
+        "type": "object",
+        "properties": {
+          "messageId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Último mensaje leído de la conversación."
+          }
+        },
+        "required": [
+          "messageId"
+        ]
+      },
+      "EditMessageDto": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "string",
+            "description": "Texto plano de 1 a MENSAJE_MAX_CARACTERES caracteres. La web lo renderiza sin inyectar HTML."
+          },
+          "mentionUserIds": {
+            "description": "Personas elegidas en el autocompletado de @persona. Se ignoran las que no son miembros. @canal y @aqui se detectan en el texto.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "required": [
+          "body"
+        ]
       },
       "UserResponseDto": {
         "type": "object",

@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../../database/prisma.service';
 import { AuditService } from '../audit/audit.service';
+import { ChatProcessSyncService } from '../chat/chat-process-sync.service';
 import { GrantService } from './grant.service';
 import { CurrentActor } from '../auth/current-actor';
 import { RoleCode } from '../auth/role-code';
@@ -36,8 +37,10 @@ function createMocks() {
   );
   const prisma = prismaObj as unknown as PrismaService;
   const audit = { record: jest.fn() } as unknown as AuditService;
+  const chatSync = { syncProcess: jest.fn(), syncUser: jest.fn() };
+  const chatSyncService = chatSync as unknown as ChatProcessSyncService;
   const auditRecord = audit.record as unknown as jest.Mock;
-  return { prisma, role, user, process, grant, audit, auditRecord };
+  return { prisma, role, user, process, grant, audit, auditRecord, chatSync, chatSyncService };
 }
 
 function jefe(): CurrentActor {
@@ -94,7 +97,7 @@ describe('GrantService', () => {
 
   beforeEach(() => {
     mocks = createMocks();
-    service = new GrantService(mocks.prisma, mocks.audit);
+    service = new GrantService(mocks.prisma, mocks.audit, mocks.chatSyncService);
   });
 
   describe('findMany', () => {
@@ -205,6 +208,8 @@ describe('GrantService', () => {
       expect(audited.scopeProcessId).toBe('p1');
       expect(audited.before).toEqual({ active: false });
       expect(audited.after).toEqual({ active: true });
+      // La persona entra al canal del proceso al reactivar el grant.
+      expect(mocks.chatSync.syncProcess).toHaveBeenCalledWith('p1');
     });
 
     it('grant inexistente -> create con AuditEvent CREATE (before null)', async () => {
@@ -220,6 +225,7 @@ describe('GrantService', () => {
       const audited = mocks.auditRecord.mock.calls[0][1];
       expect(audited.action).toBe('CREATE');
       expect(audited.before).toBeNull();
+      expect(mocks.chatSync.syncProcess).toHaveBeenCalledWith('p1');
     });
   });
 
@@ -247,6 +253,8 @@ describe('GrantService', () => {
       expect(audited.action).toBe('REVOKE');
       expect(audited.before).toEqual({ active: true });
       expect(audited.after).toEqual({ active: false });
+      // La persona sale del canal del proceso al revocar el grant.
+      expect(mocks.chatSync.syncProcess).toHaveBeenCalledWith('p1');
     });
 
     it('rol no dominado por el actor -> 403', async () => {

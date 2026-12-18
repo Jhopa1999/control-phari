@@ -7,6 +7,7 @@ import { PrismaService } from '../../database/prisma.service';
 import { Prisma } from '../../generated/prisma/client';
 import type { ProcessModel } from '../../generated/prisma/models/Process';
 import { AuditService } from '../audit/audit.service';
+import { ChatProcessSyncService } from '../chat/chat-process-sync.service';
 import { CurrentActor } from '../auth/current-actor';
 import { TaskStatus } from '../plan/task-status';
 import { RequestState } from '../request/request-state';
@@ -33,6 +34,7 @@ export class ProcessService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
+    private readonly chatSync: ChatProcessSyncService,
   ) {}
 
   private normalizeKey(value: string): string {
@@ -144,7 +146,7 @@ export class ProcessService {
     }
 
     try {
-      return await this.prisma.$transaction(async (tx) => {
+      const result = await this.prisma.$transaction(async (tx) => {
         const created = await tx.process.create({
           data: {
             code,
@@ -168,6 +170,9 @@ export class ProcessService {
 
         return created;
       });
+      // Canal automático del proceso (efecto secundario).
+      await this.chatSync.syncProcess(result.id);
+      return result;
     } catch (error) {
       if (
         error instanceof Prisma.PrismaClientKnownRequestError &&
@@ -205,7 +210,7 @@ export class ProcessService {
         });
       }
     }
-    return this.prisma.$transaction(async (tx) => {
+    const result = await this.prisma.$transaction(async (tx) => {
       const updated = await tx.process.update({
         where: { id },
         data: {
@@ -228,5 +233,8 @@ export class ProcessService {
 
       return updated;
     });
+    // Renombrar, activar o desactivar: el canal del proceso se ajusta (efecto secundario).
+    await this.chatSync.syncProcess(id);
+    return result;
   }
 }

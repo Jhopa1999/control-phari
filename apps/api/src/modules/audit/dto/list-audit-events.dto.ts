@@ -45,6 +45,8 @@ export const OBJECT_TYPES = [
   'ACCESS_TOKEN',
   'WORK_SCHEDULE',
   'CAPACITY_EXCEPTION',
+  'CHAT_CONVERSATION',
+  'CHAT_MESSAGE',
 ] as const;
 
 /** Verbos de mutacion filtrables (design 1.2 / 4.2.1). */

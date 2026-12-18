@@ -510,6 +510,27 @@ async function main(): Promise<void> {
       });
     }
   }
+  // Chat de GIBO (BL-091): parámetros de la mensajería (el valor es la etiqueta).
+  // También los siembra la migración 20261218090000_chat_gibo (seed.ts no corre
+  // en producción). Solo se crean si no existen: no pisan lo que se cambie desde
+  // Maestras.
+  const chatParams = [
+    { code: 'CANALES_PROCESO', label: '1', description: 'Canales automáticos por proceso: 1 los mantiene sincronizados con los permisos; 0 deja de sincronizarlos y archiva los existentes en solo lectura.' },
+    { code: 'EDICION_MINUTOS', label: '15', description: 'Minutos durante los cuales el autor puede editar su mensaje (entre 0 y 1440; 0 no permite editar). Eliminar el propio mensaje siempre se permite.' },
+    { code: 'MENSAJE_MAX_CARACTERES', label: '4000', description: 'Longitud máxima de un mensaje del chat (entre 1 y 20000).' },
+    { code: 'GRUPO_MAX_MIEMBROS', label: '20', description: 'Máximo de miembros de un grupo del chat (entre 3 y 200).' },
+    { code: 'ENVIO_MAX_POR_MINUTO', label: '30', description: 'Mensajes que una persona puede enviar por minuto; al superarlos responde 429 (entre 1 y 600).' },
+    { code: 'MENCION_CANAL_MAX', label: '50', description: 'Tamaño máximo de una conversación donde cualquier miembro puede usar @canal; en las más grandes solo el dueño, el jefe de área y el líder de proceso (entre 1 y 1000).' },
+    { code: 'RETENCION_DIAS', label: '0', description: 'Días que se conservan los mensajes del chat (0 = indefinida). La purga automática se implementa cuando se defina un valor.' },
+  ];
+  for (const [index, param] of chatParams.entries()) {
+    const where = { catalog: 'CHAT_PARAM', code: param.code };
+    if (!(await prisma.catalogItem.findFirst({ where }))) {
+      await prisma.catalogItem.create({
+        data: { ...where, label: param.label, description: param.description, sortOrder: index + 1 },
+      });
+    }
+  }
   // Reuniones y compromisos (PR-4): limites de fecha del compromiso (el valor es la
   // etiqueta, en años) y plantillas de agenda del acta (el texto va en la
   // descripcion). Tambien los siembra la migracion

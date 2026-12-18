@@ -63,7 +63,10 @@ export type AuditObjectType =
   | 'RECURRING_ACTIVITY_OCCURRENCE'
   // Capacidad semanal (BL-087): versiones de horario y festivos o medios días.
   | 'WORK_SCHEDULE'
-  | 'CAPACITY_EXCEPTION';
+  | 'CAPACITY_EXCEPTION'
+  // Chat (BL-091): altas y cambios de conversaciones; mensajes eliminados.
+  | 'CHAT_CONVERSATION'
+  | 'CHAT_MESSAGE';
 
 /** Verbos de mutacion registrados (design 1.2 / 4.2.1). */
 export type AuditAction =

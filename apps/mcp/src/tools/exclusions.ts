@@ -127,6 +127,33 @@ export const EXCLUSIONS: ReadonlyArray<Exclusion> = [
     ],
   ),
   ...permanente(
+    'Mensajería entre personas (chat de GIBO, BL-091); se usa desde la web en esta fase. Las conversaciones son privadas de sus miembros y un agente no debe leerlas ni escribir en ellas.',
+    [
+      'GET /chat/conversations',
+      'GET /chat/unread',
+      'POST /chat/direct',
+      'POST /chat/conversations',
+      'GET /chat/conversations/{id}',
+      'PATCH /chat/conversations/{id}',
+      'POST /chat/conversations/{id}/members',
+      'DELETE /chat/conversations/{id}/members/{userId}',
+      'POST /chat/conversations/{id}/join',
+      'GET /chat/channels',
+      'GET /chat/conversations/{id}/messages',
+      'POST /chat/conversations/{id}/messages',
+      'POST /chat/conversations/{id}/read',
+      'PATCH /chat/messages/{id}',
+      'DELETE /chat/messages/{id}',
+      'GET /chat/people',
+    ],
+  ),
+  ...permanente(
+    'Flujo en tiempo real (text/event-stream) del chat: una tool MCP devuelve una respuesta JSON, no un flujo abierto. Mensajería entre personas; se usa desde la web en esta fase.',
+    [
+      'GET /chat/stream',
+    ],
+  ),
+  ...permanente(
     'Subida multipart/form-data de un archivo: una tool MCP no transporta binarios.',
     [
       'POST /tasks/{taskId}/evidence',

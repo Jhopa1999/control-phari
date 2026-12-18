@@ -9,6 +9,7 @@ import { PrismaService } from '../../database/prisma.service';
 import { Prisma } from '../../generated/prisma/client';
 import type { GrantModel } from '../../generated/prisma/models/Grant';
 import { AuditService } from '../audit/audit.service';
+import { ChatProcessSyncService } from '../chat/chat-process-sync.service';
 import { CurrentActor } from '../auth/current-actor';
 import { toRoleCode } from '../auth/role-code';
 import { canAssignRole } from '../auth/role-hierarchy';
@@ -20,6 +21,7 @@ export class GrantService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
+    private readonly chatSync: ChatProcessSyncService,
   ) {}
 
   /**
@@ -112,7 +114,7 @@ export class GrantService {
       throw new ConflictException('El grant ya existe y está activo.');
     }
 
-    return this.prisma.$transaction(async (tx) => {
+    const result = await this.prisma.$transaction(async (tx) => {
       if (existing && !existing.active) {
         // Reactivacion: alta logica -> action CREATE (design 4.2.1).
         const reactivated = await tx.grant.update({
@@ -149,6 +151,9 @@ export class GrantService {
       });
       return created;
     });
+    // Canal del proceso: la persona entra (efecto secundario, nunca revierte el grant).
+    await this.chatSync.syncProcess(dto.processId);
+    return result;
   }
 
   /**
@@ -181,7 +186,7 @@ export class GrantService {
       );
     }
 
-    return this.prisma.$transaction(async (tx) => {
+    const result = await this.prisma.$transaction(async (tx) => {
       const revoked = await tx.grant.update({
         where: { id },
         data: { active: false },
@@ -197,6 +202,9 @@ export class GrantService {
       });
       return revoked;
     });
+    // Canal del proceso: la persona sale (efecto secundario, nunca revierte la revocación).
+    await this.chatSync.syncProcess(result.processId);
+    return result;
   }
 
   private snapshot(grant: GrantModel): Prisma.InputJsonValue {

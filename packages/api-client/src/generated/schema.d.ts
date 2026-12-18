@@ -950,6 +950,231 @@ export interface paths {
         patch: operations["ProcessController_update"];
         trace?: never;
     };
+    "/chat/stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Flujo en tiempo real (text/event-stream) de la persona. Eventos: message.created, message.updated, message.deleted, conversation.updated, conversation.read y unread.changed. Latido cada 25 s. */
+        get: operations["ChatController_stream"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/chat/unread": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Total de mensajes y menciones sin leer (contador de la cabecera). */
+        get: operations["ChatController_getUnread"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/chat/people": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Personas activas para iniciar un directo o añadir miembros (solo id y nombre). */
+        get: operations["ChatController_listPeople"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/chat/channels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Explora los canales públicos (no archivados), con búsqueda por nombre. */
+        get: operations["ChatController_listChannels"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/chat/direct": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Abre el mensaje directo con una persona o reutiliza el que ya existe. */
+        post: operations["ChatController_openDirect"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/chat/conversations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Mis conversaciones con el último mensaje, no leídos, menciones sin leer y, en directos, la otra persona. Orden por último mensaje. Con archived=true, las archivadas. */
+        get: operations["ChatController_listConversations"];
+        put?: never;
+        /** Crea un grupo (3 a 20 personas) o un canal. Los canales públicos exigen la capacidad chat.channel.public.create. */
+        post: operations["ChatController_createConversation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/chat/conversations/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Detalle y miembros de una conversación (miembros, o canal público que se explora). */
+        get: operations["ChatController_getConversation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Renombra, cambia la descripción o los anuncios, cede la propiedad, archiva o desarchiva (según el rol). */
+        patch: operations["ChatController_updateConversation"];
+        trace?: never;
+    };
+    "/chat/conversations/{id}/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Añade personas a un grupo (cualquier miembro) o a un canal (el dueño). */
+        post: operations["ChatController_addMembers"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/chat/conversations/{id}/members/{userId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Quita a una persona (el dueño) o sale de la conversación (la propia persona). */
+        delete: operations["ChatController_removeMember"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/chat/conversations/{id}/join": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Se une a un canal público. */
+        post: operations["ChatController_join"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/chat/conversations/{id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Mensajes por cursor, 50 por página: los más recientes (o anteriores a «before»), o los posteriores a «after» para recuperar tras reconectar. */
+        get: operations["ChatController_listMessages"];
+        put?: never;
+        /** Envía un mensaje a la conversación. */
+        post: operations["ChatController_sendMessage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/chat/conversations/{id}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Marca la conversación como leída hasta un mensaje. */
+        post: operations["ChatController_markRead"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/chat/messages/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Elimina un mensaje propio (borrado lógico: queda «Mensaje eliminado» y se audita). */
+        delete: operations["ChatController_deleteMessage"];
+        options?: never;
+        head?: never;
+        /** Edita un mensaje propio dentro de la ventana de edición (15 minutos por defecto). */
+        patch: operations["ChatController_editMessage"];
+        trace?: never;
+    };
     "/users": {
         parameters: {
             query?: never;
@@ -3519,7 +3744,7 @@ export interface components {
          * @description Clave estable de la acción.
          * @enum {string}
          */
-        CapabilityKey: "request.create" | "request.triage" | "request.prioritize" | "request.approve" | "plan.manage" | "plan.authorize" | "task.execute" | "task.review" | "capacity.schedule.manage" | "log.record" | "gate.manage" | "closure.approve" | "asset.manage" | "document.review" | "team.manage" | "admin.catalogs" | "admin.structure" | "system.settings";
+        CapabilityKey: "request.create" | "request.triage" | "request.prioritize" | "request.approve" | "plan.manage" | "plan.authorize" | "task.execute" | "task.review" | "capacity.schedule.manage" | "log.record" | "gate.manage" | "closure.approve" | "asset.manage" | "document.review" | "team.manage" | "admin.catalogs" | "admin.structure" | "system.settings" | "chat.channel.public.create";
         MyCapabilityRoleDto: {
             /**
              * @description Código del rol.
@@ -5047,6 +5272,249 @@ export interface components {
             confirmDeactivation?: boolean;
             /** @description Orden de presentacion. */
             sortOrder?: number;
+        };
+        ChatUnreadDto: {
+            /** @description Total de mensajes sin leer en las conversaciones no archivadas. */
+            total: number;
+            /** @description Menciones sin leer. */
+            mentions: number;
+        };
+        ChatPersonDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @description false: la web muestra el nombre con «(inactivo)». */
+            active: boolean;
+        };
+        ChatChannelDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            description: string | null;
+            announceOnly: boolean;
+            memberCount: number;
+            isMember: boolean;
+            /** Format: date-time */
+            lastMessageAt: string | null;
+        };
+        ChatChannelPageDto: {
+            items: components["schemas"]["ChatChannelDto"][];
+            total: number;
+            page: number;
+            pageSize: number;
+            hasMore: boolean;
+        };
+        OpenDirectDto: {
+            /**
+             * Format: uuid
+             * @description Persona con la que se abre el mensaje directo.
+             */
+            userId: string;
+        };
+        ChatLastMessageDto: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "USUARIO" | "SISTEMA";
+            authorName: string | null;
+            /** @description Vacío si fue eliminado. */
+            body: string;
+            deleted: boolean;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        ChatMemberDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @description false: la web muestra el nombre con «(inactivo)». */
+            active: boolean;
+            /** @enum {string} */
+            role: "DUENO" | "MIEMBRO";
+            /** Format: date-time */
+            joinedAt: string;
+            /**
+             * Format: uuid
+             * @description Hasta qué mensaje leyó. Solo se informa en directos (para «Leído»); nulo en lo demás.
+             */
+            lastReadMessageId: string | null;
+        };
+        ChatConversationDetailDto: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            type: "DIRECTO" | "GRUPO" | "CANAL";
+            /**
+             * @description Solo en canales.
+             * @enum {string|null}
+             */
+            visibility: "PUBLICO" | "PRIVADO" | null;
+            /** @description Nombre para mostrar: en un directo, el de la otra persona; en un grupo sin nombre, el de sus miembros. */
+            name: string;
+            description: string | null;
+            /**
+             * Format: uuid
+             * @description Proceso del canal automático.
+             */
+            processId: string | null;
+            /** @description Código del proceso del canal automático. */
+            processCode: string | null;
+            announceOnly: boolean;
+            /** Format: date-time */
+            archivedAt: string | null;
+            /** Format: date-time */
+            lastMessageAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            lastMessage: components["schemas"]["ChatLastMessageDto"] | null;
+            /** @description Mensajes de otras personas sin leer. */
+            unreadCount: number;
+            /** @description Menciones tuyas sin leer. */
+            mentionCount: number;
+            memberCount: number;
+            /** @description false: canal público que se está explorando. */
+            isMember: boolean;
+            /** @enum {string|null} */
+            myRole: "DUENO" | "MIEMBRO" | null;
+            /** @description Puedes publicar ahora (miembro, no archivada, y si es de anuncios, con permiso). */
+            canPost: boolean;
+            /** @description La otra persona, en un directo. */
+            otherUser: components["schemas"]["ChatPersonDto"] | null;
+            /** @description Miembros actuales. Vacío si no eres miembro (solo se informa memberCount). */
+            members: components["schemas"]["ChatMemberDto"][];
+        };
+        ChatConversationDto: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            type: "DIRECTO" | "GRUPO" | "CANAL";
+            /**
+             * @description Solo en canales.
+             * @enum {string|null}
+             */
+            visibility: "PUBLICO" | "PRIVADO" | null;
+            /** @description Nombre para mostrar: en un directo, el de la otra persona; en un grupo sin nombre, el de sus miembros. */
+            name: string;
+            description: string | null;
+            /**
+             * Format: uuid
+             * @description Proceso del canal automático.
+             */
+            processId: string | null;
+            /** @description Código del proceso del canal automático. */
+            processCode: string | null;
+            announceOnly: boolean;
+            /** Format: date-time */
+            archivedAt: string | null;
+            /** Format: date-time */
+            lastMessageAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            lastMessage: components["schemas"]["ChatLastMessageDto"] | null;
+            /** @description Mensajes de otras personas sin leer. */
+            unreadCount: number;
+            /** @description Menciones tuyas sin leer. */
+            mentionCount: number;
+            memberCount: number;
+            /** @description false: canal público que se está explorando. */
+            isMember: boolean;
+            /** @enum {string|null} */
+            myRole: "DUENO" | "MIEMBRO" | null;
+            /** @description Puedes publicar ahora (miembro, no archivada, y si es de anuncios, con permiso). */
+            canPost: boolean;
+            /** @description La otra persona, en un directo. */
+            otherUser: components["schemas"]["ChatPersonDto"] | null;
+        };
+        CreateConversationDto: {
+            /**
+             * @description Los directos se abren con POST /chat/direct.
+             * @enum {string}
+             */
+            type: "GRUPO" | "CANAL";
+            /** @description Obligatorio en un canal (2 a 60 caracteres); opcional en un grupo. */
+            name?: string;
+            description?: string;
+            /**
+             * @description Solo en canales (por defecto PRIVADO). Crear un canal PUBLICO exige la capacidad chat.channel.public.create.
+             * @enum {string}
+             */
+            visibility?: "PUBLICO" | "PRIVADO";
+            /** @description Canal de solo anuncios: publican el dueño, el jefe de área y el líder de proceso. */
+            announceOnly?: boolean;
+            /** @description Personas que se añaden además de quien crea. Un grupo necesita al menos dos. */
+            memberIds?: string[];
+        };
+        UpdateConversationDto: {
+            name?: string;
+            description?: string;
+            /** @description Solo en canales. */
+            announceOnly?: boolean;
+            /** @description Archivar (true) o desarchivar (false) un canal. Lo hace el dueño o el jefe de área. */
+            archived?: boolean;
+            /**
+             * Format: uuid
+             * @description Cede la propiedad a otro miembro.
+             */
+            ownerUserId?: string;
+        };
+        AddMembersDto: {
+            userIds: string[];
+        };
+        ChatMentionDto: {
+            /** Format: uuid */
+            userId: string;
+            name: string;
+            /** @enum {string} */
+            kind: "PERSONA" | "CANAL" | "AQUI";
+        };
+        ChatMessageDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            conversationId: string;
+            /** @enum {string} */
+            kind: "USUARIO" | "SISTEMA";
+            /**
+             * Format: uuid
+             * @description Nulo en mensajes del sistema.
+             */
+            authorUserId: string | null;
+            authorName: string | null;
+            /** @description false: la web muestra el nombre con «(inactivo)». */
+            authorActive: boolean;
+            /** @description Vacío si el mensaje fue eliminado. */
+            body: string;
+            deleted: boolean;
+            /** Format: date-time */
+            editedAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            mentions: components["schemas"]["ChatMentionDto"][];
+        };
+        ChatMessagePageDto: {
+            /** @description En orden cronológico (el más antiguo primero). */
+            items: components["schemas"]["ChatMessageDto"][];
+            /** @description Con `before` o sin cursor: hay mensajes más antiguos. Con `after`: hay más recientes. */
+            hasMore: boolean;
+        };
+        SendMessageDto: {
+            /** @description Texto plano de 1 a MENSAJE_MAX_CARACTERES caracteres. La web lo renderiza sin inyectar HTML. */
+            body: string;
+            /** @description Personas elegidas en el autocompletado de @persona. Se ignoran las que no son miembros. @canal y @aqui se detectan en el texto. */
+            mentionUserIds?: string[];
+        };
+        MarkReadDto: {
+            /**
+             * Format: uuid
+             * @description Último mensaje leído de la conversación.
+             */
+            messageId: string;
+        };
+        EditMessageDto: {
+            /** @description Texto plano de 1 a MENSAJE_MAX_CARACTERES caracteres. La web lo renderiza sin inyectar HTML. */
+            body: string;
+            /** @description Personas elegidas en el autocompletado de @persona. Se ignoran las que no son miembros. @canal y @aqui se detectan en el texto. */
+            mentionUserIds?: string[];
         };
         UserResponseDto: {
             /**
@@ -10052,7 +10520,7 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description Filtra por tipo de objeto. */
-                objectType?: "PROCESS" | "AREA" | "REQUESTER" | "PROJECT_CLOSURE" | "USER" | "GRANT" | "CATALOG_ITEM" | "REQUEST" | "TRIAGE" | "PRIORITY_EVALUATION" | "APPROVAL" | "PLAN" | "PLAN_PHASE" | "TASK" | "TASK_DEPENDENCY" | "MONTHLY_AVAILABILITY" | "ASSIGNMENT" | "DAILY_LOG" | "DAILY_LOG_ACTIVITY" | "WEEKLY_REPORT" | "ISSUE" | "MEETING" | "COMMITMENT" | "ASSET" | "DOCUMENT" | "DOCUMENT_VERSION" | "GATE_CHECK" | "GATE_PENDING_ITEM" | "VALIDATION_RECORD" | "RECURRING_ACTIVITY" | "RECURRING_ACTIVITY_OCCURRENCE" | "ACCESS_TOKEN" | "WORK_SCHEDULE" | "CAPACITY_EXCEPTION";
+                objectType?: "PROCESS" | "AREA" | "REQUESTER" | "PROJECT_CLOSURE" | "USER" | "GRANT" | "CATALOG_ITEM" | "REQUEST" | "TRIAGE" | "PRIORITY_EVALUATION" | "APPROVAL" | "PLAN" | "PLAN_PHASE" | "TASK" | "TASK_DEPENDENCY" | "MONTHLY_AVAILABILITY" | "ASSIGNMENT" | "DAILY_LOG" | "DAILY_LOG_ACTIVITY" | "WEEKLY_REPORT" | "ISSUE" | "MEETING" | "COMMITMENT" | "ASSET" | "DOCUMENT" | "DOCUMENT_VERSION" | "GATE_CHECK" | "GATE_PENDING_ITEM" | "VALIDATION_RECORD" | "RECURRING_ACTIVITY" | "RECURRING_ACTIVITY_OCCURRENCE" | "ACCESS_TOKEN" | "WORK_SCHEDULE" | "CAPACITY_EXCEPTION" | "CHAT_CONVERSATION" | "CHAT_MESSAGE";
                 /** @description Filtra por verbo de la mutacion. */
                 action?: "CREATE" | "UPDATE" | "DELETE" | "REVOKE" | "LOGIN_FAILED" | "PASSWORD_RESET_THROTTLED" | "PASSWORD_CHANGE_REQUIRED" | "PASSWORD_CHANGE_CLEARED" | "PASSWORD_CHANGED";
                 /** @description Código visible del objeto (PRY-0012, ACT-0007, DOC-0003...). */
@@ -12476,6 +12944,689 @@ export interface operations {
                 content?: never;
             };
             /** @description El proceso tiene trabajo en curso y falta confirmar: el cuerpo trae requiresConfirmation, activeAssignments, openRequests y openTasks. Reintenta con confirmDeactivation: true. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ChatController_stream: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Flujo de eventos del chat. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No hay un usuario actual válido. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ChatController_getUnread: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatUnreadDto"];
+                };
+            };
+            /** @description No hay un usuario actual válido. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ChatController_listPeople: {
+        parameters: {
+            query?: {
+                /** @description Texto contenido en el nombre de la persona. */
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatPersonDto"][];
+                };
+            };
+            /** @description No hay un usuario actual válido. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ChatController_listChannels: {
+        parameters: {
+            query?: {
+                /** @description Texto contenido en el nombre del canal. */
+                q?: string;
+                /** @description Página (desde 1). */
+                page?: number;
+                /** @description Por defecto 25. */
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatChannelPageDto"];
+                };
+            };
+            /** @description No hay un usuario actual válido. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ChatController_openDirect: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OpenDirectDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatConversationDetailDto"];
+                };
+            };
+            /** @description Es la propia persona o el identificador no es válido. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description La persona no existe o está inactiva. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ChatController_listConversations: {
+        parameters: {
+            query?: {
+                /** @description true lista las archivadas; por defecto las activas. */
+                archived?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatConversationDto"][];
+                };
+            };
+            /** @description No hay un usuario actual válido. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ChatController_createConversation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateConversationDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatConversationDetailDto"];
+                };
+            };
+            /** @description Datos no válidos (nombre, miembros o tope del grupo). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Solo jefe de área y líder de proceso crean canales públicos. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Ya existe un canal público con ese nombre. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ChatController_getConversation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatConversationDetailDto"];
+                };
+            };
+            /** @description No existe o no tienes acceso. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ChatController_updateConversation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateConversationDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatConversationDetailDto"];
+                };
+            };
+            /** @description Datos no válidos. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sin permiso, o es un canal de proceso (automático). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No existe o no tienes acceso. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Nombre público repetido o conversación archivada. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ChatController_addMembers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddMembersDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatConversationDetailDto"];
+                };
+            };
+            /** @description Personas no válidas, directo o tope del grupo superado. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sin permiso, o es un canal de proceso (automático). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No existe o no tienes acceso. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conversación archivada. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ChatController_removeMember: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Miembro quitado. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No se sale de un mensaje directo. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sin permiso, o es un canal de proceso (automático). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No existe o no tienes acceso. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conversación archivada. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ChatController_join: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatConversationDetailDto"];
+                };
+            };
+            /** @description No es un canal público. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No existe o no tienes acceso. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description El canal está archivado. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ChatController_listMessages: {
+        parameters: {
+            query?: {
+                /** @description Devuelve los mensajes anteriores a este (cursor). */
+                before?: string;
+                /** @description Devuelve los mensajes posteriores a este (recuperación tras reconectar). */
+                after?: string;
+                /** @description Por defecto 50. */
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatMessagePageDto"];
+                };
+            };
+            /** @description Cursor no válido. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No existe o no tienes acceso. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ChatController_sendMessage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SendMessageDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatMessageDto"];
+                };
+            };
+            /** @description Mensaje vacío o demasiado largo. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No eres miembro, el canal es de solo anuncios o usas @canal sin permiso. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No existe o no tienes acceso. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conversación archivada o la otra persona ya no está activa. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Superaste los mensajes por minuto permitidos. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ChatController_markRead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MarkReadDto"];
+            };
+        };
+        responses: {
+            /** @description Lectura registrada. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No eres miembro. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No existe la conversación o el mensaje. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ChatController_deleteMessage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatMessageDto"];
+                };
+            };
+            /** @description El mensaje no es tuyo. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No existe o no tienes acceso. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conversación archivada. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ChatController_editMessage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EditMessageDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatMessageDto"];
+                };
+            };
+            /** @description Mensaje vacío o demasiado largo. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description El mensaje no es tuyo. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No existe o no tienes acceso. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Fuera de la ventana de edición, eliminado o conversación archivada. */
             409: {
                 headers: {
                     [name: string]: unknown;
