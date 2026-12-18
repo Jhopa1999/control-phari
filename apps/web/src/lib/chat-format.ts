@@ -4,9 +4,6 @@
  * horas, contadores, iniciales y el parser del formato mínimo del texto.
  */
 
-/** Largo por defecto del mensaje (parámetro MENSAJE_MAX_CARACTERES de la API; ella valida). */
-export const CHAT_DEFAULT_MAX_LENGTH = 4000;
-
 /** `99+` por encima de 99. */
 export function formatBadge(count: number): string {
   return count > 99 ? '99+' : String(count);

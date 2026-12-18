@@ -5323,6 +5323,26 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
         };
+        ChatConversationPermissionsDto: {
+            /** @description Puedes publicar ahora. */
+            canPost: boolean;
+            /** @description Puedes renombrar y editar la descripción. */
+            canRename: boolean;
+            /** @description Puedes añadir personas. */
+            canInvite: boolean;
+            /** @description Puedes quitar a otras personas. */
+            canRemoveMembers: boolean;
+            /** @description Puedes archivar o desarchivar el canal. */
+            canArchive: boolean;
+            /** @description Puedes salir de la conversación. */
+            canLeave: boolean;
+            /** @description Puedes usar @canal en esta conversación. */
+            canMentionChannel: boolean;
+        };
+        ChatConversationLimitsDto: {
+            /** @description Largo máximo de un mensaje (parámetro MENSAJE_MAX_CARACTERES). */
+            maxMessageLength: number;
+        };
         ChatMemberDto: {
             /** Format: uuid */
             id: string;
@@ -5380,6 +5400,14 @@ export interface components {
             canPost: boolean;
             /** @description La otra persona, en un directo. */
             otherUser: components["schemas"]["ChatPersonDto"] | null;
+            /** @description Lo que la persona puede hacer en la conversación. */
+            permissions: components["schemas"]["ChatConversationPermissionsDto"];
+            /**
+             * @description Motivo por el que no se puede escribir; nulo si se puede. La web lo muestra en lugar del compositor.
+             * @enum {string|null}
+             */
+            postBlock: "ARCHIVED" | "ANNOUNCE_ONLY" | "NOT_MEMBER" | "PEER_INACTIVE" | null;
+            limits: components["schemas"]["ChatConversationLimitsDto"];
             /** @description Miembros actuales. Vacío si no eres miembro (solo se informa memberCount). */
             members: components["schemas"]["ChatMemberDto"][];
         };
@@ -5490,6 +5518,10 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
             mentions: components["schemas"]["ChatMentionDto"][];
+            /** @description Puedes editarlo ahora: es tuyo, está dentro de la ventana de edición y la conversación admite escribir. La API sigue respondiendo 409 si la ventana vence entre medias. */
+            canEdit: boolean;
+            /** @description Puedes eliminarlo: es tuyo, no está eliminado y la conversación admite escribir. */
+            canDelete: boolean;
         };
         ChatMessagePageDto: {
             /** @description En orden cronológico (el más antiguo primero). */

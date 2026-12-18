@@ -10,7 +10,6 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import type { ChatConversationDetail } from '@/lib/chat';
 import {
-  CHAT_DEFAULT_MAX_LENGTH,
   formatThousands,
   mentionQueryAt,
   normalizeSearch,
@@ -46,7 +45,7 @@ export function Composer({ detail, onSend, failure, focusOnMount }: ComposerProp
   const [picked, setPicked] = React.useState<Array<{ id: string; label: string }>>([]);
   const [activeIndex, setActiveIndex] = React.useState(0);
   const [mentionClosed, setMentionClosed] = React.useState(false);
-  const maxLength = CHAT_DEFAULT_MAX_LENGTH;
+  const maxLength = detail.limits.maxMessageLength;
   const offline = connection === 'offline';
 
   React.useEffect(() => {
@@ -63,7 +62,7 @@ export function Composer({ detail, onSend, failure, focusOnMount }: ComposerProp
     const needle = normalizeSearch(mention.query);
     const out: MentionOption[] = [];
     if (detail.type !== 'DIRECTO') {
-      if ('canal'.startsWith(needle)) {
+      if (detail.permissions.canMentionChannel && 'canal'.startsWith(needle)) {
         out.push({ kind: 'canal', id: 'canal', label: 'canal', description: `Avisar a los ${detail.memberCount} miembros` });
       }
       if ('aqui'.startsWith(needle)) {
@@ -75,7 +74,7 @@ export function Composer({ detail, onSend, failure, focusOnMount }: ComposerProp
       .sort((a, b) => a.name.localeCompare(b.name, 'es'))
       .map<MentionOption>((m) => ({ kind: 'persona', id: m.id, label: m.name }));
     return [...out, ...people].slice(0, MAX_OPTIONS);
-  }, [mention, detail.type, detail.memberCount, detail.members, userId]);
+  }, [mention, detail.type, detail.memberCount, detail.members, detail.permissions.canMentionChannel, userId]);
 
   const open = mention !== null && (options.length > 0 || mention.query.length > 0);
   const safeIndex = options.length === 0 ? 0 : Math.min(activeIndex, options.length - 1);

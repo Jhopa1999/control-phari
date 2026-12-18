@@ -247,7 +247,7 @@ o de pantalla durante una respuesta la detiene; lo recibido se conserva.
 
 ## Chat (`/chat`)
 
-Mensajería entre personas (BL-091, fase 1). Pantalla de la app «Chat» del selector (módulo `chat`: jefe de área, líder, integrante y `ADMIN`). Especificación: `docs/design/chat-gibo.md` y `docs/design/chat-gibo-ui.md`. La web solo presenta: permisos, ventana de edición, límites y no leídos los decide la API.
+Mensajería entre personas (BL-091, fase 1). Pantalla de la app «Chat» del selector (módulo `chat`: jefe de área, líder, integrante y `ADMIN`). Especificación: `docs/design/chat-gibo.md` y `docs/design/chat-gibo-ui.md`. La web solo presenta: permisos, ventana de edición, límites y no leídos los decide la API y la web los lee tal cual (`permissions`, `postBlock` y `limits` en el detalle; `canEdit` y `canDelete` en cada mensaje): el compositor se sustituye según `postBlock`, el contador y el bloqueo del envío usan `limits.maxMessageLength`, «@canal» solo se ofrece con `canMentionChannel`, y «Editar» y «Eliminar» solo con `canEdit` y `canDelete`.
 
 - **Estructura.** Lista de conversaciones (filtro Todas/Directos/Grupos/Canales, búsqueda local por nombre, archivadas con `?archivadas=1`), hilo y panel de detalles. A 1280 px o más son tres columnas; por debajo, dos y los detalles en un cajón; en móvil, lista o hilo según `?c=`. `?m=` salta a un mensaje. Sin `PageHeader`: el `h1` «Chat» está en la lista. `layout.tsx` declara `interactiveWidget: 'resizes-content'`.
 - **Cabecera de todas las pantallas.** `ChatTrigger` (junto a la campana) con el contador de no leídos (`bg-primary`; `bg-destructive` si hay menciones). `AppSwitcher` y `/aplicaciones` muestran los no leídos en la entrada de «Chat». En móvil, la marca se oculta por debajo de 400 px.

@@ -16803,6 +16803,60 @@
           "createdAt"
         ]
       },
+      "ChatConversationPermissionsDto": {
+        "type": "object",
+        "properties": {
+          "canPost": {
+            "type": "boolean",
+            "description": "Puedes publicar ahora."
+          },
+          "canRename": {
+            "type": "boolean",
+            "description": "Puedes renombrar y editar la descripción."
+          },
+          "canInvite": {
+            "type": "boolean",
+            "description": "Puedes añadir personas."
+          },
+          "canRemoveMembers": {
+            "type": "boolean",
+            "description": "Puedes quitar a otras personas."
+          },
+          "canArchive": {
+            "type": "boolean",
+            "description": "Puedes archivar o desarchivar el canal."
+          },
+          "canLeave": {
+            "type": "boolean",
+            "description": "Puedes salir de la conversación."
+          },
+          "canMentionChannel": {
+            "type": "boolean",
+            "description": "Puedes usar @canal en esta conversación."
+          }
+        },
+        "required": [
+          "canPost",
+          "canRename",
+          "canInvite",
+          "canRemoveMembers",
+          "canArchive",
+          "canLeave",
+          "canMentionChannel"
+        ]
+      },
+      "ChatConversationLimitsDto": {
+        "type": "object",
+        "properties": {
+          "maxMessageLength": {
+            "type": "number",
+            "description": "Largo máximo de un mensaje (parámetro MENSAJE_MAX_CARACTERES)."
+          }
+        },
+        "required": [
+          "maxMessageLength"
+        ]
+      },
       "ChatMemberDto": {
         "type": "object",
         "properties": {
@@ -16950,6 +17004,28 @@
               }
             ]
           },
+          "permissions": {
+            "description": "Lo que la persona puede hacer en la conversación.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ChatConversationPermissionsDto"
+              }
+            ]
+          },
+          "postBlock": {
+            "type": "string",
+            "enum": [
+              "ARCHIVED",
+              "ANNOUNCE_ONLY",
+              "NOT_MEMBER",
+              "PEER_INACTIVE"
+            ],
+            "nullable": true,
+            "description": "Motivo por el que no se puede escribir; nulo si se puede. La web lo muestra en lugar del compositor."
+          },
+          "limits": {
+            "$ref": "#/components/schemas/ChatConversationLimitsDto"
+          },
           "members": {
             "description": "Miembros actuales. Vacío si no eres miembro (solo se informa memberCount).",
             "type": "array",
@@ -16978,6 +17054,9 @@
           "myRole",
           "canPost",
           "otherUser",
+          "permissions",
+          "postBlock",
+          "limits",
           "members"
         ]
       },
@@ -17274,6 +17353,14 @@
             "items": {
               "$ref": "#/components/schemas/ChatMentionDto"
             }
+          },
+          "canEdit": {
+            "type": "boolean",
+            "description": "Puedes editarlo ahora: es tuyo, está dentro de la ventana de edición y la conversación admite escribir. La API sigue respondiendo 409 si la ventana vence entre medias."
+          },
+          "canDelete": {
+            "type": "boolean",
+            "description": "Puedes eliminarlo: es tuyo, no está eliminado y la conversación admite escribir."
           }
         },
         "required": [
@@ -17287,7 +17374,9 @@
           "deleted",
           "editedAt",
           "createdAt",
-          "mentions"
+          "mentions",
+          "canEdit",
+          "canDelete"
         ]
       },
       "ChatMessagePageDto": {

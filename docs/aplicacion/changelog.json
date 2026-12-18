@@ -1321,6 +1321,15 @@
           "docs/aplicacion/frontend-pantallas.md"
         ],
         "summary": "Chat de GIBO (BL-091, fase 1, web): app «Chat» en /chat y en el selector de apps, icono con contador en la cabecera, proveedor SSE único por pestaña con reconexión y sondeo, hilo, compositor con menciones, render seguro del texto, panel de detalles y diálogos."
+      },
+      {
+        "timestamp": "2026-12-18T20:00:00Z",
+        "trigger_file": "apps/api/src/modules/chat/dto/chat.dto.ts",
+        "updated_docs": [
+          "docs/aplicacion/modulos-backend.md",
+          "docs/aplicacion/frontend-pantallas.md"
+        ],
+        "summary": "Chat de GIBO (BL-091, fase 1): la API entrega permissions, postBlock y limits en el detalle de la conversación y canEdit y canDelete en cada mensaje; la web los lee sin replicar reglas. Contrato y cliente regenerados."
       }
     ]
   }

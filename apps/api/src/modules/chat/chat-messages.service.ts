@@ -16,7 +16,7 @@ import type { CurrentActor } from '../auth/current-actor';
 import { NotificationService, NotificationType } from '../notification/notification.service';
 import { ChatAccessService } from './chat-access.service';
 import { CHAT_EVENT_BUS, type ChatEventBus } from './chat-events';
-import { MESSAGE_INCLUDE, toMessageDto } from './chat-mapper';
+import { MESSAGE_INCLUDE, toMessageDto, type ChatMessageRow, type ChatMessageViewer } from './chat-mapper';
 import { chatDirectText, chatMentionText } from './chat-notification-text';
 import { canMentionChannel, canPublish, isWithinEditWindow } from './chat-rules';
 import type { ChatMentionKind, ChatMemberRole } from './chat.constants';
@@ -57,7 +57,7 @@ export class ChatMessagesService {
    * reconectar). Siempre en orden cronológico.
    */
   async list(actor: CurrentActor, conversationId: string, query: ListMessagesDto): Promise<ChatMessagePageDto> {
-    await this.access.load(actor.userId, conversationId);
+    const { conversation, member } = await this.access.load(actor.userId, conversationId);
     if (query.before && query.after) {
       throw new BadRequestException('Indica solo uno entre «before» y «after».');
     }
@@ -92,7 +92,9 @@ export class ChatMessagesService {
     const hasMore = rows.length > limit;
     const page = rows.slice(0, limit);
     if (!ascending) page.reverse();
-    return { items: page.map(toMessageDto), hasMore };
+    const params = await this.params.get();
+    const viewer = this.viewerOf(actor, conversation, member !== null, params.edicionMinutos);
+    return { items: page.map((row) => toMessageDto(row, viewer)), hasMore };
   }
 
   // ------------------------------------------------------------------ envío
@@ -145,7 +147,10 @@ export class ChatMessagesService {
       return message;
     });
 
-    const result = toMessageDto(created);
+    const result = toMessageDto(created, this.viewerOf(actor, conversation, true, params.edicionMinutos));
+    this.safely(() =>
+      this.publishMessage('message.created', { conversation, memberIds, row: created, actor, own: result }),
+    );
     await this.afterCreated({ conversation, memberIds, message: result, actor, mentions, body });
     return result;
   }
@@ -191,9 +196,9 @@ export class ChatMessagesService {
       });
     });
 
-    const result = toMessageDto(updated);
+    const result = toMessageDto(updated, this.viewerOf(actor, conversation, true, params.edicionMinutos));
     this.safely(() =>
-      this.bus.publish(memberIds, 'message.updated', { conversationId: conversation.id, message: result }),
+      this.publishMessage('message.updated', { conversation, memberIds, row: updated, actor, own: result }),
     );
     const added = new Map([...mentions].filter(([userId]) => !previous.has(userId)));
     await this.notifyMentions({ conversation, message: result, actor, mentions: added, body });
@@ -302,6 +307,39 @@ export class ChatMessagesService {
 
   // ---------------------------------------------------------------- privados
 
+  private viewerOf(
+    actor: CurrentActor,
+    conversation: ChatConversationModel,
+    isMember: boolean,
+    editMinutes: number,
+  ): ChatMessageViewer {
+    return {
+      userId: actor.userId,
+      canWrite: isMember && conversation.archivedAt === null,
+      editMinutes,
+      now: new Date(),
+    };
+  }
+
+  /** canEdit/canDelete solo van para el autor: él recibe su versión y las demás personas la neutra. */
+  private publishMessage(
+    event: 'message.created' | 'message.updated',
+    input: {
+      conversation: ChatConversationModel;
+      memberIds: string[];
+      row: ChatMessageRow;
+      actor: CurrentActor;
+      own: ChatMessageDto;
+    },
+  ): void {
+    const { conversation, memberIds, row, actor, own } = input;
+    const others = memberIds.filter((id) => id !== actor.userId);
+    this.bus.publish(others, event, { conversationId: conversation.id, message: toMessageDto(row) });
+    if (memberIds.includes(actor.userId)) {
+      this.bus.publish([actor.userId], event, { conversationId: conversation.id, message: own });
+    }
+  }
+
   private asPublish(conversation: ChatConversationModel) {
     return { type: conversation.type as 'DIRECTO' | 'GRUPO' | 'CANAL', announceOnly: conversation.announceOnly };
   }
@@ -383,9 +421,6 @@ export class ChatMessagesService {
     body: string;
   }): Promise<void> {
     const { conversation, memberIds, message, actor, mentions, body } = input;
-    this.safely(() =>
-      this.bus.publish(memberIds, 'message.created', { conversationId: conversation.id, message }),
-    );
     await this.publishUnread(memberIds.filter((id) => id !== actor.userId));
     await this.notifyMentions({ conversation, message, actor, mentions, body });
     if (conversation.type === 'DIRECTO' || conversation.type === 'GRUPO') {

@@ -74,7 +74,7 @@ export function MessageItem(props: MessageItemProps): React.ReactElement {
   const authorName = m.authorName ? personLabel(m.authorName, m.authorActive) : 'Alguien';
   const mentionsMe =
     !mine && m.mentions.some((mention) => mention.userId === myUserId && !m.deleted);
-  const canEdit = mine && !m.deleted;
+  const hasMenu = mine && !m.deleted;
 
   return (
     <li
@@ -152,7 +152,7 @@ export function MessageItem(props: MessageItemProps): React.ReactElement {
               </p>
             ) : null}
           </div>
-          {canEdit && !props.editing ? (
+          {hasMenu && !props.editing ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
@@ -167,8 +167,8 @@ export function MessageItem(props: MessageItemProps): React.ReactElement {
               </DropdownMenuTrigger>
               <DropdownMenuContent align={mine ? 'end' : 'start'}>
                 <DropdownMenuItem onSelect={() => void copyText(m.body)}>Copiar texto</DropdownMenuItem>
-                <DropdownMenuItem onSelect={props.onStartEdit}>Editar</DropdownMenuItem>
-                <DropdownMenuItem onSelect={props.onRequestDelete}>Eliminar</DropdownMenuItem>
+                {m.canEdit ? <DropdownMenuItem onSelect={props.onStartEdit}>Editar</DropdownMenuItem> : null}
+                {m.canDelete ? <DropdownMenuItem onSelect={props.onRequestDelete}>Eliminar</DropdownMenuItem> : null}
               </DropdownMenuContent>
             </DropdownMenu>
           ) : null}

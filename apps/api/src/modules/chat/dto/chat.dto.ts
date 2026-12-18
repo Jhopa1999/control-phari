@@ -289,6 +289,19 @@ export class ChatMessageDto {
 
   @ApiProperty({ type: [ChatMentionDto] })
   mentions!: ChatMentionDto[];
+
+  @ApiProperty({
+    type: Boolean,
+    description:
+      'Puedes editarlo ahora: es tuyo, está dentro de la ventana de edición y la conversación admite escribir. La API sigue respondiendo 409 si la ventana vence entre medias.',
+  })
+  canEdit!: boolean;
+
+  @ApiProperty({
+    type: Boolean,
+    description: 'Puedes eliminarlo: es tuyo, no está eliminado y la conversación admite escribir.',
+  })
+  canDelete!: boolean;
 }
 
 export class ChatMessagePageDto {
@@ -385,7 +398,48 @@ export class ChatConversationDto {
   otherUser!: ChatPersonDto | null;
 }
 
+export class ChatConversationPermissionsDto {
+  @ApiProperty({ type: Boolean, description: 'Puedes publicar ahora.' })
+  canPost!: boolean;
+
+  @ApiProperty({ type: Boolean, description: 'Puedes renombrar y editar la descripción.' })
+  canRename!: boolean;
+
+  @ApiProperty({ type: Boolean, description: 'Puedes añadir personas.' })
+  canInvite!: boolean;
+
+  @ApiProperty({ type: Boolean, description: 'Puedes quitar a otras personas.' })
+  canRemoveMembers!: boolean;
+
+  @ApiProperty({ type: Boolean, description: 'Puedes archivar o desarchivar el canal.' })
+  canArchive!: boolean;
+
+  @ApiProperty({ type: Boolean, description: 'Puedes salir de la conversación.' })
+  canLeave!: boolean;
+
+  @ApiProperty({ type: Boolean, description: 'Puedes usar @canal en esta conversación.' })
+  canMentionChannel!: boolean;
+}
+
+export class ChatConversationLimitsDto {
+  @ApiProperty({ type: Number, description: 'Largo máximo de un mensaje (parámetro MENSAJE_MAX_CARACTERES).' })
+  maxMessageLength!: number;
+}
+
 export class ChatConversationDetailDto extends ChatConversationDto {
+  @ApiProperty({ type: ChatConversationPermissionsDto, description: 'Lo que la persona puede hacer en la conversación.' })
+  permissions!: ChatConversationPermissionsDto;
+
+  @ApiProperty({
+    enum: ['ARCHIVED', 'ANNOUNCE_ONLY', 'NOT_MEMBER', 'PEER_INACTIVE'],
+    nullable: true,
+    description: 'Motivo por el que no se puede escribir; nulo si se puede. La web lo muestra en lugar del compositor.',
+  })
+  postBlock!: 'ARCHIVED' | 'ANNOUNCE_ONLY' | 'NOT_MEMBER' | 'PEER_INACTIVE' | null;
+
+  @ApiProperty({ type: ChatConversationLimitsDto })
+  limits!: ChatConversationLimitsDto;
+
   @ApiProperty({
     type: [ChatMemberDto],
     description: 'Miembros actuales. Vacío si no eres miembro (solo se informa memberCount).',

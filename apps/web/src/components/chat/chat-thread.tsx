@@ -18,10 +18,9 @@ import { InlineNotice } from '@/components/inline-notice';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useActor } from '@/lib/actor-context';
 import { classifyError } from '@/lib/api-error';
 import { joinChatChannel, updateChatConversation } from '@/lib/chat';
-import { affordancesOf, postBlockOf, type PostBlock } from '@/lib/chat-view';
+import type { PostBlock } from '@/lib/chat-view';
 import { useMediaQuery } from '@/lib/use-media-query';
 import { cn } from '@/lib/utils';
 
@@ -93,7 +92,6 @@ export function ChatThread({
   jumpToId: string | null;
 }): React.ReactElement {
   const router = useRouter();
-  const { permissions } = useActor();
   const { userId, refreshUnread } = useChat();
   const thread = useThread(conversationId);
   const { detail, status } = thread;
@@ -104,8 +102,7 @@ export function ChatThread({
   const [joining, setJoining] = React.useState(false);
   const headingId = `chat-hilo-${conversationId}`;
   const headingRef = React.useRef<HTMLHeadingElement>(null);
-  const isJefe = permissions?.roleCodes.includes('JEFE_AREA') ?? false;
-  const block = detail ? postBlockOf(detail) : null;
+  const block: PostBlock = detail?.postBlock ?? null;
   const previousBlock = React.useRef<PostBlock>(null);
 
   // Si el compositor desaparece, el foco pasa al encabezado del hilo.
@@ -157,7 +154,6 @@ export function ChatThread({
     <DetailsPanel
       conversation={detail}
       myUserId={userId}
-      isJefe={isJefe}
       onChanged={afterChange}
       onLeft={() => router.push('/chat')}
     />
@@ -254,7 +250,7 @@ export function ChatThread({
             ) : (
               <BlockNotice
                 block={block}
-                canUnarchive={affordancesOf(detail, isJefe).canArchive}
+                canUnarchive={detail.permissions.canArchive}
                 onJoin={() => void join()}
                 onUnarchive={() => void unarchive()}
                 joining={joining}

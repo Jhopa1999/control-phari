@@ -18,7 +18,7 @@ import {
   type ChatConversationDetail,
 } from '@/lib/chat';
 import { normalizeSearch } from '@/lib/chat-format';
-import { affordancesOf, isProcessChannel, personLabel } from '@/lib/chat-view';
+import { isProcessChannel, personLabel } from '@/lib/chat-view';
 
 const SEARCH_AFTER = 10;
 
@@ -26,17 +26,15 @@ const SEARCH_AFTER = 10;
 export function DetailsPanel({
   conversation,
   myUserId,
-  isJefe,
   onChanged,
   onLeft,
 }: {
   conversation: ChatConversationDetail;
   myUserId: string | null;
-  isJefe: boolean;
   onChanged: (updated: ChatConversationDetail) => void;
   onLeft: () => void;
 }): React.ReactElement {
-  const can = affordancesOf(conversation, isJefe);
+  const can = conversation.permissions;
   const process = isProcessChannel(conversation);
   const [renameOpen, setRenameOpen] = React.useState(false);
   const [addOpen, setAddOpen] = React.useState(false);

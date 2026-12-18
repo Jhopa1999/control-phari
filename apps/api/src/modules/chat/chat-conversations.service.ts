@@ -15,6 +15,7 @@ import type { CurrentActor } from '../auth/current-actor';
 import { ChatAccessService } from './chat-access.service';
 import { CHAT_EVENT_BUS, type ChatEventBus } from './chat-events';
 import { toMessageDto, MESSAGE_INCLUDE } from './chat-mapper';
+import { conversationAccess } from './chat-access-flags';
 import { ensureOwner } from './chat-membership';
 import { ChatMessagesService } from './chat-messages.service';
 import { ChatParamsService } from './chat-params.service';
@@ -597,7 +598,9 @@ export class ChatConversationsService {
       });
       members = rows.map((r) => this.toMemberDto(r, conversation.type === 'DIRECTO'));
     }
-    return { ...dto, members };
+    const params = await this.params.get();
+    const access = conversationAccess(dto, actor, params.mencionCanalMax);
+    return { ...dto, ...access, limits: { maxMessageLength: params.mensajeMaxCaracteres }, members };
   }
 
   private async withProcess(conversation: ChatConversationModel): Promise<ConversationWithProcess> {
