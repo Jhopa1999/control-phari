@@ -115,10 +115,19 @@ async function postMessage(
   body: string,
   mentionUserIds: string[] = [],
 ): Promise<void> {
-  const response = await api.post(`/chat/conversations/${conversationId}/messages`, {
-    data: { body, ...(mentionUserIds.length > 0 ? { mentionUserIds } : {}) },
-  });
-  expect(response.status()).toBe(201);
+  // La suite comparte personas y envía más de ENVIO_MAX_POR_MINUTO mensajes por minuto:
+  // ante un 429 se espera a que se libere la ventana en lugar de fallar.
+  for (let attempt = 0; ; attempt += 1) {
+    const response = await api.post(`/chat/conversations/${conversationId}/messages`, {
+      data: { body, ...(mentionUserIds.length > 0 ? { mentionUserIds } : {}) },
+    });
+    if (response.status() === 429 && attempt < 14) {
+      await new Promise((resolve) => setTimeout(resolve, 5_000));
+      continue;
+    }
+    expect(response.status()).toBe(201);
+    return;
+  }
 }
 
 async function unreadTotal(api: APIRequestContext): Promise<{ total: number; mentions: number }> {
@@ -129,6 +138,8 @@ async function unreadTotal(api: APIRequestContext): Promise<{ total: number; men
 
 for (const viewport of VIEWPORTS) {
   test.describe(`Chat de GIBO a ${viewport.name}`, () => {
+    // Un envío puede esperar la ventana del límite por minuto (ver postMessage).
+    test.describe.configure({ timeout: 120_000 });
     test('dos personas conversan en un directo en tiempo real, sin recargar', async ({ browser, playwright }) => {
       const jefeApi = await apiAs(playwright, JEFE);
       const liderApi = await apiAs(playwright, LIDER);
@@ -389,7 +400,7 @@ for (const viewport of VIEWPORTS) {
     });
 
     test('tras cortar y recuperar la conexión no se pierde ningún mensaje', async ({ browser, playwright }) => {
-      test.setTimeout(90_000);
+      test.setTimeout(120_000);
       const jefeApi = await apiAs(playwright, JEFE);
       const liderId = await personId(jefeApi, 'Lider');
       const directId = await openDirect(jefeApi, liderId);
