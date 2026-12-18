@@ -28,6 +28,7 @@ import { AssistantModule } from './modules/assistant/assistant.module';
 import { HelpModule } from './modules/help/help.module';
 import { SearchModule } from './modules/search/search.module';
 import { RecurringActivityModule } from './modules/recurring-activity/recurring-activity.module';
+import { ChatModule } from './modules/chat/chat.module';
 
 @Module({
   imports: [
@@ -60,6 +61,7 @@ import { RecurringActivityModule } from './modules/recurring-activity/recurring-
     HelpModule,
     SearchModule,
     RecurringActivityModule,
+    ChatModule,
   ],
   providers: [
     // Defensa en profundidad: ninguna respuesta lleva credenciales.

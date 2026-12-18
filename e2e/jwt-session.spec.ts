@@ -88,7 +88,9 @@ const userMenuButton = (page: Page) =>
 
 /** Espera a que terminen las peticiones (y una posible redirección en curso). */
 async function settled(page: Page): Promise<void> {
-  await page.waitForLoadState('networkidle');
+  // El flujo SSE del chat mantiene una conexión abierta: no existe «red en reposo».
+  await page.waitForLoadState('load');
+  await page.waitForTimeout(500);
 }
 
 test('recargar una ruta protegida conserva la sesión y la ruta', async ({

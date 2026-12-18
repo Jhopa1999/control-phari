@@ -115,6 +115,12 @@ describe('capability-matrix', () => {
     expect(keys).not.toContain('system.settings');
   });
 
+  it('solo jefe y líder crean canales públicos del chat', () => {
+    expect(allowedKeys([RoleCode.JEFE_AREA])).toContain('chat.channel.public.create');
+    expect(allowedKeys([RoleCode.LIDER_PROCESO])).toContain('chat.channel.public.create');
+    expect(allowedKeys([RoleCode.INTEGRANTE])).not.toContain('chat.channel.public.create');
+    expect(allowedKeys([RoleCode.ADMIN])).not.toContain('chat.channel.public.create');
+  });
   it('el administrador solo configura el sistema y la estructura', () => {
     expect(allowedKeys([RoleCode.ADMIN])).toEqual(['admin.structure', 'system.settings']);
   });

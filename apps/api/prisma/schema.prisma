@@ -119,6 +119,9 @@ model Process {
   assets                   Asset[]
   assetProcessVisibilities AssetProcessVisibility[]
 
+  // Chat (BL-091): canal automático del proceso (uno por proceso).
+  chatConversation ChatConversation?
+
   @@unique([code], name: "process_code_unique")
   @@index([active])
   @@index([sortOrder])
@@ -239,6 +242,14 @@ model User {
   recurringOccurrencesCompleted  RecurringActivityOccurrence[] @relation("RecurringOccurrenceCompletedBy")
   recurringOccurrencesStarted    RecurringActivityOccurrence[] @relation("RecurringOccurrenceStartedBy")
   recurringOccurrenceEvidences   RecurringOccurrenceEvidence[] @relation("RecurringOccurrenceEvidenceUploadedBy")
+
+  // Chat (BL-091): conversaciones creadas, membresías, mensajes escritos o
+  // eliminados por la persona y menciones recibidas. Sin borrado en cascada.
+  chatConversationsCreated ChatConversation[] @relation("ChatConversationCreator")
+  chatMemberships          ChatMember[]       @relation("ChatMemberUser")
+  chatMessages             ChatMessage[]      @relation("ChatMessageAuthor")
+  chatMessagesDeleted      ChatMessage[]      @relation("ChatMessageDeletedBy")
+  chatMentions             ChatMention[]      @relation("ChatMentionUser")
 
   @@unique([identifier], name: "user_identifier_unique")
   @@index([active])
@@ -1735,4 +1746,94 @@ model DailyLogSuggestionLink {
   @@unique([authorUserId, sourceKey], name: "suggestion_link_author_source_unique")
   @@index([authorUserId, workDate])
   @@map("daily_log_suggestion_links")
+}
+
+/// Conversación del chat entre personas (BL-091): mensaje directo, grupo o
+/// canal. `direct_key` (minUserId:maxUserId) hace único el directo por pareja;
+/// `process_id` marca el canal automático de un proceso (único). `request_id`
+/// queda reservado para la fase 2 (canal de proyecto). `created_by_user_id` es
+/// nulo en los canales que crea el sistema (canales de proceso).
+model ChatConversation {
+  id              String    @id @default(uuid()) @db.Uuid
+  type            String
+  visibility      String?
+  name            String?
+  description     String?
+  processId       String?   @unique @map("process_id") @db.Uuid
+  requestId       String?   @map("request_id") @db.Uuid
+  announceOnly    Boolean   @default(false) @map("announce_only")
+  directKey       String?   @unique @map("direct_key")
+  createdByUserId String?   @map("created_by_user_id") @db.Uuid
+  archivedAt      DateTime? @map("archived_at")
+  lastMessageAt   DateTime? @map("last_message_at")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+
+  process   Process?      @relation(fields: [processId], references: [id], onDelete: Restrict)
+  createdBy User?         @relation("ChatConversationCreator", fields: [createdByUserId], references: [id], onDelete: Restrict)
+  members   ChatMember[]
+  messages  ChatMessage[]
+
+  @@index([lastMessageAt])
+  @@index([type, visibility])
+  @@map("chat_conversations")
+}
+
+/// Pertenencia de una persona a una conversación. `left_at` es la salida
+/// lógica (se conserva el historial y se puede volver). `last_read_message_id`
+/// marca hasta dónde leyó; `muted_until` queda reservado para la fase 3.
+model ChatMember {
+  conversationId    String    @map("conversation_id") @db.Uuid
+  userId            String    @map("user_id") @db.Uuid
+  role              String
+  lastReadMessageId String?   @map("last_read_message_id") @db.Uuid
+  joinedAt          DateTime  @default(now()) @map("joined_at")
+  leftAt            DateTime? @map("left_at")
+  mutedUntil        DateTime? @map("muted_until")
+
+  conversation ChatConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  user         User             @relation("ChatMemberUser", fields: [userId], references: [id], onDelete: Restrict)
+
+  @@id([conversationId, userId])
+  @@index([userId, leftAt])
+  @@map("chat_members")
+}
+
+/// Mensaje del chat. `author_user_id` nulo = mensaje del sistema. El borrado
+/// es lógico (`deleted_at`). `parent_id` queda reservado para los hilos (fase 2).
+model ChatMessage {
+  id              String    @id @default(uuid()) @db.Uuid
+  conversationId  String    @map("conversation_id") @db.Uuid
+  authorUserId    String?   @map("author_user_id") @db.Uuid
+  kind            String
+  body            String
+  parentId        String?   @map("parent_id") @db.Uuid
+  editedAt        DateTime? @map("edited_at")
+  deletedAt       DateTime? @map("deleted_at")
+  deletedByUserId String?   @map("deleted_by_user_id") @db.Uuid
+  createdAt       DateTime  @default(now()) @map("created_at")
+
+  conversation ChatConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  author       User?            @relation("ChatMessageAuthor", fields: [authorUserId], references: [id], onDelete: Restrict)
+  deletedBy    User?            @relation("ChatMessageDeletedBy", fields: [deletedByUserId], references: [id], onDelete: Restrict)
+  mentions     ChatMention[]
+
+  @@index([conversationId, createdAt(sort: Desc), id])
+  @@index([authorUserId, createdAt])
+  @@map("chat_messages")
+}
+
+/// Mención resuelta de un mensaje: una fila por persona mencionada. `kind`
+/// indica cómo se la mencionó (persona, canal o aquí).
+model ChatMention {
+  messageId String @map("message_id") @db.Uuid
+  userId    String @map("user_id") @db.Uuid
+  kind      String
+
+  message ChatMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  user    User        @relation("ChatMentionUser", fields: [userId], references: [id], onDelete: Restrict)
+
+  @@id([messageId, userId])
+  @@index([userId])
+  @@map("chat_mentions")
 }

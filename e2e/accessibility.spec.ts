@@ -179,7 +179,6 @@ test.describe('accesibilidad oleada 3 (axe-core)', () => {
             page.getByRole('heading', { level: 1, name: route.heading, exact: true }),
           ).toBeVisible({ timeout: 15_000 });
           // Espera a que termine la carga de datos antes de analizar.
-          await page.waitForLoadState('networkidle');
           await expect(page.locator('[aria-busy="true"]')).toHaveCount(0, { timeout: 15_000 });
           const { violations } = await axe(page).disableRules(OLEADA3_PENDING_RULES).analyze();
           const blocking = seriousOrCritical(violations);

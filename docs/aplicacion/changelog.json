@@ -1302,6 +1302,34 @@
           "docs/aplicacion/frontend-pantallas.md"
         ],
         "summary": "Capacidad semanal (BL-087, fase 1, web): /activos/capacidad abre ahora la vista Semanal para jefe y líder (matriz persona por semanas con estado, horas y días sobre capacidad, tira de indicadores, alertas y panel «Detalle de la semana») y «Mi semana» para el integrante; nueva vista «Horarios» (horarios del equipo, plantilla por defecto y festivos) con los diálogos de horario y de excepción. La vista mensual de siempre pasa a ?vista=mensual sin cambios de comportamiento y sus E2E navegan a esa URL. Consume la API del bloque A con el cliente tipado; sin cambios de contrato ni de MCP en este bloque. E2E nuevo: e2e/capacidad-semanal.spec.ts a 1280 y 375 px."
+      },
+      {
+        "timestamp": "2026-12-18T04:15:00Z",
+        "trigger_file": "apps/api/src/modules/chat/chat.controller.ts",
+        "updated_docs": [
+          "docs/aplicacion/modulos-backend.md",
+          "docs/aplicacion/modelo-datos.md",
+          "docs/aplicacion/autenticacion-autorizacion.md",
+          "apps/mcp/README.md"
+        ],
+        "summary": "Chat de GIBO (BL-091, fase 1, API): mensajes directos, grupos y canales públicos o privados entre personas, con tiempo real por SSE (GET /chat/stream, bus en memoria tras la interfaz ChatEventBus), no leídos, menciones (@persona, @canal y @aqui), edición dentro de EDICION_MINUTOS y borrado lógico; 17 endpoints /chat/*; canales automáticos por proceso sincronizados con grants, procesos y usuarios más reconciliación al arrancar; notificaciones agrupadas CHAT_MENTION y CHAT_DIRECT_MESSAGE; auditoría CHAT_CONVERSATION y CHAT_MESSAGE; capacidad chat.channel.public.create (jefe y líder) y módulo de navegación chat (también ADMIN). Trae migración 20261218090000_chat_gibo (tablas chat_conversations, chat_members, chat_messages y chat_mentions y parámetros CHAT_PARAM): aplicar al desplegar. Contrato regenerado; las 17 operaciones de /chat/* quedan excluidas del MCP con motivo (se usan desde la web en esta fase). La interfaz web llega en el siguiente bloque."
+      },
+      {
+        "timestamp": "2026-12-18T18:00:00Z",
+        "trigger_file": "apps/web/src/app/chat/page.tsx",
+        "updated_docs": [
+          "docs/aplicacion/frontend-pantallas.md"
+        ],
+        "summary": "Chat de GIBO (BL-091, fase 1, web): app «Chat» en /chat y en el selector de apps, icono con contador en la cabecera, proveedor SSE único por pestaña con reconexión y sondeo, hilo, compositor con menciones, render seguro del texto, panel de detalles y diálogos."
+      },
+      {
+        "timestamp": "2026-12-18T20:00:00Z",
+        "trigger_file": "apps/api/src/modules/chat/dto/chat.dto.ts",
+        "updated_docs": [
+          "docs/aplicacion/modulos-backend.md",
+          "docs/aplicacion/frontend-pantallas.md"
+        ],
+        "summary": "Chat de GIBO (BL-091, fase 1): la API entrega permissions, postBlock y limits en el detalle de la conversación y canEdit y canDelete en cada mensaje; la web los lee sin replicar reglas. Contrato y cliente regenerados."
       }
     ]
   }

@@ -597,6 +597,55 @@ metadato (mismo patrón que `TaskEvidence`).
 
 El estado (`ACTIVE`, `EXPIRING`, `EXPIRED`, `REVOKED`) no se guarda: lo calcula la API.
 
+## Chat de GIBO (BL-091)
+
+Cuatro tablas aditivas. Sin borrado en cascada desde `users` (todas las FK a `users` son `RESTRICT`); los miembros y mensajes sí caen con su conversación.
+
+### ChatConversation (`chat_conversations`)
+| Campo | Tipo | Notas |
+| --- | --- | --- |
+| `id` | uuid | PK. |
+| `type` | texto | `DIRECTO`, `GRUPO` o `CANAL` (`CHECK`). |
+| `visibility` | texto, opcional | `PUBLICO` o `PRIVADO`; solo en canales (`CHECK` coherente con `type`). |
+| `name`, `description` | texto, opcional | Nombre de 2 a 60 caracteres, obligatorio en canales y nulo en directos (`CHECK`). |
+| `processId` | uuid, opcional, único | Canal automático del proceso (FK a `processes`, `RESTRICT`). Solo en `CANAL`. |
+| `requestId` | uuid, opcional | Reservado para la fase 2 (canal de proyecto); sin comportamiento. |
+| `announceOnly` | booleano | Canal de solo anuncios. |
+| `directKey` | texto, opcional, único | `minUserId:maxUserId`; obligatorio en `DIRECTO` y nulo en el resto (`CHECK`). |
+| `createdByUserId` | uuid, opcional | FK a `users`; nulo en los canales que crea el sistema. |
+| `archivedAt`, `lastMessageAt` | timestamp, opcionales | Archivada = solo lectura. Índice por `lastMessageAt`. |
+| `createdAt`, `updatedAt` | timestamp | Índice por (`type`, `visibility`). |
+
+### ChatMember (`chat_members`)
+| Campo | Tipo | Notas |
+| --- | --- | --- |
+| `conversationId`, `userId` | uuid | PK compuesta; FK a `chat_conversations` (cascada) y `users` (`RESTRICT`). Índice por (`userId`, `leftAt`). |
+| `role` | texto | `DUENO` o `MIEMBRO` (`CHECK`). |
+| `lastReadMessageId` | uuid, opcional | Hasta qué mensaje leyó. |
+| `joinedAt` | timestamp | Los no leídos cuentan desde aquí si nunca leyó. |
+| `leftAt` | timestamp, opcional | Salida lógica (sigue el historial; se puede volver). |
+| `mutedUntil` | timestamp, opcional | Reservado para la fase 3. |
+
+### ChatMessage (`chat_messages`)
+| Campo | Tipo | Notas |
+| --- | --- | --- |
+| `id` | uuid | PK. |
+| `conversationId` | uuid | FK (cascada). Índice (`conversationId`, `createdAt` desc, `id`) para la paginación por cursor. |
+| `authorUserId` | uuid, opcional | Nulo = mensaje del sistema (`CHECK` con `kind`). |
+| `kind` | texto | `USUARIO` o `SISTEMA`. |
+| `body` | texto | Texto plano de 1 a 20000 (`CHECK`; el tope efectivo es `MENSAJE_MAX_CARACTERES`). Nunca HTML interpretado. |
+| `parentId` | uuid, opcional | Reservado para hilos (fase 2). |
+| `editedAt`, `deletedAt`, `deletedByUserId` | opcionales | Borrado lógico: el texto se conserva en la base y se vacía en las respuestas. |
+| `createdAt` | timestamp | Índice por (`authorUserId`, `createdAt`) para el límite de envío. |
+
+### ChatMention (`chat_mentions`)
+| Campo | Tipo | Notas |
+| --- | --- | --- |
+| `messageId`, `userId` | uuid | PK compuesta; FK a `chat_messages` (cascada) y `users` (`RESTRICT`). |
+| `kind` | texto | `PERSONA`, `CANAL` o `AQUI` (`CHECK`). |
+
+Parámetros en la maestra `CHAT_PARAM` (ver la migración abajo y la sección `chat` de `modulos-backend.md`). Auditoría: `CHAT_CONVERSATION` y `CHAT_MESSAGE`. Notificaciones: tipos `CHAT_MENTION` y `CHAT_DIRECT_MESSAGE` (cadenas; sin cambio de esquema).
+
 ## Enums y estados (valores lógicos, no enums de Prisma)
 
 - **Roles** (`Role.code`, enum TypeScript `RoleCode`): `JEFE_AREA`, `LIDER_PROCESO`,
@@ -779,6 +828,10 @@ tras el activo generico; permanecen sembradas por compatibilidad.)
 ## Migración de la capacidad semanal (BL-087)
 
 `20261217150908_capacidad_semanal`: aditiva. Crea `work_schedules`, `work_schedule_days` y `capacity_exceptions` con sus índices, FK y `CHECK`, e inserta con `ON CONFLICT ("catalog", "code") DO NOTHING` la maestra `CAPACITY_PARAM`: `FACTOR_DEDICACION` = 100, `UMBRAL_HOLGURA` = 70, `UMBRAL_LIMITE` = 90 y `SEMANAS_VISTA` = 6. No toca la disponibilidad ni las asignaciones mensuales. El despliegue debe aplicarla: `seed.ts` no corre en producción. Verificación: `SELECT count(*) FROM catalog_items WHERE catalog = 'CAPACITY_PARAM';` debe dar 4. La plantilla por defecto y los festivos se cargan desde la plataforma, no en la migración. **Rollback:** `DROP TABLE capacity_exceptions, work_schedule_days, work_schedules;` y `DELETE FROM catalog_items WHERE catalog = 'CAPACITY_PARAM';` (el código usa los mismos valores por defecto).
+
+## Migración del chat de GIBO (BL-091)
+
+`20261218090000_chat_gibo`: aditiva. Crea `chat_conversations`, `chat_members`, `chat_messages` y `chat_mentions` con sus índices, FK (`RESTRICT` desde `users`) y `CHECK` de tipo, visibilidad, clave de directo, nombre, rol, tipo de mensaje y menciones, e inserta con `ON CONFLICT ("catalog", "code") DO NOTHING` la maestra `CHAT_PARAM`: `CANALES_PROCESO` = 1, `EDICION_MINUTOS` = 15, `MENSAJE_MAX_CARACTERES` = 4000, `GRUPO_MAX_MIEMBROS` = 20, `ENVIO_MAX_POR_MINUTO` = 30, `MENCION_CANAL_MAX` = 50 y `RETENCION_DIAS` = 0. No toca ninguna tabla existente. El despliegue debe aplicarla (`seed.ts` no corre en producción) con respaldo y ensayo previos. Verificación: `SELECT count(*) FROM catalog_items WHERE catalog = 'CHAT_PARAM';` debe dar 7. Tras migrar, la reconciliación que corre al arrancar la API crea los canales de proceso de los procesos activos. **Rollback:** `DROP TABLE chat_mentions, chat_messages, chat_members, chat_conversations;` y `DELETE FROM catalog_items WHERE catalog = 'CHAT_PARAM';` (el código usa los mismos valores por defecto).
 
 ## Migración del envío del acta por correo
 

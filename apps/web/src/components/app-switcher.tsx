@@ -13,6 +13,8 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { LabelTooltip } from '@/components/ui/tooltip';
+import { useChatUnread } from '@/components/chat/chat-provider';
+import { formatBadge } from '@/lib/chat-format';
 import { NAV_UPCOMING_APPS, type NavApp } from '@/lib/navigation';
 import { cn } from '@/lib/utils';
 
@@ -44,6 +46,7 @@ export function AppSwitcher({
 }: AppSwitcherProps): React.ReactElement {
   const idPrefix = React.useId();
   const isDrawer = placement === 'drawer';
+  const chatUnread = useChatUnread().total;
   return (
     <DropdownMenu>
       <LabelTooltip label={isDrawer ? null : 'Aplicaciones'} side="bottom">
@@ -76,6 +79,7 @@ export function AppSwitcher({
         {apps.map((app) => {
           const Icon = app.icon;
           const active = app.id === activeApp.id;
+          const unread = app.id === 'chat' ? chatUnread : 0;
           const descId = `${idPrefix}-${app.id}`;
           return (
             <DropdownMenuItem
@@ -103,11 +107,22 @@ export function AppSwitcher({
                   >
                     {app.name}
                     {active ? <span className="sr-only">, aplicación actual</span> : null}
+                    {unread > 0 ? (
+                      <span className="sr-only">{`, ${formatBadge(unread)} sin leer`}</span>
+                    ) : null}
                   </span>
                   <span id={descId} className="line-clamp-2 text-meta text-muted-foreground">
                     {app.shortDescription}
                   </span>
                 </span>
+                {unread > 0 ? (
+                  <span
+                    aria-hidden="true"
+                    className="mt-0.5 rounded-full bg-primary px-1.5 text-[11px] font-semibold text-primary-foreground tabular-nums"
+                  >
+                    {formatBadge(unread)}
+                  </span>
+                ) : null}
                 {active ? <Check aria-hidden="true" className="mt-1 text-link" /> : null}
               </Link>
             </DropdownMenuItem>

@@ -32,7 +32,8 @@ export type ModuleKey =
   | 'processesAdmin'
   | 'requesters'
   | 'aiSettings'
-  | 'recurring';
+  | 'recurring'
+  | 'chat';
 
 /**
  * Matriz de modulos -> roles permitidos. Reproduce LITERALMENTE la "Matriz de
@@ -107,6 +108,15 @@ export const MODULE_MATRIX: Record<ModuleKey, readonly RoleCode[]> = {
   // administrador entra directo a Gestion; `Que me toca` no le aplica porque no
   // tiene grants ni es responsable de ocurrencias (su lista sale vacia).
   recurring: [
+    RoleCode.ADMIN,
+    RoleCode.JEFE_AREA,
+    RoleCode.LIDER_PROCESO,
+    RoleCode.INTEGRANTE,
+  ],
+  // Chat de GIBO (BL-091): mensajería entre personas. Lo usan los tres roles
+  // de área y también ADMIN, porque también conversa. Quién ve cada
+  // conversación lo decide la API por membresía, no esta matriz.
+  chat: [
     RoleCode.ADMIN,
     RoleCode.JEFE_AREA,
     RoleCode.LIDER_PROCESO,

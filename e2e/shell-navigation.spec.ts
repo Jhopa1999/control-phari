@@ -210,9 +210,9 @@ test.describe('workspace y aplicaciones 1440×900', () => {
     await page.getByRole('menuitem', { name: 'Inicio del workspace' }).click();
     await expect(page).toHaveURL('/aplicaciones');
     await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
-    // Una sola app: tarjeta con un único enlace a su inicio.
+    // Dos apps (Demanda y Chat): una tarjeta por app, con un enlace a su inicio.
     const apps = page.getByRole('list', { name: 'Aplicaciones disponibles' });
-    await expect(apps.getByRole('link')).toHaveCount(1);
+    await expect(apps.getByRole('link')).toHaveCount(2);
     await apps.getByRole('link', { name: 'Demanda' }).click();
     await expect(page).toHaveURL('/inicio');
   });

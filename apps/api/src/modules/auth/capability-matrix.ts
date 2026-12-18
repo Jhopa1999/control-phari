@@ -21,6 +21,7 @@ export enum CapabilityKey {
   ADMIN_CATALOGS = 'admin.catalogs',
   ADMIN_STRUCTURE = 'admin.structure',
   SYSTEM_SETTINGS = 'system.settings',
+  CHAT_CHANNEL_PUBLIC_CREATE = 'chat.channel.public.create',
 }
 
 export type CapabilityScope = 'PROCESS' | 'AREA' | 'SYSTEM';
@@ -230,6 +231,17 @@ export const CAPABILITY_CATALOG: readonly CapabilityDef[] = [
     scope: 'SYSTEM',
     roles: MODULE_MATRIX.systemSettings,
     enforcedBy: [{ controller: 'SmtpConfigController', handler: 'update' }],
+  },
+  {
+    key: CapabilityKey.CHAT_CHANNEL_PUBLIC_CREATE,
+    label: 'Crear canales públicos del chat',
+    description:
+      'Crear canales públicos que cualquier persona activa puede explorar y a los que puede unirse. Los grupos y los canales privados los crea cualquiera.',
+    group: 'Comunicación',
+    scope: 'AREA',
+    roles: [JEFE, LIDER],
+    // Sin enforcedBy: POST /chat/conversations lo abre a todos los roles y el
+    // servicio decide por tipo y visibilidad con esta misma lista de roles.
   },
 ];
 

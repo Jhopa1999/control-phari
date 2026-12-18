@@ -3,6 +3,8 @@ import { AppSidebar } from '@/components/app-sidebar';
 import { AssistantPanel } from '@/components/assistant/assistant-panel';
 import { AssistantProvider } from '@/components/assistant/assistant-provider';
 import { AssistantTrigger } from '@/components/assistant/assistant-trigger';
+import { ChatProvider } from '@/components/chat/chat-provider';
+import { ChatTrigger } from '@/components/chat/chat-trigger';
 import { HeaderAppSwitcher } from '@/components/header-app-switcher';
 import { CodeSearchShortcut, GlobalCodeSearch } from '@/components/global-code-search';
 import { MobileNav } from '@/components/mobile-nav';
@@ -21,6 +23,7 @@ import { WorkspaceCrumbs } from '@/components/workspace-crumbs';
 export function AppShell({ children }: { children: React.ReactNode }): React.ReactElement {
   return (
     <AssistantProvider>
+      <ChatProvider>
       <SkipLink />
       <CodeSearchShortcut />
       <div className="flex min-h-dvh bg-background">
@@ -38,6 +41,7 @@ export function AppShell({ children }: { children: React.ReactNode }): React.Rea
             </React.Suspense>
             <div className="flex shrink-0 items-center gap-2">
               <AssistantTrigger />
+              <ChatTrigger />
               <NotificationBell />
               <UserMenu />
             </div>
@@ -53,6 +57,7 @@ export function AppShell({ children }: { children: React.ReactNode }): React.Rea
         </div>
       </div>
       <AssistantPanel />
+      </ChatProvider>
     </AssistantProvider>
   );
 }

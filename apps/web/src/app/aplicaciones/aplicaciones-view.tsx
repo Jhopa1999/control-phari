@@ -3,6 +3,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { ArrowRight, LayoutGrid, UserRound } from 'lucide-react';
+import { useChatUnread } from '@/components/chat/chat-provider';
 import { EmptyState } from '@/components/empty-state';
 import { ErrorState } from '@/components/error-state';
 import { PageHeader } from '@/components/page-header';
@@ -42,6 +43,8 @@ function AppCard({
 }): React.ReactElement {
   const Icon = app.icon;
   const descId = `app-card-${app.id}`;
+  const chatUnread = useChatUnread().total;
+  const unread = app.id === 'chat' ? chatUnread : 0;
   return (
     <li
       className={cn(
@@ -67,6 +70,11 @@ function AppCard({
           >
             {app.name}
           </Link>
+          {unread > 0 ? (
+            <span className="ml-2 rounded-full bg-primary px-2 py-0.5 align-middle text-[11px] font-semibold text-primary-foreground tabular-nums">
+              {unread > 99 ? '99+' : unread} sin leer
+            </span>
+          ) : null}
         </h3>
         <p id={descId} className="text-sm text-muted-foreground">
           {app.description}

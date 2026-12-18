@@ -5,6 +5,7 @@ import { NotificationListDto } from './dto/notification-response.dto';
 import {
   NOTIFICATION_MAX_MESSAGE,
   NOTIFICATION_MAX_TITLE,
+  groupedCount,
   truncateText,
 } from './notification-text';
 
@@ -58,6 +59,10 @@ export enum NotificationType {
   COMMITMENT_OVERDUE = 'COMMITMENT_OVERDUE',
   /** Una persona fue incluida como participante de una reunión (enlace al acta). */
   MEETING_PARTICIPANT_ADDED = 'MEETING_PARTICIPANT_ADDED',
+  /** Te mencionaron en el chat (agrupada por conversación mientras no se lea). */
+  CHAT_MENTION = 'CHAT_MENTION',
+  /** Mensaje nuevo en un directo o un grupo (agrupada por conversación). */
+  CHAT_DIRECT_MESSAGE = 'CHAT_DIRECT_MESSAGE',
 }
 
 export interface NotifyInput {
@@ -111,6 +116,102 @@ export class NotificationService {
     } catch (error) {
       this.logger.warn(
         `No fue posible registrar la notificación ${input.type}: ${(error as Error).message}`,
+      );
+    }
+  }
+
+  /**
+   * Notificación agrupada por elemento (chat, BL-091): si la persona ya tiene
+   * una no leída del mismo tipo cuyo enlace empieza por linkPrefix, la
+   * actualiza (contador, texto, enlace y fecha) en lugar de crear otra. El
+   * contador previo sale del título (3 mensajes nuevos de …). Es un efecto
+   * secundario: un fallo se registra y nunca se propaga.
+   */
+  async notifyGrouped(input: {
+    userIds: Iterable<string | null | undefined>;
+    excludeUserId?: string;
+    type: NotificationType;
+    /** Prefijo del enlace que identifica el grupo (p. ej. /chat?c=<id>). */
+    linkPrefix: string;
+    /** Enlace de la notificación (puede llevar más datos que el prefijo). */
+    link: string;
+    /** Texto según el número de eventos agrupados (incluido el nuevo). */
+    build: (count: number) => { title: string; message: string };
+  }): Promise<void> {
+    try {
+      const ids = new Set<string>();
+      for (const id of input.userIds) {
+        if (id && id !== input.excludeUserId) ids.add(id);
+      }
+      if (ids.size === 0) return;
+      const active = await this.prisma.user.findMany({
+        where: { id: { in: [...ids] }, active: true },
+        select: { id: true },
+      });
+      if (active.length === 0) return;
+      const existing = await this.prisma.notification.findMany({
+        where: {
+          userId: { in: active.map((u) => u.id) },
+          type: input.type,
+          readAt: null,
+          link: { startsWith: input.linkPrefix },
+        },
+        orderBy: { createdAt: 'desc' },
+        select: { id: true, userId: true, title: true },
+      });
+      const byUser = new Map<string, { id: string; title: string }>();
+      for (const row of existing) {
+        if (!byUser.has(row.userId)) byUser.set(row.userId, row);
+      }
+      const fresh: Array<{
+        userId: string;
+        type: NotificationType;
+        title: string;
+        message: string;
+        link: string;
+      }> = [];
+      for (const user of active) {
+        const previous = byUser.get(user.id);
+        const text = input.build(previous ? groupedCount(previous.title) + 1 : 1);
+        const title = truncateText(text.title, NOTIFICATION_MAX_TITLE);
+        const message = truncateText(text.message, NOTIFICATION_MAX_MESSAGE);
+        if (previous) {
+          await this.prisma.notification.update({
+            where: { id: previous.id },
+            data: { title, message, link: input.link, createdAt: new Date() },
+          });
+        } else {
+          fresh.push({ userId: user.id, type: input.type, title, message, link: input.link });
+        }
+      }
+      if (fresh.length > 0) {
+        await this.prisma.notification.createMany({ data: fresh });
+      }
+    } catch (error) {
+      this.logger.warn(
+        `No fue posible registrar la notificación agrupada ${input.type}: ${(error as Error).message}`,
+      );
+    }
+  }
+
+  /**
+   * Marca como leídas las notificaciones de la persona de esos tipos cuyo
+   * enlace empieza por linkPrefix (al leer una conversación del chat). Un
+   * fallo se registra y no se propaga.
+   */
+  async markReadByLink(
+    userId: string,
+    types: NotificationType[],
+    linkPrefix: string,
+  ): Promise<void> {
+    try {
+      await this.prisma.notification.updateMany({
+        where: { userId, type: { in: types }, readAt: null, link: { startsWith: linkPrefix } },
+        data: { readAt: new Date() },
+      });
+    } catch (error) {
+      this.logger.warn(
+        `No fue posible marcar las notificaciones como leídas: ${(error as Error).message}`,
       );
     }
   }

@@ -346,6 +346,7 @@ de verdad** compartida con el frontend: el menú usa las mismas claves para filt
 | `audit` | ✓ (alcance propio) | ✓ | ✓ |
 | `team` | — | — | ✓ |
 | `permissions` | ✓ | ✓ | ✓ |
+| `chat` (BL-091; también `ADMIN`) | ✓ | ✓ | ✓ |
 | `systemSettings` | — | — | — |
 | `areas` | — | — | ✓ |
 | `processesAdmin` | — | — | ✓ |
@@ -400,6 +401,25 @@ la fila `admin` (hoy solo `JEFE_AREA`; integrante, líder y administrador recibe
 La lectura (`GET`) queda abierta a cualquier actor porque los formularios usan las
 maestras. La web lo refleja: sin el módulo `admin`, `/catalogs` se muestra en solo
 lectura.
+
+## Chat de GIBO: visibilidad y permisos (BL-091)
+
+El módulo de navegación `chat` (`MODULE_MATRIX.chat`) está abierto a los tres roles de área **y a `ADMIN`**, porque también conversa. La API (`/chat/*`) no declara `@Roles`: toda decisión de acceso se toma por membresía en `ChatAccessService`, nunca por rol.
+
+| Qué | Quién |
+| --- | --- |
+| Escribir a cualquier usuario activo (directo) | Cualquier rol (decisión D1). |
+| Crear grupos y canales privados | Cualquier rol (decisión D2). |
+| Crear un canal público | Capacidad `chat.channel.public.create`: `JEFE_AREA` y `LIDER_PROCESO`. El servicio la evalúa con la misma lista de roles del `CAPABILITY_CATALOG` (no hay `@Roles` que la respalde porque el endpoint es común). |
+| Explorar y leer un canal público; unirse | Cualquier usuario activo. |
+| Leer una conversación privada, un grupo o un directo | Solo sus miembros vigentes. **Ni `JEFE_AREA` ni `ADMIN`** (decisión D4); una conversación ajena responde `404`. |
+| Publicar en un canal de solo anuncios | El dueño, `JEFE_AREA` y `LIDER_PROCESO`; el resto lee. |
+| `@canal` en conversaciones de más de `MENCION_CANAL_MAX` personas | El dueño, `JEFE_AREA` y `LIDER_PROCESO`. |
+| Archivar un canal no automático | El dueño o `JEFE_AREA` (este puede archivar un canal público sin ser miembro). |
+| Editar o eliminar un mensaje | Solo su autor (edición dentro de `EDICION_MINUTOS`; eliminar siempre). |
+| Canales de proceso | Los gobierna el sistema con los grants activos: nadie los renombra, archiva ni les añade o quita gente a mano. |
+
+`GET /chat/stream` se autentica como el resto (cookie `portal_session` o Bearer). Un token de acceso personal también sirve: el MCP no expone el chat, pero el Bearer no se rechaza. Una persona desactivada sale de todas sus conversaciones y su flujo SSE deja de valer al reconectar. La capacidad nueva aparece en `/me/permissions` con grupo «Comunicación» y alcance `AREA`.
 
 ## Resumen de cómo se decide el acceso
 
