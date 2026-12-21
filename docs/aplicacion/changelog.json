@@ -1349,6 +1349,27 @@
           "docs/aplicacion/frontend-pantallas.md"
         ],
         "summary": "Bitácora del proyecto (BL-095, fases 1 y 2, web): pestaña «Bitácora» en la ficha de la solicitud y en el detalle de la tarea con caja de escritura (tipo, menciones y citas), línea de tiempo con filtros, versiones, bloque «Restricciones» con periodo abierto y cerrados, campo opcional «Nota de cierre» en «Actualizar estado» y enlace desde Planificación. El render seguro del chat se extrae a RichText y se comparte; cliente tipado sin tipos copiados."
+      },
+      {
+        "timestamp": "2026-12-22T12:00:00Z",
+        "trigger_file": "apps/api/src/modules/knowledge/knowledge-scope.service.ts",
+        "updated_docs": [
+          "docs/aplicacion/autenticacion-autorizacion.md",
+          "docs/aplicacion/modulos-backend.md",
+          "docs/aplicacion/frontend-pantallas.md"
+        ],
+        "summary": "Procesos autorizados de un activo (propietario ∪ visibilidades): el líder de cualquier proceso autorizado gestiona y carga documentos, el integrante solo en borrador y el jefe aprueba. Se documenta la matriz miembro / líder de proceso / jefe de área, la jerarquía por pertenencia y rol, y el punto pendiente de que el líder ve todas las solicitudes."
+      },
+      {
+        "timestamp": "2026-12-22T12:05:00Z",
+        "trigger_file": "apps/api/prisma/migrations/20261222090000_retirar_fmaa/migration.sql",
+        "updated_docs": [
+          "docs/aplicacion/autenticacion-autorizacion.md",
+          "docs/aplicacion/modulos-backend.md",
+          "docs/aplicacion/frontend-pantallas.md",
+          "docs/aplicacion/README.md"
+        ],
+        "summary": "Retiro del proceso FMAA (coordinación multiproceso): migración de datos reversible con tabla de respaldo asset_fmaa_retiro_respaldo, seed sin FMAA, ProcessKind.COORDINATION obsoleto (BL-098)."
       }
     ]
   }

@@ -157,8 +157,9 @@ Reglas: `code` se normaliza a MAYÚSCULAS y es único (`409` si se repite al cre
 
 ## process — Procesos del área
 
-Administra los procesos (BI, Integraciones, IA y la coordinación FMAA), cada uno
-asociado a un área. Lectura para todos (filtrada por alcance a quien no es jefe ni
+Administra los procesos (BI, Integraciones e IA), cada uno
+asociado a un área. La coordinación multiproceso FMAA se retiró: quedó inactiva por la
+migración `20261222090000_retirar_fmaa` y el valor `ProcessKind.COORDINATION` está obsoleto. Lectura para todos (filtrada por alcance a quien no es jefe ni
 admin; `ADMIN` y `JEFE_AREA` ven todos); escritura para `ADMIN` o `JEFE_AREA`.
 
 | Método | Ruta | Descripción |
@@ -624,12 +625,19 @@ con `visibleProcessIds` qué procesos pueden ver/usar el activo (tabla puente
 líder solo **asocia** activos visibles a sus solicitudes y gestiona los documentos
 vinculados.
 
+**Procesos autorizados.** Los procesos autorizados de un activo son el propietario ∪ los
+de `visibleProcessIds` (`KnowledgeScopeService.authorizedProcessIds`). El líder con grant en
+cualquiera de ellos gestiona y carga documentos del activo (también si está `ACTIVO`); el
+integrante de cualquiera de ellos solo crea o edita en `BORRADOR` sin mover el estado. El
+jefe lo hace todo y es el único que publica directo, aprueba o rechaza. Matriz completa en
+`autenticacion-autorizacion.md`.
+
 ### Documentos (`document/document.controller.ts`)
 
 | Método | Ruta | Descripción |
 | --- | --- | --- |
 | GET | `/documents` | Lista documentos en alcance (sin contenido; filtros `assetId`, `processId`, `requestId`, `categoryCode`, `status`) con el [patrón de listado paginado](#listados-paginados-oleada-3-pr-b): `q` en el título; `sort` ∈ `createdAt` (por defecto, descendente), `title`, `status`; `take` como alias obsoleto. Cada documento (también en el detalle y en `pending-approval`) añade `assetName`, `requestCode` y `requestTitle` (BL-039; el proyecto eliminado no se nombra). |
-| POST | `/documents` | Crea un documento + versión 1 (contenido Markdown). La `categoryCode`, si llega, debe existir y estar activa en la maestra `DOC_CATEGORY` (`400` «La categoría del documento no existe o está inactiva.»). |
+| POST | `/documents` | Crea un documento + versión 1 (contenido Markdown). Lo hace el líder de cualquier proceso autorizado del activo, el jefe, o el integrante autorizado (solo borrador). La `categoryCode`, si llega, debe existir y estar activa en la maestra `DOC_CATEGORY` (`400` «La categoría del documento no existe o está inactiva.»). |
 | GET | `/documents/:id` | Metadatos del documento + versión vigente (sin contenido). |
 | PATCH | `/documents/:id` | Edita metadatos (título/categoría; no estado ni contenido). Una `categoryCode` nueva se valida contra `DOC_CATEGORY` (`400` si no existe o está inactiva; `null` la desliga); la categoría ya guardada no se revalida al cambiar solo el título. |
 | POST | `/documents/:id/versions` | Editar contenido = crear una nueva versión. **D9:** si el documento está *Vigente* vuelve a *Borrador* en **toda categoría** (el contenido vigente debe ser el aprobado) y necesita aprobación; *Pendiente de aprobación* solo vuelve a borrador en la documentación de cierre; los demás estados conservan su estado. |
