@@ -32,13 +32,75 @@ Maestra genérica reutilizable (no es una maestra de negocio concreta).
   conservan como copia del maestro y como dato histórico.
 
 ### Process (`processes`)
-Proceso del área (BI, Integraciones, IA) y la coordinación multiproceso FMAA.
+Proceso del área (BI, Integraciones, IA). El proceso de coordinación multiproceso FMAA (kind = COORDINATION) fue retirado: queda como fila inactiva (ver «Retiro de FMAA»). El valor COORDINATION del enum kind se conserva por compatibilidad del contrato y está obsoleto.
 - Campos clave: `code` (MAYÚSCULAS, estable), `name`, `framework?`, `kind`, `areaId`
   (FK requerida al `Area`), `active`, `sortOrder`.
 - Restricciones: único `code`; índices por `active`, `sortOrder`.
 - Relaciones: `area` → `Area` (`onDelete: Restrict`); raíz de alcance de casi todo
   (grants, requests, tasks, assignments, diarios, semanales, reuniones,
   compromisos, activos, eventos de auditoría).
+
+### Retiro de FMAA (migración `20261222090000_retirar_fmaa`)
+Migración de solo datos. Reasigna el dueño de los activos con dueño FMAA, borra las visibilidades FMAA, desactiva los grants FMAA de quien conserva otro grant activo con el mismo rol y deja FMAA con `active = false`. No borra ninguna fila histórica (solicitudes, bitácoras, reuniones, asignaciones). Guarda lo que cambia en `asset_fmaa_retiro_respaldo` (`tipo`: `DUENO`, `VISIBILIDAD`, `GRANT`, `PROCESO`), tabla que no está en `schema.prisma` y se elimina en una migración posterior. Es idempotente y no hace nada si FMAA no existe.
+
+Nuevo dueño del activo, en este orden: (1) proceso de visibilidad real y activo de menor `sort_order` (deja de ser visibilidad porque pasa a ser dueño); (2) proceso principal real de la solicitud de origen; (3) proceso real activo de menor `sort_order` del área. Sin ningún proceso real la migración falla y se revierte entera.
+
+Orden de despliegue (ver `.kiro/steering/70-despliegue.md`): respaldo gestionado, preflight, ensayo en copia (`ensayo_migracion`), migración, código. No desplegar sin pedirlo el usuario.
+
+Preflight de solo lectura (antes de migrar; si aparece algo vivo que la migración no resuelve, detener y consultar):
+
+```sql
+WITH f AS (SELECT id FROM processes WHERE code = 'FMAA' AND kind = 'COORDINATION')
+SELECT 'activos con dueño FMAA' AS concepto, count(*) FROM assets WHERE process_id IN (SELECT id FROM f)
+UNION ALL SELECT 'visibilidades FMAA', count(*) FROM asset_process_visibilities WHERE process_id IN (SELECT id FROM f)
+UNION ALL SELECT 'solicitudes con principal FMAA', count(*) FROM requests WHERE main_process_id IN (SELECT id FROM f)
+UNION ALL SELECT 'participantes FMAA', count(*) FROM request_participants WHERE process_id IN (SELECT id FROM f)
+UNION ALL SELECT 'tareas FMAA', count(*) FROM tasks WHERE process_id IN (SELECT id FROM f)
+UNION ALL SELECT 'asignaciones de capacidad FMAA', count(*) FROM assignments WHERE process_id IN (SELECT id FROM f)
+UNION ALL SELECT 'bitácoras FMAA', count(*) FROM daily_logs WHERE process_id IN (SELECT id FROM f)
+UNION ALL SELECT 'reportes semanales FMAA', count(*) FROM weekly_reports WHERE process_id IN (SELECT id FROM f)
+UNION ALL SELECT 'issues FMAA', count(*) FROM issues WHERE process_id IN (SELECT id FROM f)
+UNION ALL SELECT 'compromisos FMAA', count(*) FROM commitments WHERE process_id IN (SELECT id FROM f)
+UNION ALL SELECT 'reuniones FMAA', count(*) FROM meetings WHERE process_id IN (SELECT id FROM f)
+UNION ALL SELECT 'conversaciones de chat FMAA', count(*) FROM chat_conversations WHERE process_id IN (SELECT id FROM f)
+UNION ALL SELECT 'grants activos FMAA', count(*) FROM grants WHERE active AND process_id IN (SELECT id FROM f);
+
+-- Grants activos sobre FMAA que la migración NO desactiva (el usuario no tiene otro
+-- grant activo con el mismo rol en un proceso real). Si aparece un líder, un
+-- integrante o un jefe, detener y consultar.
+SELECT u.identifier, r.code AS rol
+FROM grants g
+JOIN users u ON u.id = g.user_id
+JOIN roles r ON r.id = g.role_id
+JOIN processes f ON f.id = g.process_id AND f.code = 'FMAA' AND f.kind = 'COORDINATION'
+WHERE g.active AND NOT EXISTS (
+  SELECT 1 FROM grants g2 JOIN processes p2 ON p2.id = g2.process_id
+  WHERE g2.user_id = g.user_id AND g2.role_id = g.role_id AND g2.active
+    AND g2.id <> g.id AND p2.active AND p2.kind <> 'COORDINATION');
+```
+
+Verificación tras migrar (debe dar 0, 0 y respaldo poblado): activos con dueño FMAA, `processes.active` de FMAA, y `SELECT tipo, count(*) FROM asset_fmaa_retiro_respaldo GROUP BY tipo`. Comparar los conteos del preflight de solicitudes, bitácoras, reuniones y asignaciones: no deben cambiar.
+
+Rollback (SQL, no migración; probado en una copia). Solo restaura el dueño de un activo si todavía tiene el dueño asignado por la migración:
+
+```sql
+BEGIN;
+UPDATE processes SET active = true, updated_at = CURRENT_TIMESTAMP
+WHERE id IN (SELECT process_id FROM asset_fmaa_retiro_respaldo WHERE tipo = 'PROCESO');
+UPDATE assets a SET process_id = r.process_id, updated_at = CURRENT_TIMESTAMP
+FROM asset_fmaa_retiro_respaldo r
+WHERE r.tipo = 'DUENO' AND r.asset_id = a.id AND a.process_id = r.nuevo_process_id;
+INSERT INTO asset_process_visibilities (id, asset_id, process_id)
+SELECT gen_random_uuid(), r.asset_id, r.process_id
+FROM asset_fmaa_retiro_respaldo r
+WHERE r.tipo = 'VISIBILIDAD'
+ON CONFLICT (asset_id, process_id) DO NOTHING;
+UPDATE grants SET active = true, updated_at = CURRENT_TIMESTAMP
+WHERE id IN (SELECT grant_id FROM asset_fmaa_retiro_respaldo WHERE tipo = 'GRANT');
+COMMIT;
+```
+
+Los cambios hechos por usuarios entre la migración y el rollback (p. ej. un activo editado después) no se deshacen. No restaures un dump completo sin hablarlo con el usuario.
 
 ### User (`users`)
 Identidad funcional de una persona (no es credencial por sí misma).

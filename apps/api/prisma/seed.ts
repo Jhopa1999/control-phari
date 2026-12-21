@@ -70,13 +70,6 @@ const PROCESSES: Array<{
   { code: 'FIBI', name: 'BI', framework: 'INS-006', kind: 'PROCESS', sortOrder: 1 },
   { code: 'FIID', name: 'Integraciones', framework: 'INS-005', kind: 'PROCESS', sortOrder: 2 },
   { code: 'FIAA', name: 'IA', framework: 'INS-004', kind: 'PROCESS', sortOrder: 3 },
-  {
-    code: 'FMAA',
-    name: 'Coordinación multiproceso',
-    framework: 'INS-007',
-    kind: 'COORDINATION',
-    sortOrder: 4,
-  },
 ];
 
 const USERS: Array<{ identifier: string; name: string; isAdmin?: boolean }> = [
@@ -103,17 +96,16 @@ const USERS: Array<{ identifier: string; name: string; isAdmin?: boolean }> = [
 
 /**
  * Grants del equipo real + los genericos de respaldo. Procesos: BI=FIBI,
- * Integraciones=FIID, IA=FIAA, Coordinacion=FMAA. Nota: LIDER_PROCESO ya
+ * Integraciones=FIID, IA=FIAA. Nota: LIDER_PROCESO ya
  * incluye las capacidades de INTEGRANTE en su proceso, por eso un "lider y
  * miembro" se modela con un unico grant de lider.
  */
 const GRANTS: Array<{ userIdentifier: string; roleCode: string; processCode: string }> = [
   // --- Equipo real ------------------------------------------------------
-  // Jhonatan Pacheco: Jefe de area sobre los 4 procesos (control total del area).
+  // Jhonatan Pacheco: Jefe de area sobre los 3 procesos (control total del area).
   { userIdentifier: 'jhonatan.pacheco@pharitechservices.com', roleCode: 'JEFE_AREA', processCode: 'FIBI' },
   { userIdentifier: 'jhonatan.pacheco@pharitechservices.com', roleCode: 'JEFE_AREA', processCode: 'FIID' },
   { userIdentifier: 'jhonatan.pacheco@pharitechservices.com', roleCode: 'JEFE_AREA', processCode: 'FIAA' },
-  { userIdentifier: 'jhonatan.pacheco@pharitechservices.com', roleCode: 'JEFE_AREA', processCode: 'FMAA' },
   // Julian Melo: Lider de BI (incluye capacidades de miembro en BI).
   { userIdentifier: 'julian.melo@pharitechservices.com', roleCode: 'LIDER_PROCESO', processCode: 'FIBI' },
   // Rafael Monsalve: Lider de Integraciones (incluye miembro en Integraciones).
@@ -123,11 +115,10 @@ const GRANTS: Array<{ userIdentifier: string; roleCode: string; processCode: str
   // Brayan Fonseca: Integrante de IA.
   { userIdentifier: 'brayan.fonseca@pharitechservices.com', roleCode: 'INTEGRANTE', processCode: 'FIAA' },
   // --- Genericos de respaldo -------------------------------------------
-  // Jefe generico: JEFE_AREA en los 4 procesos.
+  // Jefe generico: JEFE_AREA en los 3 procesos.
   { userIdentifier: 'jefe@demo.local', roleCode: 'JEFE_AREA', processCode: 'FIBI' },
   { userIdentifier: 'jefe@demo.local', roleCode: 'JEFE_AREA', processCode: 'FIID' },
   { userIdentifier: 'jefe@demo.local', roleCode: 'JEFE_AREA', processCode: 'FIAA' },
-  { userIdentifier: 'jefe@demo.local', roleCode: 'JEFE_AREA', processCode: 'FMAA' },
   // Lider generico: LIDER_PROCESO en BI (proceso de ejemplo para probar el rol).
   { userIdentifier: 'lider@demo.local', roleCode: 'LIDER_PROCESO', processCode: 'FIBI' },
   // Integrante generico: INTEGRANTE en BI.
