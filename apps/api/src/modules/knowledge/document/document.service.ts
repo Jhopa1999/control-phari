@@ -51,6 +51,10 @@ const DOCUMENT_INCLUDE = {
 } satisfies Prisma.DocumentInclude;
 
 /** Documento con la version vigente embebida (sin contenido) y sus referencias. */
+type AssetWithVisibilities = AssetModel & {
+  visibilities: Array<{ processId: string }>;
+};
+
 type DocumentWithCurrent = DocumentModel & {
   currentVersion:
     | Pick<DocumentVersionModel, 'id' | 'versionNumber' | 'authorUserId' | 'createdAt'>
@@ -195,9 +199,10 @@ export class DocumentService {
   private async requireAssetInScope(
     actor: CurrentActor,
     assetId: string,
-  ): Promise<AssetModel> {
+  ): Promise<AssetWithVisibilities> {
     const asset = await this.prisma.asset.findFirst({
       where: { AND: [{ id: assetId }, this.scope.assetScopeWhere(actor)] },
+      include: { visibilities: { select: { processId: true } } },
     });
     if (!asset) {
       throw new NotFoundException('No se encontró el activo.');
@@ -209,7 +214,7 @@ export class DocumentService {
   private async requireDocumentInScope(
     actor: CurrentActor,
     id: string,
-  ): Promise<{ document: DocumentWithCurrent; asset: AssetModel }> {
+  ): Promise<{ document: DocumentWithCurrent; asset: AssetWithVisibilities }> {
     const document = await this.prisma.document.findFirst({
       where: {
         AND: [{ id }, { asset: this.scope.assetScopeWhere(actor) }],
@@ -221,6 +226,7 @@ export class DocumentService {
     }
     const asset = await this.prisma.asset.findFirst({
       where: { id: document.assetId },
+      include: { visibilities: { select: { processId: true } } },
     });
     if (!asset) {
       // El activo siempre existe (FK requerida); defensivo.

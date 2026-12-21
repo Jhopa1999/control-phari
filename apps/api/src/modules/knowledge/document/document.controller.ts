@@ -83,7 +83,10 @@ export class DocumentController {
   }
 
   @Post()
-  @ApiOperation({ summary: 'Crea un documento + version 1 (contenido Markdown).' })
+  @ApiOperation({
+    summary:
+      'Crea un documento + version 1 (contenido Markdown). Lo cargan el jefe y el líder de cualquier proceso autorizado del activo (dueño o visibilidad); el integrante autorizado solo en un activo en Borrador.',
+  })
   @ApiBody({ type: CreateDocumentDto })
   @ApiResponse({ status: 201, description: 'Documento creado.', type: DocumentResponseDto })
   @ApiResponse({ status: 400, description: 'Datos inválidos o categoría que no existe o está inactiva en la maestra DOC_CATEGORY.' })

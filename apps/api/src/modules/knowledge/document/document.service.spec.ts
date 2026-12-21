@@ -208,6 +208,37 @@ describe('DocumentService', () => {
       expect(types).toContain('DOCUMENT_VERSION');
     });
 
+    it('líder de un proceso de visibilidad (no dueño) crea en un activo ACTIVO', async () => {
+      m.prismaObj.asset.findFirst.mockResolvedValue(
+        assetRow({ status: 'ACTIVO', visibilities: [{ processId: 'p2' }] }),
+      );
+      m.prismaObj.document.create.mockResolvedValue(docRow());
+      m.prismaObj.documentVersion.create.mockResolvedValue(versionRow());
+      m.prismaObj.document.update.mockResolvedValue(
+        docRow({ currentVersionId: 'v1' }),
+      );
+      await expect(
+        m.service.createDocument(lider(['p2']), {
+          assetId: 'a1',
+          title: 'Doc',
+          content: 'contenido',
+        }),
+      ).resolves.toBeDefined();
+    });
+
+    it('líder de un proceso no autorizado -> 403 aunque el activo esté a su vista', async () => {
+      m.prismaObj.asset.findFirst.mockResolvedValue(
+        assetRow({ status: 'ACTIVO', visibilities: [{ processId: 'p2' }] }),
+      );
+      await expect(
+        m.service.createDocument(lider(['p9']), {
+          assetId: 'a1',
+          title: 'Doc',
+          content: 'contenido',
+        }),
+      ).rejects.toBeInstanceOf(ForbiddenException);
+    });
+
     it('integrante con activo ya ACTIVO -> 403', async () => {
       m.prismaObj.asset.findFirst.mockResolvedValue(
         assetRow({ status: 'ACTIVO' }),
