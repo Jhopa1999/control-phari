@@ -244,7 +244,13 @@ export function DocumentosView(): React.ReactElement {
     (doc: Document) => {
       const asset = assetById.get(doc.assetId);
       if (!asset) return isJefe;
-      return isJefe || leaderProcessIds.has(asset.processId);
+      // Procesos autorizados del activo: dueño + visibilidades.
+      return (
+        isJefe ||
+        [asset.processId, ...(asset.visibleProcessIds ?? [])].some((id) =>
+          leaderProcessIds.has(id),
+        )
+      );
     },
     [assetById, isJefe, leaderProcessIds],
   );

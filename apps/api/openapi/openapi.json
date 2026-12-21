@@ -3090,7 +3090,7 @@
             "description": "Conflicto de concurrencia."
           }
         },
-        "summary": "Crea un documento + version 1 (contenido Markdown).",
+        "summary": "Crea un documento + version 1 (contenido Markdown). Lo cargan el jefe y el líder de cualquier proceso autorizado del activo (dueño o visibilidad); el integrante autorizado solo en un activo en Borrador.",
         "tags": [
           "documents"
         ]

@@ -117,3 +117,23 @@ describe('loadActorByIdentifier - rol ADMIN de sistema', () => {
     expect(Array.from(actor?.scopedProcessIds ?? [])).toEqual(['p2']);
   });
 });
+
+describe('loadActorByIdentifier - jefe sin proceso de coordinación', () => {
+  it('el jefe con grants solo en procesos reales conserva isJefeArea', async () => {
+    const jefeGrant = (processId: string, code: string) => ({
+      processId,
+      process: { code, name: code },
+      role: { code: 'JEFE_AREA', name: 'Jefe de area' },
+    });
+    const prisma = makePrisma(
+      baseUser({
+        id: 'u-jefe',
+        identifier: 'jefe@demo.local',
+        grants: [jefeGrant('p1', 'FIBI'), jefeGrant('p2', 'FIID'), jefeGrant('p3', 'FIAA')],
+      }),
+    );
+    const actor = await loadActorByIdentifier(prisma, 'jefe@demo.local');
+    expect(actor?.isJefeArea).toBe(true);
+    expect(Array.from(actor?.scopedProcessIds ?? []).sort()).toEqual(['p1', 'p2', 'p3']);
+  });
+});

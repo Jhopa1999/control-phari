@@ -250,6 +250,50 @@ un jefe sin `isAdmin` no ve la configuración del sistema. El actor expone `isAd
 boolean`. Se siembra un administrador inicial (`admin@demo.local`); los demás se gestionan
 con `PATCH /admin/users/:id/admin-flag` (no se puede degradar al último admin activo).
 
+### Miembro, líder de proceso y jefe de área
+
+La jerarquía **no es un campo «responde a»**: se deduce de la pertenencia a un proceso
+y del rol del grant. Un jefe de área está por encima de todos los procesos; un líder
+dirige los procesos donde tiene grant `LIDER_PROCESO`; un miembro (`INTEGRANTE`) trabaja
+en los procesos donde tiene grant. Un jefe puede tener varios líderes y un líder varios
+miembros, sin guardar la relación entre personas. El jefe no necesita un proceso propio:
+su autoridad viene de tener **cualquier** grant `JEFE_AREA` activo (`load-actor.ts`,
+`isJefeArea`); como `Grant.processId` es obligatorio, conserva al menos un grant sobre un
+proceso real. Un usuario puede tener **varios grants** (distintos procesos y roles) y se
+evalúa la unión.
+
+**Procesos autorizados de un activo** = proceso propietario (`Asset.processId`, el
+responsable principal) ∪ procesos de visibilidad (`AssetProcessVisibility`). Un activo es
+transversal: varios procesos lo usan y todos los autorizados tienen el mismo trato
+(`KnowledgeScopeService.authorizedProcessIds`).
+
+Capacidades sobre activos y documentos:
+
+| Capacidad | Miembro (proceso autorizado) | Líder (proceso autorizado) | Jefe de área |
+| --- | --- | --- | --- |
+| Ver el activo y sus documentos | Sí | Sí | Sí (todos) |
+| Crear, editar y versionar documentos | Solo en `BORRADOR` | Sí, en cualquier estado del activo (también `ACTIVO`) | Sí |
+| Cambiar el estado de un documento | No | Enviar a aprobación, archivar, devolver a borrador | Sí |
+| Publicar directo (→ `VIGENTE`) o aprobar/rechazar | No | No | **Solo el jefe** |
+| Crear, editar y cambiar el estado del activo; fijar procesos visibles | No | No | **Solo el jefe** |
+
+Sin grant en ningún proceso autorizado el activo queda fuera del alcance: la lectura
+responde `404` y, si se llama directo al servicio de alcance, la escritura responde `403`.
+Un activo sin visibilidades se comporta como antes (solo el propietario).
+
+**FMAA ya no existe como proceso.** La «coordinación multiproceso» no era un proceso
+más, era el jefe de área. La migración `20261222090000_retirar_fmaa` lo dejó inactivo
+(`active=false`, sin borrar las filas históricas), reasignó los activos que tenía como
+propietario a un proceso real y desactivó sus grants solo cuando la persona conserva
+otro grant activo con el mismo rol. El seed ya no lo crea. El valor de enum
+`ProcessKind.COORDINATION` se conserva en el contrato pero está **obsoleto**. Detalle y
+rollback en `modelo-datos.md` (Retiro de FMAA) y en BL-098.
+
+**Punto pendiente (decisión de no cambiar ahora):** el líder ve hoy **todas** las
+solicitudes, no solo las de sus procesos (`isLiderProceso` en
+`request-scope.service.ts`, línea 23). Se deja así por decisión; acotarlo al alcance de
+sus procesos queda como cambio futuro.
+
 ## Grants y alcance
 
 Un **grant** asigna a un usuario un rol dentro de un proceso (`Grant`: `userId` ×

@@ -765,7 +765,7 @@ export interface paths {
         /** Lista documentos en alcance (sin contenido) con filtros opcionales, búsqueda q en el título, orden sort/dir y paginación page/pageSize (take queda como alias obsoleto). Sin page, pageSize ni take devuelve el listado completo con un tope de 1000 filas. Cada fila trae el nombre del activo y el código y título del proyecto. La respuesta es siempre un arreglo; el total tras filtros llega en la cabecera X-Total-Count. */
         get: operations["DocumentController_list"];
         put?: never;
-        /** Crea un documento + version 1 (contenido Markdown). */
+        /** Crea un documento + version 1 (contenido Markdown). Lo cargan el jefe y el líder de cualquier proceso autorizado del activo (dueño o visibilidad); el integrante autorizado solo en un activo en Borrador. */
         post: operations["DocumentController_create"];
         delete?: never;
         options?: never;

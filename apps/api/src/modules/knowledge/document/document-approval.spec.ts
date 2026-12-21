@@ -21,7 +21,7 @@ function actor(role: RoleCode): CurrentActor {
   } as unknown as CurrentActor;
 }
 
-function build(doc: { status: string; categoryCode?: string | null; requestId?: string | null }, requestState = 'EN_EJECUCION') {
+function build(doc: { status: string; categoryCode?: string | null; requestId?: string | null }, requestState = 'EN_EJECUCION', visibilities: Array<{ processId: string }> = []) {
   const row = {
     id: 'd1',
     number: 12,
@@ -47,7 +47,7 @@ function build(doc: { status: string; categoryCode?: string | null; requestId?: 
   };
   const prisma = {
     document: { findFirst: jest.fn().mockResolvedValue(row) },
-    asset: { findFirst: jest.fn().mockResolvedValue({ id: 'a1', processId: 'p1', status: 'ACTIVO' }) },
+    asset: { findFirst: jest.fn().mockResolvedValue({ id: 'a1', processId: 'p1', status: 'ACTIVO', visibilities }) },
     request: {
       findFirst: jest.fn().mockResolvedValue({ operationalState: requestState }),
       findMany: jest.fn().mockResolvedValue([]),
@@ -137,5 +137,37 @@ describe('DocumentService · aprobación documental', () => {
     await expect(
       service.submitForApproval(actor(RoleCode.JEFE_AREA), 'd1'),
     ).rejects.toBeInstanceOf(ConflictException);
+  });
+});
+
+describe('DocumentService · líder de un proceso de visibilidad', () => {
+  const liderP2 = {
+    userId: 'lider',
+    isJefeArea: false,
+    isLiderProceso: false,
+    isAdmin: false,
+    roleCodes: new Set([RoleCode.LIDER_PROCESO]),
+    scopedProcessIds: new Set(['p2']),
+    grants: [{ roleCode: RoleCode.LIDER_PROCESO, processId: 'p2' }],
+  } as unknown as CurrentActor;
+
+  it('envía a aprobación en un activo ACTIVO del que no es dueño', async () => {
+    const { service, tx } = build({ status: 'BORRADOR' }, 'EN_EJECUCION', [{ processId: 'p2' }]);
+    await service.submitForApproval(liderP2, 'd1');
+    expect(tx.document.update).toHaveBeenCalled();
+  });
+
+  it('sin ser proceso autorizado recibe 403 al enviar a aprobación', async () => {
+    await expect(
+      build({ status: 'BORRADOR' }).service.submitForApproval(liderP2, 'd1'),
+    ).rejects.toBeInstanceOf(ForbiddenException);
+  });
+
+  it('no aprueba: solo el jefe', async () => {
+    await expect(
+      build({ status: 'PENDIENTE_APROBACION' }, 'EN_EJECUCION', [{ processId: 'p2' }]).service.review(liderP2, 'd1', {
+        decision: 'APROBAR',
+      }),
+    ).rejects.toBeInstanceOf(ForbiddenException);
   });
 });

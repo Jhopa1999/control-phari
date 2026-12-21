@@ -194,11 +194,11 @@ test.describe('Reuniones · participantes', () => {
     page,
     request,
   }) => {
-    // Coordinación multiproceso (FMAA): el integrante del seed solo es de BI.
+    // Un proceso real ajeno al integrante: el integrante del seed solo es de BI.
     const processes = await api<{ id: string; code: string }[]>(request, JEFE, 'get', '/processes');
-    const fmaaId = processes.find((p) => p.code === 'FMAA')!.id;
-    const fmaaPeople = await api<Person[]>(request, JEFE, 'get', `/coordination/people?processId=${fmaaId}`);
-    expect(fmaaPeople.some((p) => p.id === integrante.id), 'el integrante no es de FMAA').toBe(false);
+    const ajenoId = processes.find((p) => p.code === 'FIID')!.id;
+    const ajenoPeople = await api<Person[]>(request, JEFE, 'get', `/coordination/people?processId=${ajenoId}`);
+    expect(ajenoPeople.some((p) => p.id === integrante.id), 'el integrante no es de Integraciones').toBe(false);
     const directory = await api<Person[]>(request, JEFE, 'get', '/coordination/directory');
     expect(directory.some((p) => p.id === integrante.id)).toBe(true);
 
@@ -218,7 +218,7 @@ test.describe('Reuniones · participantes', () => {
       'post',
       '/meetings',
       {
-        processId: fmaaId,
+        processId: ajenoId,
         title,
         meetingDate: '2026-01-19',
         participantUserIds: [integrante.id],
@@ -235,7 +235,7 @@ test.describe('Reuniones · participantes', () => {
     const dueDate = `${due.getFullYear()}-${String(due.getMonth() + 1).padStart(2, '0')}-${String(due.getDate()).padStart(2, '0')}`;
     const commitmentTitle = `E2E compromiso multiproceso ${ts}`;
     const commitment = await api<{ id: string }>(request, JEFE, 'post', '/commitments', {
-      processId: fmaaId,
+      processId: ajenoId,
       title: commitmentTitle,
       dueDate,
       sourceMeetingId: meeting.id,
@@ -247,14 +247,14 @@ test.describe('Reuniones · participantes', () => {
       JEFE,
       'post',
       '/commitments',
-      { processId: fmaaId, title: `E2E sin acta ${ts}`, dueDate, assignedUserId: integrante.id },
+      { processId: ajenoId, title: `E2E sin acta ${ts}`, dueDate, assignedUserId: integrante.id },
       400,
     );
 
     // Otra acta del mismo proceso, sin el integrante: ser participante no amplía su alcance.
     const other = await api<{ id: string }>(request, JEFE, 'post', '/meetings', {
-      processId: fmaaId,
-      title: `E2E acta FMAA ajena ${ts}`,
+      processId: ajenoId,
+      title: `E2E acta de proceso ajeno ${ts}`,
       meetingDate: '2026-01-19',
     });
     meetings.push(other.id);

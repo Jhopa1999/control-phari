@@ -4,6 +4,11 @@ import type { AssetModel } from '../../generated/prisma/models/Asset';
 import { CurrentActor } from '../auth/current-actor';
 import { RoleCode } from '../auth/role-code';
 
+type AssetVisibilities = {
+  visibilities?: Array<{ processId: string }>;
+};
+type AssetWithVisibilities = Pick<AssetModel, 'processId'> & AssetVisibilities;
+
 /**
  * Fuente unica de verdad del alcance de activos y documentos (design §2.2),
  * analogo a `capacity-scope.service.ts`. La LECTURA no distingue rol
@@ -12,8 +17,10 @@ import { RoleCode } from '../auth/role-code';
  * (`Asset.processId`) union la tabla puente `AssetProcessVisibility`. La
  * frontera POR ROL de ESCRITURA del activo (crear/editar/cambiar estado) vive
  * en `requireAssetGovernor` (solo jefe). `requireAssetWritable` y
- * `requireProcessManager` quedan intactos: los usa la gestion DOCUMENTAL del
- * lider. Politica: 404 fuera de alcance de lectura, 403 rol insuficiente.
+ * `requireProcessManager` rigen la gestion DOCUMENTAL y evaluan contra los
+ * procesos AUTORIZADOS del activo (propietario union visibilidades): el lider
+ * de cualquiera de ellos gestiona y carga; el integrante de cualquiera solo
+ * propone en BORRADOR; solo el jefe aprueba. Politica: 404 fuera de alcance de lectura, 403 rol insuficiente.
  */
 @Injectable()
 export class KnowledgeScopeService {
@@ -52,6 +59,19 @@ export class KnowledgeScopeService {
     );
   }
 
+  /**
+   * Procesos autorizados del activo: propietario (`processId`) union las filas
+   * de `AssetProcessVisibility`. Sin `visibilities` cargadas solo cuenta el
+   * propietario.
+   */
+  authorizedProcessIds(asset: AssetWithVisibilities): string[] {
+    const ids = new Set<string>([asset.processId]);
+    for (const visibility of asset.visibilities ?? []) {
+      ids.add(visibility.processId);
+    }
+    return Array.from(ids);
+  }
+
   /** Procesos donde el actor es LIDER_PROCESO (no cualquier grant). */
   private leaderProcessIds(actor: CurrentActor): string[] {
     return actor.grants
@@ -68,16 +88,18 @@ export class KnowledgeScopeService {
    */
   requireAssetWritable(
     actor: CurrentActor,
-    asset: Pick<AssetModel, 'processId' | 'status'>,
+    asset: Pick<AssetModel, 'processId' | 'status'> & AssetVisibilities,
     nextStatus: string,
   ): void {
     if (actor.isJefeArea) {
       return;
     }
-    if (this.leaderProcessIds(actor).includes(asset.processId)) {
+    const authorized = this.authorizedProcessIds(asset);
+    const leaderIds = this.leaderProcessIds(actor);
+    if (authorized.some((id) => leaderIds.includes(id))) {
       return;
     }
-    const scoped = actor.scopedProcessIds.has(asset.processId);
+    const scoped = authorized.some((id) => actor.scopedProcessIds.has(id));
     const onlyBorrador = asset.status === 'BORRADOR' && nextStatus === 'BORRADOR';
     if (scoped && onlyBorrador) {
       return;
@@ -92,12 +114,13 @@ export class KnowledgeScopeService {
    */
   requireProcessManager(
     actor: CurrentActor,
-    asset: Pick<AssetModel, 'processId'>,
+    asset: Pick<AssetModel, 'processId'> & AssetVisibilities,
   ): void {
     if (actor.isJefeArea) {
       return;
     }
-    if (this.leaderProcessIds(actor).includes(asset.processId)) {
+    const leaderIds = this.leaderProcessIds(actor);
+    if (this.authorizedProcessIds(asset).some((id) => leaderIds.includes(id))) {
       return;
     }
     throw new ForbiddenException('Solo el líder del proceso o el jefe de área puede gestionar el estado.');

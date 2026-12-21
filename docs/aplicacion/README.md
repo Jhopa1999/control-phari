@@ -14,8 +14,8 @@ documentación contradice al código, el código manda.
 ## Qué es el portal
 
 Es un portal interno para la **gestión de la demanda, la planificación, la capacidad
-y el gobierno** de un área de analítica (procesos de BI, Integraciones e IA, más la
-coordinación multiproceso FMAA).
+y el gobierno** de un área de analítica (procesos de BI, Integraciones e IA; la
+coordinación multiproceso FMAA se retiró y el jefe de área está por encima de los procesos).
 
 El portal permite registrar la demanda entrante, clasificarla, priorizarla, convertir
 lo comprometido en un plan de trabajo con tareas y dependencias, repartir la capacidad
