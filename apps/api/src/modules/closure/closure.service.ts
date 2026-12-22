@@ -32,7 +32,10 @@ import {
   PendingClosureDto,
   ReopenProjectDto,
 } from './dto/closure.dto';
-import type { ClosureChecklistDto } from './dto/closure-requirement.dto';
+import type {
+  ClosureChecklistDto,
+  PendingClosureDocumentsDto,
+} from './dto/closure-requirement.dto';
 
 export enum ClosureStatus {
   PENDIENTE = 'PENDIENTE',
@@ -513,4 +516,60 @@ export class ClosureService {
       requestedByName: names.get(r.requestedByUserId) ?? null,
     }));
   }
-}
+
+  /**
+   * «Mi trabajo»: documentos de cierre pendientes en los procesos de quien
+   * consulta. Parte del alcance único de lectura (RequestScopeService) y solo
+   * considera proyectos con plan autorizado, en estados cerrables, sin cierre
+   * pendiente y con las tareas todas terminadas o en curso.
+   */
+  async pendingDocuments(actor: CurrentActor): Promise<PendingClosureDocumentsDto> {
+    const own = Array.from(actor.scopedProcessIds);
+    const involvement: Prisma.RequestWhereInput = actor.isJefeArea
+      ? {}
+      : {
+          OR: [
+            { mainProcessId: { in: own } },
+            { participants: { some: { processId: { in: own } } } },
+          ],
+        };
+    const requests = await this.prisma.request.findMany({
+      where: {
+        AND: [
+          requestScopeWhere(actor),
+          involvement,
+          { operationalState: { in: Array.from(CLOSABLE_STATES) } },
+          { closures: { none: { status: ClosureStatus.PENDIENTE } } },
+          {
+            plan: {
+              is: {
+                status: PlanStatus.AUTORIZADO,
+                phases: {
+                  some: { tasks: { some: {} } },
+                  none: {
+                    tasks: {
+                      some: { status: { in: [TaskStatus.POR_HACER, TaskStatus.BLOQUEADA] } },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        ],
+      },
+      orderBy: { createdAt: 'asc' },
+      take: 200,
+      select: {
+        id: true,
+        code: true,
+        title: true,
+        mainProcessId: true,
+        operationalState: true,
+        assetId: true,
+      },
+    });
+    return this.requirements.pendingDocuments(
+      requests,
+      actor.isJefeArea ? null : actor.scopedProcessIds,
+    );
+  }}

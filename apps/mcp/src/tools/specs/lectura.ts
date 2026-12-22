@@ -98,6 +98,14 @@ export const LECTURA_SPECS: ReadonlyArray<ToolSpec> = [
       'enlace, nombre y tamaño) y el progreso de aprobados. Para saber qué falta antes de solicitar el cierre.',
   ),
   lectura(
+    'closure.pendingDocuments',
+    'GET /closure/pending-documents',
+    'Documentos de cierre pendientes en los procesos de quien consulta (GET /closure/pending-documents), la ' +
+      'cola de «Mi trabajo»: proyectos en ejecución con las tareas terminadas o en curso, y por cada uno los ' +
+      'requisitos que le toca cargar o corregir (Pendiente, Cargado o Rechazado, con el motivo del rechazo) ' +
+      'y el progreso del proyecto. Respeta el alcance de solicitudes; el jefe de área ve todos los procesos.',
+  ),
+  lectura(
     'request.approval.pending',
     'GET /requests/pending-approval',
     'Lista las solicitudes pendientes de aprobación (GET /requests/pending-approval).',

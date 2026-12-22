@@ -26,6 +26,8 @@ import {
 import {
   ClosureChecklistDto,
   ClosureRequirementItemDto,
+  PendingClosureDocumentsDto,
+  PendingClosureDocumentsProjectDto,
 } from './dto/closure-requirement.dto';
 
 /** Solicitud mínima que necesita el checklist. */
@@ -177,6 +179,59 @@ export class ClosureRequirementsService {
     };
   }
 
+  /**
+   * Documentos de cierre pendientes por proyecto, para «Mi trabajo». Lista lo
+   * que a quien consulta le toca cargar o corregir: requisitos Pendiente,
+   * Cargado o Rechazado (los aprobados y en aprobación no necesitan acción).
+   * `ownProcessIds` null = ve todo (jefe de área); si no, de los requisitos de
+   * proceso solo los de sus procesos, más los base.
+   */
+  async pendingDocuments(
+    requests: ReadonlyArray<ChecklistRequest & { title: string }>,
+    ownProcessIds: ReadonlySet<string> | null,
+  ): Promise<PendingClosureDocumentsDto> {
+    const projects: PendingClosureDocumentsProjectDto[] = [];
+    for (const request of requests) {
+      const checklist = await this.checklist(request);
+      const items = checklist.items
+        .filter((i) => i.status !== 'APROBADO' && i.status !== 'EN_APROBACION')
+        .filter(
+          (i) =>
+            ownProcessIds === null ||
+            i.scope === 'BASE' ||
+            (i.processId !== null && ownProcessIds.has(i.processId)),
+        )
+        .map((i) => ({
+          requirementId: i.requirementId,
+          name: i.name,
+          scope: i.scope,
+          processId: i.processId,
+          status: i.status,
+          documentId: i.document?.id ?? null,
+          reviewReason: i.status === 'RECHAZADO' ? (i.document?.reviewReason ?? null) : null,
+        }))
+        .sort((a, b) => Number(b.status === 'RECHAZADO') - Number(a.status === 'RECHAZADO'));
+      if (items.length === 0) continue;
+      projects.push({
+        requestId: request.id,
+        requestCode: request.code,
+        requestTitle: request.title,
+        hasRejected: checklist.items.some((i) => i.status === 'RECHAZADO'),
+        progress: checklist.progress,
+        items,
+      });
+    }
+    projects.sort(
+      (a, b) =>
+        Number(b.hasRejected) - Number(a.hasRejected) ||
+        a.progress.percent - b.progress.percent ||
+        a.requestCode.localeCompare(b.requestCode),
+    );
+    return {
+      totalDocuments: projects.reduce((n, p) => n + p.items.length, 0),
+      projects,
+    };
+  }
   /** Bloqueos de cierre que nombran cada requisito sin aprobar. */
   blockers(items: ReadonlyArray<{ name: string; status: string }>): string[] {
     return items

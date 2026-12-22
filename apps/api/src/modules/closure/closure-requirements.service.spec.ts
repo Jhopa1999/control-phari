@@ -219,3 +219,60 @@ describe('ClosureRequirementsService.notifyDocsPending (CLOSURE_DOCS_PENDING)', 
     await expect(service.notifyDocsPending(actor, REQUEST)).resolves.toBeUndefined();
   });
 });
+describe('ClosureRequirementsService.pendingDocuments', () => {
+  const BI_REQ = { ...REQUEST, title: 'Proyecto' };
+  const withBiContract = [
+    ...BASE3,
+    req('c4', 'Plantilla de BI', { scope: 'PROCESO', processId: 'p-bi' }),
+    req('c5', 'Contrato de datos', { scope: 'PROCESO', processId: 'p-int' }),
+  ];
+  it('lista lo pendiente, cargado o rechazado (rechazados primero) y omite aprobados y en aprobación', async () => {
+    const { service } = build({
+      requirements: withBiContract,
+      participants: ['p-bi', 'p-int'],
+      documents: [
+        doc('arq', 'VIGENTE'),
+        doc('acta', 'PENDIENTE_APROBACION'),
+        doc('c4', 'BORRADOR'),
+        doc('c5', 'RECHAZADO', { reviewReason: 'Falta el esquema' }),
+      ],
+    });
+    const out = await service.pendingDocuments([BI_REQ], null);
+    expect(out.totalDocuments).toBe(3);
+    expect(out.projects).toHaveLength(1);
+    const p = out.projects[0];
+    expect(p.requestCode).toBe('PRY-0001');
+    expect(p.requestTitle).toBe('Proyecto');
+    expect(p.hasRejected).toBe(true);
+    expect(p.progress).toEqual({ total: 5, approved: 1, percent: 20 });
+    expect(p.items.map((i) => [i.name, i.status])).toEqual([
+      ['Contrato de datos', 'RECHAZADO'],
+      ['Manual técnico', 'PENDIENTE'],
+      ['Plantilla de BI', 'CARGADO'],
+    ]);
+    expect(p.items[0].reviewReason).toBe('Falta el esquema');
+  });
+  it('a quien no es jefe le muestra los base y solo los requisitos de sus procesos', async () => {
+    const { service } = build({
+      requirements: withBiContract,
+      participants: ['p-bi', 'p-int'],
+    });
+    const out = await service.pendingDocuments([BI_REQ], new Set(['p-int']));
+    expect(out.projects[0].items.map((i) => i.name).sort()).toEqual([
+      'Acta de cierre',
+      'Arquitectura',
+      'Contrato de datos',
+      'Manual técnico',
+    ]);
+    // El progreso es el del proyecto completo, no el filtrado.
+    expect(out.projects[0].progress.total).toBe(5);
+  });
+  it('omite los proyectos sin nada pendiente para esa persona', async () => {
+    const { service } = build({
+      requirements: BASE3,
+      documents: [doc('arq', 'VIGENTE'), doc('acta', 'VIGENTE'), doc('man', 'PENDIENTE_APROBACION')],
+    });
+    const out = await service.pendingDocuments([BI_REQ], null);
+    expect(out).toEqual({ totalDocuments: 0, projects: [] });
+  });
+});

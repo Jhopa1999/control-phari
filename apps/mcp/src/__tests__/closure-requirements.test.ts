@@ -50,6 +50,20 @@ describe('closure.requirements (configuración de documentos de cierre)', () => 
   });
 });
 
+describe('closure.pendingDocuments (documentos pendientes de Mi trabajo)', () => {
+  it('consulta los documentos pendientes del usuario', async () => {
+    const res = await call('closure.pendingDocuments', {});
+    assert.notEqual(res.isError, true);
+    assert.equal(calls[0].method, 'GET');
+    assert.equal(calls[0].path, '/closure/pending-documents');
+  });
+  it('es de solo lectura', async () => {
+    const { tools } = await client.listTools();
+    const tool = tools.find((t) => t.name === 'closure.pendingDocuments');
+    assert.ok(tool);
+    assert.equal(tool.annotations?.readOnlyHint, true);
+  });
+});
 describe('closure.checklist (documentos de cierre de un proyecto)', () => {
   it('consulta el checklist de la solicitud por id', async () => {
     const id = '0f6c1d62-6f0c-4c7b-9a39-6f2f2a7f2b11';

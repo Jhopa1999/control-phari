@@ -274,3 +274,44 @@ export class ClosureChecklistDto {
   @ApiProperty({ type: ClosureRequirementsProgressDto })
   progress!: ClosureRequirementsProgressDto;
 }
+/** Requisito pendiente de un proyecto, tal como lo lista «Mi trabajo». */
+export class PendingClosureDocumentItemDto {
+  @ApiProperty({ type: String, format: 'uuid' })
+  requirementId!: string;
+  @ApiProperty({ type: String, example: 'Manual técnico' })
+  name!: string;
+  @ApiProperty({ enum: REQUIREMENT_SCOPES })
+  scope!: string;
+  @ApiProperty({ type: String, format: 'uuid', nullable: true, description: 'Proceso del requisito (nulo si es BASE).' })
+  processId!: string | null;
+  @ApiProperty({ enum: REQUIREMENT_STATUSES, description: 'Pendiente, Cargado o Rechazado (los aprobados y en aprobación no se listan).' })
+  status!: string;
+  @ApiProperty({ type: String, format: 'uuid', nullable: true, description: 'Documento ligado, si ya se cargó.' })
+  documentId!: string | null;
+  @ApiProperty({ type: String, nullable: true, description: 'Motivo del rechazo, si lo hubo.' })
+  reviewReason!: string | null;
+}
+
+/** Proyecto con documentos de cierre pendientes para quien consulta. */
+export class PendingClosureDocumentsProjectDto {
+  @ApiProperty({ type: String, format: 'uuid' })
+  requestId!: string;
+  @ApiProperty({ type: String, example: 'PRY-0042' })
+  requestCode!: string;
+  @ApiProperty({ type: String })
+  requestTitle!: string;
+  @ApiProperty({ type: Boolean, description: 'Algún requisito del proyecto está rechazado.' })
+  hasRejected!: boolean;
+  @ApiProperty({ type: ClosureRequirementsProgressDto, description: 'Progreso del proyecto completo (no solo de lo que le toca a quien consulta).' })
+  progress!: ClosureRequirementsProgressDto;
+  @ApiProperty({ type: [PendingClosureDocumentItemDto], description: 'Requisitos que a quien consulta le toca cargar o corregir; los rechazados primero.' })
+  items!: PendingClosureDocumentItemDto[];
+}
+
+/** Documentos de cierre pendientes en los procesos de quien consulta. */
+export class PendingClosureDocumentsDto {
+  @ApiProperty({ type: Number, description: 'Número de documentos pendientes (suma de los items de todos los proyectos).' })
+  totalDocuments!: number;
+  @ApiProperty({ type: [PendingClosureDocumentsProjectDto], description: 'Proyectos con rechazados primero y luego por menor avance.' })
+  projects!: PendingClosureDocumentsProjectDto[];
+}

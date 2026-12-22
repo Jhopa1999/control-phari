@@ -329,3 +329,33 @@ describe('ClosureService · GC5 refleja el cierre formal (D10)', () => {
     expect(tx.gateCheck.upsert).not.toHaveBeenCalled();
   });
 });
+describe('ClosureService.pendingDocuments (Mi trabajo)', () => {
+  function scoped(a: CurrentActor) {
+    const ctx = build();
+    const rows = [{ id: 'r1', code: 'PRY-0001', title: 'Proyecto', mainProcessId: 'p1', operationalState: 'EN_EJECUCION', assetId: 'a1' }];
+    (ctx.prisma as unknown as { request: { findMany: jest.Mock } }).request.findMany = jest.fn().mockResolvedValue(rows);
+    (ctx.requirements as unknown as { pendingDocuments: jest.Mock }).pendingDocuments = jest
+      .fn()
+      .mockResolvedValue({ totalDocuments: 0, projects: [] });
+    return { ...ctx, rows, a };
+  }
+  it('el jefe de área ve todos los procesos y parte del alcance único de solicitudes', async () => {
+    const { service, prisma, requirements, rows } = scoped(actor(true));
+    await service.pendingDocuments(actor(true));
+    const where = (prisma as unknown as { request: { findMany: jest.Mock } }).request.findMany.mock.calls[0][0].where;
+    expect(JSON.stringify(where)).toContain('"deletedAt":null');
+    expect(JSON.stringify(where)).toContain('PENDIENTE');
+    expect(JSON.stringify(where)).toContain('POR_HACER');
+    expect((requirements as unknown as { pendingDocuments: jest.Mock }).pendingDocuments).toHaveBeenCalledWith(rows, null);
+  });
+  it('quien no es jefe se limita a los proyectos donde participan sus procesos', async () => {
+    const { service, prisma, requirements, rows } = scoped(actor(false));
+    await service.pendingDocuments(actor(false));
+    const where = (prisma as unknown as { request: { findMany: jest.Mock } }).request.findMany.mock.calls[0][0].where;
+    expect(JSON.stringify(where)).toContain('"participants":{"some":{"processId":{"in":["p1"]}}}');
+    expect((requirements as unknown as { pendingDocuments: jest.Mock }).pendingDocuments).toHaveBeenCalledWith(
+      rows,
+      new Set(['p1']),
+    );
+  });
+});

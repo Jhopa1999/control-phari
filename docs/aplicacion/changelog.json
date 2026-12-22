@@ -1381,6 +1381,15 @@
           "apps/mcp/README.md"
         ],
         "summary": "Cierre con documentos requeridos, entrega A (BL-099): correo obligatorio del solicitante (filtro withoutEmail), requisitos de cierre base y por proceso con exclusiones (solo JEFE_AREA, capacidad closure.requirements.manage, auditoría CLOSURE_REQUIREMENT), versiones de documento como archivo o enlace con descarga prefirmada, índice único de un documento activo por requisito, checklist y progreso en GET /requests/{id}/closure, nueva regla de cierre «todos los requisitos aprobados» (los cierres pendientes anteriores conservan la regla anterior), notificación agrupada CLOSURE_DOCS_PENDING, parámetros CIERRE_PARAM y tools closure.requirements y closure.checklist del MCP."
+      },
+      {
+        "timestamp": "2026-12-23T12:00:00Z",
+        "trigger_file": "apps/api/src/modules/closure/closure.controller.ts",
+        "updated_docs": [
+          "docs/aplicacion/modulos-backend.md",
+          "apps/mcp/README.md"
+        ],
+        "summary": "Cierre con documentos requeridos, entrega A (BL-099), ajuste de revisión: GET /closure/pending-documents (documentos de cierre pendientes por proyecto y proceso para «Mi trabajo», con el alcance único de solicitudes), campo requesterHasEmail en las respuestas de solicitud y triage (sin exponer el correo) y tool closure.pendingDocuments del MCP."
       }
     ]
   }

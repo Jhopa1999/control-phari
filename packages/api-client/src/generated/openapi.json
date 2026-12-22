@@ -1497,6 +1497,28 @@
         ]
       }
     },
+    "/closure/pending-documents": {
+      "get": {
+        "operationId": "ClosureController_pendingDocuments",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PendingClosureDocumentsDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Documentos de cierre pendientes en los procesos de quien consulta («Mi trabajo»): por proyecto, requisitos pendientes, cargados o rechazados y progreso. Respeta el alcance de solicitudes.",
+        "tags": [
+          "closure"
+        ]
+      }
+    },
     "/requests/{id}/closure": {
       "get": {
         "operationId": "ClosureController_status",
@@ -15884,6 +15906,146 @@
           "requestedByName"
         ]
       },
+      "ClosureRequirementsProgressDto": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "number"
+          },
+          "approved": {
+            "type": "number"
+          },
+          "percent": {
+            "type": "number",
+            "description": "Porcentaje aprobado (100 si no se exige nada)."
+          }
+        },
+        "required": [
+          "total",
+          "approved",
+          "percent"
+        ]
+      },
+      "PendingClosureDocumentItemDto": {
+        "type": "object",
+        "properties": {
+          "requirementId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Manual técnico"
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "BASE",
+              "PROCESO"
+            ]
+          },
+          "processId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Proceso del requisito (nulo si es BASE)."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDIENTE",
+              "CARGADO",
+              "EN_APROBACION",
+              "RECHAZADO",
+              "APROBADO"
+            ],
+            "description": "Pendiente, Cargado o Rechazado (los aprobados y en aprobación no se listan)."
+          },
+          "documentId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Documento ligado, si ya se cargó."
+          },
+          "reviewReason": {
+            "type": "string",
+            "nullable": true,
+            "description": "Motivo del rechazo, si lo hubo."
+          }
+        },
+        "required": [
+          "requirementId",
+          "name",
+          "scope",
+          "processId",
+          "status",
+          "documentId",
+          "reviewReason"
+        ]
+      },
+      "PendingClosureDocumentsProjectDto": {
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "requestCode": {
+            "type": "string",
+            "example": "PRY-0042"
+          },
+          "requestTitle": {
+            "type": "string"
+          },
+          "hasRejected": {
+            "type": "boolean",
+            "description": "Algún requisito del proyecto está rechazado."
+          },
+          "progress": {
+            "description": "Progreso del proyecto completo (no solo de lo que le toca a quien consulta).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ClosureRequirementsProgressDto"
+              }
+            ]
+          },
+          "items": {
+            "description": "Requisitos que a quien consulta le toca cargar o corregir; los rechazados primero.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PendingClosureDocumentItemDto"
+            }
+          }
+        },
+        "required": [
+          "requestId",
+          "requestCode",
+          "requestTitle",
+          "hasRejected",
+          "progress",
+          "items"
+        ]
+      },
+      "PendingClosureDocumentsDto": {
+        "type": "object",
+        "properties": {
+          "totalDocuments": {
+            "type": "number",
+            "description": "Número de documentos pendientes (suma de los items de todos los proyectos)."
+          },
+          "projects": {
+            "description": "Proyectos con rechazados primero y luego por menor avance.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PendingClosureDocumentsProjectDto"
+            }
+          }
+        },
+        "required": [
+          "totalDocuments",
+          "projects"
+        ]
+      },
       "ClosureDocumentDto": {
         "type": "object",
         "properties": {
@@ -16044,26 +16206,6 @@
           "guideFileName",
           "status",
           "document"
-        ]
-      },
-      "ClosureRequirementsProgressDto": {
-        "type": "object",
-        "properties": {
-          "total": {
-            "type": "number"
-          },
-          "approved": {
-            "type": "number"
-          },
-          "percent": {
-            "type": "number",
-            "description": "Porcentaje aprobado (100 si no se exige nada)."
-          }
-        },
-        "required": [
-          "total",
-          "approved",
-          "percent"
         ]
       },
       "ClosureRecordDto": {
@@ -16564,6 +16706,10 @@
             "nullable": true,
             "description": "Nombre del solicitante."
           },
+          "requesterHasEmail": {
+            "type": "boolean",
+            "description": "El solicitante del maestro tiene correo registrado (el correo no se expone aquí). Falso si no hay solicitante del maestro."
+          },
           "functionalOwner": {
             "type": "string",
             "nullable": true,
@@ -16686,6 +16832,7 @@
           "requesterArea",
           "requesterId",
           "requesterName",
+          "requesterHasEmail",
           "functionalOwner",
           "targetDate",
           "referenceUrl",

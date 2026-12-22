@@ -454,6 +454,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/closure/pending-documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Documentos de cierre pendientes en los procesos de quien consulta («Mi trabajo»): por proyecto, requisitos pendientes, cargados o rechazados y progreso. Respeta el alcance de solicitudes. */
+        get: operations["ClosureController_pendingDocuments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/requests/{id}/closure": {
         parameters: {
             query?: never;
@@ -4644,6 +4661,56 @@ export interface components {
             requestedAt: string;
             requestedByName: string | null;
         };
+        ClosureRequirementsProgressDto: {
+            total: number;
+            approved: number;
+            /** @description Porcentaje aprobado (100 si no se exige nada). */
+            percent: number;
+        };
+        PendingClosureDocumentItemDto: {
+            /** Format: uuid */
+            requirementId: string;
+            /** @example Manual técnico */
+            name: string;
+            /** @enum {string} */
+            scope: "BASE" | "PROCESO";
+            /**
+             * Format: uuid
+             * @description Proceso del requisito (nulo si es BASE).
+             */
+            processId: string | null;
+            /**
+             * @description Pendiente, Cargado o Rechazado (los aprobados y en aprobación no se listan).
+             * @enum {string}
+             */
+            status: "PENDIENTE" | "CARGADO" | "EN_APROBACION" | "RECHAZADO" | "APROBADO";
+            /**
+             * Format: uuid
+             * @description Documento ligado, si ya se cargó.
+             */
+            documentId: string | null;
+            /** @description Motivo del rechazo, si lo hubo. */
+            reviewReason: string | null;
+        };
+        PendingClosureDocumentsProjectDto: {
+            /** Format: uuid */
+            requestId: string;
+            /** @example PRY-0042 */
+            requestCode: string;
+            requestTitle: string;
+            /** @description Algún requisito del proyecto está rechazado. */
+            hasRejected: boolean;
+            /** @description Progreso del proyecto completo (no solo de lo que le toca a quien consulta). */
+            progress: components["schemas"]["ClosureRequirementsProgressDto"];
+            /** @description Requisitos que a quien consulta le toca cargar o corregir; los rechazados primero. */
+            items: components["schemas"]["PendingClosureDocumentItemDto"][];
+        };
+        PendingClosureDocumentsDto: {
+            /** @description Número de documentos pendientes (suma de los items de todos los proyectos). */
+            totalDocuments: number;
+            /** @description Proyectos con rechazados primero y luego por menor avance. */
+            projects: components["schemas"]["PendingClosureDocumentsProjectDto"][];
+        };
         ClosureDocumentDto: {
             /** Format: uuid */
             id: string;
@@ -4692,12 +4759,6 @@ export interface components {
              */
             status: "PENDIENTE" | "CARGADO" | "EN_APROBACION" | "RECHAZADO" | "APROBADO";
             document: components["schemas"]["ClosureRequirementDocumentDto"] | null;
-        };
-        ClosureRequirementsProgressDto: {
-            total: number;
-            approved: number;
-            /** @description Porcentaje aprobado (100 si no se exige nada). */
-            percent: number;
         };
         ClosureRecordDto: {
             /** Format: uuid */
@@ -4892,6 +4953,8 @@ export interface components {
             requesterId: string | null;
             /** @description Nombre del solicitante. */
             requesterName: string | null;
+            /** @description El solicitante del maestro tiene correo registrado (el correo no se expone aquí). Falso si no hay solicitante del maestro. */
+            requesterHasEmail: boolean;
             /** @description Dueno funcional. */
             functionalOwner: string | null;
             /**
@@ -11957,6 +12020,25 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    ClosureController_pendingDocuments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PendingClosureDocumentsDto"];
+                };
             };
         };
     };

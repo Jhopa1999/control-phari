@@ -16,7 +16,7 @@ import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
 import { RoleCode } from '../auth/role-code';
 import { ClosureService } from './closure.service';
-import { ClosureChecklistDto } from './dto/closure-requirement.dto';
+import { ClosureChecklistDto, PendingClosureDocumentsDto } from './dto/closure-requirement.dto';
 import {
   ClosureDecisionDto,
   ClosureStatusDto,
@@ -44,6 +44,15 @@ export class ClosureController {
     return this.closure.pendingClosures(actor);
   }
 
+  @Get('closure/pending-documents')
+  @ApiOperation({
+    summary:
+      'Documentos de cierre pendientes en los procesos de quien consulta («Mi trabajo»): por proyecto, requisitos pendientes, cargados o rechazados y progreso. Respeta el alcance de solicitudes.',
+  })
+  @ApiResponse({ status: 200, type: PendingClosureDocumentsDto })
+  pendingDocuments(@CurrentActor() actor: CurrentActorType) {
+    return this.closure.pendingDocuments(actor);
+  }
   @Get('requests/:id/closure')
   @ApiOperation({ summary: 'Estado del cierre: validaciones de tareas y de los documentos de cierre requeridos (checklist y progreso), e historial.' })
   @ApiParam({ name: 'id', format: 'uuid' })

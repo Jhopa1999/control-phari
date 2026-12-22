@@ -1,6 +1,6 @@
 /**
  * Utilidad de pruebas (no se usa en runtime). Las respuestas de solicitud traen
- * el nombre y código del proceso y el nombre del activo (BL-039), que
+ * el nombre y código del proceso el nombre del activo (BL-039) y si el solicitante tiene correo (BL-099), que
  * `RequestStateService` resuelve con `process.findMany` y `asset.findMany`.
  * Muchos mocks de Prisma escritos a mano no declaran esas consultas: este helper
  * las añade (devuelven `[]`) sin tocar las que la prueba ya definió con una
@@ -32,5 +32,6 @@ export function withReferenceLookups<T>(prisma: T): T {
   const target = prisma as unknown as Record<string, unknown>;
   ensureFindMany(target, 'process');
   ensureFindMany(target, 'asset');
+  ensureFindMany(target, 'requester');
   return prisma;
 }
