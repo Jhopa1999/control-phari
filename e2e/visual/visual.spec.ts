@@ -90,6 +90,10 @@ async function capturar(page: Page, ruta: string, nombre: string) {
   });
   await page.addStyleTag({ content: CSS_ESTABLE });
   await page.evaluate(() => document.fonts.ready);
+  if (nombre.startsWith('auditoria-')) {
+    // El total de eventos cambia de ancho entre cargas: se oculta sin alterar el diseño.
+    await page.getByText(/\d+\s+eventos?/).evaluateAll((els) => els.forEach((el) => ((el as HTMLElement).style.visibility = 'hidden')));
+  }
   await expect(page).toHaveScreenshot(`${nombre}.png`, {
     timeout: 20_000,
     mask: [
@@ -98,7 +102,7 @@ async function capturar(page: Page, ruta: string, nombre: string) {
       page.getByText(/\b\d{1,2}:\d{2}\b/),
       page.locator('[data-slot="avatar"]'),
       // Auditoría: el orden de eventos con la misma marca de tiempo y su total no son deterministas entre cargas.
-      ...(nombre.startsWith('auditoria-') ? [page.locator('tbody'), page.getByText(/\\d+\\s+eventos?/)] : []),
+      ...(nombre.startsWith('auditoria-') ? [page.locator('tbody')] : []),
       page.locator('[aria-label*="otificacion" i], [aria-label*="otificación" i]'),
     ],
   });
