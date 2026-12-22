@@ -3,6 +3,7 @@ import { AreaController } from '../area/area.controller';
 import { CapacityWeeklyController } from '../capacity/capacity-weekly.controller';
 import { CatalogController } from '../catalog/catalog.controller';
 import { ClosureController } from '../closure/closure.controller';
+import { ClosureRequirementsController } from '../closure/closure-requirements.controller';
 import { WorklogController } from '../coordination/worklog/worklog.controller';
 import { GateCheckController } from '../governance/gate-check/gate-check.controller';
 import { AssetController } from '../knowledge/asset/asset.controller';
@@ -26,6 +27,7 @@ const CONTROLLERS: Record<string, { prototype: object }> = {
   CapacityWeeklyController,
   CatalogController,
   ClosureController,
+  ClosureRequirementsController,
   WorklogController,
   GateCheckController,
   AssetController,
@@ -120,6 +122,12 @@ describe('capability-matrix', () => {
     expect(allowedKeys([RoleCode.LIDER_PROCESO])).toContain('chat.channel.public.create');
     expect(allowedKeys([RoleCode.INTEGRANTE])).not.toContain('chat.channel.public.create');
     expect(allowedKeys([RoleCode.ADMIN])).not.toContain('chat.channel.public.create');
+  });
+  it('solo el jefe de área define los documentos requeridos para el cierre', () => {
+    expect(allowedKeys([RoleCode.JEFE_AREA])).toContain('closure.requirements.manage');
+    expect(allowedKeys([RoleCode.LIDER_PROCESO])).not.toContain('closure.requirements.manage');
+    expect(allowedKeys([RoleCode.INTEGRANTE])).not.toContain('closure.requirements.manage');
+    expect(allowedKeys([RoleCode.ADMIN])).not.toContain('closure.requirements.manage');
   });
   it('el administrador solo configura el sistema y la estructura', () => {
     expect(allowedKeys([RoleCode.ADMIN])).toEqual(['admin.structure', 'system.settings']);

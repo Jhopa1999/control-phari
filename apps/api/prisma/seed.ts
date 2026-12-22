@@ -536,6 +536,10 @@ async function main(): Promise<void> {
     { catalog: 'MEETING_MAIL_PARAM', code: 'INTRO', label: 'Te compartimos el acta de la reunión. El documento completo va adjunto en PDF.', description: 'Texto con el que empieza el correo del acta.' },
     { catalog: 'MEETING_MAIL_PARAM', code: 'FOOTER', label: 'Acta completa adjunta en PDF: {archivo}', description: 'Primera línea del pie del correo del acta. {archivo} se sustituye por el nombre del PDF adjunto.' },
     { catalog: 'MEETING_MAIL_PARAM', code: 'MAX_RECIPIENTS', label: '50', description: 'Máximo de destinatarios por envío del acta (1 a 200).' },
+    // Cierre con documentos requeridos (BL-099): también los siembra la migración
+    // 20261223090000_cierre_documentos_requeridos junto con los tres requisitos base.
+    { catalog: 'CIERRE_PARAM', code: 'ARCHIVO_MAX_MB', label: '25', description: 'Tamaño máximo, en MB, de un archivo de documentación de cierre (1 a 100).' },
+    { catalog: 'CIERRE_PARAM', code: 'TIPOS_ARCHIVO', label: 'pdf, doc, docx, xls, xlsx, ppt, pptx, png, jpg, zip, txt, md', description: 'Extensiones permitidas para los archivos de documentación de cierre, separadas por comas.' },
   ];
   for (const [index, param] of meetingParams.entries()) {
     const where = { catalog: param.catalog, code: param.code };

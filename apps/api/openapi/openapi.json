@@ -692,6 +692,7 @@
                 "AREA",
                 "REQUESTER",
                 "PROJECT_CLOSURE",
+                "CLOSURE_REQUIREMENT",
                 "USER",
                 "GRANT",
                 "CATALOG_ITEM",
@@ -1200,6 +1201,15 @@
             }
           },
           {
+            "name": "withoutEmail",
+            "required": false,
+            "in": "query",
+            "description": "true: solo los solicitantes sin correo registrado («Sin correo»).",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
             "name": "areaId",
             "required": false,
             "in": "query",
@@ -1228,7 +1238,7 @@
             "description": "No hay un usuario actual válido."
           }
         },
-        "summary": "Lista solicitantes (filtros: active, areaId).",
+        "summary": "Lista solicitantes (filtros: active, areaId, withoutEmail para los que no tienen correo).",
         "tags": [
           "requesters"
         ]
@@ -1258,7 +1268,7 @@
             }
           },
           "400": {
-            "description": "Datos inválidos o área inexistente/inactiva."
+            "description": "Datos inválidos (incluido un correo ausente o inválido) o área inexistente/inactiva."
           },
           "403": {
             "description": "Rol insuficiente."
@@ -1343,6 +1353,9 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "Correo inválido, o solicitante sin correo que se edita sin indicarlo."
           },
           "403": {
             "description": "Rol insuficiente."
@@ -1513,7 +1526,7 @@
             "description": "Solicitud fuera de alcance."
           }
         },
-        "summary": "Estado del cierre: validaciones de tareas y documentación, e historial.",
+        "summary": "Estado del cierre: validaciones de tareas y de los documentos de cierre requeridos (checklist y progreso), e historial.",
         "tags": [
           "closure"
         ]
@@ -1547,6 +1560,41 @@
           }
         },
         "summary": "Solicita el cierre del proyecto (tareas terminadas y documentación aprobada).",
+        "tags": [
+          "closure"
+        ]
+      }
+    },
+    "/requests/{id}/closure/requirements": {
+      "get": {
+        "operationId": "ClosureController_checklist",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClosureChecklistDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Solicitud fuera de alcance."
+          }
+        },
+        "summary": "Checklist de documentos de cierre del proyecto: requisitos (base, del proceso principal y de los participantes), documento ligado, estado y progreso.",
         "tags": [
           "closure"
         ]
@@ -1640,6 +1688,343 @@
           }
         },
         "summary": "Reabre un proyecto cerrado (solo JEFE_AREA, con motivo).",
+        "tags": [
+          "closure"
+        ]
+      }
+    },
+    "/closure/requirements": {
+      "get": {
+        "operationId": "ClosureRequirementsController_list",
+        "parameters": [
+          {
+            "name": "scope",
+            "required": false,
+            "in": "query",
+            "description": "Filtra por alcance.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "BASE",
+                "PROCESO"
+              ]
+            }
+          },
+          {
+            "name": "processId",
+            "required": false,
+            "in": "query",
+            "description": "Filtra los requisitos propios de un proceso.",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "active",
+            "required": false,
+            "in": "query",
+            "description": "Filtra por estado activo.",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ClosureRequirementDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Filtros inválidos."
+          },
+          "403": {
+            "description": "Rol insuficiente."
+          }
+        },
+        "summary": "Lista los documentos requeridos para el cierre (base y por proceso) con sus exclusiones. Filtros: scope, processId, active.",
+        "tags": [
+          "closure"
+        ]
+      },
+      "post": {
+        "operationId": "ClosureRequirementsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateClosureRequirementDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClosureRequirementDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos o proceso inexistente o inactivo."
+          },
+          "403": {
+            "description": "Solo el jefe de área."
+          },
+          "409": {
+            "description": "Ya existe un documento con ese nombre en ese alcance."
+          }
+        },
+        "summary": "Crea un documento requerido para el cierre (solo JEFE_AREA).",
+        "tags": [
+          "closure"
+        ]
+      }
+    },
+    "/closure/requirements/{id}": {
+      "patch": {
+        "operationId": "ClosureRequirementsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateClosureRequirementDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClosureRequirementDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos."
+          },
+          "403": {
+            "description": "Solo el jefe de área."
+          },
+          "404": {
+            "description": "No existe."
+          },
+          "409": {
+            "description": "Nombre duplicado en ese alcance."
+          }
+        },
+        "summary": "Edita, ordena, activa o desactiva un documento requerido (solo JEFE_AREA). No se borra: se desactiva con active = false.",
+        "tags": [
+          "closure"
+        ]
+      }
+    },
+    "/closure/requirements/{id}/exclusions": {
+      "put": {
+        "operationId": "ClosureRequirementsController_setExclusions",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetClosureRequirementExclusionsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClosureRequirementDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "El documento no es base o algún proceso no existe."
+          },
+          "403": {
+            "description": "Solo el jefe de área."
+          },
+          "404": {
+            "description": "No existe."
+          }
+        },
+        "summary": "Define los procesos donde un documento BASE no se exige (reemplaza el conjunto; solo JEFE_AREA). Un base solo deja de exigirse a un proyecto si está excluido en todos sus procesos.",
+        "tags": [
+          "closure"
+        ]
+      }
+    },
+    "/closure/requirements/{id}/guide": {
+      "post": {
+        "operationId": "ClosureRequirementsController_uploadGuide",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClosureRequirementDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Archivo vacío, muy grande o de tipo no permitido."
+          },
+          "403": {
+            "description": "Solo el jefe de área."
+          },
+          "404": {
+            "description": "No existe."
+          }
+        },
+        "summary": "Adjunta o reemplaza el archivo guía o plantilla de un documento requerido (multipart, solo JEFE_AREA).",
+        "tags": [
+          "closure"
+        ]
+      },
+      "delete": {
+        "operationId": "ClosureRequirementsController_removeGuide",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClosureRequirementDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Solo el jefe de área."
+          },
+          "404": {
+            "description": "No existe."
+          }
+        },
+        "summary": "Quita el archivo guía de un documento requerido (solo JEFE_AREA).",
+        "tags": [
+          "closure"
+        ]
+      },
+      "get": {
+        "operationId": "ClosureRequirementsController_downloadGuide",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClosureFileDownloadDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe o no tiene guía."
+          }
+        },
+        "summary": "URL temporal para descargar el archivo guía de un documento requerido.",
         "tags": [
           "closure"
         ]
@@ -3090,7 +3475,7 @@
             "description": "Conflicto de concurrencia."
           }
         },
-        "summary": "Crea un documento + version 1 (contenido Markdown). Lo cargan el jefe y el líder de cualquier proceso autorizado del activo (dueño o visibilidad); el integrante autorizado solo en un activo en Borrador.",
+        "summary": "Crea un documento + version 1 (contenido Markdown, o un enlace externo con kind ENLACE; con requirementId cubre un documento requerido para el cierre). Lo cargan el jefe y el líder de cualquier proceso autorizado del activo (dueño o visibilidad); el integrante autorizado solo en un activo en Borrador.",
         "tags": [
           "documents"
         ]
@@ -3119,6 +3504,50 @@
           }
         },
         "summary": "Documentos pendientes de aprobación dentro del alcance.",
+        "tags": [
+          "documents"
+        ]
+      }
+    },
+    "/documents/upload": {
+      "post": {
+        "operationId": "DocumentController_upload",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/UploadDocumentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Documento creado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Archivo vacío, muy grande o de tipo no permitido; o el requisito no aplica al proyecto."
+          },
+          "403": {
+            "description": "Rol insuficiente."
+          },
+          "404": {
+            "description": "Activo o proyecto fuera de alcance."
+          },
+          "409": {
+            "description": "Proyecto cerrado o ya hay un documento activo para el requisito."
+          }
+        },
+        "summary": "Crea un documento de un proyecto con un archivo como versión 1 (multipart). Con requirementId cubre un documento requerido para el cierre. Mismos permisos que POST /documents. Tipos y tamaño según la maestra CIERRE_PARAM.",
         "tags": [
           "documents"
         ]
@@ -3259,7 +3688,7 @@
             "description": "Conflicto de concurrencia."
           }
         },
-        "summary": "Editar contenido = crear una nueva versión (AC-020). Un documento Vigente vuelve a Borrador y necesita aprobación.",
+        "summary": "Editar contenido = crear una nueva versión (AC-020), de texto Markdown o de enlace. Un documento Vigente vuelve a Borrador y necesita aprobación.",
         "tags": [
           "documents"
         ]
@@ -3299,6 +3728,60 @@
           }
         },
         "summary": "Historial de versiones (sin contenido).",
+        "tags": [
+          "documents"
+        ]
+      }
+    },
+    "/documents/{id}/versions/upload": {
+      "post": {
+        "operationId": "DocumentController_uploadVersion",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/UploadDocumentVersionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Versión creada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Archivo vacío, muy grande o de tipo no permitido."
+          },
+          "403": {
+            "description": "Rol insuficiente."
+          },
+          "404": {
+            "description": "Documento fuera de alcance."
+          },
+          "409": {
+            "description": "Proyecto cerrado o conflicto de concurrencia."
+          }
+        },
+        "summary": "Nueva versión de un documento de proyecto como archivo (multipart). Un documento Vigente vuelve a Borrador y necesita aprobación.",
         "tags": [
           "documents"
         ]
@@ -3345,7 +3828,57 @@
             "description": "Documento o version fuera de alcance."
           }
         },
-        "summary": "Contenido Markdown de una version (preview/descarga).",
+        "summary": "Contenido Markdown de una version de texto (preview/descarga); 400 si la versión es un archivo o un enlace.",
+        "tags": [
+          "documents"
+        ]
+      }
+    },
+    "/documents/{id}/versions/{versionId}/download": {
+      "get": {
+        "operationId": "DocumentController_downloadVersion",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "versionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "URL prefirmada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentFileDownloadDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "La versión no es un archivo."
+          },
+          "403": {
+            "description": "Rol insuficiente."
+          },
+          "404": {
+            "description": "Documento o versión fuera de alcance."
+          }
+        },
+        "summary": "URL temporal de descarga del archivo de una versión (kind ARCHIVO), con el alcance de quien la pide.",
         "tags": [
           "documents"
         ]
@@ -14190,6 +14723,7 @@
           "closure.approve",
           "asset.manage",
           "document.review",
+          "closure.requirements.manage",
           "team.manage",
           "admin.catalogs",
           "admin.structure",
@@ -15137,6 +15671,12 @@
             "description": "Nombre del solicitante.",
             "example": "Ana Perez"
           },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "nullable": true,
+            "description": "Correo del solicitante; nulo en los registros históricos que aún no lo tienen."
+          },
           "areaId": {
             "type": "string",
             "format": "uuid",
@@ -15166,6 +15706,7 @@
         "required": [
           "id",
           "name",
+          "email",
           "areaId",
           "areaName",
           "active",
@@ -15181,6 +15722,12 @@
             "description": "Nombre del solicitante.",
             "maxLength": 255
           },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254,
+            "description": "Correo del solicitante (obligatorio). Se guarda en minúsculas y sin espacios."
+          },
           "areaId": {
             "type": "string",
             "format": "uuid",
@@ -15189,6 +15736,7 @@
         },
         "required": [
           "name",
+          "email",
           "areaId"
         ]
       },
@@ -15199,6 +15747,12 @@
             "type": "string",
             "description": "Nombre del solicitante.",
             "maxLength": 255
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254,
+            "description": "Correo del solicitante. Se guarda en minúsculas y sin espacios; no se puede dejar vacío."
           },
           "areaId": {
             "type": "string",
@@ -15355,6 +15909,163 @@
           "reviewReason"
         ]
       },
+      "ClosureRequirementDocumentDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string",
+            "example": "DOC-0012"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "description": "Estado del documento (DocStatus)."
+          },
+          "reviewReason": {
+            "type": "string",
+            "nullable": true,
+            "description": "Motivo del rechazo, si lo hubo."
+          },
+          "versionId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Versión vigente."
+          },
+          "versionNumber": {
+            "type": "number",
+            "nullable": true
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "TEXTO",
+              "ARCHIVO",
+              "ENLACE"
+            ],
+            "nullable": true
+          },
+          "fileName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Nombre del archivo (kind ARCHIVO)."
+          },
+          "sizeBytes": {
+            "type": "number",
+            "nullable": true
+          },
+          "linkUrl": {
+            "type": "string",
+            "nullable": true,
+            "description": "URL externa (kind ENLACE)."
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "title",
+          "status",
+          "reviewReason",
+          "versionId",
+          "versionNumber",
+          "kind",
+          "fileName",
+          "sizeBytes",
+          "linkUrl"
+        ]
+      },
+      "ClosureRequirementItemDto": {
+        "type": "object",
+        "properties": {
+          "requirementId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "instructions": {
+            "type": "string",
+            "nullable": true
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "BASE",
+              "PROCESO"
+            ]
+          },
+          "processId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "hasGuide": {
+            "type": "boolean"
+          },
+          "guideFileName": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDIENTE",
+              "CARGADO",
+              "EN_APROBACION",
+              "RECHAZADO",
+              "APROBADO"
+            ],
+            "description": "Pendiente, Cargado, En aprobación, Rechazado o Aprobado."
+          },
+          "document": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ClosureRequirementDocumentDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "requirementId",
+          "name",
+          "instructions",
+          "scope",
+          "processId",
+          "hasGuide",
+          "guideFileName",
+          "status",
+          "document"
+        ]
+      },
+      "ClosureRequirementsProgressDto": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "number"
+          },
+          "approved": {
+            "type": "number"
+          },
+          "percent": {
+            "type": "number",
+            "description": "Porcentaje aprobado (100 si no se exige nada)."
+          }
+        },
+        "required": [
+          "total",
+          "approved",
+          "percent"
+        ]
+      },
       "ClosureRecordDto": {
         "type": "object",
         "properties": {
@@ -15453,6 +16164,35 @@
               "$ref": "#/components/schemas/ClosureDocumentDto"
             }
           },
+          "assetId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Activo base de la solicitud, donde se guardan los documentos de cierre."
+          },
+          "documentationRule": {
+            "type": "string",
+            "enum": [
+              "REQUISITOS",
+              "ANTERIOR"
+            ],
+            "description": "Regla de documentación aplicada: REQUISITOS (todos los documentos requeridos aprobados) o ANTERIOR (cierre solicitado antes de BL-099: al menos un documento de cierre aprobado)."
+          },
+          "requirements": {
+            "description": "Documentos requeridos del proyecto con su documento y estado (checklist).",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClosureRequirementItemDto"
+            }
+          },
+          "requirementsProgress": {
+            "description": "Progreso del checklist.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ClosureRequirementsProgressDto"
+              }
+            ]
+          },
           "canRequestClosure": {
             "type": "boolean"
           },
@@ -15499,12 +16239,51 @@
           "tasksTotal",
           "tasksCompleted",
           "documents",
+          "assetId",
+          "documentationRule",
+          "requirements",
+          "requirementsProgress",
           "canRequestClosure",
           "blockers",
           "pending",
           "history",
           "closedAt",
           "closedByName"
+        ]
+      },
+      "ClosureChecklistDto": {
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "requestCode": {
+            "type": "string",
+            "example": "PRY-0012"
+          },
+          "assetId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Activo base de la solicitud, donde se guardan los documentos de cierre."
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClosureRequirementItemDto"
+            }
+          },
+          "progress": {
+            "$ref": "#/components/schemas/ClosureRequirementsProgressDto"
+          }
+        },
+        "required": [
+          "requestId",
+          "requestCode",
+          "assetId",
+          "items",
+          "progress"
         ]
       },
       "ClosureDecisionDto": {
@@ -15538,6 +16317,194 @@
         },
         "required": [
           "reason"
+        ]
+      },
+      "ClosureRequirementDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "BASE",
+              "PROCESO"
+            ],
+            "description": "BASE: se exige a todo proyecto; PROCESO: solo a los de ese proceso."
+          },
+          "processId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Proceso del requisito (nulo si es BASE)."
+          },
+          "processCode": {
+            "type": "string",
+            "nullable": true,
+            "example": "BI",
+            "description": "Código del proceso (nulo si es BASE)."
+          },
+          "processName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Nombre del proceso (nulo si es BASE)."
+          },
+          "name": {
+            "type": "string",
+            "example": "Manual técnico"
+          },
+          "instructions": {
+            "type": "string",
+            "nullable": true,
+            "description": "Texto de ayuda para quien carga el documento."
+          },
+          "hasGuide": {
+            "type": "boolean",
+            "description": "Tiene archivo guía o plantilla descargable."
+          },
+          "guideFileName": {
+            "type": "string",
+            "nullable": true
+          },
+          "guideSizeBytes": {
+            "type": "number",
+            "nullable": true
+          },
+          "sortOrder": {
+            "type": "number"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "excludedProcessIds": {
+            "description": "Procesos donde este requisito BASE está excluido (vacío en los de proceso).",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "scope",
+          "processId",
+          "processCode",
+          "processName",
+          "name",
+          "instructions",
+          "hasGuide",
+          "guideFileName",
+          "guideSizeBytes",
+          "sortOrder",
+          "active",
+          "excludedProcessIds",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "CreateClosureRequirementDto": {
+        "type": "object",
+        "properties": {
+          "scope": {
+            "type": "string",
+            "enum": [
+              "BASE",
+              "PROCESO"
+            ]
+          },
+          "processId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Obligatorio si el alcance es PROCESO; debe omitirse si es BASE."
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 150,
+            "example": "Contrato de datos"
+          },
+          "instructions": {
+            "type": "string",
+            "maxLength": 2000,
+            "description": "Texto de ayuda para quien carga el documento."
+          },
+          "sortOrder": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 9999,
+            "description": "Orden de aparición (menor primero)."
+          }
+        },
+        "required": [
+          "scope",
+          "name"
+        ]
+      },
+      "UpdateClosureRequirementDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "instructions": {
+            "type": "string",
+            "maxLength": 2000,
+            "description": "Texto vacío borra la ayuda."
+          },
+          "sortOrder": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 9999
+          },
+          "active": {
+            "type": "boolean",
+            "description": "Activa o desactiva el requisito (no se borra)."
+          }
+        }
+      },
+      "SetClosureRequirementExclusionsDto": {
+        "type": "object",
+        "properties": {
+          "processIds": {
+            "maxItems": 100,
+            "description": "Procesos donde NO se exige el requisito base.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "required": [
+          "processIds"
+        ]
+      },
+      "ClosureFileDownloadDto": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "URL temporal de descarga."
+          },
+          "expiresInSeconds": {
+            "type": "number",
+            "description": "Segundos de vigencia de la URL."
+          }
+        },
+        "required": [
+          "url",
+          "expiresInSeconds"
         ]
       },
       "RequestParticipantResponseDto": {
@@ -16766,6 +17733,30 @@
             "type": "number",
             "description": "Numero de version correlativo."
           },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "TEXTO",
+              "ARCHIVO",
+              "ENLACE"
+            ],
+            "description": "Tipo de la versión vigente."
+          },
+          "fileName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Nombre del archivo (kind ARCHIVO)."
+          },
+          "sizeBytes": {
+            "type": "number",
+            "nullable": true,
+            "description": "Tamaño del archivo en bytes (kind ARCHIVO)."
+          },
+          "linkUrl": {
+            "type": "string",
+            "nullable": true,
+            "description": "URL externa (kind ENLACE)."
+          },
           "authorUserId": {
             "type": "string",
             "format": "uuid",
@@ -16779,6 +17770,10 @@
         "required": [
           "id",
           "versionNumber",
+          "kind",
+          "fileName",
+          "sizeBytes",
+          "linkUrl",
           "authorUserId",
           "createdAt"
         ]
@@ -16839,6 +17834,12 @@
             "nullable": true,
             "description": "Título del proyecto (solicitud) vinculado (null si no tiene o fue eliminado)."
           },
+          "requirementId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Documento requerido para el cierre que cubre (BL-099)."
+          },
           "submittedAt": {
             "type": "string",
             "format": "date-time",
@@ -16897,6 +17898,7 @@
           "requestId",
           "requestCode",
           "requestTitle",
+          "requirementId",
           "submittedAt",
           "submittedByUserId",
           "reviewedAt",
@@ -16929,16 +17931,73 @@
             "format": "uuid",
             "description": "Proyecto (solicitud) al que pertenece el documento, p. ej. documentación de cierre."
           },
+          "requirementId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Documento requerido para el cierre que cubre (BL-099). Exige requestId, que el requisito aplique al proyecto y un documento de tipo ENLACE (los archivos van por POST /documents/upload). Fuerza la categoría de cierre."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "TEXTO",
+              "ENLACE"
+            ],
+            "description": "TEXTO (Markdown, por defecto) o ENLACE (URL externa). Los archivos se cargan con POST /documents/upload."
+          },
           "content": {
             "type": "string",
-            "description": "Contenido Markdown de la version 1.",
+            "description": "Contenido Markdown de la version 1 (obligatorio si el tipo es TEXTO).",
             "maxLength": 200000
+          },
+          "linkUrl": {
+            "type": "string",
+            "description": "URL http o https (obligatoria si el tipo es ENLACE).",
+            "maxLength": 2000
           }
         },
         "required": [
           "assetId",
+          "title"
+        ]
+      },
+      "UploadDocumentDto": {
+        "type": "object",
+        "properties": {
+          "assetId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Activo del documento (el activo base del proyecto)."
+          },
+          "requestId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Proyecto (solicitud) al que pertenece el documento (obligatorio para archivos)."
+          },
+          "requirementId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Documento requerido para el cierre que cubre."
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 300,
+            "description": "Título del documento."
+          },
+          "categoryCode": {
+            "type": "string",
+            "description": "Categoría (maestra DOC_CATEGORY); con requirementId se fuerza la de cierre."
+          },
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "description": "Archivo (tipos y tamaño según la maestra CIERRE_PARAM)."
+          }
+        },
+        "required": [
+          "assetId",
+          "requestId",
           "title",
-          "content"
+          "file"
         ]
       },
       "UpdateDocumentDto": {
@@ -16959,14 +18018,37 @@
       "CreateDocumentVersionDto": {
         "type": "object",
         "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "TEXTO",
+              "ENLACE"
+            ],
+            "description": "TEXTO (Markdown, por defecto) o ENLACE (URL externa)."
+          },
           "content": {
             "type": "string",
-            "description": "Contenido Markdown de la nueva version.",
+            "description": "Contenido Markdown de la nueva version (obligatorio si el tipo es TEXTO).",
             "maxLength": 200000
+          },
+          "linkUrl": {
+            "type": "string",
+            "description": "URL http o https (obligatoria si el tipo es ENLACE).",
+            "maxLength": 2000
+          }
+        }
+      },
+      "UploadDocumentVersionDto": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "description": "Archivo (tipos y tamaño según la maestra CIERRE_PARAM)."
           }
         },
         "required": [
-          "content"
+          "file"
         ]
       },
       "DocumentVersionResponseDto": {
@@ -16985,6 +18067,35 @@
             "type": "number",
             "description": "Numero de version correlativo."
           },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "TEXTO",
+              "ARCHIVO",
+              "ENLACE"
+            ],
+            "description": "Tipo de la versión."
+          },
+          "fileName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Nombre del archivo (kind ARCHIVO)."
+          },
+          "contentType": {
+            "type": "string",
+            "nullable": true,
+            "description": "Tipo MIME del archivo (kind ARCHIVO)."
+          },
+          "sizeBytes": {
+            "type": "number",
+            "nullable": true,
+            "description": "Tamaño del archivo en bytes (kind ARCHIVO)."
+          },
+          "linkUrl": {
+            "type": "string",
+            "nullable": true,
+            "description": "URL externa (kind ENLACE)."
+          },
           "authorUserId": {
             "type": "string",
             "format": "uuid",
@@ -16999,6 +18110,11 @@
           "id",
           "documentId",
           "versionNumber",
+          "kind",
+          "fileName",
+          "contentType",
+          "sizeBytes",
+          "linkUrl",
           "authorUserId",
           "createdAt"
         ]
@@ -17035,6 +18151,28 @@
           "versionNumber",
           "title",
           "content"
+        ]
+      },
+      "DocumentFileDownloadDto": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "URL temporal de descarga."
+          },
+          "expiresInSeconds": {
+            "type": "number",
+            "description": "Segundos de vigencia de la URL."
+          },
+          "fileName": {
+            "type": "string",
+            "description": "Nombre original del archivo."
+          }
+        },
+        "required": [
+          "url",
+          "expiresInSeconds",
+          "fileName"
         ]
       },
       "ReviewDocumentDto": {

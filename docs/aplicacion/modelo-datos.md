@@ -26,7 +26,7 @@ Maestra genérica reutilizable (no es una maestra de negocio concreta).
 - Relaciones: `processes` (1:N con `Process`).
 
 ### Requester (`requesters`)
-- Maestro de solicitantes: `name`, `nameKey` (clave normalizada, sin tildes ni
+- Maestro de solicitantes: `name`, `email?` (BL-099: nulo en los históricos, obligatorio por API al crear o editar, guardado en minúsculas y sin espacios), `nameKey` (clave normalizada, sin tildes ni
   mayúsculas; **única junto con `areaId`**: el mismo nombre puede repetirse en otra área, D23), `areaId` (FK requerida a `Area`, `onDelete: Restrict`), `active`.
 - `Request.requesterId` (FK nullable) lo referencia; `requesterName`/`requesterArea` se
   conservan como copia del maestro y como dato histórico.
@@ -542,7 +542,8 @@ versiones.
   `reviewedAt?`/`reviewedByUserId?`/`reviewReason?` (última aprobación o rechazo).
 - `requestId?`: proyecto (solicitud) al que pertenece el documento; la documentación de
   cierre usa la categoría `CIERRE`.
-- Índices: por `assetId`, `status`, `categoryCode`.
+- `requirementId?` (BL-099): FK a `ClosureDocumentRequirement` (`onDelete: Restrict`); el documento cubre ese requisito en el proyecto `requestId`. Índice único parcial `documents_requirement_request_active_key` sobre `(request_id, requirement_id)` donde `requirement_id` no es nulo y el estado no es `RECHAZADO` ni `ARCHIVADA`: un solo documento activo por requisito y proyecto (solo en la migración; Prisma no lo expresa).
+- Índices: por `assetId`, `status`, `categoryCode`, `requirementId`.
 
 ### Notification (`notifications`)
 Notificación por usuario del centro de notificaciones.
@@ -556,11 +557,20 @@ Solicitud de cierre formal de un proyecto (una fila por intento; se conserva com
 evidencia).
 - Campos clave: `requestId` (FK a `Request`), `status` (`PENDIENTE`/`APROBADO`/`RECHAZADO`),
   `requestedByUserId`, `requestedAt`, `decidedByUserId?`, `decidedAt?`, `decisionReason?`.
+- `documentationRule` (BL-099, default `REQUISITOS`): regla de documentación con la que se solicitó el cierre. La migración añadió la columna con `ANTERIOR` para las filas existentes (conservan la regla de «al menos un documento `CIERRE` aprobado», D7) y luego cambió el default a `REQUISITOS`.
 - `Request.closedAt?`/`closedByUserId?` registran quién y cuándo cerró el proyecto.
 
+### ClosureDocumentRequirement (`closure_document_requirements`)
+Documento requerido para el cierre (BL-099). Solo el jefe de área lo define; no se borra (se desactiva).
+- Campos clave: `scope` (`BASE` o `PROCESO`), `processId?` (FK a `Process`, `Restrict`; nulo si es `BASE`, obligatorio si es `PROCESO`, restricción `CHECK`), `name`, `nameKey` (normalizada), `instructions?`, guía opcional (`guideFileKey?`, `guideFileName?`, `guideContentType?`, `guideSizeBytes?`), `sortOrder`, `active`.
+- Nombre único por alcance con índices únicos parciales (solo en la migración): entre los base (`name_key`) y por proceso entre los de proceso (`process_id`, `name_key`).
+- La migración `20261223090000_cierre_documentos_requeridos` inserta los tres requisitos base (Arquitectura, Acta de cierre, Manual técnico) con `ON CONFLICT DO NOTHING`, los parámetros `CIERRE_PARAM` y no borra ni reescribe datos.
+### ClosureRequirementExclusion (`closure_requirement_exclusions`)
+Exclusión de un requisito base en un proceso. Campos: `requirementId` (FK, `Cascade`), `processId` (FK, `Restrict`); único `(requirementId, processId)`. Un base deja de exigirse a un proyecto solo si está excluido en todos los procesos involucrados (principal y participantes).
 ### DocumentVersion (`document_versions`)
 Versión inmutable de contenido (append-only; editar crea una nueva versión).
-- Campos clave: `documentId`, `versionNumber`, `content` (`@db.Text`), `authorUserId`.
+- Campos clave: `documentId`, `versionNumber`, `content` (`@db.Text`, default `''`), `authorUserId`.
+- Tipo (BL-099): `kind` (`TEXTO` por defecto, `ARCHIVO` o `ENLACE`), `fileKey?`, `fileName?`, `contentType?`, `sizeBytes?` (archivo en el almacenamiento privado, clave `proyectos/{requestId}/cierre/{documentId}/v{n}/…`) y `linkUrl?` (URL http/https). `content` sigue siendo `NOT NULL` y vale `''` en archivos y enlaces para no romper lo existente. Una restricción `CHECK` exige `fileKey` y `fileName` en `ARCHIVO` y `linkUrl` en `ENLACE`.
 - Restricciones: único `(documentId, versionNumber)`; índices por `documentId`,
   `authorUserId`.
 

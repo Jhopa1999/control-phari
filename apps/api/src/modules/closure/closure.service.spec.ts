@@ -4,6 +4,8 @@ import {
   ForbiddenException,
 } from '@nestjs/common';
 import { ClosureService } from './closure.service';
+import { requirementBlocker, requirementsProgress } from './closure-requirements';
+import type { RequirementStatus } from './closure-requirements';
 import { RequestStateService } from '../request/request-state.service';
 import type { CurrentActor } from '../auth/current-actor';
 import { withReferenceLookups } from '../../testing/reference-lookups';
@@ -27,6 +29,10 @@ interface Setup {
   tasksDone?: number;
   docs?: Array<{ status: string }>;
   pending?: boolean;
+  /** Regla de documentación del cierre pendiente (por defecto REQUISITOS). */
+  rule?: 'REQUISITOS' | 'ANTERIOR';
+  /** Checklist de requisitos del proyecto (por defecto, los tres base aprobados). */
+  items?: Array<{ name: string; status: RequirementStatus }>;
   /** GC5 existente (null = aun no materializado). */
   gc5?: { id: string; status: string; waiverReason: string | null } | null;
 }
@@ -34,8 +40,10 @@ interface Setup {
 function build(s: Setup = {}) {
   const request = {
     id: 'r1',
+    code: 'PRY-0001',
     title: 'Proyecto',
     mainProcessId: 'p1',
+    assetId: 'a1',
     operationalState: s.state ?? 'EN_EJECUCION',
     closedAt: null,
     closedByUserId: null,
@@ -49,6 +57,25 @@ function build(s: Setup = {}) {
     decidedByUserId: null,
     decidedAt: null,
     decisionReason: null,
+    documentationRule: s.rule ?? 'REQUISITOS',
+  };
+  const items = s.items ?? [
+    { name: 'Arquitectura', status: 'APROBADO' as RequirementStatus },
+    { name: 'Acta de cierre', status: 'APROBADO' as RequirementStatus },
+    { name: 'Manual técnico', status: 'APROBADO' as RequirementStatus },
+  ];
+  const requirements = {
+    checklist: jest.fn().mockResolvedValue({
+      requestId: 'r1',
+      requestCode: 'PRY-0001',
+      assetId: 'a1',
+      items: items.map((i) => ({ ...i, requirementId: i.name })),
+      progress: requirementsProgress(items.map((i) => i.status)),
+    }),
+    blockers: (list: Array<{ name: string; status: string }>) =>
+      list
+        .map((i) => requirementBlocker(i.name, i.status as RequirementStatus))
+        .filter((b): b is string => b !== null),
   };
   const tx = {
     projectClosure: {
@@ -103,8 +130,9 @@ function build(s: Setup = {}) {
     audit as never,
     new RequestStateService(withReferenceLookups(prisma as never)),
     notifications as never,
+    requirements as never,
   );
-  return { service, prisma, tx, audit, notifications };
+  return { service, prisma, tx, audit, notifications, requirements };
 }
 
 describe('ClosureService', () => {
@@ -116,15 +144,79 @@ describe('ClosureService', () => {
     expect(tx.projectClosure.create).not.toHaveBeenCalled();
   });
 
-  it('bloquea si no hay documentación de cierre o está pendiente de aprobación', async () => {
-    await expect(build({ docs: [] }).service.requestClosure(actor(false), 'r1')).rejects.toThrow(
-      /No hay documentación de cierre/,
-    );
+  it('bloquea la solicitud si falta un documento requerido y nombra cuál', async () => {
     await expect(
-      build({ docs: [{ status: 'PENDIENTE_APROBACION' }] }).service.requestClosure(actor(false), 'r1'),
-    ).rejects.toThrow(/pendiente de aprobación/);
+      build({
+        items: [
+          { name: 'Arquitectura', status: 'APROBADO' },
+          { name: 'Manual técnico', status: 'PENDIENTE' },
+        ],
+      }).service.requestClosure(actor(false), 'r1'),
+    ).rejects.toThrow(/Falta aprobar: Manual técnico/);
+    await expect(
+      build({
+        items: [{ name: 'Acta de cierre', status: 'EN_APROBACION' }],
+      }).service.requestClosure(actor(false), 'r1'),
+    ).rejects.toThrow(/Falta aprobar: Acta de cierre \(en aprobación\)/);
   });
-
+  it('un proyecto sin documentos requeridos no se bloquea por documentación', async () => {
+    const { service, tx } = build({ items: [] });
+    await service.requestClosure(actor(false), 'r1');
+    expect(tx.projectClosure.create).toHaveBeenCalled();
+  });
+  it('un cierre solicitado queda con la regla de requisitos', async () => {
+    const { service, tx } = build();
+    await service.requestClosure(actor(false), 'r1');
+    expect(tx.projectClosure.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({ documentationRule: 'REQUISITOS' }),
+    });
+  });
+  it('un cierre pendiente anterior al despliegue conserva la regla anterior (D7)', async () => {
+    // Faltan requisitos, pero hay un documento CIERRE vigente: con la regla anterior se aprueba.
+    const { service, tx } = build({
+      pending: true,
+      rule: 'ANTERIOR',
+      items: [{ name: 'Manual técnico', status: 'PENDIENTE' }],
+      docs: [{ status: 'VIGENTE' }],
+    });
+    await service.decide(actor(true), 'r1', { decision: 'APROBAR' });
+    expect(tx.request.update).toHaveBeenCalled();
+  });
+  it('un cierre pendiente anterior sin documento de cierre aprobado sigue bloqueado', async () => {
+    const { service } = build({ pending: true, rule: 'ANTERIOR', docs: [] });
+    await expect(
+      service.decide(actor(true), 'r1', { decision: 'APROBAR' }),
+    ).rejects.toThrow(/No hay documentación de cierre/);
+  });
+  it('un cierre pendiente con la regla nueva se bloquea si luego falta un requisito', async () => {
+    const { service } = build({
+      pending: true,
+      items: [{ name: 'Manual técnico', status: 'RECHAZADO' }],
+    });
+    await expect(
+      service.decide(actor(true), 'r1', { decision: 'APROBAR' }),
+    ).rejects.toThrow(/Falta aprobar: Manual técnico \(rechazado\)/);
+  });
+  it('getStatus devuelve el checklist, el progreso y la fase según los requisitos', async () => {
+    const { service } = build({
+      items: [
+        { name: 'Arquitectura', status: 'APROBADO' },
+        { name: 'Manual técnico', status: 'EN_APROBACION' },
+      ],
+    });
+    const status = await service.getStatus(actor(false), 'r1');
+    expect(status.requirements).toHaveLength(2);
+    expect(status.requirementsProgress).toEqual({ total: 2, approved: 1, percent: 50 });
+    expect(status.phase).toBe('PENDIENTE_APROBACION_DOCUMENTAL');
+    expect(status.documentationRule).toBe('REQUISITOS');
+    expect(status.canRequestClosure).toBe(false);
+    expect(status.blockers.join(' ')).toMatch(/Falta aprobar: Manual técnico/);
+  });
+  it('getStatus con todos los requisitos aprobados habilita el cierre', async () => {
+    const status = await build().service.getStatus(actor(false), 'r1');
+    expect(status.phase).toBe('EJECUCION_FINALIZADA');
+    expect(status.canRequestClosure).toBe(true);
+  });
   it('crea la solicitud de cierre, audita y notifica a los jefes', async () => {
     const { service, tx, audit, notifications } = build();
     await service.requestClosure(actor(false), 'r1');

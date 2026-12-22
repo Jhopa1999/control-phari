@@ -174,14 +174,14 @@ Reglas: `code` es único (`409` si se repite al crear); al crear, `areaId` es re
 en el PATCH.
 
 ## requester — Maestro de solicitantes
-Administra los solicitantes de las solicitudes; cada uno pertenece obligatoriamente a un área activa del maestro de áreas. Lectura para cualquier actor autenticado; escritura ADMIN y JEFE_AREA.
+Administra los solicitantes de las solicitudes; cada uno pertenece obligatoriamente a un área activa del maestro de áreas y tiene un correo (BL-099). Lectura para cualquier actor autenticado; escritura ADMIN y JEFE_AREA.
 | Método | Ruta | Descripción |
 | --- | --- | --- |
-| GET | `/requesters` | Lista solicitantes (filtros opcionales `active`, `areaId`). |
+| GET | `/requesters` | Lista solicitantes (filtros opcionales `active`, `areaId` y `withoutEmail=true` para los que aún no tienen correo, el filtro «Sin correo»). Cada fila trae `email` (nulo en los históricos sin correo). |
 | GET | `/requesters/:id` | Consulta un solicitante (`404` si no existe). |
-| POST | `/requesters` | Crea un solicitante (`name` + `areaId` obligatorios; `400` si el área no existe o está inactiva; `409` «Ya existe un solicitante con ese nombre en esa área.»: la unicidad es por nombre normalizado **y área**, los inactivos cuentan). |
-| PATCH | `/requesters/:id` | Edita nombre/área o activa/inactiva el solicitante. Si cambia el nombre o el área se vuelve a comprobar la unicidad con los valores resultantes (`409` si mover a otra área choca con un homónimo). |
-Reglas: el nombre es único sin distinguir mayúsculas ni tildes (`409` si se repite). Cada alta/edición se audita como `REQUESTER`. En `POST/PATCH /requests` el campo `requesterId` fija el solicitante y el backend copia su nombre y su área a `requesterName`/`requesterArea`; las solicitudes históricas conservan su texto original.
+| POST | `/requesters` | Crea un solicitante (`name`, `email` y `areaId` obligatorios; `400` con mensaje en español si falta el correo o no es válido; `400` si el área no existe o está inactiva; `409` «Ya existe un solicitante con ese nombre en esa área.»: la unicidad es por nombre normalizado **y área**, los inactivos cuentan). |
+| PATCH | `/requesters/:id` | Edita nombre, correo y área, o activa/inactiva el solicitante. El correo nunca puede quedar vacío: editar (nombre o área) un solicitante histórico sin correo sin indicarlo responde `400`; solo activar o desactivar queda exento. Si cambia el nombre o el área se vuelve a comprobar la unicidad con los valores resultantes (`409` si mover a otra área choca con un homónimo). |
+Reglas: el nombre es único sin distinguir mayúsculas ni tildes (`409` si se repite). El correo se guarda en minúsculas y sin espacios y se valida (formato y máximo 254 caracteres). Los correos de los solicitantes existentes los carga el usuario a mano: no hay importación masiva. Cada alta/edición se audita como `REQUESTER` (con el correo en el antes y después). En `POST/PATCH /requests` el campo `requesterId` fija el solicitante y el backend copia su nombre y su área a `requesterName`/`requesterArea`; las solicitudes históricas conservan su texto original.
 
 ## catalog — Maestras genéricas (funcionalidad base)
 
@@ -637,12 +637,15 @@ jefe lo hace todo y es el único que publica directo, aprueba o rechaza. Matriz 
 | Método | Ruta | Descripción |
 | --- | --- | --- |
 | GET | `/documents` | Lista documentos en alcance (sin contenido; filtros `assetId`, `processId`, `requestId`, `categoryCode`, `status`) con el [patrón de listado paginado](#listados-paginados-oleada-3-pr-b): `q` en el título; `sort` ∈ `createdAt` (por defecto, descendente), `title`, `status`; `take` como alias obsoleto. Cada documento (también en el detalle y en `pending-approval`) añade `assetName`, `requestCode` y `requestTitle` (BL-039; el proyecto eliminado no se nombra). |
-| POST | `/documents` | Crea un documento + versión 1 (contenido Markdown). Lo hace el líder de cualquier proceso autorizado del activo, el jefe, o el integrante autorizado (solo borrador). La `categoryCode`, si llega, debe existir y estar activa en la maestra `DOC_CATEGORY` (`400` «La categoría del documento no existe o está inactiva.»). |
+| POST | `/documents/upload` | **BL-099.** Crea un documento de un proyecto cuya versión 1 es un **archivo** (`multipart/form-data`: `assetId`, `requestId`, `title`, `requirementId?`, `categoryCode?` y `file`). Mismos permisos que `POST /documents`. El archivo se valida con las reglas de evidencias (`evidence-file.ts`) y la maestra `CIERRE_PARAM` (`ARCHIVO_MAX_MB`, `TIPOS_ARCHIVO`) y va al almacenamiento privado en `proyectos/{requestId}/cierre/{documentId}/v{n}/…`. `400` si el archivo está vacío, excede el tamaño o es de un tipo no permitido, o si el requisito no aplica al proyecto; `409` si el proyecto está cerrado o ya hay un documento activo para ese requisito. |
+| POST | `/documents` | Crea un documento + versión 1 (contenido Markdown, o un **enlace** externo con `kind: ENLACE` y `linkUrl` http/https). Con `requirementId` cubre un documento requerido para el cierre: exige `requestId`, que el requisito aplique al proyecto, tipo enlace (`400` si es Markdown) y fuerza la categoría `CIERRE`. Lo hace el líder de cualquier proceso autorizado del activo, el jefe, o el integrante autorizado (solo borrador). La `categoryCode`, si llega, debe existir y estar activa en la maestra `DOC_CATEGORY` (`400` «La categoría del documento no existe o está inactiva.»). |
 | GET | `/documents/:id` | Metadatos del documento + versión vigente (sin contenido). |
 | PATCH | `/documents/:id` | Edita metadatos (título/categoría; no estado ni contenido). Una `categoryCode` nueva se valida contra `DOC_CATEGORY` (`400` si no existe o está inactiva; `null` la desliga); la categoría ya guardada no se revalida al cambiar solo el título. |
 | POST | `/documents/:id/versions` | Editar contenido = crear una nueva versión. **D9:** si el documento está *Vigente* vuelve a *Borrador* en **toda categoría** (el contenido vigente debe ser el aprobado) y necesita aprobación; *Pendiente de aprobación* solo vuelve a borrador en la documentación de cierre; los demás estados conservan su estado. |
-| GET | `/documents/:id/versions` | Historial de versiones (sin contenido). |
-| GET | `/documents/:id/versions/:versionId/content` | Contenido Markdown de una versión. |
+| POST | `/documents/:id/versions/upload` | **BL-099.** Nueva versión como archivo (`multipart`, campo `file`) de un documento de proyecto. Mismas reglas de estado que `POST /documents/:id/versions`. |
+| GET | `/documents/:id/versions` | Historial de versiones (sin contenido); cada una trae `kind` (`TEXTO`, `ARCHIVO` o `ENLACE`), `fileName`, `contentType`, `sizeBytes` y `linkUrl`. |
+| GET | `/documents/:id/versions/:versionId/download` | **BL-099.** URL prefirmada de corta vida (`STORAGE_PRESIGN_TTL_SECONDS`) para descargar el archivo de una versión `ARCHIVO`, con el alcance de lectura de quien la pide (`400` si la versión no es un archivo). |
+| GET | `/documents/:id/versions/:versionId/content` | Contenido Markdown de una versión de texto (`400` si es un archivo o un enlace). |
 | GET | `/documents/:id/content` | Contenido Markdown de la versión vigente (atajo). |
 | POST | `/documents/:id/status` | Cambia el estado del documento (líder/jefe). **D9:** el paso directo a *Vigente* (publicar un borrador o reactivar un archivado) es solo del **jefe de área** (`403` «Solo el jefe de área puede publicar directamente; envía el documento a aprobación.» al líder); el líder envía a aprobación, archiva o devuelve a borrador. La aprobación `PENDIENTE_APROBACION → VIGENTE` sigue siendo del jefe (`/review`) y la documentación de cierre no se publica directo (`409`). Los documentos hoy *Vigentes* sin aprobación registrada no se degradan. |
 | GET | `/documents/pending-approval` | Documentos pendientes de aprobación en alcance (jefe/líder). |
@@ -658,18 +661,21 @@ rechazado puede volver a borrador o reenviarse. La documentación de cierre (cat
 aprobada, vuelve a *Borrador*. Los documentos de un proyecto cerrado no admiten cambios
 (`409`). El listado acepta además los filtros `requestId` (documentos vinculados al
 proyecto o a su activo de origen) y `categoryCode`.
+Documentos de cierre como archivo o enlace (BL-099): una versión es `TEXTO` (Markdown, `content`), `ARCHIVO` (`fileKey`, `fileName`, `contentType`, `sizeBytes`) o `ENLACE` (`linkUrl`); `content` sigue siendo obligatorio en la base y vale `''` en archivos y enlaces, así que lo existente no cambia. `Document.requirementId` liga el documento a un requisito de cierre; un índice único parcial garantiza **un solo documento activo por requisito y proyecto** (uno `RECHAZADO` o `ARCHIVADA` deja crear otro; reenviar un rechazado cuando ya hay uno activo responde `409`). Los permisos son los de Documentos sin cambios (PR #148: el líder de cualquier proceso autorizado del activo carga y envía a aprobación; el integrante solo en borrador; aprueba el jefe). Los documentos de un requisito no admiten versiones Markdown.
 
 ## closure — Cierre formal de proyectos
 Valida y gestiona el cierre de un proyecto (solicitud con plan autorizado).
 
 | Método | Ruta | Descripción |
 | --- | --- | --- |
-| GET | `/requests/:id/closure` | Estado funcional del cierre, validaciones (tareas, documentación), solicitud pendiente e historial; trae `requestCode` y `requestTitle`. |
-| POST | `/requests/:id/closure` | Solicita el cierre (jefe/líder). `409` con el motivo si hay tareas sin terminar o la documentación de cierre falta o no está aprobada. |
+| GET | `/requests/:id/closure` | Estado funcional del cierre, validaciones (tareas y documentos requeridos), solicitud pendiente e historial; trae `requestCode` y `requestTitle`, el `assetId` donde se guardan los documentos, la `documentationRule` aplicada, el checklist `requirements` (cada documento requerido con su documento y estado *Pendiente*, *Cargado*, *En aprobación*, *Rechazado* o *Aprobado*) y `requirementsProgress` (`total`, `approved`, `percent`). |
+| GET | `/requests/:id/closure/requirements` | Solo el checklist y su progreso (alcance de lectura de solicitudes, `RequestScopeService`). |
+| POST | `/requests/:id/closure` | Solicita el cierre (jefe/líder). `409` con el motivo si hay tareas sin terminar o falta aprobar algún documento requerido; cada bloqueo nombra el documento («Falta aprobar: Manual técnico (sin cargar).»). |
 | POST | `/requests/:id/closure/decision` | Aprueba (→ solicitud *Cerrada*, registra `closedAt`/`closedByUserId`) o rechaza con observaciones. Solo `JEFE_AREA`. |
 | POST | `/requests/:id/reopen` | Reabre un proyecto cerrado con motivo (→ *En ejecución*). Solo `JEFE_AREA`. |
 | GET | `/closures/pending` | Cierres pendientes de aprobación en alcance (Aprobaciones). |
 
+**Documentos requeridos (BL-099).** La regla de «documentación de cierre» pasó de «al menos un documento aprobado» a **«todos los requisitos aprobados»**. Un proyecto exige: los requisitos **base** (la migración inserta Arquitectura, Acta de cierre y Manual técnico) ∪ los de su **proceso principal** ∪ los de los **procesos participantes** (unión); un base se deja de exigir solo si está **excluido en todos los procesos involucrados**; los inactivos no se exigen. Un requisito queda *Aprobado* cuando su documento ligado está *Vigente*; subir otra versión no cambia el estado de un documento *Pendiente*, y versionar uno *Vigente* lo devuelve a borrador (hay que reenviarlo). Los requisitos se calculan en vivo mientras el proyecto no esté cerrado (la instantánea llega con la entrega B). Cada `ProjectClosure` guarda la regla con la que se solicitó (`documentationRule`: `REQUISITOS` o `ANTERIOR`): un cierre ya solicitado y pendiente al desplegar conserva la regla anterior (al menos un documento de la categoría `CIERRE` aprobado) al decidirse. La nueva solicitud de cierre nace con `REQUISITOS`.
 Estado funcional derivado (no se persiste): *En ejecución*, *Pendiente de documentación*,
 *Pendiente de aprobación documental*, *Ejecución finalizada*, *Pendiente de aprobación de
 cierre* y *Cerrado*; se reutilizan los estados operativos existentes (`EN_EJECUCION`…
@@ -677,6 +683,19 @@ cierre* y *Cerrado*; se reutilizan los estados operativos existentes (`EN_EJECUC
 plan, fases, tareas, dependencias y la documentación del proyecto. Todas las acciones se
 auditan (`PROJECT_CLOSURE` y `REQUEST`).
 
+### Documentos requeridos para el cierre (`closure/closure-requirements.controller.ts`)
+Configuración de qué documentos exige el cierre. **Lectura** para `JEFE_AREA`, `LIDER_PROCESO` e `INTEGRANTE`; **toda escritura es solo de `JEFE_AREA`** (líder, integrante y `ADMIN` reciben `403`; capacidad `closure.requirements.manage`). Nunca se borra un requisito: se desactiva con `active = false`. Cada cambio se audita como `CLOSURE_REQUIREMENT`.
+| Método | Ruta | Descripción |
+| --- | --- | --- |
+| GET | `/closure/requirements` | Lista los requisitos con `scope` (`BASE` o `PROCESO`), proceso, instrucciones, guía, orden, `active` y `excludedProcessIds`. Filtros `scope`, `processId` y `active`. |
+| POST | `/closure/requirements` | Crea un requisito (`scope`, `processId` si es `PROCESO`, `name`, `instructions?`, `sortOrder?`). `400` si el proceso falta, no existe o está inactivo, o si un base trae proceso; `409` si el nombre ya existe en ese alcance (único base; único por proceso, sin tildes ni mayúsculas). |
+| PATCH | `/closure/requirements/:id` | Edita nombre, instrucciones, orden o `active`. |
+| PUT | `/closure/requirements/:id/exclusions` | Reemplaza los procesos donde un requisito **base** no se exige (`processIds`); `400` si no es base o algún proceso no existe. |
+| POST | `/closure/requirements/:id/guide` | Adjunta o reemplaza el archivo guía o plantilla (`multipart`, campo `file`; máximo 10 MB y los tipos de `CIERRE_PARAM`). |
+| DELETE | `/closure/requirements/:id/guide` | Quita el archivo guía. |
+| GET | `/closure/requirements/:id/guide` | URL prefirmada para descargar la guía (los tres roles de área). |
+Parámetros (maestra `CIERRE_PARAM`, el valor va en la etiqueta; con valor por defecto en el código si faltan): `ARCHIVO_MAX_MB` (25; 1 a 100) y `TIPOS_ARCHIVO` (`pdf, doc, docx, xls, xlsx, ppt, pptx, png, jpg, zip, txt, md`). La migración los inserta con `ON CONFLICT DO NOTHING`. Nota de infraestructura: nginx admite cuerpos de hasta 30 MB; si se sube `ARCHIVO_MAX_MB` por encima de 25 hay que subir `client_max_body_size`. Los requisitos base y los parámetros llegan a producción con la migración (el seed no corre allí).
+Notificación `CLOSURE_DOCS_PENDING`: cuando se termina la última tarea del plan y aún falta aprobar algún documento, los líderes de los procesos involucrados (menos quien terminó la tarea) reciben una notificación **agrupada por persona** («3 proyectos con documentos de cierre pendientes») con enlace a «Mi trabajo».
 ## notification — Centro de notificaciones
 Desde BL-045 los textos incluyen el ID visible de la solicitud o tarea nombrada (módulo `notification-text.ts`): el código va al final del título (`Plan devuelto · PRY-0012`) y como `PRY-0012 «Título»` en el mensaje. Aplica a asignación, revisión, aprobación y devolución de tarea, plan pendiente/autorizado/devuelto, todas las tareas completadas, cierre (solicitado, aprobado, rechazado), reapertura y aprobación pendiente por priorización. `notify` respeta los topes (título 255, mensaje 1000) cortando por palabra y añadiendo «…». Los correos de la API (invitación, restablecer contraseña, aviso de actividad recurrente) no nombran solicitudes ni tareas y no cambian.
 Notificaciones por usuario generadas por eventos reales del backend; cada usuario solo
@@ -692,7 +711,7 @@ Eventos: compromiso pendiente de aprobación (jefes del área), plan pendiente d
 autorización (jefes y líderes), plan autorizado o devuelto (quien lo envió y líderes),
 tarea asignada (responsable), tarea por aprobar (`TASK_REVIEW_REQUESTED`: líderes del proceso y jefes del área cuando una tarea llega a revisión), tarea aprobada o devuelta (`TASK_APPROVED` / `TASK_RETURNED`: el responsable, cuando otra persona la aprueba o la devuelve), documentación pendiente de aprobación (jefes),
 documentación aprobada o rechazada (quien la envió), plan con todas sus tareas
-terminadas (líderes y jefes), solicitud de cierre (jefes), cierre aprobado o rechazado
+terminadas (líderes y jefes), documentos de cierre pendientes al terminar las tareas (`CLOSURE_DOCS_PENDING`, líderes, agrupada), solicitud de cierre (jefes), cierre aprobado o rechazado
 (solicitante y líderes) y reapertura (líderes). El autor de la acción no se notifica a sí
 mismo; un fallo al notificar nunca revierte la acción de negocio.
 

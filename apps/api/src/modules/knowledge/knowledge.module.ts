@@ -2,6 +2,8 @@ import { Module } from '@nestjs/common';
 import { PrismaModule } from '../../database/prisma.module';
 import { AuthModule } from '../auth/auth.module';
 import { AuditModule } from '../audit/audit.module';
+import { StorageModule } from '../storage/storage.module';
+import { ClosureRequirementsModule } from '../closure/closure-requirements.module';
 import { KnowledgeScopeService } from './knowledge-scope.service';
 import { AssetController } from './asset/asset.controller';
 import { AssetService } from './asset/asset.service';
@@ -21,7 +23,7 @@ import { DocumentStateService } from './document/document-state.service';
  * AssetController se registra primero por precaucion de routing.
  */
 @Module({
-  imports: [PrismaModule, AuthModule, AuditModule],
+  imports: [PrismaModule, AuthModule, AuditModule, StorageModule, ClosureRequirementsModule],
   controllers: [AssetController, DocumentController],
   providers: [
     KnowledgeScopeService,

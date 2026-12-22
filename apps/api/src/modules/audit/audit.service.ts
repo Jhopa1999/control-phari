@@ -30,6 +30,7 @@ export type AuditObjectType =
   | 'AREA'
   | 'REQUESTER'
   | 'PROJECT_CLOSURE'
+  | 'CLOSURE_REQUIREMENT'
   | 'USER'
   | 'GRANT'
   | 'CATALOG_ITEM'

@@ -16,6 +16,7 @@ import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
 import { RoleCode } from '../auth/role-code';
 import { ClosureService } from './closure.service';
+import { ClosureChecklistDto } from './dto/closure-requirement.dto';
 import {
   ClosureDecisionDto,
   ClosureStatusDto,
@@ -44,7 +45,7 @@ export class ClosureController {
   }
 
   @Get('requests/:id/closure')
-  @ApiOperation({ summary: 'Estado del cierre: validaciones de tareas y documentación, e historial.' })
+  @ApiOperation({ summary: 'Estado del cierre: validaciones de tareas y de los documentos de cierre requeridos (checklist y progreso), e historial.' })
   @ApiParam({ name: 'id', format: 'uuid' })
   @ApiResponse({ status: 200, type: ClosureStatusDto })
   @ApiResponse({ status: 404, description: 'Solicitud fuera de alcance.' })
@@ -53,6 +54,21 @@ export class ClosureController {
     @Param('id', ParseUUIDPipe) id: string,
   ) {
     return this.closure.getStatus(actor, id);
+  }
+
+  @Get('requests/:id/closure/requirements')
+  @ApiOperation({
+    summary:
+      'Checklist de documentos de cierre del proyecto: requisitos (base, del proceso principal y de los participantes), documento ligado, estado y progreso.',
+  })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiResponse({ status: 200, type: ClosureChecklistDto })
+  @ApiResponse({ status: 404, description: 'Solicitud fuera de alcance.' })
+  checklist(
+    @CurrentActor() actor: CurrentActorType,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.closure.getChecklist(actor, id);
   }
 
   @Post('requests/:id/closure')

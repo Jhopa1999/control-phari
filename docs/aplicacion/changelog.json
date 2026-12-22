@@ -1370,6 +1370,17 @@
           "docs/aplicacion/README.md"
         ],
         "summary": "Retiro del proceso FMAA (coordinación multiproceso): migración de datos reversible con tabla de respaldo asset_fmaa_retiro_respaldo, seed sin FMAA, ProcessKind.COORDINATION obsoleto (BL-098)."
+      },
+      {
+        "timestamp": "2026-12-23T09:00:00Z",
+        "trigger_file": "apps/api/prisma/schema.prisma",
+        "updated_docs": [
+          "docs/aplicacion/modulos-backend.md",
+          "docs/aplicacion/modelo-datos.md",
+          "docs/aplicacion/autenticacion-autorizacion.md",
+          "apps/mcp/README.md"
+        ],
+        "summary": "Cierre con documentos requeridos, entrega A (BL-099): correo obligatorio del solicitante (filtro withoutEmail), requisitos de cierre base y por proceso con exclusiones (solo JEFE_AREA, capacidad closure.requirements.manage, auditoría CLOSURE_REQUIREMENT), versiones de documento como archivo o enlace con descarga prefirmada, índice único de un documento activo por requisito, checklist y progreso en GET /requests/{id}/closure, nueva regla de cierre «todos los requisitos aprobados» (los cierres pendientes anteriores conservan la regla anterior), notificación agrupada CLOSURE_DOCS_PENDING, parámetros CIERRE_PARAM y tools closure.requirements y closure.checklist del MCP."
       }
     ]
   }

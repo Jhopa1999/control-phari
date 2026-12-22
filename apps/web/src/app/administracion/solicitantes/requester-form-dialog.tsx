@@ -31,8 +31,12 @@ import type { Area, Requester } from '@/lib/api-client';
 
 export interface RequesterFormValues {
   name: string;
+  email: string;
   areaId: string;
 }
+
+/** Validación de forma del correo (el servidor valida de nuevo). */
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/;
 
 interface RequesterFormDialogProps {
   open: boolean;
@@ -75,6 +79,8 @@ export function RequesterFormDialog({
   const [areaCreateError, setAreaCreateError] = React.useState<string | null>(null);
   const [name, setName] = React.useState('');
   const [areaId, setAreaId] = React.useState('');
+  const [email, setEmail] = React.useState('');
+  const [emailError, setEmailError] = React.useState<string | null>(null);
   const [nameError, setNameError] = React.useState<string | null>(null);
   const [areaError, setAreaError] = React.useState<string | null>(null);
   const nameRef = React.useRef<HTMLInputElement>(null);
@@ -89,6 +95,8 @@ export function RequesterFormDialog({
     setAreaError(null);
     setName(editing?.name ?? '');
     setAreaId(editing?.areaId ?? '');
+    setEmail(editing?.email ?? '');
+    setEmailError(null);
   });
 
   // Un error nuevo del servidor vuelve a mostrarse aunque el anterior se hubiera descartado.
@@ -104,14 +112,22 @@ export function RequesterFormDialog({
     event.preventDefault();
     const nErr = name.trim() === '' ? 'El nombre es obligatorio.' : null;
     const aErr = areaId === '' ? 'Selecciona el área del solicitante.' : null;
+    const trimmedEmail = email.trim().toLowerCase();
+    const eErr =
+      trimmedEmail === ''
+        ? 'El correo es obligatorio.'
+        : EMAIL_PATTERN.test(trimmedEmail)
+          ? null
+          : 'Indica un correo válido.';
     setNameError(nErr);
     setAreaError(aErr);
+    setEmailError(eErr);
     if (nErr) {
       nameRef.current?.focus();
       return;
     }
-    if (aErr) return;
-    onSubmit({ name: name.trim(), areaId });
+    if (aErr || eErr) return;
+    onSubmit({ name: name.trim(), email: trimmedEmail, areaId });
   }
 
   // Si el área actual del solicitante quedó inactiva, se mantiene visible.
@@ -182,6 +198,24 @@ export function RequesterFormDialog({
                   setName(e.target.value);
                   setNameError(null);
                   setDuplicateDismissed(true);
+                }}
+              />
+            </Field>
+
+            <Field
+              id="requester-email"
+              label="Correo"
+              required
+              help="Se usa para escribirle al solicitante al cerrar su solicitud."
+              error={emailError}
+            >
+              <Input
+                type="email"
+                autoComplete="off"
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  setEmailError(null);
                 }}
               />
             </Field>

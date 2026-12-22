@@ -1,7 +1,9 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
+import { normalizeEmail, REQUESTER_EMAIL_MESSAGE } from './create-requester.dto';
 import {
   IsBoolean,
+  IsEmail,
   IsNotEmpty,
   IsOptional,
   IsString,
@@ -21,6 +23,18 @@ export class UpdateRequesterDto {
   @IsNotEmpty()
   @MaxLength(255)
   name?: string;
+
+  @ApiPropertyOptional({
+    type: String,
+    format: 'email',
+    maxLength: 254,
+    description: 'Correo del solicitante. Se guarda en minúsculas y sin espacios; no se puede dejar vacío.',
+  })
+  @IsOptional()
+  @Transform(normalizeEmail)
+  @IsEmail({}, { message: REQUESTER_EMAIL_MESSAGE })
+  @MaxLength(254, { message: REQUESTER_EMAIL_MESSAGE })
+  email?: string;
 
   @ApiPropertyOptional({ type: String, format: 'uuid', description: 'Area del maestro de areas.' })
   @IsOptional()

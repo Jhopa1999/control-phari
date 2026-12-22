@@ -75,7 +75,27 @@ export const LECTURA_SPECS: ReadonlyArray<ToolSpec> = [
   lectura(
     'closure.get',
     'GET /requests/{id}/closure',
-    'Obtiene el cierre formal de una solicitud (GET /requests/{id}/closure).',
+    'Obtiene el cierre formal de una solicitud (GET /requests/{id}/closure): fase, tareas, bloqueos que ' +
+      'nombran el documento requerido que falta («Falta aprobar: Manual técnico»), la regla de ' +
+      'documentación aplicada (documentationRule), el checklist de documentos requeridos con su estado ' +
+      '(requirements: Pendiente, Cargado, En aprobación, Rechazado o Aprobado) y el progreso ' +
+      '(requirementsProgress), más el historial de solicitudes de cierre.',
+  ),
+  lectura(
+    'closure.requirements',
+    'GET /closure/requirements',
+    'Lista los documentos que exige el cierre (GET /closure/requirements): los base (Arquitectura, Acta de ' +
+      'cierre, Manual técnico) y los propios de cada proceso, con sus instrucciones, si tienen archivo guía, ' +
+      'su orden, si están activos y los procesos donde un base está excluido. Filtros opcionales: scope ' +
+      '(BASE o PROCESO), processId y active. Solo el jefe de área los define; los demás roles los leen.',
+  ),
+  lectura(
+    'closure.checklist',
+    'GET /requests/{id}/closure/requirements',
+    'Checklist de documentos de cierre de una solicitud (GET /requests/{id}/closure/requirements): los ' +
+      'requisitos que le aplican (base, del proceso principal y de los participantes, menos los base ' +
+      'excluidos en todos sus procesos), el documento ligado a cada uno (código, estado, tipo archivo o ' +
+      'enlace, nombre y tamaño) y el progreso de aprobados. Para saber qué falta antes de solicitar el cierre.',
   ),
   lectura(
     'request.approval.pending',

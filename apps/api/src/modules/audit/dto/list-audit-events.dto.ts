@@ -15,6 +15,7 @@ export const OBJECT_TYPES = [
   'AREA',
   'REQUESTER',
   'PROJECT_CLOSURE',
+  'CLOSURE_REQUIREMENT',
   'USER',
   'GRANT',
   'CATALOG_ITEM',

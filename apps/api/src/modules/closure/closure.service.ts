@@ -6,6 +6,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../../database/prisma.service';
+import { requestScopeWhere } from '../request/request-scope.service';
 import { Prisma } from '../../generated/prisma/client';
 import type { ProjectClosureModel } from '../../generated/prisma/models/ProjectClosure';
 import { AuditService } from '../audit/audit.service';
@@ -21,6 +22,8 @@ import { PlanStatus } from '../plan/plan-status';
 import { TaskStatus } from '../plan/task-status';
 import { RequestState } from '../request/request-state';
 import { RequestStateService } from '../request/request-state.service';
+import { ClosureRequirementsService } from './closure-requirements.service';
+import type { DocumentationRule } from './closure-requirements';
 import {
   ClosureDecisionDto,
   ClosurePhase,
@@ -29,6 +32,7 @@ import {
   PendingClosureDto,
   ReopenProjectDto,
 } from './dto/closure.dto';
+import type { ClosureChecklistDto } from './dto/closure-requirement.dto';
 
 export enum ClosureStatus {
   PENDIENTE = 'PENDIENTE',
@@ -46,10 +50,14 @@ const CLOSABLE_STATES = new Set<string>([
 ]);
 
 interface Evaluation {
-  request: { id: string; code: string; title: string; mainProcessId: string | null; operationalState: string; closedAt: Date | null; closedByUserId: string | null };
+  request: { id: string; code: string; title: string; mainProcessId: string | null; assetId: string | null; operationalState: string; closedAt: Date | null; closedByUserId: string | null };
   tasksTotal: number;
   tasksCompleted: number;
   documents: Array<{ id: string; title: string; status: string; reviewReason: string | null }>;
+  /** Checklist de documentos requeridos (BL-099). */
+  checklist: ClosureChecklistDto;
+  /** Regla de documentación con la que se evalúa (la del cierre pendiente, si lo hay). */
+  rule: DocumentationRule;
   blockers: string[];
 }
 
@@ -66,6 +74,7 @@ export class ClosureService {
     private readonly audit: AuditService,
     private readonly requestState: RequestStateService,
     private readonly notifications: NotificationService,
+    private readonly requirements: ClosureRequirementsService,
   ) {}
 
   private scopeWhere(actor: CurrentActor): Prisma.RequestWhereInput {
@@ -82,6 +91,7 @@ export class ClosureService {
         code: true,
         title: true,
         mainProcessId: true,
+        assetId: true,
         operationalState: true,
         closedAt: true,
         closedByUserId: true,
@@ -93,7 +103,12 @@ export class ClosureService {
     return request;
   }
 
-  /** Paso 1 y 2: evalúa tareas y documentación de cierre. */
+  /**
+   * Paso 1 y 2: evalúa tareas y documentación de cierre. La documentación se
+   * evalúa con la regla del cierre pendiente (un cierre solicitado antes del
+   * despliegue conserva la regla anterior, D7) o, si no hay, con la de
+   * requisitos: todos los documentos requeridos aprobados.
+   */
   private async evaluate(actor: CurrentActor, requestId: string): Promise<Evaluation> {
     const request = await this.requireRequest(actor, requestId);
     const blockers: string[] = [];
@@ -121,6 +136,13 @@ export class ClosureService {
       orderBy: { createdAt: 'asc' },
       select: { id: true, title: true, status: true, reviewReason: true },
     });
+    const pendingClosure = await this.prisma.projectClosure.findFirst({
+      where: { requestId, status: ClosureStatus.PENDIENTE },
+      select: { documentationRule: true },
+    });
+    const rule: DocumentationRule =
+      pendingClosure?.documentationRule === 'ANTERIOR' ? 'ANTERIOR' : 'REQUISITOS';
+    const checklist = await this.requirements.checklist(request);
 
     if (request.operationalState !== RequestState.CERRADA) {
       if (!CLOSABLE_STATES.has(request.operationalState)) {
@@ -137,19 +159,23 @@ export class ClosureService {
           `Hay ${pending} tarea${pending === 1 ? '' : 's'} sin terminar. Todas las tareas deben estar terminadas.`,
         );
       }
-      if (documents.length === 0) {
-        blockers.push('No hay documentación de cierre cargada (categoría «Cierre de proyecto»).');
+      if (rule === 'ANTERIOR') {
+        if (documents.length === 0) {
+          blockers.push('No hay documentación de cierre cargada (categoría «Cierre de proyecto»).');
+        } else {
+          if (documents.some((d) => d.status === DocStatus.PENDIENTE_APROBACION)) {
+            blockers.push('Hay documentación de cierre pendiente de aprobación.');
+          }
+          if (!documents.some((d) => d.status === DocStatus.VIGENTE)) {
+            blockers.push('La documentación de cierre aún no está aprobada.');
+          }
+        }
       } else {
-        if (documents.some((d) => d.status === DocStatus.PENDIENTE_APROBACION)) {
-          blockers.push('Hay documentación de cierre pendiente de aprobación.');
-        }
-        if (!documents.some((d) => d.status === DocStatus.VIGENTE)) {
-          blockers.push('La documentación de cierre aún no está aprobada.');
-        }
+        blockers.push(...this.requirements.blockers(checklist.items));
       }
     }
 
-    return { request, tasksTotal, tasksCompleted, documents, blockers };
+    return { request, tasksTotal, tasksCompleted, documents, checklist, rule, blockers };
   }
 
   private toRecord(row: ProjectClosureModel, names: Map<string, string>): ClosureRecordDto {
@@ -194,11 +220,18 @@ export class ClosureService {
     else if (!CLOSABLE_STATES.has(state)) phase = 'NO_APLICA';
     else if (pendingRow) phase = 'PENDIENTE_APROBACION_CIERRE';
     else if (!allTasksDone) phase = 'EN_EJECUCION';
-    else if (ev.documents.some((d) => d.status === DocStatus.PENDIENTE_APROBACION))
-      phase = 'PENDIENTE_APROBACION_DOCUMENTAL';
-    else if (!ev.documents.some((d) => d.status === DocStatus.VIGENTE))
-      phase = 'PENDIENTE_DOCUMENTACION';
-    else phase = 'EJECUCION_FINALIZADA';
+    else if (ev.rule === 'ANTERIOR') {
+      if (ev.documents.some((d) => d.status === DocStatus.PENDIENTE_APROBACION))
+        phase = 'PENDIENTE_APROBACION_DOCUMENTAL';
+      else if (!ev.documents.some((d) => d.status === DocStatus.VIGENTE))
+        phase = 'PENDIENTE_DOCUMENTACION';
+      else phase = 'EJECUCION_FINALIZADA';
+    } else {
+      const statuses = ev.checklist.items.map((i) => i.status);
+      if (statuses.some((s) => s === 'EN_APROBACION')) phase = 'PENDIENTE_APROBACION_DOCUMENTAL';
+      else if (statuses.some((s) => s !== 'APROBADO')) phase = 'PENDIENTE_DOCUMENTACION';
+      else phase = 'EJECUCION_FINALIZADA';
+    }
 
     const blockers = [...ev.blockers];
     if (pendingRow) blockers.push('Ya hay una solicitud de cierre pendiente de aprobación.');
@@ -212,6 +245,10 @@ export class ClosureService {
       tasksTotal: ev.tasksTotal,
       tasksCompleted: ev.tasksCompleted,
       documents: ev.documents,
+      assetId: ev.request.assetId,
+      documentationRule: ev.rule,
+      requirements: ev.checklist.items,
+      requirementsProgress: ev.checklist.progress,
       canRequestClosure: state !== RequestState.CERRADA && blockers.length === 0,
       blockers: state === RequestState.CERRADA ? [] : blockers,
       pending: pendingRow ? this.toRecord(pendingRow, names) : null,
@@ -221,6 +258,24 @@ export class ClosureService {
         ? (names.get(ev.request.closedByUserId) ?? null)
         : null,
     };
+  }
+
+  /** Checklist de documentos requeridos del proyecto (alcance de lectura de solicitudes). */
+  async getChecklist(actor: CurrentActor, requestId: string): Promise<ClosureChecklistDto> {
+    const request = await this.prisma.request.findFirst({
+      where: { AND: [{ id: requestId }, requestScopeWhere(actor)] },
+      select: {
+        id: true,
+        code: true,
+        mainProcessId: true,
+        assetId: true,
+        operationalState: true,
+      },
+    });
+    if (!request) {
+      throw new NotFoundException('No se encontró la solicitud.');
+    }
+    return this.requirements.checklist(request);
   }
 
   /** Paso 3: solicitar el cierre (líder o jefe). */
@@ -246,6 +301,7 @@ export class ClosureService {
           requestId,
           status: ClosureStatus.PENDIENTE,
           requestedByUserId: actor.userId,
+          documentationRule: 'REQUISITOS',
         },
       });
       await this.audit.record(tx, {
@@ -260,6 +316,7 @@ export class ClosureService {
           status: row.status,
           tasksCompleted: ev.tasksCompleted,
           documents: ev.documents.map((d) => ({ id: d.id, status: d.status })),
+          requirements: ev.checklist.items.map((i) => ({ id: i.requirementId, status: i.status })),
         },
       });
     });

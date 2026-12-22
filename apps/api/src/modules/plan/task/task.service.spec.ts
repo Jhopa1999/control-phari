@@ -128,6 +128,7 @@ describe('TaskService', () => {
     processLeaders: jest.Mock;
   };
 
+  const closureRequirements = { notifyDocsPending: jest.fn().mockResolvedValue(undefined) };
   let restrictions: Record<'open' | 'close' | 'closeForDeletedTasks' | 'assertClosingNote' | 'afterCommit', jest.Mock>;
   beforeEach(() => {
     m = createMocks();
@@ -143,7 +144,7 @@ describe('TaskService', () => {
       areaHeadsForProcess: jest.fn().mockResolvedValue(['jefe1']),
       processLeaders: jest.fn().mockResolvedValue(['lider1']),
     };
-    service = new TaskService(m.prisma, m.audit, m.planState, notifier as never, restrictions as never);
+    service = new TaskService(m.prisma, m.audit, m.planState, notifier as never, restrictions as never, closureRequirements as never);
   });
 
   describe('create (regla hito, AC-011)', () => {
@@ -1450,6 +1451,32 @@ describe('TaskService', () => {
         expect(call?.[0]).toMatchObject({ userIds: ['u1'], excludeUserId: 'ul', title: 'Tarea devuelta · PRY-0012-T01' });
       });
 
+      it('al terminar la última tarea pide el aviso de documentos de cierre pendientes (BL-099)', async () => {
+        scope({ status: TaskStatus.EN_REVISION });
+        (m.prismaObj.task as any).count.mockReset();
+        (m.prismaObj.task as any).count.mockResolvedValueOnce(3).mockResolvedValueOnce(0);
+        (m.prismaObj as any).request = {};
+        (m.prismaObj.request as any).findFirst = jest.fn().mockResolvedValue({
+          id: 'r1',
+          code: 'PRY-0012',
+          title: 'Proyecto',
+          mainProcessId: 'p1',
+          assetId: 'a1',
+          operationalState: 'EN_EJECUCION',
+        });
+        closureRequirements.notifyDocsPending.mockClear();
+        await service.changeStatus(lider(), 't1', { status: TaskStatus.TERMINADA });
+        expect(closureRequirements.notifyDocsPending).toHaveBeenCalledWith(
+          expect.objectContaining({ userId: 'ul' }),
+          expect.objectContaining({ id: 'r1', code: 'PRY-0012', mainProcessId: 'p1' }),
+        );
+      });
+      it('mientras queden tareas sin terminar no avisa de los documentos de cierre', async () => {
+        scope({ status: TaskStatus.EN_REVISION });
+        closureRequirements.notifyDocsPending.mockClear();
+        await service.changeStatus(lider(), 't1', { status: TaskStatus.TERMINADA });
+        expect(closureRequirements.notifyDocsPending).not.toHaveBeenCalled();
+      });
       it('un fallo al notificar no revierte el cambio de estado', async () => {
         scope();
         notifier.processLeaders.mockRejectedValue(new Error('boom'));

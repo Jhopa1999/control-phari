@@ -176,10 +176,14 @@ export function RequestersView(): React.ReactElement {
     setFormError(null);
     try {
       if (editing) {
-        await updateRequester(editing.id, { name: values.name, areaId: values.areaId });
+        await updateRequester(editing.id, {
+          name: values.name,
+          email: values.email,
+          areaId: values.areaId,
+        });
         toast.success('Solicitante actualizado.');
       } else {
-        await createRequester({ name: values.name, areaId: values.areaId });
+        await createRequester({ name: values.name, email: values.email, areaId: values.areaId });
         toast.success('Solicitante creado.');
       }
       setDialogOpen(false);

@@ -65,6 +65,9 @@ model Requester {
   id        String   @id @default(uuid()) @db.Uuid
   name      String
   nameKey   String   @map("name_key")
+  // Correo del solicitante (BL-099): nulo en la base (filas históricas); la API
+  // lo exige al crear o editar. Guardado en minúsculas y sin espacios.
+  email     String?
   areaId    String   @map("area_id") @db.Uuid
   active    Boolean  @default(true)
   createdAt DateTime @default(now()) @map("created_at")
@@ -97,6 +100,9 @@ model Process {
   area        Area         @relation(fields: [areaId], references: [id], onDelete: Restrict)
   grants      Grant[]
   auditEvents AuditEvent[]
+  // BL-099: requisitos de cierre propios del proceso y exclusiones de los base.
+  closureRequirements ClosureDocumentRequirement[] @relation("ClosureRequirementProcess")
+  closureExclusions   ClosureRequirementExclusion[] @relation("ClosureExclusionProcess")
 
   // Fase 2 (flujo de demanda): proceso principal y participaciones.
   requests              Request[]            @relation("RequestMainProcess")
@@ -1182,9 +1188,13 @@ model Document {
   // Proyecto (solicitud) al que pertenece el documento, p. ej. documentacion de
   // cierre (CIE-01). Nullable: los documentos generales del activo no lo usan.
   requestId         String?   @map("request_id") @db.Uuid
+  // Requisito de cierre que cubre (BL-099). Un solo documento activo por
+  // requisito y proyecto (índice único parcial en la migración).
+  requirementId     String?   @map("requirement_id") @db.Uuid
   createdAt         DateTime  @default(now()) @map("created_at")
   updatedAt         DateTime  @updatedAt @map("updated_at")
 
+  requirement    ClosureDocumentRequirement? @relation("DocumentRequirement", fields: [requirementId], references: [id], onDelete: Restrict)
   asset          Asset             @relation(fields: [assetId], references: [id], onDelete: Restrict)
   request        Request?          @relation("DocumentRequest", fields: [requestId], references: [id], onDelete: Restrict)
   versions       DocumentVersion[] @relation("DocumentVersions")
@@ -1197,6 +1207,7 @@ model Document {
   @@index([assetId])
   @@index([status])
   @@index([categoryCode])
+  @@index([requirementId])
   @@map("documents")
 }
 
@@ -1208,7 +1219,15 @@ model DocumentVersion {
   id            String   @id @default(uuid()) @db.Uuid
   documentId    String   @map("document_id") @db.Uuid
   versionNumber Int      @map("version_number")
-  content       String   @db.Text
+  // Contenido Markdown (kind TEXTO). En ARCHIVO y ENLACE queda vacío.
+  content       String   @default("") @db.Text
+  // BL-099: TEXTO (Markdown), ARCHIVO (objeto en el almacenamiento privado) o ENLACE (URL).
+  kind          String   @default("TEXTO")
+  fileKey       String?  @map("file_key")
+  fileName      String?  @map("file_name")
+  contentType   String?  @map("content_type")
+  sizeBytes     Int?     @map("size_bytes")
+  linkUrl       String?  @map("link_url") @db.Text
   authorUserId  String   @map("author_user_id") @db.Uuid
   createdAt     DateTime @default(now()) @map("created_at")
 
@@ -1727,10 +1746,60 @@ model ProjectClosure {
   createdAt         DateTime  @default(now()) @map("created_at")
   updatedAt         DateTime  @updatedAt @map("updated_at")
 
+  // Regla de documentación de cierre con la que se solicitó: REQUISITOS (todos
+  // los requisitos aprobados, BL-099) o ANTERIOR (al menos un documento de la
+  // categoría CIERRE aprobado). Las filas previas al despliegue quedan ANTERIOR.
+  documentationRule String @default("REQUISITOS") @map("documentation_rule")
+
   request Request @relation(fields: [requestId], references: [id], onDelete: Restrict)
 
   @@index([requestId, status])
   @@map("project_closures")
+}
+
+/// Documento requerido para el cierre (BL-099). `scope` BASE aplica a todo
+/// proyecto (salvo exclusión en todos sus procesos); PROCESO aplica a los
+/// proyectos donde `processId` es principal o participante. Solo el jefe de
+/// área lo define. Nombre único por alcance (índices únicos parciales en la
+/// migración). Nunca se borra: se desactiva con `active = false`.
+model ClosureDocumentRequirement {
+  id               String   @id @default(uuid()) @db.Uuid
+  scope            String
+  processId        String?  @map("process_id") @db.Uuid
+  name             String
+  nameKey          String   @map("name_key")
+  instructions     String?  @db.Text
+  guideFileKey     String?  @map("guide_file_key")
+  guideFileName    String?  @map("guide_file_name")
+  guideContentType String?  @map("guide_content_type")
+  guideSizeBytes   Int?     @map("guide_size_bytes")
+  sortOrder        Int      @default(0) @map("sort_order")
+  active           Boolean  @default(true)
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  process    Process?                     @relation("ClosureRequirementProcess", fields: [processId], references: [id], onDelete: Restrict)
+  exclusions ClosureRequirementExclusion[]
+  documents  Document[]                   @relation("DocumentRequirement")
+
+  @@index([scope, active])
+  @@index([processId])
+  @@map("closure_document_requirements")
+}
+
+/// Exclusión de un requisito BASE en un proceso (BL-099).
+model ClosureRequirementExclusion {
+  id            String   @id @default(uuid()) @db.Uuid
+  requirementId String   @map("requirement_id") @db.Uuid
+  processId     String   @map("process_id") @db.Uuid
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  requirement ClosureDocumentRequirement @relation(fields: [requirementId], references: [id], onDelete: Cascade)
+  process     Process                    @relation("ClosureExclusionProcess", fields: [processId], references: [id], onDelete: Restrict)
+
+  @@unique([requirementId, processId], name: "closure_exclusion_unique")
+  @@index([processId])
+  @@map("closure_requirement_exclusions")
 }
 
 /// Vinculo entre una sugerencia de tiempo de la Bitacora y su origen. Una fila por

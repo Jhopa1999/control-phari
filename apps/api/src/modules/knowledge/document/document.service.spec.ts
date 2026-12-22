@@ -53,8 +53,20 @@ function createMocks() {
   const auditRecord = audit.record as unknown as jest.Mock;
   const scope = new KnowledgeScopeService();
   const state = new DocumentStateService();
-  const service = new DocumentService(prisma, audit, scope, state, { notify: jest.fn(), areaHeadsForProcess: jest.fn().mockResolvedValue([]), processLeaders: jest.fn().mockResolvedValue([]) } as never);
-  return { prismaObj, auditRecord, service };
+  const storage = {
+    put: jest.fn().mockResolvedValue(undefined),
+    remove: jest.fn().mockResolvedValue(undefined),
+    presignDownload: jest.fn().mockResolvedValue({ url: 'https://s3.test/x', expiresInSeconds: 300 }),
+  };
+  const requirements = {
+    applicableFor: jest.fn().mockResolvedValue([]),
+    fileParams: jest.fn().mockResolvedValue({
+      maxMb: 25,
+      allowedExtensions: ['pdf', 'docx', 'zip', 'png', 'jpg', 'txt', 'md'],
+    }),
+  };
+  const service = new DocumentService(prisma, audit, scope, state, { notify: jest.fn(), areaHeadsForProcess: jest.fn().mockResolvedValue([]), processLeaders: jest.fn().mockResolvedValue([]) } as never, storage as never, requirements as never);
+  return { prismaObj, auditRecord, service, storage, requirements };
 }
 
 function lider(scoped: string[] = ['p1']): CurrentActor {
@@ -158,6 +170,7 @@ function versionRow(overrides: Record<string, unknown> = {}) {
     documentId: 'd1',
     versionNumber: 1,
     content: 'contenido',
+    kind: 'TEXTO',
     authorUserId: 'ul',
     createdAt: now,
     ...overrides,

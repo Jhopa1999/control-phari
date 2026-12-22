@@ -1,6 +1,8 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
+import { DOCUMENTATION_RULES } from '../closure-requirements';
+import { ClosureRequirementItemDto, ClosureRequirementsProgressDto } from './closure-requirement.dto';
 
 const trim = ({ value }: { value: unknown }): unknown =>
   typeof value === 'string' ? value.trim() : value;
@@ -82,6 +84,21 @@ export class ClosureStatusDto {
 
   @ApiProperty({ type: [ClosureDocumentDto], description: 'Documentación de cierre (categoría CIERRE).' })
   documents!: ClosureDocumentDto[];
+
+  @ApiProperty({ type: String, format: 'uuid', nullable: true, description: 'Activo base de la solicitud, donde se guardan los documentos de cierre.' })
+  assetId!: string | null;
+
+  @ApiProperty({
+    enum: DOCUMENTATION_RULES,
+    description: 'Regla de documentación aplicada: REQUISITOS (todos los documentos requeridos aprobados) o ANTERIOR (cierre solicitado antes de BL-099: al menos un documento de cierre aprobado).',
+  })
+  documentationRule!: string;
+
+  @ApiProperty({ type: [ClosureRequirementItemDto], description: 'Documentos requeridos del proyecto con su documento y estado (checklist).' })
+  requirements!: ClosureRequirementItemDto[];
+
+  @ApiProperty({ type: ClosureRequirementsProgressDto, description: 'Progreso del checklist.' })
+  requirementsProgress!: ClosureRequirementsProgressDto;
 
   @ApiProperty({ type: Boolean })
   canRequestClosure!: boolean;

@@ -1,16 +1,34 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { IsString, MaxLength, MinLength } from 'class-validator';
+import { ApiPropertyOptional } from '@nestjs/swagger';
+import { Transform } from 'class-transformer';
+import { IsIn, IsOptional, IsString, IsUrl, MaxLength } from 'class-validator';
+import { DOCUMENT_CREATE_KINDS } from './create-document.dto';
 
 /**
  * Entrada para crear una nueva version de documento = editar contenido
- * (design §2.4/§3.4, AC-020). Misma regla que `content` de creacion: requerido
- * no vacio tras validacion, tope 200.000 (vacio o excedido ⇒ 400). Crear una
- * version NO mueve el estado del documento (D6).
+ * (design §2.4/§3.4, AC-020). TEXTO (por defecto) exige `content` no vacío con
+ * tope de 200.000; ENLACE exige `linkUrl`. Los archivos se suben con
+ * POST /documents/:id/versions/upload. Crear una version NO mueve el estado del
+ * documento (D6).
  */
 export class CreateDocumentVersionDto {
-  @ApiProperty({ type: String, description: 'Contenido Markdown de la nueva version.', maxLength: 200000 })
+  @ApiPropertyOptional({
+    enum: DOCUMENT_CREATE_KINDS,
+    description: 'TEXTO (Markdown, por defecto) o ENLACE (URL externa).',
+  })
+  @IsOptional()
+  @IsIn(DOCUMENT_CREATE_KINDS, { message: 'El tipo debe ser TEXTO o ENLACE.' })
+  kind?: 'TEXTO' | 'ENLACE';
+
+  @ApiPropertyOptional({ type: String, description: 'Contenido Markdown de la nueva version (obligatorio si el tipo es TEXTO).', maxLength: 200000 })
+  @IsOptional()
   @IsString()
-  @MinLength(1, { message: 'El contenido es obligatorio.' })
   @MaxLength(200000, { message: 'El contenido supera el limite de 200.000 caracteres.' })
-  content!: string;
+  content?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'URL http o https (obligatoria si el tipo es ENLACE).', maxLength: 2000 })
+  @IsOptional()
+  @Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value))
+  @IsUrl({ protocols: ['http', 'https'], require_protocol: true }, { message: 'Indica un enlace válido que empiece por http:// o https://.' })
+  @MaxLength(2000)
+  linkUrl?: string;
 }

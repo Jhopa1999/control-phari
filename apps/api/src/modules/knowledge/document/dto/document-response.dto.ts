@@ -11,6 +11,18 @@ export class DocumentCurrentVersionDto {
   @ApiProperty({ type: Number, description: 'Numero de version correlativo.' })
   versionNumber!: number;
 
+  @ApiProperty({ enum: ['TEXTO', 'ARCHIVO', 'ENLACE'], description: 'Tipo de la versión vigente.' })
+  kind!: string;
+
+  @ApiProperty({ type: String, nullable: true, description: 'Nombre del archivo (kind ARCHIVO).' })
+  fileName!: string | null;
+
+  @ApiProperty({ type: Number, nullable: true, description: 'Tamaño del archivo en bytes (kind ARCHIVO).' })
+  sizeBytes!: number | null;
+
+  @ApiProperty({ type: String, nullable: true, description: 'URL externa (kind ENLACE).' })
+  linkUrl!: string | null;
+
   @ApiProperty({ type: String, format: 'uuid', description: 'Autor de la version.' })
   authorUserId!: string;
 
@@ -67,6 +79,9 @@ export class DocumentResponseDto {
     description: 'Título del proyecto (solicitud) vinculado (null si no tiene o fue eliminado).',
   })
   requestTitle!: string | null;
+
+  @ApiProperty({ type: String, format: 'uuid', nullable: true, description: 'Documento requerido para el cierre que cubre (BL-099).' })
+  requirementId!: string | null;
 
   @ApiProperty({ type: String, format: 'date-time', nullable: true, description: 'Envío a aprobación.' })
   submittedAt!: Date | null;

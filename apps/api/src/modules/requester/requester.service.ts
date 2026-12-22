@@ -19,6 +19,32 @@ type RequesterWithArea = Prisma.RequesterGetPayload<{
 
 const AREA_INCLUDE = { area: { select: { name: true, active: true } } } as const;
 
+const MISSING_EMAIL_MESSAGE =
+  'El correo del solicitante es obligatorio. Indícalo para poder guardar los cambios.';
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/;
+
+/** Correo normalizado (minúsculas, sin espacios) y validado; 400 en español si falta o es inválido. */
+export function assertValidEmail(raw: string | null | undefined): string {
+  const email = typeof raw === 'string' ? raw.trim().toLowerCase() : '';
+  if (!email) {
+    throw new BadRequestException(MISSING_EMAIL_MESSAGE);
+  }
+  if (email.length > 254 || !EMAIL_PATTERN.test(email)) {
+    throw new BadRequestException('Indica un correo válido del solicitante.');
+  }
+  return email;
+}
+
+/** La edición solo activa o desactiva (no toca datos del solicitante). */
+function onlyActiveChange(dto: UpdateRequesterDto): boolean {
+  return (
+    dto.active !== undefined &&
+    dto.name === undefined &&
+    dto.areaId === undefined &&
+    dto.email === undefined
+  );
+}
+
 /** Clave de unicidad: sin tildes, sin mayusculas y con espacios colapsados. */
 export function requesterNameKey(name: string): string {
   return name
@@ -45,6 +71,7 @@ export class RequesterService {
     return {
       id: r.id,
       name: r.name,
+      email: r.email,
       areaId: r.areaId,
       areaName: r.area.name,
       active: r.active,
@@ -56,10 +83,11 @@ export class RequesterService {
   private snapshot(r: {
     id: string;
     name: string;
+    email: string | null;
     areaId: string;
     active: boolean;
   }): Prisma.InputJsonValue {
-    return { id: r.id, name: r.name, areaId: r.areaId, active: r.active };
+    return { id: r.id, name: r.name, email: r.email, areaId: r.areaId, active: r.active };
   }
 
   private async requireActiveArea(areaId: string): Promise<void> {
@@ -94,6 +122,8 @@ export class RequesterService {
       where: {
         ...(filters.active !== undefined ? { active: filters.active } : {}),
         ...(filters.areaId !== undefined ? { areaId: filters.areaId } : {}),
+        ...(filters.withoutEmail === true ? { email: null } : {}),
+        ...(filters.withoutEmail === false ? { email: { not: null } } : {}),
       },
       include: AREA_INCLUDE,
       orderBy: [{ name: 'asc' }],
@@ -120,13 +150,14 @@ export class RequesterService {
     if (!nameKey) {
       throw new BadRequestException('El nombre del solicitante es obligatorio.');
     }
+    const email = assertValidEmail(dto.email);
     await this.requireActiveArea(dto.areaId);
     await this.assertNoDuplicate(nameKey, dto.areaId);
 
     try {
       const created = await this.prisma.$transaction(async (tx) => {
         const row = await tx.requester.create({
-          data: { name: dto.name.trim(), nameKey, areaId: dto.areaId },
+          data: { name: dto.name.trim(), nameKey, email, areaId: dto.areaId },
           include: AREA_INCLUDE,
         });
         await this.audit.record(tx, {
@@ -183,6 +214,13 @@ export class RequesterService {
       await this.assertNoDuplicate(nameKey, areaId, id);
     }
     if (dto.active !== undefined) data.active = dto.active;
+    if (dto.email !== undefined) {
+      data.email = assertValidEmail(dto.email);
+    } else if (existing.email === null && !onlyActiveChange(dto)) {
+      // El correo es obligatorio: un solicitante histórico sin correo no se puede
+      // editar sin completarlo (solo activar o desactivar queda exento).
+      throw new BadRequestException(MISSING_EMAIL_MESSAGE);
+    }
 
     try {
       const updated = await this.prisma.$transaction(async (tx) => {

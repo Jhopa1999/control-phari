@@ -65,6 +65,8 @@ function build(doc: { status: string; categoryCode?: string | null; requestId?: 
     new KnowledgeScopeService(),
     new DocumentStateService(),
     notifications as never,
+    { put: jest.fn(), remove: jest.fn(), presignDownload: jest.fn() } as never,
+    { applicableFor: jest.fn().mockResolvedValue([]), fileParams: jest.fn() } as never,
   );
   return { service, tx, notifications };
 }

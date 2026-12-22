@@ -307,7 +307,7 @@ export function SolicitudFormDialog({
     setNewReqSubmitting(true);
     setNewReqError(null);
     try {
-      const created = await createRequester({ name: v.name, areaId: v.areaId });
+      const created = await createRequester({ name: v.name, email: v.email, areaId: v.areaId });
       onRequesterCreated?.(created);
       update('requesterId', created.id);
       setNewReqOpen(false);
