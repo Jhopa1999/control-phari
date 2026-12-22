@@ -61,6 +61,21 @@ describe('UserController (delegacion)', () => {
     expect(roles).toEqual([RoleCode.JEFE_AREA]);
   });
 
+  it('create es solo del jefe de área (D-01: el rol del método anula el de la clase)', () => {
+    const roles = Reflect.getMetadata(
+      'roles',
+      Object.getOwnPropertyDescriptor(UserController.prototype, 'create')!.value,
+    );
+    expect(roles).toEqual([RoleCode.JEFE_AREA]);
+  });
+  it('los demás métodos conservan los roles de la clase', () => {
+    const deClase = Reflect.getMetadata('roles', UserController) as RoleCode[];
+    expect(deClase).toEqual([RoleCode.ADMIN, RoleCode.JEFE_AREA, RoleCode.LIDER_PROCESO]);
+    for (const nombre of ['findMany', 'findOne', 'update'] as const) {
+      const fn = Object.getOwnPropertyDescriptor(UserController.prototype, nombre)!.value;
+      expect(Reflect.getMetadata('roles', fn)).toBeUndefined();
+    }
+  });
   it('update delega actor, id y dto', async () => {
     const dto = {} as never;
     await expect(controller.update(a, 'us1', dto)).resolves.toBe('update');

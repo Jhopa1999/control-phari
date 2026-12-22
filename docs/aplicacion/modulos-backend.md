@@ -120,7 +120,7 @@ Administra las identidades funcionales de las personas del área. Solo `JEFE_ARE
 | --- | --- | --- |
 | GET | `/users` | Lista todos los usuarios (ADMIN, JEFE_AREA y LIDER_PROCESO). Devuelve solo `id`, `identifier`, `name`, `active`, `mustChangePassword`, `createdAt` y `updatedAt` (`UserResponseDto`); nunca credenciales. |
 | GET | `/users/:id` | Obtiene un usuario con sus grants (mismos campos que el listado más `grants`). |
-| POST | `/users` | Crea una identidad funcional (solo JEFE_AREA). |
+| POST | `/users` | Crea una identidad funcional (solo JEFE_AREA; líder y admin `403`, decisión D-01 de BL-102: el rol del método anula el de la clase). |
 | PATCH | `/users/:id` | Edita `name`/`active` (solo JEFE_AREA). |
 | POST | `/users/:id/invite` | Emite y envía la invitación de activación; el reenvío invalida el enlace previo (solo JEFE_AREA; `204`, `404` si no existe). |
 | POST | `/users/force-password-change` | Exige el cambio de contraseña en el próximo uso (solo JEFE_AREA; líder y admin `403`). Cuerpo: exactamente uno de `all: true` o `userIds` (1 a 500); `excludeUserIds` solo con `all`; `enabled: false` retira la exigencia. `all` marca a todos los usuarios con contraseña, también inactivos, excepto a quien ejecuta; por `userIds` quien ejecuta puede incluirse. Todo o nada: un id inexistente da `404` sin cambios. Idempotente (`skipped`). Un evento `PASSWORD_CHANGE_REQUIRED` o `PASSWORD_CHANGE_CLEARED` por usuario cambiado, en la misma transacción. `200` `{ updated, skipped, excludedSelf }`. Excluido del MCP. |

@@ -153,6 +153,8 @@ transacción. Vigencias configurables por entorno: `PASSWORD_RESET_TTL`
 (default `1h`) y `USER_INVITATION_TTL` (default `72h`). El mínimo de contraseña vive en la
 maestra `AUTH_PARAM` (ver «Política de contraseñas»).
 
+Crear usuarios (`POST /users`) es exclusivo de `JEFE_AREA`: la clase `UserController` admite a `ADMIN`, `JEFE_AREA` y `LIDER_PROCESO`, pero el método `create` declara `@Roles(JEFE_AREA)` y anula la lista de la clase (decisión D-01 de BL-102).
+
 ## Cambio de contraseña obligatorio
 
 El jefe de área puede exigir que una o varias personas cambien su contraseña en su
