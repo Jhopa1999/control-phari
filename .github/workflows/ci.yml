@@ -281,6 +281,7 @@ jobs:
           E2E_API_URL: http://localhost:3101
           NEXT_PUBLIC_API_BASE_URL: http://localhost:3101
           CI: "true"
+          E2E_REUSE_SERVERS: "1"
         run: npm run test:visual
       - name: Publicar capturas con diferencia
         if: ${{ failure() && steps.alcance.outputs.corre == 'true' }}

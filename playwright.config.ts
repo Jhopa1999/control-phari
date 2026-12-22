@@ -102,13 +102,13 @@ export default defineConfig({
           ? { ASSISTANT_MODEL_PROVIDER: process.env.ASSISTANT_MODEL_PROVIDER }
           : {}),
       },
-      reuseExistingServer: !isCI,
+      reuseExistingServer: !isCI || process.env.E2E_REUSE_SERVERS === '1',
       timeout: 120_000,
     },
     {
       command: 'npm run dev:web',
       url: WEB_URL,
-      reuseExistingServer: !isCI,
+      reuseExistingServer: !isCI || process.env.E2E_REUSE_SERVERS === '1',
       timeout: 120_000,
     },
   ],
