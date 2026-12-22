@@ -1,6 +1,6 @@
 # 02. Inventario de módulos y pantallas de GIBO
 
-Fase 1 del encargo (`00-encargo-original.md`, secciones 5 y 17). Este documento inventaría lo que existe hoy en `apps/web`, sin modificar código. La columna **Estado de revisión** de cada ruta se completa durante la auditoría visual (fase 2) y las fases siguientes.
+Fase 1 del encargo (`00-encargo-original.md`, secciones 5 y 17). Este documento inventaría lo que existe hoy en `apps/web`, sin modificar código. La columna **Estado de revisión** se completó con la auditoría visual (fase 2): ver [03-diagnostico-inicial.md](03-diagnostico-inicial.md) y [08-matriz-de-hallazgos.md](08-matriz-de-hallazgos.md). Ninguna ruta figura como «Aprobada»: ninguna nota inicial llega a 95 ([09](09-matriz-de-calificaciones-iniciales.md)).
 
 - Base del inventario: rama `feat/gibo-frontend-auditoria`, partiendo de `origin/main` (`dbfc5eb`, BL-099 entrega A).
 - Fuentes: `apps/web/src/app` (árbol de archivos), `apps/web/src/lib/navigation.ts`, `apps/web/src/components`, `apps/api/src/modules/auth/module-matrix.ts` (`MODULE_MATRIX`), `apps/api/src/modules/auth/capability-matrix.ts`, `docs/aplicacion/frontend-pantallas.md`, `docs/aplicacion/autenticacion-autorizacion.md`, steering `25-marca-gibo.md`, `docs/design/*` y `docs/plan-mejora/README.md`.
@@ -164,55 +164,55 @@ Columnas: **Menú** es el grupo del menú y la aplicación (Demanda, Chat o tran
 
 | # | Ruta | Pantalla | Tipo | Menú | Acceso | e2e | Líneas | Estado de revisión |
 | ---: | --- | --- | --- | --- | --- | ---: | ---: | --- |
-| 1 | `/` | Raíz | Redirección a `/inicio` | No | sesión | 0 | 199 (incluye `layout`, `error`, etc.) | Pendiente |
-| 2 | `/login` | Inicio de sesión | Pública, sin shell | No | pública | 7 | 281 | Pendiente |
-| 3 | `/olvide-contrasena` | Recuperar contraseña | Pública, sin shell | No | pública | 1 | 155 | Pendiente |
-| 4 | `/restablecer-contrasena` | Restablecer contraseña | Pública, sin shell | No | pública (`?token=`) | 1 | 41 | Pendiente |
-| 5 | `/activar-cuenta` | Activar cuenta | Pública, sin shell | No | pública (`?token=`) | 1 | 42 | Pendiente |
-| 6 | `/cambiar-contrasena` | Cambiar contraseña (obligatorio) | Sin shell; solo con `mustChangePassword` | No | sesión | 2 | 272 | Pendiente |
-| 7 | `/aplicaciones` | Inicio del workspace | Pantalla | No (logo y selector) | sesión | 2 | 325 | Pendiente |
-| 8 | `/perfil` | Mi perfil y tokens de acceso | Pantalla | No (menú de usuario) | sesión | 1 | 426 | Pendiente |
-| 9 | `/asistente` | Asistente: historial | Pantalla | No (panel y botón del shell) | sesión | 1 | 8 | Pendiente |
-| 10 | `/asistente/nueva` | Asistente: conversación nueva | Pantalla | No | sesión | 0 | 8 | Pendiente |
-| 11 | `/asistente/[id]` | Asistente: conversación | Detalle dinámico | No | sesión | 1 | 17 | Pendiente |
-| 12 | `/chat` | Chat de GIBO | Pantalla (app Chat) | Chat › Conversaciones | `chat`: A, J, L, I | 5 | 112 | Pendiente |
-| 13 | `/inicio` | Panel del área | Pantalla | Demanda › (entrada) | `dashboard`: J, L, I | 11 | 489 | Pendiente |
-| 14 | `/mi-trabajo` | Mi trabajo | Pantalla | Demanda › (entrada) | `assigned`: J, L, I | 11 | 3 519 | Pendiente |
-| 15 | `/actividades-recurrentes` | Actividades recurrentes | Pantalla | Demanda › (entrada) | `recurring`: A, J, L, I | 6 | 3 568 | Pendiente |
-| 16 | `/demanda/solicitudes` | Solicitudes | Pantalla | Demanda › Demanda | `requests`: J, L, I | 19 | 1 325 | Pendiente |
-| 17 | `/demanda/solicitudes/[id]` | Detalle de la solicitud (ficha) | Detalle dinámico | No (se llega desde Solicitudes) | `requests`: J, L, I | 11 | 3 101 | Pendiente |
-| 18 | `/demanda/triage` | Triage | Pantalla | Demanda › Demanda | `triage`: J, L | 9 | 1 720 | Pendiente |
-| 19 | `/demanda/priorizacion` | Priorización | Pantalla | Demanda › Demanda | `priority`: J, L | 6 | 645 | Pendiente |
-| 20 | `/administracion/revision` | Aprobaciones | Pantalla | Demanda › Demanda | `review`: J, L (aprobar solicitudes: J) | 8 | 1 445 | Pendiente |
-| 21 | `/seguimiento/plan` | Planificación | Pantalla | Demanda › Ejecución | `plan`: J, L | 13 | 5 018 | Pendiente |
-| 22 | `/activos/capacidad` | Capacidad | Pantalla con 4 vistas | Demanda › Ejecución | `capacity`: J, L, I | 7 | 5 761 | Pendiente |
-| 23 | `/seguimiento/portafolio` | Portafolio | Pantalla | Demanda › Ejecución | `portfolio`: J, L, I | 7 | 871 | Pendiente |
-| 24 | `/seguimiento/portafolio/[id]` | Detalle de la iniciativa | Detalle dinámico (misma ficha que #17, bajo Portafolio) | No | `portfolio`: J, L, I | 1 | 18 | Pendiente |
-| 25 | `/demanda/resumen` | Indicadores | Pantalla | Demanda › Ejecución | `demandOverview`: J, L | 2 | 468 | Pendiente |
-| 26 | `/seguimiento/bitacora` | Bitácora | Pantalla | Demanda › Seguimiento | `log`: J, L, I | 6 | 3 598 | Pendiente |
-| 27 | `/seguimiento/semanal` | Reporte semanal | Pantalla | Demanda › Seguimiento | `log`: J, L, I | 4 | 1 063 | Pendiente |
-| 28 | `/seguimiento/reuniones` | Reuniones y compromisos | Pantalla | Demanda › Seguimiento | `meeting`: J, L, I | 7 | 5 878 | Pendiente |
-| 29 | `/seguimiento/tareas` | Detalle de la tarea (`?taskId=`) | Detalle por parámetro | No (activa «Mi trabajo») | `assigned`/`task`: J, L, I | 3 | 1 340 | Pendiente |
-| 30 | `/seguimiento/proyectos` | Proyectos (placeholder) | Pantalla mínima | No (retirado del menú) | `project`: J, L, I | 0 | 65 | Pendiente |
-| 31 | `/activos/catalogo` | Activos | Pantalla | Demanda › Activos y conocimiento | `asset`: J, L, I (editar: J) | 4 | 1 128 | Pendiente |
-| 32 | `/activos/catalogo/[id]` | Ficha del activo | Detalle dinámico | No (activa «Activos») | `asset`: J, L, I | 1 | 848 | Pendiente |
-| 33 | `/activos/documentos` | Documentos | Pantalla | Demanda › Activos y conocimiento | `docs`: J, L, I | 4 | 1 796 | Pendiente |
-| 34 | `/administracion/frameworks` | Controles de gobierno | Pantalla | Gobierno › Controles | `frameworks`: J, L, I | 2 | 1 535 | Pendiente |
-| 35 | `/gobierno/auditoria` | Auditoría | Pantalla | Gobierno › Auditoría | `audit`: J, L, I (alcance propio) | 9 | 898 | Pendiente |
-| 36 | `/gobierno/mis-permisos` | Mis permisos | Pantalla | Gobierno › Mis permisos | `permissions`: J, L, I | 1 | 289 | Pendiente |
-| 37 | `/gobierno/equipo` | Equipo y permisos | Pantalla | Administración › Equipo y permisos | `team`: J | 3 | 1 337 | Pendiente |
-| 38 | `/administracion/maestras` | Maestras | Pantalla (reutiliza la vista de `/catalogs`) | Administración › Maestras | `admin`: J | 2 | 12 | Pendiente |
-| 39 | `/catalogs` | Maestras (ruta operativa original) | Pantalla | No (activa «Maestras») | `admin`: J edita; otros roles, solo lectura según doc | 5 | 774 | Pendiente |
-| 40 | `/administracion/areas` | Áreas | Pantalla | Administración › Áreas | `areas`: A, J | 2 | 617 | Pendiente |
-| 41 | `/administracion/procesos` | Procesos | Pantalla | Administración › Procesos | `processesAdmin`: A, J | 2 | 826 | Pendiente |
-| 42 | `/administracion/solicitantes` | Solicitantes | Pantalla | Administración › Solicitantes | `requesters`: A, J | 3 | 709 | Pendiente |
-| 43 | `/administracion/documentos-cierre` | Documentos de cierre | Pantalla | Administración › Documentos de cierre | `closureRequirements`: J, L, I consultan; J define | 3 | 1 169 | Pendiente |
-| 44 | `/administracion/configuracion-smtp` | Configuración SMTP y administradores | Pantalla | Administración › Configuración SMTP | `systemSettings`: A | 2 | 690 | Pendiente |
-| 45 | `/administracion/tokens-acceso` | Tokens de acceso (todas las personas) | Pantalla | Administración › Tokens de acceso | `systemSettings`: A | 1 | 360 | Pendiente |
-| 46 | `/administracion/ia` | Agentes de IA | Pantalla | Administración › Agentes de IA | `aiSettings`: A | 3 | 2 141 | Pendiente |
-| 47 | `/seguimiento/compromisos` | (Compromisos, ruta antigua) | Redirección a `/seguimiento/reuniones?tab=compromisos` | No (activa «Reuniones») | = reuniones | 0 | 10 | Pendiente |
-| 48 | `/seguimiento/novedades` | (Novedades, retirada) | Redirección a `/seguimiento/bitacora` | No | = bitácora | 1 | 9 | Pendiente |
-| 49 | `/activos/catalogo/[id]/historial` | (Historial del activo, ruta antigua) | Redirección a `/activos/catalogo/[id]?tab=solicitudes` | No | = ficha | 0 | 17 | Pendiente |
+| 1 | `/` | Raíz | Redirección a `/inicio` | No | sesión | 0 | 199 (incluye `layout`, `error`, etc.) | No evaluable: redirección sin medición propia (no figura en las 598 mediciones); verificada solo por lectura de `page.tsx` |
+| 2 | `/login` | Inicio de sesión | Pública, sin shell | No | pública | 7 | 281 | Con hallazgos (H-032): carga y axe medidos; envío del formulario no evaluable (entorno `dev-header`, sin `/login` real) |
+| 3 | `/olvide-contrasena` | Recuperar contraseña | Pública, sin shell | No | pública | 1 | 155 | Auditada: carga y axe medidos; envío no evaluable (sin SMTP) |
+| 4 | `/restablecer-contrasena` | Restablecer contraseña | Pública, sin shell | No | pública (`?token=`) | 1 | 41 | Auditada: carga y axe medidos; flujo con token no evaluable |
+| 5 | `/activar-cuenta` | Activar cuenta | Pública, sin shell | No | pública (`?token=`) | 1 | 42 | Auditada: carga y axe medidos; flujo con token no evaluable |
+| 6 | `/cambiar-contrasena` | Cambiar contraseña (obligatorio) | Sin shell; solo con `mustChangePassword` | No | sesión | 2 | 272 | Auditada: carga y axe medidos; cambio forzado no evaluable (requiere modo `jwt`) |
+| 7 | `/aplicaciones` | Inicio del workspace | Pantalla | No (logo y selector) | sesión | 2 | 325 | Con hallazgos (H-031): carga y capturas en 4 roles; sin Lighthouse |
+| 8 | `/perfil` | Mi perfil y tokens de acceso | Pantalla | No (menú de usuario) | sesión | 1 | 426 | Con hallazgos (H-007, H-037): «Crear token» abre sin violaciones; no se creó ni revocó |
+| 9 | `/asistente` | Asistente: historial | Pantalla | No (panel y botón del shell) | sesión | 1 | 8 | No evaluable en parte: carga medida con 4 roles; sin asistente configurado ni conversaciones |
+| 10 | `/asistente/nueva` | Asistente: conversación nueva | Pantalla | No | sesión | 0 | 8 | No evaluable en parte: carga medida con 4 roles; sin asistente configurado |
+| 11 | `/asistente/[id]` | Asistente: conversación | Detalle dinámico | No | sesión | 1 | 17 | No evaluable: no hay conversaciones y el asistente no está configurado |
+| 12 | `/chat` | Chat de GIBO | Pantalla (app Chat) | Chat › Conversaciones | `chat`: A, J, L, I | 5 | 112 | Con hallazgos (H-031): flujo de enviar y recibir OK por la interfaz (EV-FLU-21, EV-FLU-22) |
+| 13 | `/inicio` | Panel del área | Pantalla | Demanda › (entrada) | `dashboard`: J, L, I | 11 | 489 | Auditada: sin hallazgos propios; Lighthouse 100; hallazgos globales H-010, H-032 |
+| 14 | `/mi-trabajo` | Mi trabajo | Pantalla | Demanda › (entrada) | `assigned`: J, L, I | 11 | 3 519 | Con hallazgos (H-003, H-005, H-006, H-007, H-009, H-012): flujo OK por la interfaz |
+| 15 | `/actividades-recurrentes` | Actividades recurrentes | Pantalla | Demanda › (entrada) | `recurring`: A, J, L, I | 6 | 3 568 | Con hallazgos (H-005, H-012, H-014): pestañas Calendario, Gestión y Cumplimiento no evaluadas |
+| 16 | `/demanda/solicitudes` | Solicitudes | Pantalla | Demanda › Demanda | `requests`: J, L, I | 19 | 1 325 | Con hallazgos (H-004, H-011): flujo de registro y cierre OK por la interfaz |
+| 17 | `/demanda/solicitudes/[id]` | Detalle de la solicitud (ficha) | Detalle dinámico | No (se llega desde Solicitudes) | `requests`: J, L, I | 11 | 3 101 | Con hallazgos (H-014, H-027, H-028): carga de documentos de cierre no completada por la interfaz |
+| 18 | `/demanda/triage` | Triage | Pantalla | Demanda › Demanda | `triage`: J, L | 9 | 1 720 | Con hallazgos (H-017, H-018): flujo OK por la interfaz |
+| 19 | `/demanda/priorizacion` | Priorización | Pantalla | Demanda › Demanda | `priority`: J, L | 6 | 645 | Con hallazgos (H-017, H-018, H-019): flujo OK por la interfaz |
+| 20 | `/administracion/revision` | Aprobaciones | Pantalla | Demanda › Demanda | `review`: J, L (aprobar solicitudes: J) | 8 | 1 445 | Con hallazgos (H-020): flujo OK por la interfaz en 5 pasos |
+| 21 | `/seguimiento/plan` | Planificación | Pantalla | Demanda › Ejecución | `plan`: J, L | 13 | 5 018 | Con hallazgos (H-009, H-022): flujo OK por la interfaz; tabla y Kanban no evaluados |
+| 22 | `/activos/capacidad` | Capacidad | Pantalla con 4 vistas | Demanda › Ejecución | `capacity`: J, L, I | 7 | 5 761 | Con hallazgos (H-008, H-011, H-024): rendimiento 80 en Lighthouse |
+| 23 | `/seguimiento/portafolio` | Portafolio | Pantalla | Demanda › Ejecución | `portfolio`: J, L, I | 7 | 871 | Con hallazgos (H-005, H-023) |
+| 24 | `/seguimiento/portafolio/[id]` | Detalle de la iniciativa | Detalle dinámico (misma ficha que #17, bajo Portafolio) | No | `portfolio`: J, L, I | 1 | 18 | Con hallazgos (H-027): misma ficha que la ruta 17; con el integrante y el líder carga sin error |
+| 25 | `/demanda/resumen` | Indicadores | Pantalla | Demanda › Ejecución | `demandOverview`: J, L | 2 | 468 | Auditada: sin hallazgos propios; la traza no muestra tareas largas |
+| 26 | `/seguimiento/bitacora` | Bitácora | Pantalla | Demanda › Seguimiento | `log`: J, L, I | 6 | 3 598 | Con hallazgos (H-001 crítico, H-012): no aprobable hasta corregir ARIA |
+| 27 | `/seguimiento/semanal` | Reporte semanal | Pantalla | Demanda › Seguimiento | `log`: J, L, I | 4 | 1 063 | Con hallazgos (H-004): alta y edición del reporte no evaluadas |
+| 28 | `/seguimiento/reuniones` | Reuniones y compromisos | Pantalla | Demanda › Seguimiento | `meeting`: J, L, I | 7 | 5 878 | Con hallazgos (H-031, H-045): acta con IA y envío por correo no evaluables |
+| 29 | `/seguimiento/tareas` | Detalle de la tarea (`?taskId=`) | Detalle por parámetro | No (activa «Mi trabajo») | `assigned`/`task`: J, L, I | 3 | 1 340 | Con hallazgos (H-005, H-006): sin `taskId` redirige a Mi trabajo; panel de detalle no medido |
+| 30 | `/seguimiento/proyectos` | Proyectos (placeholder) | Pantalla mínima | No (retirado del menú) | `project`: J, L, I | 0 | 65 | Con hallazgos (H-035): placeholder sin menú ni prueba e2e |
+| 31 | `/activos/catalogo` | Activos | Pantalla | Demanda › Activos y conocimiento | `asset`: J, L, I (editar: J) | 4 | 1 128 | Con hallazgos (H-021): alta y edición abren sin violaciones; no se guardó |
+| 32 | `/activos/catalogo/[id]` | Ficha del activo | Detalle dinámico | No (activa «Activos») | `asset`: J, L, I | 1 | 848 | Con hallazgos (H-015): con líder e integrante responde «Activo no encontrado» |
+| 33 | `/activos/documentos` | Documentos | Pantalla | Demanda › Activos y conocimiento | `docs`: J, L, I | 4 | 1 796 | Auditada: sin hallazgos propios (22 filas de 52 px); editor y versiones no evaluados |
+| 34 | `/administracion/frameworks` | Controles de gobierno | Pantalla | Gobierno › Controles | `frameworks`: J, L, I | 2 | 1 535 | Con hallazgos (H-004, H-026, H-029) |
+| 35 | `/gobierno/auditoria` | Auditoría | Pantalla | Gobierno › Auditoría | `audit`: J, L, I (alcance propio) | 9 | 898 | Auditada: sin hallazgos propios; Lighthouse 100; «Ver cambio» no evaluado |
+| 36 | `/gobierno/mis-permisos` | Mis permisos | Pantalla | Gobierno › Mis permisos | `permissions`: J, L, I | 1 | 289 | Con hallazgos (H-004): administrador la abre sin tenerla en su menú |
+| 37 | `/gobierno/equipo` | Equipo y permisos | Pantalla | Administración › Equipo y permisos | `team`: J | 3 | 1 337 | Con hallazgos (H-002 crítico de permisos en la API): no aprobable hasta decidirlo |
+| 38 | `/administracion/maestras` | Maestras | Pantalla (reutiliza la vista de `/catalogs`) | Administración › Maestras | `admin`: J | 2 | 12 | Con hallazgos (H-004, H-030, H-044): Lighthouse 100 |
+| 39 | `/catalogs` | Maestras (ruta operativa original) | Pantalla | No (activa «Maestras») | `admin`: J edita; otros roles, solo lectura según doc | 5 | 774 | Con hallazgos (H-036): misma vista que la ruta 38 |
+| 40 | `/administracion/areas` | Áreas | Pantalla | Administración › Áreas | `areas`: A, J | 2 | 617 | Con hallazgos (H-012, H-021) |
+| 41 | `/administracion/procesos` | Procesos | Pantalla | Administración › Procesos | `processesAdmin`: A, J | 2 | 826 | Con hallazgos (H-012) |
+| 42 | `/administracion/solicitantes` | Solicitantes | Pantalla | Administración › Solicitantes | `requesters`: A, J | 3 | 709 | Auditada: sin hallazgos propios (51 % de la vista, 6 filas de 32 px) |
+| 43 | `/administracion/documentos-cierre` | Documentos de cierre | Pantalla | Administración › Documentos de cierre | `closureRequirements`: J, L, I consultan; J define | 3 | 1 169 | Con hallazgos (H-033) |
+| 44 | `/administracion/configuracion-smtp` | Configuración SMTP y administradores | Pantalla | Administración › Configuración SMTP | `systemSettings`: A | 2 | 690 | Auditada: con administrador carga sin errores; guardar y probar envío no evaluables (sin SMTP) |
+| 45 | `/administracion/tokens-acceso` | Tokens de acceso (todas las personas) | Pantalla | Administración › Tokens de acceso | `systemSettings`: A | 1 | 360 | Auditada: con administrador carga sin errores; revocar no evaluado |
+| 46 | `/administracion/ia` | Agentes de IA | Pantalla | Administración › Agentes de IA | `aiSettings`: A | 3 | 2 141 | Con hallazgos (H-046): tarda 10,4 s en estabilizarse; credenciales y presupuesto no evaluados |
+| 47 | `/seguimiento/compromisos` | (Compromisos, ruta antigua) | Redirección a `/seguimiento/reuniones?tab=compromisos` | No (activa «Reuniones») | = reuniones | 0 | 10 | Auditada: redirección verificada con los cuatro roles |
+| 48 | `/seguimiento/novedades` | (Novedades, retirada) | Redirección a `/seguimiento/bitacora` | No | = bitácora | 1 | 9 | Con hallazgos (H-001): hereda el defecto crítico de Bitácora |
+| 49 | `/activos/catalogo/[id]/historial` | (Historial del activo, ruta antigua) | Redirección a `/activos/catalogo/[id]?tab=solicitudes` | No | = ficha | 0 | 17 | Auditada: redirección verificada con los cuatro roles |
 
 Recuento por tipo: 4 redirecciones (#1, #47, #48, #49); 5 rutas con segmento dinámico (#11, #17, #24, #32, #49); 1 detalle por parámetro de consulta (#29); 5 rutas sin menú lateral ni el resto del shell (#2 a #6: login, recuperar, restablecer, activar y cambio obligatorio de contraseña); 6 rutas cuyo `page.tsx` solo monta un componente compartido o un placeholder (#9, #10, #11, #24, #30, #38). Las 45 restantes de las 49 menos 4 redirecciones renderizan una pantalla.
 
@@ -269,16 +269,16 @@ Pestañas, vistas internas, modales (`Dialog`), paneles laterales (`Sheet`/panel
 
 | Elemento | Archivo | Qué hace | Estado de revisión |
 | --- | --- | --- | --- |
-| Layout raíz | `app/layout.tsx` | Fuentes, `ThemeProvider`, `ActorProvider`, `TooltipProvider`, `RouteGuard`, `Toaster`; `lang="es"`; `themeColor #0F2557` | Pendiente |
-| Guard de rutas | `components/route-guard.tsx` | Modo `jwt`: estados de pantalla completa («Cargando tu sesión…», «Comprobando…», «Redirigiendo…»), rutas públicas sin shell, cambio de contraseña forzado, `next` seguro | Pendiente |
-| Shell | `components/app-shell.tsx` | Menú lateral (≥ 1024 px), barra superior con cajón móvil, `main#contenido`, skip link, proveedores de Asistente y Chat | Pendiente |
-| Error de ruta | `app/error.tsx` | «No fue posible mostrar esta pantalla» dentro del shell, con Reintentar | Pendiente |
-| Error global | `app/global-error.tsx` | Último recurso fuera del shell | Pendiente |
-| 404 | `app/not-found.tsx` | «Esta dirección no existe o cambió», dentro del shell | Pendiente |
-| Layout de chat | `app/chat/layout.tsx` | `viewport.interactiveWidget = resizes-content` | Pendiente |
-| Barra superior | `app-shell`, `header-app-switcher`, `workspace-crumbs`, `global-code-search`, `notification-bell`, `chat-trigger`, `assistant-trigger`, `theme-toggle`, `user-menu` | Selector de aplicaciones, migas, buscador/paleta `Ctrl/⌘+K`, campana, chat, asistente, tema, usuario | Pendiente |
-| Menú lateral | `app-sidebar.tsx`, `use-sidebar-mode`, `use-collapsed-nav-groups` | Expandido, riel de iconos (automático entre 1024 y 1279 px), grupos plegables, sección «Workspace» plegada | Pendiente |
-| Menú móvil | `mobile-nav.tsx` (`Sheet`) | Cajón con marca y selector de aplicaciones | Pendiente |
+| Layout raíz | `app/layout.tsx` | Fuentes, `ThemeProvider`, `ActorProvider`, `TooltipProvider`, `RouteGuard`, `Toaster`; `lang="es"`; `themeColor #0F2557` | Auditada: indirecta (fuentes, tema y proveedores funcionan en las 598 mediciones) |
+| Guard de rutas | `components/route-guard.tsx` | Modo `jwt`: estados de pantalla completa («Cargando tu sesión…», «Comprobando…», «Redirigiendo…»), rutas públicas sin shell, cambio de contraseña forzado, `next` seguro | No evaluable: solo se recorrió el modo `dev-header`; el modo `jwt` no se ejecutó |
+| Shell | `components/app-shell.tsx` | Menú lateral (≥ 1024 px), barra superior con cajón móvil, `main#contenido`, skip link, proveedores de Asistente y Chat | Con hallazgos (H-007, H-010, H-011) |
+| Error de ruta | `app/error.tsx` | «No fue posible mostrar esta pantalla» dentro del shell, con Reintentar | No evaluable: no se provocó un error de ejecución |
+| Error global | `app/global-error.tsx` | Último recurso fuera del shell | No evaluable: no se provocó |
+| 404 | `app/not-found.tsx` | «Esta dirección no existe o cambió», dentro del shell | No evaluable: no se visitó una ruta inexistente |
+| Layout de chat | `app/chat/layout.tsx` | `viewport.interactiveWidget = resizes-content` | Auditada: carga correcta en `/chat` |
+| Barra superior | `app-shell`, `header-app-switcher`, `workspace-crumbs`, `global-code-search`, `notification-bell`, `chat-trigger`, `assistant-trigger`, `theme-toggle`, `user-menu` | Selector de aplicaciones, migas, buscador/paleta `Ctrl/⌘+K`, campana, chat, asistente, tema, usuario | Con hallazgos (H-007, H-032) |
+| Menú lateral | `app-sidebar.tsx`, `use-sidebar-mode`, `use-collapsed-nav-groups` | Expandido, riel de iconos (automático entre 1024 y 1279 px), grupos plegables, sección «Workspace» plegada | Con hallazgos (H-010): colapso a riel entre 1024 y 1279 px no medido |
+| Menú móvil | `mobile-nav.tsx` (`Sheet`) | Cajón con marca y selector de aplicaciones | Auditada: a 375 px el menú se colapsa; el cajón no se abrió en la prueba |
 
 ## 5. Menú y módulos fuera del menú
 
@@ -555,4 +555,4 @@ Provisional: son hallazgos de lectura de código y de análisis estático. La ma
 - Cobertura de rutas: el script lista cada `page.tsx` y las 49 filas de §4.1 corresponden una a una con su salida (se comprobó el número y el cruce con el menú y con `frontend-pantallas.md`).
 - Cobertura de menú: los 29 ítems del menú tienen su ruta en §4.1 (ningún ítem sin `page.tsx`).
 - Cobertura de componentes: los 60 archivos de `components/`, los 20 de `ui/` y las subcarpetas `assistant/`, `chat/`, `bitacora/` están listados por familia en §8.
-- Lo que este inventario no cubre todavía: el comportamiento en ejecución, los datos reales y los roles probados con usuarios de prueba. Eso es la fase 2; hasta entonces la columna «Estado de revisión» queda en «Pendiente» para las 49 rutas.
+- Lo que este inventario no cubre todavía: el comportamiento en ejecución, los datos reales y los roles probados con usuarios de prueba. Eso lo cubre la fase 2 (ver [03](03-diagnostico-inicial.md)): la columna «Estado de revisión» tiene valor para las 49 rutas.
