@@ -1,0 +1,204 @@
+Unused files (1)
+apps/web/src/components/ui/separator.tsx
+Unused dependencies (1)
+@radix-ui/react-separator  apps/web/package.json:19:6
+Unused exports (99)
+CONTENT_LIMIT                               apps/web/src/app/activos/documentos/documento-editor-dialog.tsx:35:14
+pendingPredecessorsOf             function  apps/web/src/app/mi-trabajo/mi-trabajo-chips.tsx:12:17               
+predecessorText                   function  apps/web/src/app/mi-trabajo/mi-trabajo-chips.tsx:18:17               
+GROUP_LIMIT                                 apps/web/src/app/mi-trabajo/mi-trabajo-parts.tsx:42:14               
+DONE_LIMIT                                  apps/web/src/app/mi-trabajo/mi-trabajo-parts.tsx:43:14               
+TOUCH                                       apps/web/src/app/mi-trabajo/mi-trabajo-parts.tsx:119:14              
+TitleLink                         function  apps/web/src/app/mi-trabajo/mi-trabajo-parts.tsx:122:17              
+Subline                           function  apps/web/src/app/mi-trabajo/mi-trabajo-parts.tsx:156:17              
+PENDING_REVIEW_LIMIT                        apps/web/src/app/mi-trabajo/pending-review-section.tsx:35:14         
+CLASSIFICATIONS                             apps/web/src/app/seguimiento/bitacora/actividad-form-dialog.tsx:84:14
+progressLockedReason              function  apps/web/src/app/seguimiento/plan/task-progress-control.tsx:48:17    
+ALERT_DEFS                                  apps/web/src/app/seguimiento/portafolio/alert-strip.tsx:19:14        
+taskHref                          function  apps/web/src/app/seguimiento/tareas/task-detail.tsx:95:17            
+AssistantUnavailableNotice        function  apps/web/src/components/assistant/assistant-conversation.tsx:18:17   
+SUGGESTED_QUESTIONS                         apps/web/src/components/assistant/assistant-empty-state.tsx:9:14     
+TRUST_NOTE                                  apps/web/src/components/assistant/assistant-empty-state.tsx:17:14    
+toolDisplayLabel                  function  apps/web/src/components/assistant/assistant-provider.tsx:921:17      
+ThinkingIndicator                 function  apps/web/src/components/assistant/chat-messages.tsx:46:17            
+ToolActivity                      function  apps/web/src/components/assistant/chat-messages.tsx:64:17            
+SIMULATION_BADGE_TEXT                       apps/web/src/components/assistant/simulation-badge.tsx:5:14          
+noteDomId                         function  apps/web/src/components/bitacora/note-item.tsx:59:17                 
+noteTypeIcon                      function  apps/web/src/components/bitacora/note-type-badge.tsx:14:17           
+TableSkeleton                               apps/web/src/components/data-view.tsx:11:10                          
+dueText                           function  apps/web/src/components/due-badge.tsx:15:17                          
+DESKTOP_QUERY                               apps/web/src/components/global-code-search.tsx:57:14                 
+shortCode                         function  apps/web/src/components/id-chip.tsx:18:17                            
+REQUESTERS_WITHOUT_EMAIL_HREF               apps/web/src/components/requester-email-notice.tsx:12:14             
+selectedText                      function  apps/web/src/components/searchable-select.tsx:46:17                  
+badgeVariants                               apps/web/src/components/ui/badge.tsx:45:17                           
+CardFooter                                  apps/web/src/components/ui/card.tsx:56:28                            
+DialogPortal                                apps/web/src/components/ui/dialog.tsx:120:3                          
+DialogOverlay                               apps/web/src/components/ui/dialog.tsx:121:3                          
+DialogClose                                 apps/web/src/components/ui/dialog.tsx:122:3                          
+DialogTrigger                               apps/web/src/components/ui/dialog.tsx:123:3                          
+SheetClose                                  apps/web/src/components/ui/sheet.tsx:108:3                           
+SheetPortal                                 apps/web/src/components/ui/sheet.tsx:109:3                           
+SheetOverlay                                apps/web/src/components/ui/sheet.tsx:110:3                           
+AGENDA_TEMPLATE_CATALOG                     apps/web/src/lib/agenda-templates.ts:4:14                            
+getAiAgent                        function  apps/web/src/lib/ai.ts:61:23                                         
+LEGACY_TOKEN_STORAGE_KEY                    apps/web/src/lib/api-client.ts:344:14                                
+LEGACY_USER_STORAGE_KEY                     apps/web/src/lib/api-client.ts:345:14                                
+CSRF_HEADER_NAME                            apps/web/src/lib/api-client.ts:352:14                                
+GROUP_LABELS                                apps/web/src/lib/assistant-format.ts:64:14                           
+AUDIT_ACTION_LABELS                         apps/web/src/lib/audit.ts:93:14                                      
+BLOCK_REASON_REQUIRED_MESSAGE               apps/web/src/lib/block-reason.ts:9:14                                
+formatClock                       function  apps/web/src/lib/capacity-format.ts:233:17                           
+isMine                            function  apps/web/src/lib/chat-view.ts:58:17                                  
+PROJECT_STREAM_EVENTS                       apps/web/src/lib/chat.ts:164:14                                      
+CODE_MAX_LENGTH                             apps/web/src/lib/code-format.ts:7:14                                 
+CODE_PATTERN                                apps/web/src/lib/code-format.ts:8:14                                 
+CODE_MAX_LENGTH                             apps/web/src/lib/code-search.ts:9:14                                 
+VISIBLE_CODE_PATTERN                        apps/web/src/lib/code-search.ts:15:14                                
+TEXT_SEARCH_MAX                             apps/web/src/lib/code-search.ts:65:14                                
+deleteCommitment                  function  apps/web/src/lib/commitments.ts:190:23                               
+ApiError                                    apps/web/src/lib/dev-actors.ts:4:10                                  
+listDocuments                     function  apps/web/src/lib/documents.ts:55:23                                  
+NO_PROCESS                                  apps/web/src/lib/filter-options.ts:12:14                             
+NO_BAND                                     apps/web/src/lib/filter-options.ts:14:14                             
+GATE_ORDER                                  apps/web/src/lib/governance.ts:31:14                                 
+addPendingItem                    function  apps/web/src/lib/governance.ts:148:23                                
+resolvePendingItem                function  apps/web/src/lib/governance.ts:172:23                                
+SUMMARY_MAX_CHARS                           apps/web/src/lib/multi-filter.ts:17:14                               
+SUMMARY_MAX_LISTED                          apps/web/src/lib/multi-filter.ts:19:14                               
+BOARD_STATUSES                              apps/web/src/lib/my-work-board.ts:8:14                               
+BOARD_LIMIT                                 apps/web/src/lib/my-work-board.ts:17:14                              
+BOARD_DONE_LIMIT                            apps/web/src/lib/my-work-board.ts:19:14                              
+MY_WORK_RECURRING_LIMIT                     apps/web/src/lib/my-work-recurring.ts:5:14                           
+SERVER_PAGE_SIZES                           apps/web/src/lib/pagination.ts:9:14                                  
+PASSWORD_CHANGE_REQUIRED_CODE               apps/web/src/lib/password-gate.ts:12:14                              
+WRONG_CURRENT_MESSAGE                       apps/web/src/lib/password-messages.ts:7:14                           
+SAME_PASSWORD_MESSAGE                       apps/web/src/lib/password-messages.ts:8:14                           
+LONG_WAIT_DAYS                              apps/web/src/lib/pending-review-wait.ts:6:14                         
+LONG_WAIT_DAYS                              apps/web/src/lib/pending-review.ts:10:10                             
+GUIDE_CATEGORY_LABELS                       apps/web/src/lib/plan-guide.ts:32:14                                 
+exportPlan                        function  apps/web/src/lib/plan.ts:220:23                                      
+importPlan                        function  apps/web/src/lib/plan.ts:241:23                                      
+downloadPlanDocument              function  apps/web/src/lib/plan.ts:353:17                                      
+parsePlanDocumentFile             function  apps/web/src/lib/plan.ts:376:23                                      
+PLAN_STATUS_LABELS                          apps/web/src/lib/plan.ts:394:10                                      
+listPortfolio                     function  apps/web/src/lib/portfolio.ts:44:23                                  
+listOccurrences                   function  apps/web/src/lib/recurring-activities.ts:34:23                       
+getOccurrence                     function  apps/web/src/lib/recurring-activities.ts:53:23                       
+CREATOR_EDITABLE_STATES                     apps/web/src/lib/request-state.ts:111:14                             
+ASSIGNABLE_ROLE_CODES                       apps/web/src/lib/role-hierarchy.ts:24:14                             
+actorMaxRank                      function  apps/web/src/lib/role-hierarchy.ts:35:17                             
+canAssignRole                     function  apps/web/src/lib/role-hierarchy.ts:51:17                             
+queryTerms                        function  apps/web/src/lib/searchable-filter.ts:49:17                          
+matchRank                         function  apps/web/src/lib/searchable-filter.ts:63:17                          
+RECURRENCE_LABELS                           apps/web/src/lib/status-labels.ts:47:14                              
+RECURRENCE_UNITS                            apps/web/src/lib/status-labels.ts:69:14                              
+RESPONSIBLE_KIND_LABELS                     apps/web/src/lib/status-labels.ts:100:14                             
+OCCURRENCE_STATUSES                         apps/web/src/lib/status-labels.ts:110:14                             
+GOVERNANCE_ROUTE_FALLBACK_LABELS            apps/web/src/lib/status-presentation.ts:380:14                       
+acceptTask                        function  apps/web/src/lib/tasks.ts:203:23                                     
+TASK_STATUS_LABELS                          apps/web/src/lib/tasks.ts:260:3                                      
+MY_WORK_VIEW_KEY                            apps/web/src/lib/use-my-work-view.ts:15:14                           
+parseMyWorkView                   function  apps/web/src/lib/use-my-work-view.ts:18:17                           
+UNDO_TOAST_ID                               apps/web/src/lib/use-undoable-action.tsx:23:14                       
+UNDO_TOAST_DURATION                         apps/web/src/lib/use-undoable-action.tsx:25:14                       
+Unused exported types (99)
+DefinitionFormValues              interface  apps/web/src/app/actividades-recurrentes/definition-form-dialog.tsx:57:18
+AttentionItem                     interface  apps/web/src/app/activos/capacidad/alertas-data.ts:8:18                  
+OverdueItem                       interface  apps/web/src/app/activos/capacidad/alertas-data.ts:18:18                 
+CapacidadVista                    type       apps/web/src/app/activos/capacidad/capacidad-vistas-nav.tsx:8:13         
+CalculoParte                      type       apps/web/src/app/activos/capacidad/como-se-calcula.tsx:5:13              
+QueueFoldKey                      type       apps/web/src/app/mi-trabajo/queue-fold.tsx:10:13                         
+StatusExtra                       interface  apps/web/src/app/seguimiento/plan/use-inline-task-actions.ts:14:18       
+SavedParticipant                  interface  apps/web/src/app/seguimiento/reuniones/participantes-field.tsx:22:18     
+LoadState                         type       apps/web/src/app/seguimiento/reuniones/reuniones-view.tsx:21:13          
+RelatedRequestValue               type       apps/web/src/app/seguimiento/reuniones/solicitud-field.tsx:12:15         
+AssistantPageMode                 type       apps/web/src/components/assistant/assistant-page.tsx:15:13               
+UserMessageView                   interface  apps/web/src/components/assistant/assistant-provider.tsx:33:18           
+AssistantAvailability             type       apps/web/src/components/assistant/assistant-provider.tsx:83:13           
+TurnError                         interface  apps/web/src/components/assistant/assistant-provider.tsx:90:18           
+AssistantPanelView                type       apps/web/src/components/assistant/assistant-provider.tsx:97:13           
+AssistantHistory                  interface  apps/web/src/components/assistant/assistant-provider.tsx:99:18           
+TaskOption                        interface  apps/web/src/components/bitacora/use-bitacora.ts:106:18                  
+ChatConnection                    type       apps/web/src/components/chat/chat-provider.tsx:14:13                     
+DataCardMeta                      interface  apps/web/src/components/data-card-list.tsx:26:18                         
+DataCard                          interface  apps/web/src/components/data-card-list.tsx:34:18                         
+DataCardSortOption                interface  apps/web/src/components/data-card-list.tsx:58:18                         
+DataCardSort                      interface  apps/web/src/components/data-card-list.tsx:63:18                         
+CountNoun                         interface  apps/web/src/components/data-table.tsx:37:18                             
+FormSectionLink                   interface  apps/web/src/components/form-sections.tsx:12:18                          
+IdChipVariant                     type       apps/web/src/components/id-chip.tsx:15:13                                
+SelectableListItem                interface  apps/web/src/components/master-detail.tsx:191:18                         
+MultiSelectOption                 type       apps/web/src/components/multi-select-filter.tsx:24:13                    
+RequirementStatus                 type       apps/web/src/components/requirements-panel.tsx:12:13                     
+RequirementAction                 interface  apps/web/src/components/requirements-panel.tsx:14:18                     
+FilterFieldControlProps           interface  apps/web/src/components/toolbar.tsx:128:18                               
+SearchInputProps                  interface  apps/web/src/components/toolbar.tsx:236:18                               
+ChoiceOption                      interface  apps/web/src/components/ui/radio-cards.tsx:6:18                          
+RadioCardsProps                   interface  apps/web/src/components/ui/radio-cards.tsx:12:18                         
+SegmentedRadioProps               interface  apps/web/src/components/ui/segmented-radio.tsx:6:18                      
+MyGrant                           type       apps/web/src/lib/api-client.ts:16:13                                     
+ClosureRecord                     type       apps/web/src/lib/api-client.ts:30:13                                     
+ClosureRequirementDocument        type       apps/web/src/lib/api-client.ts:36:13                                     
+ClosureRequirementsProgress       type       apps/web/src/lib/api-client.ts:37:13                                     
+PendingClosureDocumentsProject    type       apps/web/src/lib/api-client.ts:39:13                                     
+PendingClosureDocumentItem        type       apps/web/src/lib/api-client.ts:40:13                                     
+UpdateUser                        type       apps/web/src/lib/api-client.ts:43:13                                     
+RequestParticipant                type       apps/web/src/lib/api-client.ts:61:13                                     
+TaskPredecessor                   type       apps/web/src/lib/api-client.ts:91:13                                     
+TaskEvidenceDownload              type       apps/web/src/lib/api-client.ts:93:13                                     
+UpdateTaskProgress                type       apps/web/src/lib/api-client.ts:98:13                                     
+TaskHistoryChange                 type       apps/web/src/lib/api-client.ts:100:13                                    
+WorkScheduleDay                   type       apps/web/src/lib/api-client.ts:140:13                                    
+ReturnWorklog                     type       apps/web/src/lib/api-client.ts:173:13                                    
+WeeklyConsolidation               type       apps/web/src/lib/api-client.ts:187:13                                    
+AcceptSuggestionItem              type       apps/web/src/lib/api-client.ts:197:13                                    
+AcceptSuggestionFailure           type       apps/web/src/lib/api-client.ts:199:13                                    
+ActivitySource                    type       apps/web/src/lib/api-client.ts:201:13                                    
+MeetingCommitment                 type       apps/web/src/lib/api-client.ts:204:13                                    
+MeetingAiCommitment               type       apps/web/src/lib/api-client.ts:222:13                                    
+RecurrenceCadence                 type       apps/web/src/lib/api-client.ts:266:13                                    
+ResponsibleKind                   type       apps/web/src/lib/api-client.ts:268:13                                    
+OccurrenceStatus                  type       apps/web/src/lib/api-client.ts:270:13                                    
+RecurringComplianceByActivity     type       apps/web/src/lib/api-client.ts:280:13                                    
+RecurringComplianceByResponsible  type       apps/web/src/lib/api-client.ts:282:13                                    
+SmtpTestRequest                   type       apps/web/src/lib/api-client.ts:291:13                                    
+SetAdminFlag                      type       apps/web/src/lib/api-client.ts:294:13                                    
+SmtpConfigSource                  type       apps/web/src/lib/api-client.ts:296:13                                    
+DuplicateCandidate                type       apps/web/src/lib/api-client.ts:319:13                                    
+ConversationMessage               type       apps/web/src/lib/api-client.ts:325:13                                    
+AttachmentLimits                  type       apps/web/src/lib/api-client.ts:329:13                                    
+OccurrenceDisplayStatus           type       apps/web/src/lib/api-client.ts:432:13                                    
+RecurringBoardWeek                type       apps/web/src/lib/api-client.ts:435:13                                    
+RecurringComplianceByPerson       type       apps/web/src/lib/api-client.ts:444:13                                    
+EvaluationTimeIndicator           type       apps/web/src/lib/area-control.ts:14:13                                   
+MilestoneComplianceIndicator      type       apps/web/src/lib/area-control.ts:16:13                                   
+DeliveryTimeIndicator             type       apps/web/src/lib/area-control.ts:18:13                                   
+BlocksIndicator                   type       apps/web/src/lib/area-control.ts:22:13                                   
+BlockCause                        type       apps/web/src/lib/area-control.ts:23:13                                   
+FutureIndicator                   type       apps/web/src/lib/area-control.ts:24:13                                   
+StateCount                        type       apps/web/src/lib/area-control.ts:27:13                                   
+BandCount                         type       apps/web/src/lib/area-control.ts:28:13                                   
+AssistantStreamEvent              type       apps/web/src/lib/assistant.ts:17:15                                      
+ProjectNotePerson                 type       apps/web/src/lib/bitacora.ts:12:13                                       
+CreateProjectNote                 type       apps/web/src/lib/bitacora.ts:19:13                                       
+CreateTaskNote                    type       apps/web/src/lib/bitacora.ts:20:13                                       
+TimelineInclude                   type       apps/web/src/lib/bitacora.ts:25:13                                       
+RawChatEvent                      interface  apps/web/src/lib/chat-sse.ts:8:18                                        
+ChatMember                        type       apps/web/src/lib/chat.ts:18:13                                           
+ProjectStreamSignal               interface  apps/web/src/lib/chat.ts:172:18                                          
+TextSearchResponse                type       apps/web/src/lib/code-search.ts:61:13                                    
+DocumentSortKey                   type       apps/web/src/lib/documents.ts:70:13                                      
+GatePendingItem                   type       apps/web/src/lib/governance.ts:14:13                                     
+CreatePendingItem                 type       apps/web/src/lib/governance.ts:22:13                                     
+ResolvePendingItem                type       apps/web/src/lib/governance.ts:24:13                                     
+WaitingInfo                       type       apps/web/src/lib/pending-review.ts:10:44                                 
+PortfolioFilters                  interface  apps/web/src/lib/portfolio.ts:29:18                                      
+ActorRoleCode                     type       apps/web/src/lib/role-hierarchy.ts:14:13                                 
+DueKind                           type       apps/web/src/lib/task-due.ts:6:13                                        
+NextStepStatus                    type       apps/web/src/lib/task-next-step.ts:7:13                                  
+PlanTasksView                     type       apps/web/src/lib/use-plan-tasks-view.ts:16:13                            
+ResourceStatus                    type       apps/web/src/lib/use-resource.ts:5:13                                    
+ServerTableRequest                interface  apps/web/src/lib/use-server-table.ts:18:18                               
+ServerTableStatus                 type       apps/web/src/lib/use-server-table.ts:34:13                               
+SidebarPref                       type       apps/web/src/lib/use-sidebar-mode.ts:11:13                               
