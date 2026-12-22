@@ -7,10 +7,11 @@ import { createLocalPrefStore, type LocalPrefStore } from '@/lib/local-pref-stor
 type FoldPref = 'abierto' | 'cerrado';
 
 /** Claves de las colas plegables de Mi trabajo (cada una recuerda su estado). */
-export type QueueFoldKey = 'por-aprobar' | 'recurrentes' | 'compromisos';
+export type QueueFoldKey = 'por-aprobar' | 'documentos-cierre' | 'recurrentes' | 'compromisos';
 
 const STORAGE_KEYS: Record<QueueFoldKey, string> = {
   'por-aprobar': 'miTrabajoPorAprobarAbierto',
+  'documentos-cierre': 'miTrabajoDocsCierreAbierto',
   recurrentes: 'miTrabajoRecurrentesAbierto',
   compromisos: 'miTrabajoCompromisosAbierto',
 };
@@ -39,6 +40,7 @@ function makeStore(key: QueueFoldKey): LocalPrefStore<FoldPref> {
 // Un almacén por cola, creado una sola vez (useSyncExternalStore exige identidad estable).
 const STORES: Record<QueueFoldKey, LocalPrefStore<FoldPref>> = {
   'por-aprobar': makeStore('por-aprobar'),
+  'documentos-cierre': makeStore('documentos-cierre'),
   recurrentes: makeStore('recurrentes'),
   compromisos: makeStore('compromisos'),
 };

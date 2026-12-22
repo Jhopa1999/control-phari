@@ -1,18 +1,21 @@
 'use client';
 
 import * as React from 'react';
-import { Plus, UserRound } from 'lucide-react';
+import { CircleCheck, MailWarning, Plus, UserRound } from 'lucide-react';
 import { toast } from 'sonner';
 import { DataTablePagination } from '@/components/data-table';
 import { EmptyState } from '@/components/empty-state';
 import { ErrorState } from '@/components/error-state';
+import { InlineNotice } from '@/components/inline-notice';
 import { NoAccessNotice, NO_ACCESS_COPY } from '@/components/no-access-notice';
 import { PageHeader } from '@/components/page-header';
 import { PageLayout } from '@/components/page-layout';
 import { RowActions, RowActionsCell, type RowAction } from '@/components/row-actions';
 import { Section } from '@/components/section';
 import { StatusBadge } from '@/components/status-badge';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   Table,
@@ -67,6 +70,7 @@ function RequestersTable({
         <TableHeader>
           <TableRow>
             <TableHead>Nombre</TableHead>
+            <TableHead>Correo</TableHead>
             <TableHead className="hidden @4xl:table-cell">Área</TableHead>
             <TableHead>Estado</TableHead>
             <TableHead className="text-right">Acciones</TableHead>
@@ -76,6 +80,16 @@ function RequestersTable({
           {table.pageRows.map((r) => (
             <TableRow key={r.id}>
               <TableCell className="min-w-40 font-medium">{r.name}</TableCell>
+              <TableCell className="min-w-48 break-all">
+                {r.email ? (
+                  r.email
+                ) : (
+                  <Badge variant="warning">
+                    <MailWarning aria-hidden="true" />
+                    Sin correo
+                  </Badge>
+                )}
+              </TableCell>
               <TableCell className="hidden @4xl:table-cell min-w-40">{r.areaName}</TableCell>
               <TableCell className="whitespace-nowrap">
                 <StatusBadge kind="active" value={String(r.active)} />
@@ -128,6 +142,32 @@ export function RequestersView(): React.ReactElement {
   const [editing, setEditing] = React.useState<Requester | null>(null);
   const [submitting, setSubmitting] = React.useState(false);
   const [formError, setFormError] = React.useState<string | null>(null);
+  // El filtro «Sin correo» viaja en la URL (?sinCorreo=1) para poder compartirlo. La vista
+  // dibuja un esqueleto mientras carga, así que leer la URL aquí no desajusta la hidratación.
+  const [onlyMissing, setOnlyMissing] = React.useState(
+    () => typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('sinCorreo') === '1',
+  );
+  const [announcement, setAnnouncement] = React.useState('');
+  const previousMissing = React.useRef(0);
+
+  function changeOnlyMissing(next: boolean): void {
+    setOnlyMissing(next);
+    const url = new URL(window.location.href);
+    if (next) url.searchParams.set('sinCorreo', '1');
+    else url.searchParams.delete('sinCorreo');
+    window.history.replaceState(null, '', url);
+  }
+
+  const withoutEmail = React.useMemo(() => requesters.filter((r) => !r.email), [requesters]);
+  // Solo los activos cuentan para el aviso; los inactivos se listan con el filtro.
+  const missingActive = withoutEmail.filter((r) => r.active).length;
+  const shown = onlyMissing ? withoutEmail : requesters;
+  React.useEffect(() => {
+    if (previousMissing.current > 0 && missingActive === 0) {
+      setAnnouncement('Todos los solicitantes tienen correo.');
+    }
+    previousMissing.current = missingActive;
+  }, [missingActive]);
 
   const loadData = React.useCallback(() => {
     return Promise.all([
@@ -211,7 +251,12 @@ export function RequestersView(): React.ReactElement {
 
   function rowActions(requester: Requester): RowAction[] {
     return [
-      { key: 'edit', label: 'Editar', onSelect: () => openEdit(requester), placement: 'inline' },
+      {
+        key: 'edit',
+        label: requester.email ? 'Editar' : 'Agregar correo',
+        onSelect: () => openEdit(requester),
+        placement: 'inline',
+      },
       {
         key: 'toggle',
         label: requester.active ? 'Inactivar' : 'Activar',
@@ -258,9 +303,31 @@ export function RequestersView(): React.ReactElement {
     );
   } else {
     content = (
-      <Section title="Solicitantes" count={requesters.length}>
+      <Section title="Solicitantes" count={shown.length}>
+        {missingActive > 0 ? (
+          <InlineNotice
+            tone="warning"
+            action={
+              onlyMissing ? undefined : (
+                <Button type="button" variant="ghost" size="sm" onClick={() => changeOnlyMissing(true)}>
+                  Ver solo los que faltan
+                </Button>
+              )
+            }
+          >
+            {missingActive === 1
+              ? '1 solicitante no tiene correo. El cierre con aceptación del solicitante lo necesitará. Agrega el correo de cada uno con «Agregar correo».'
+              : `${missingActive} solicitantes no tienen correo. El cierre con aceptación del solicitante lo necesitará. Agrega el correo de cada uno con «Agregar correo».`}
+          </InlineNotice>
+        ) : null}
+        <label className="flex min-h-8 w-fit cursor-pointer items-center gap-2 text-sm pointer-coarse:min-h-11">
+          <Checkbox checked={onlyMissing} onChange={(e) => changeOnlyMissing(e.target.checked)} />
+          {`Sin correo (${withoutEmail.length})`}
+        </label>
         <div className="overflow-hidden rounded-lg border bg-card">
-          {requesters.length === 0 ? (
+          {shown.length === 0 && onlyMissing && requesters.length > 0 ? (
+            <EmptyState icon={CircleCheck} title="Todos los solicitantes tienen correo." />
+          ) : requesters.length === 0 ? (
             <EmptyState
               icon={UserRound}
               title="No hay solicitantes todavía."
@@ -268,7 +335,7 @@ export function RequestersView(): React.ReactElement {
               action={newButton}
             />
           ) : (
-            <RequestersTable requesters={requesters} rowActions={rowActions} />
+            <RequestersTable requesters={shown} rowActions={rowActions} />
           )}
         </div>
       </Section>
@@ -282,6 +349,9 @@ export function RequestersView(): React.ReactElement {
         description="Personas que registran solicitudes, asociadas a su área."
         actions={state === 'success' ? newButton : undefined}
       />
+      <p className="sr-only" role="status" aria-live="polite">
+        {announcement}
+      </p>
       {content}
 
       <RequesterFormDialog

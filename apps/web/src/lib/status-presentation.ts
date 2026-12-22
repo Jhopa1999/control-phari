@@ -11,10 +11,12 @@ import {
   CircleDot,
   CircleMinus,
   CirclePlay,
+  CircleX,
   OctagonAlert,
   Pause,
   Play,
   TriangleAlert,
+  Upload,
 } from 'lucide-react';
 import { RECORD_STATE_LABEL } from './record-state';
 import { REQUEST_STATE_LABELS, TRIAGE_DECISION_LABELS } from './request-state';
@@ -53,6 +55,7 @@ export type StatusKind =
   | 'log'
   | 'asset'
   | 'document'
+  | 'closureRequirement'
   | 'gate'
   | 'capacity'
   | 'capacityWeek'
@@ -112,6 +115,14 @@ const DOCUMENT_LABELS: Record<string, string> = {
   RECHAZADO: 'Rechazado',
   VIGENTE: 'Vigente',
   ARCHIVADA: 'Archivada',
+};
+/** Estado de un documento requerido para el cierre dentro de un proyecto (lo calcula la API). */
+const CLOSURE_REQUIREMENT_LABELS: Record<string, string> = {
+  PENDIENTE: 'Pendiente',
+  CARGADO: 'Cargado',
+  EN_APROBACION: 'En aprobación',
+  RECHAZADO: 'Rechazado',
+  APROBADO: 'Aprobado',
 };
 const GATE_LABELS: Record<string, string> = {
   PENDIENTE: 'Pendiente',
@@ -289,6 +300,14 @@ const STATUS_TABLES: Record<
     RECHAZADO: 'danger',
     VIGENTE: 'success',
     ARCHIVADA: 'neutral',
+  }),
+  // Cada estado lleva etiqueta + icono (nunca solo color).
+  closureRequirement: statusTable(CLOSURE_REQUIREMENT_LABELS, {
+    PENDIENTE: { tone: 'neutral', icon: CircleDashed },
+    CARGADO: { tone: 'info', icon: Upload },
+    EN_APROBACION: { tone: 'warning', icon: Clock },
+    RECHAZADO: { tone: 'danger', icon: CircleX },
+    APROBADO: { tone: 'success', icon: CircleCheck },
   }),
   gate: statusTable(GATE_LABELS, {
     PENDIENTE: { tone: 'neutral', icon: CircleDashed },

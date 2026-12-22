@@ -60,6 +60,7 @@ import { findControl, focusControl, restoreFocus, type FocusTarget } from './mi-
 import { boardHeadingId, boardTabId, columnLabel, MyWorkBoard } from './my-work-board';
 import { PendingReviewSection, PENDING_REVIEW_ANCHOR } from './pending-review-section';
 import { QueueFold } from './queue-fold';
+import { ClosureDocsSection } from './closure-docs-section';
 import { CommitmentsSection } from './commitments-section';
 import { RecurringSection } from './recurring-section';
 
@@ -193,6 +194,8 @@ export function MiTrabajoView(): React.ReactElement {
   const [recurringTotal, setRecurringTotal] = React.useState<number | null>(null);
   // Total de compromisos abiertos de la persona (null: cargando o con error).
   const [commitmentsTotal, setCommitmentsTotal] = React.useState<number | null>(null);
+  // Total de documentos de cierre pendientes de la persona (null: cargando o con error).
+  const [closureDocsTotal, setClosureDocsTotal] = React.useState<number | null>(null);
   // Total real de la cola «Por aprobar» (null: cargando o con error).
   const [pendingTotal, setPendingTotal] = React.useState<number | null>(null);
   // Panel lateral: la URL (?taskId=) manda; estos estados solo recuerdan cómo se abrió.
@@ -607,8 +610,8 @@ export function MiTrabajoView(): React.ReactElement {
           icon={ListChecks}
           title="No tienes tareas asignadas."
           description={
-            (recurringTotal ?? 0) > 0 || (commitmentsTotal ?? 0) > 0
-              ? 'Tus actividades recurrentes y compromisos pendientes aparecen abajo, en sus secciones plegables.'
+            (recurringTotal ?? 0) > 0 || (commitmentsTotal ?? 0) > 0 || (closureDocsTotal ?? 0) > 0
+              ? 'Tus documentos de cierre, actividades recurrentes y compromisos pendientes aparecen abajo, en sus secciones plegables.'
               : 'Las tareas de las que seas responsable aparecerán aquí.'
           }
         />
@@ -840,6 +843,14 @@ export function MiTrabajoView(): React.ReactElement {
             />
           </QueueFold>
         ) : null}
+        <QueueFold
+          foldKey="documentos-cierre"
+          title="Documentos de cierre pendientes"
+          count={closureDocsTotal}
+          hideWhenEmpty
+        >
+          <ClosureDocsSection onTotalChange={setClosureDocsTotal} announce={announce} />
+        </QueueFold>
         <QueueFold foldKey="recurrentes" title="Actividades recurrentes" count={recurringTotal} hideWhenEmpty>
           <RecurringSection onTotalChange={setRecurringTotal} announce={announce} />
         </QueueFold>

@@ -9,6 +9,7 @@ import { ApiError, createArea } from '@/lib/areas';
 import { useResetOnChange } from '@/lib/use-reset-on-change';
 import { useDialogReturnFocus } from '@/components/confirm-dialog';
 import { Field, FormError, RequiredHint } from '@/components/field';
+import { InlineNotice } from '@/components/inline-notice';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -28,6 +29,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import type { Area, Requester } from '@/lib/api-client';
+import { isEmailShape } from '@/lib/closure-requirements-format';
 
 export interface RequesterFormValues {
   name: string;
@@ -35,13 +37,17 @@ export interface RequesterFormValues {
   areaId: string;
 }
 
-/** Validación de forma del correo (el servidor valida de nuevo). */
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/;
+/** El mensaje del servidor habla del correo: se muestra junto a ese campo. */
+function isEmailMessage(message: string | null | undefined): boolean {
+  return Boolean(message && /correo/i.test(message));
+}
 
 interface RequesterFormDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   editing?: Requester | null;
+  /** Foco inicial en «Correo» (acción «Agregar correo»). */
+  focusEmail?: boolean;
   /** Áreas activas del maestro de áreas. */
   areas: Area[];
   submitting: boolean;
@@ -64,6 +70,7 @@ export function RequesterFormDialog({
   open,
   onOpenChange,
   editing,
+  focusEmail = false,
   areas,
   submitting,
   errorMessage,
@@ -86,6 +93,8 @@ export function RequesterFormDialog({
   const nameRef = React.useRef<HTMLInputElement>(null);
   const [duplicateDismissed, setDuplicateDismissed] = React.useState(false);
   const duplicate = isDuplicateRequesterMessage(errorMessage);
+  const emailServerError = isEmailMessage(errorMessage) ? errorMessage : null;
+  const emailFocus = focusEmail || Boolean(editing && !editing.email);
   const showDuplicate = duplicate && !duplicateDismissed;
   const { captureTrigger, handleCloseAutoFocus } = useDialogReturnFocus();
 
@@ -115,10 +124,10 @@ export function RequesterFormDialog({
     const trimmedEmail = email.trim().toLowerCase();
     const eErr =
       trimmedEmail === ''
-        ? 'El correo es obligatorio.'
-        : EMAIL_PATTERN.test(trimmedEmail)
+        ? 'Escribe el correo del solicitante.'
+        : isEmailShape(trimmedEmail)
           ? null
-          : 'Indica un correo válido.';
+          : 'Escribe un correo válido, por ejemplo nombre@empresa.com.';
     setNameError(nErr);
     setAreaError(aErr);
     setEmailError(eErr);
@@ -192,7 +201,7 @@ export function RequesterFormDialog({
             >
               <Input
                 ref={nameRef}
-                autoFocus
+                autoFocus={!emailFocus}
                 value={name}
                 onChange={(e) => {
                   setName(e.target.value);
@@ -202,21 +211,32 @@ export function RequesterFormDialog({
               />
             </Field>
 
+            {editing && !editing.email ? (
+              <InlineNotice tone="warning" role="status">
+                Este solicitante todavía no tiene correo.
+              </InlineNotice>
+            ) : null}
             <Field
               id="requester-email"
               label="Correo"
               required
-              help="Se usa para escribirle al solicitante al cerrar su solicitud."
-              error={emailError}
+              help="Aquí llegará el correo de cierre de los proyectos de este solicitante."
+              error={emailError ?? emailServerError}
+              errorRole="alert"
             >
               <Input
                 type="email"
+                inputMode="email"
                 autoComplete="off"
+                autoFocus={emailFocus}
+                placeholder="nombre@empresa.com"
+                maxLength={254}
                 value={email}
                 onChange={(e) => {
                   setEmail(e.target.value);
                   setEmailError(null);
                 }}
+                onBlur={() => setEmail((value) => value.trim().toLowerCase())}
               />
             </Field>
 
@@ -268,7 +288,7 @@ export function RequesterFormDialog({
               )}
             </Field>
 
-            <FormError id={FORM_ID} message={duplicate ? null : errorMessage} />
+            <FormError id={FORM_ID} message={duplicate || emailServerError ? null : errorMessage} />
           </DialogBody>
 
           <DialogFooter>

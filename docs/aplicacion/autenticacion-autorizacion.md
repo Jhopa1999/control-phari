@@ -397,6 +397,7 @@ de verdad** compartida con el frontend: el menú usa las mismas claves para filt
 | `requesters` | — | — | ✓ |
 | `aiSettings` | — | — | — |
 | `recurring` | ✓ | ✓ | ✓ (también `ADMIN`) |
+| `closureRequirements` (BL-099) | ✓ (solo lectura) | ✓ (solo lectura) | ✓ (lee y define) |
 
 > `systemSettings` (configuración del sistema: SMTP y administradores), `areas`
 > (gestión de áreas organizativas) y `aiSettings` (configuración de los agentes de

@@ -1390,6 +1390,15 @@
           "apps/mcp/README.md"
         ],
         "summary": "Cierre con documentos requeridos, entrega A (BL-099), ajuste de revisión: GET /closure/pending-documents (documentos de cierre pendientes por proyecto y proceso para «Mi trabajo», con el alcance único de solicitudes), campo requesterHasEmail en las respuestas de solicitud y triage (sin exponer el correo) y tool closure.pendingDocuments del MCP."
+      },
+      {
+        "timestamp": "2026-12-23T15:00:00Z",
+        "trigger_file": "apps/web/src/app/administracion/documentos-cierre/page.tsx",
+        "updated_docs": [
+          "docs/aplicacion/frontend-pantallas.md",
+          "docs/aplicacion/autenticacion-autorizacion.md"
+        ],
+        "summary": "Cierre con documentos requeridos, entrega A (BL-099), parte web: pantalla Administración > Documentos de cierre (lectura para los tres roles de área, edición solo del jefe), clave de módulo closureRequirements, bloque Documentos de cierre con checklist, progreso y carga de archivo o enlace en la ficha, cola «Documentos de cierre pendientes» en Mi trabajo, columna, filtro y campo Correo en Solicitantes, y avisos «Falta el correo del solicitante» en la ficha, el triage y el formulario de solicitud."
       }
     ]
   }

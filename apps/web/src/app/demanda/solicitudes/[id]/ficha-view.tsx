@@ -464,7 +464,9 @@ export function FichaView({
         {allowedModules.has('portfolio') ? (
           <EjecucionSection requestId={request.id} canOpenPlan={allowedModules.has('plan')} />
         ) : null}
-        <ClosurePanel request={request} onChanged={() => void load()} />
+        <div id="cierre" className="scroll-mt-20">
+            <ClosurePanel request={request} onChanged={() => void load()} />
+          </div>
       </div>
         </TabsContent>
         <TabsContent value="bitacora" forceMount className="data-[state=inactive]:hidden">
@@ -490,6 +492,7 @@ export function FichaView({
         editing={request}
         requesters={requesters}
         onRequesterCreated={(r) => setRequesters((prev) => [...prev, r])}
+        onRequesterUpdated={(r) => setRequesters((prev) => prev.map((x) => (x.id === r.id ? r : x)))}
         submitting={submitting}
         errorMessage={formError}
         onSubmit={(values) => void handleEdit(values)}

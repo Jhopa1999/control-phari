@@ -4,6 +4,7 @@ import * as React from 'react';
 import { ExternalLink } from 'lucide-react';
 import { DescriptionList, type DescriptionItem } from '@/components/description-list';
 import { IdChip } from '@/components/id-chip';
+import { MissingEmailMark, isRequesterEmailMissing } from '@/components/requester-email-notice';
 import { PriorityBadge, StatusBadge } from '@/components/status-badge';
 import { Badge } from '@/components/ui/badge';
 import { Label } from '@/components/ui/label';
@@ -251,7 +252,18 @@ export function RequestFacts({
     { term: 'Proceso principal', value: processName },
     { term: 'Registro', value: formatDate(request.registeredAt) },
     { term: 'Área solicitante', value: request.requesterArea },
-    { term: 'Solicitante', value: request.requesterName },
+    {
+      term: 'Solicitante',
+      value:
+        request.requesterName && isRequesterEmailMissing(request) ? (
+          <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span>{request.requesterName}</span>
+            <MissingEmailMark requesterName={request.requesterName} />
+          </span>
+        ) : (
+          request.requesterName
+        ),
+    },
     { term: 'Dueño funcional', value: request.functionalOwner },
     { term: 'Fecha objetivo', value: formatDateOnly(request.targetDate) },
     { term: 'Enlace de referencia', value: referenceValue },
