@@ -31,7 +31,7 @@ export function AppShell({ children }: { children: React.ReactNode }): React.Rea
         <div className="flex min-w-0 flex-1 flex-col overflow-x-clip">
           <MobileNav />
           {/* Barra superior de escritorio: centro de notificaciones (NOT-01). */}
-          <div className="sticky top-0 z-30 hidden h-12 items-center justify-between gap-4 bg-card/90 px-4 backdrop-blur lg:flex md:px-6 xl:px-8 print:hidden">
+          <header className="sticky top-0 z-30 hidden h-12 items-center justify-between gap-4 bg-card/90 px-4 backdrop-blur lg:flex md:px-6 xl:px-8 print:hidden">
             <div className="flex min-w-0 flex-1 items-center gap-2">
               <HeaderAppSwitcher />
               <WorkspaceCrumbs />
@@ -46,7 +46,7 @@ export function AppShell({ children }: { children: React.ReactNode }): React.Rea
               <UserMenu />
             </div>
             <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 bg-brand-gradient forced-colors:hidden" />
-          </div>
+          </header>
           <main
             id="contenido"
             tabIndex={-1}

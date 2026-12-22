@@ -331,7 +331,7 @@ function MyWorkTableRow(props: RowCommon): React.ReactElement {
           <TitleLink item={item} onOpen={actions.onOpen} />
           {item.isMilestone ? <MilestoneBadge /> : null}
         </div>
-        <Subline item={item} canOpenRequest={canOpenRequest} className="-mt-0.5" />
+        <Subline item={item} canOpenRequest={canOpenRequest} />
       </TableCell>
       <TableCell>
         {done ? (

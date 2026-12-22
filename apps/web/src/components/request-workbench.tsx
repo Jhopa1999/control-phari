@@ -56,6 +56,10 @@ export interface RequestWorkbenchProps {
   inboxShow: RequestSummaryItem[];
   /** Nombre accesible de la lista de solicitudes. */
   listTitle?: string;
+  /** Título del estado sin selección. */
+  emptyTitle?: string;
+  /** Descripción del estado sin selección. */
+  emptyDescription?: string;
   /** Detalle de la solicitud elegida (se pinta solo si hay selección). */
   children: React.ReactNode;
 }
@@ -82,6 +86,8 @@ export function RequestWorkbench({
   notice,
   inboxShow,
   listTitle = 'Solicitudes',
+  emptyTitle = 'Elige una solicitud de la lista.',
+  emptyDescription = 'Aquí verás su ficha y podrás registrar la decisión.',
   children,
 }: RequestWorkbenchProps): React.ReactElement {
   const isDesktop = useWorkbenchDesktop();
@@ -186,8 +192,8 @@ export function RequestWorkbench({
       <div className="rounded-xl border bg-card shadow-card">
         <EmptyState
           size="compact"
-          title="Elige una solicitud de la lista."
-          description="Aquí verás su ficha y podrás registrar la decisión."
+          title={emptyTitle}
+          description={emptyDescription}
         />
       </div>
     </div>

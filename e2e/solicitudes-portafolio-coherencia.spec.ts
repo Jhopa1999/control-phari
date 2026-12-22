@@ -211,7 +211,7 @@ test.describe('Portafolio: iniciativas comprometidas por defecto', () => {
     await expect(rows).toHaveCount(3);
     await expect(count).toHaveText('3 iniciativas');
     // La aclaración del alcance vive tras el icono Info de la barra de filtros.
-    const alcance = page.locator('summary[aria-label="Qué incluye el portafolio"]');
+    const alcance = page.locator('summary[aria-label$="Qué incluye el portafolio"]');
     await alcance.click();
     await expect(page.getByText(/Solo iniciativas comprometidas/)).toBeVisible();
     // Se cierra la nota (flota sobre la barra) antes de seguir.

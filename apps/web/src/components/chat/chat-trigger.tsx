@@ -52,7 +52,7 @@ export function ChatTrigger({
         <span
           aria-hidden="true"
           className={cn(
-            'absolute -right-1 -top-1 flex h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full px-1 text-[11px] font-semibold leading-none tabular-nums ring-2 ring-card',
+            'absolute -right-1 -top-1 flex h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full px-1 text-xs font-semibold leading-none tabular-nums ring-2 ring-card',
             mentions > 0
               ? 'bg-destructive text-destructive-foreground'
               : 'bg-primary text-primary-foreground',

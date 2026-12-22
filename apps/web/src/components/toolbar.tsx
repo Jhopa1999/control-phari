@@ -219,7 +219,7 @@ export function FilterNote({ label, text, children, className }: FilterNoteProps
   return (
     <details className={cn('group relative', className)}>
       <summary
-        aria-label={label}
+        aria-label={text ? `${text}. ${label}` : label}
         title={label}
         className={cn('inline-flex size-8 cursor-pointer list-none items-center justify-center rounded-md text-muted-foreground hover:bg-muted/60 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring group-open:bg-muted/60 pointer-coarse:size-11 [&::-webkit-details-marker]:hidden', text && 'w-auto gap-1 px-2 text-meta')}
       >

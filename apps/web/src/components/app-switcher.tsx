@@ -118,7 +118,7 @@ export function AppSwitcher({
                 {unread > 0 ? (
                   <span
                     aria-hidden="true"
-                    className="mt-0.5 rounded-full bg-primary px-1.5 text-[11px] font-semibold text-primary-foreground tabular-nums"
+                    className="mt-0.5 rounded-full bg-primary px-1.5 text-xs font-semibold text-primary-foreground tabular-nums"
                   >
                     {formatBadge(unread)}
                   </span>
@@ -148,7 +148,7 @@ export function AppSwitcher({
                 <span className="flex items-center gap-2 text-sm font-medium">
                   {app.name}
                   <span className="sr-only">(no disponible)</span>
-                  <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+                  <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
                     Próximamente
                   </span>
                 </span>

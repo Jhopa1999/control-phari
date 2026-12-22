@@ -1639,6 +1639,7 @@ export function PlanView(): React.ReactElement {
           selected={selected}
           notice={notice ? <InlineNotice tone="info">{notice}</InlineNotice> : null}
           inboxShow={['state', 'priority', 'registered']}
+          emptyTitle="Elige una solicitud para ver o armar su plan."
           summary={
             plan && planState === 'success' ? (
               <div className="flex flex-wrap items-center gap-2">

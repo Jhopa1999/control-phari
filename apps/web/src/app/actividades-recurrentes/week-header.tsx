@@ -45,11 +45,11 @@ export function WeekHeader({ board, onJump }: WeekHeaderProps): React.ReactEleme
           <button
             key={tile.label}
             type="button"
-            aria-label={`${tile.label}: ${tile.value}. Ir al grupo`}
             onClick={() => onJump(tile.id)}
             className="overflow-hidden rounded-lg border text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             <StatTile label={tile.label} value={tile.value} tone={tile.tone} />
+            <span className="sr-only">Ir al grupo</span>
           </button>
         ))}
       </div>

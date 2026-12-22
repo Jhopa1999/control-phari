@@ -32,12 +32,14 @@ interface ThemedImageProps {
   width: number;
   height: number;
   className: string;
+  /** Carga el wordmark del menú sin esperar (LCP). */
+  priority?: boolean;
 }
 
 /** Par de imágenes decorativas: una por tema, alternadas con `dark:`. */
-function ThemedImage({ sources, width, height, className, tone = 'auto' }: ThemedImageProps): React.ReactElement {
+function ThemedImage({ sources, width, height, className, tone = 'auto', priority }: ThemedImageProps): React.ReactElement {
   if (tone === 'inverse') {
-    return <Image src={sources.negativo} alt="" width={width} height={height} unoptimized className={className} />;
+    return <Image src={sources.negativo} alt="" width={width} height={height} unoptimized priority={priority} className={className} />;
   }
   return (
     <>
@@ -105,6 +107,7 @@ export function BrandName({
         <ThemedImage
           sources={WORDMARK}
           tone={tone}
+          priority
           width={844}
           height={304}
           className={cn('w-auto max-w-none', size === 'lg' ? 'h-14' : 'h-7')}
