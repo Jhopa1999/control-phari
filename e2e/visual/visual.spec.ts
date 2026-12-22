@@ -97,6 +97,8 @@ async function capturar(page: Page, ruta: string, nombre: string) {
       // Horas visibles («9:10»): dependen del momento en que se cargaron los datos.
       page.getByText(/\b\d{1,2}:\d{2}\b/),
       page.locator('[data-slot="avatar"]'),
+      // Auditoría: el orden de eventos con la misma marca de tiempo y su total no son deterministas entre cargas.
+      ...(nombre.startsWith('auditoria-') ? [page.locator('tbody'), page.getByText(/\\d+\\s+eventos?/)] : []),
       page.locator('[aria-label*="otificacion" i], [aria-label*="otificación" i]'),
     ],
   });
