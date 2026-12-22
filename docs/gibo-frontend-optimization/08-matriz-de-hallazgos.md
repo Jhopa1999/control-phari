@@ -883,3 +883,19 @@ Salen de la revisión de las capturas pendientes ([14](14-revision-capturas-pend
 | HP-05 | M20 configuracion-sistema | Configuración SMTP, tabla «Administradores del sistema» | Media | Calidad visual | 14, fila «Configuración SMTP» (columna «Administrador» cortada a 1440×900) | Ajustar las columnas o permitir el desplazamiento horizontal visible dentro de la tarjeta. |
 | HP-06 | M20 configuracion-sistema | Tokens de acceso, filtro de estado | Baja | Sistema de diseño | 14, fila «Tokens de acceso» | Usar el `Select` del sistema de diseño. |
 | HP-07 | M20 configuracion-sistema | Agentes de IA, tarjeta «Llamadas de IA» | Baja | Calidad visual | 14, fila «Agentes de IA» | Mismo tratamiento que H-023: no truncar con espacio libre. |
+
+## Hallazgos cerrados por la Ola 1
+
+Estado al cierre de la Ola 1 (rama `feat/bl-102-ola-1`). La evidencia «después» está en [15-notas-antes-despues-ola-1.md](15-notas-antes-despues-ola-1.md): axe sin violaciones en las pantallas afectadas, regresión visual con las únicas diferencias previstas (H-031, H-006) y las suites e2e. La calificación de 09 no se recalcula aquí (ola 7).
+
+| ID | Estado | Evidencia «después» |
+|----|--------|---------------------|
+| H-001 | Cerrado | Bitácora sin `aria-valid-attr-value` (jefe, líder, integrante, administrador) |
+| H-002 | Cerrado en la Ola 0 (D-01) | «Líder crear usuario»: 403 con `flujos-por-rol.mjs` |
+| H-005 | Cerrado | Mi trabajo, Actividades recurrentes y Portafolio sin `label-content-name-mismatch` |
+| H-006 | Cerrado | Mi trabajo con integrante sin `target-size` |
+| H-022 | Cerrado | Planificación con texto propio del estado inicial. Abrir la única solicitud pendiente queda fuera: es una regla de comportamiento nueva |
+| H-031 | Cerrado | 0 usos de `text-[10px]` y `text-[11px]`; `check:tokens` en 0 para `text-[Npx]` |
+| H-032 | Cerrado | `/inicio` sin `region` |
+| H-033 | Cerrado | Documentos de cierre sin `landmark-unique` |
+| H-034 | Cerrado | `priority` en el wordmark inverso del menú |

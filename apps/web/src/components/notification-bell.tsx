@@ -125,7 +125,7 @@ export function NotificationBell({ className }: { className?: string }): React.R
           {unread > 0 ? (
             <span
               aria-hidden="true"
-              className="absolute -right-1 -top-1 flex h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full bg-destructive px-1 text-[11px] font-semibold leading-none text-destructive-foreground tabular-nums ring-2 ring-card"
+              className="absolute -right-1 -top-1 flex h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full bg-destructive px-1 text-xs font-semibold leading-none text-destructive-foreground tabular-nums ring-2 ring-card"
             >
               {unread > 99 ? '99+' : unread}
             </span>

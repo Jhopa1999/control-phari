@@ -1424,6 +1424,14 @@
           "docs/aplicacion/frontend-pantallas.md"
         ],
         "summary": "BL-102 Ola 0, sin cambios de interfaz: proyecto de regresión visual de Playwright (90 capturas, líneas base Linux, job visual en CI), puerta check:tokens «no empeorar» en CI y Knip como aviso no bloqueante."
+      },
+      {
+        "timestamp": "2026-12-23T12:00:00Z",
+        "trigger_file": "apps/web/src/components/app-shell.tsx",
+        "updated_docs": [
+          "docs/aplicacion/frontend-pantallas.md"
+        ],
+        "summary": "BL-102 Ola 1, sin cambio de reglas ni de API: barra superior como header, pestañas de Bitácora sin aria-controls, nombres accesibles que empiezan por el texto visible (contadores de Actividades recurrentes, avance y estado de tareas, nota del Portafolio), objetivo de puntero de 24 px en Mi trabajo, nombres únicos de región en Documentos de cierre, texto propio del estado inicial de Planificación, texto de 10 y 11 px a 12 px y prioridad de carga del logotipo."
       }
     ]
   }

@@ -48,7 +48,7 @@ reagrupado por flujo de trabajo. Abajo se agrupa por área del árbol de rutas
 La barra superior (escritorio y móvil) muestra una campana con el contador de
 notificaciones no leídas. Al abrirla lista las últimas notificaciones del usuario, permite
 marcarlas como leídas (una o todas) y navegar al elemento relacionado. Se actualiza al
-abrir, cada minuto y al volver a la pestaña. La insignia del contador usa los tokens `bg-destructive`/`text-destructive-foreground` (texto de 11 px, anillo `ring-card`) para medir ≥ 4,5:1 en tema claro y oscuro (oleada 3, PR-C). El nombre accesible del botón contiene el texto visible de la insignia: «Notificaciones, 5 sin leer», «Notificaciones, 99+ sin leer» con más de 99 y «Notificaciones» sin pendientes.
+abrir, cada minuto y al volver a la pestaña. La insignia del contador usa los tokens `bg-destructive`/`text-destructive-foreground` (texto de 12 px, anillo `ring-card`) para medir ≥ 4,5:1 en tema claro y oscuro (oleada 3, PR-C). El nombre accesible del botón contiene el texto visible de la insignia: «Notificaciones, 5 sin leer», «Notificaciones, 99+ sin leer» con más de 99 y «Notificaciones» sin pendientes.
 
 ## Tarjetas móviles (`DataCardList`)
 

@@ -133,7 +133,7 @@ export function TaskStatusControl({
               disabled={isDisabled}
               aria-busy={busy || undefined}
               aria-describedby={describedBy}
-              aria-label={`Cambiar estado de «${taskTitle}» (actual: ${statusLabel})`}
+              aria-label={`${statusLabel}. Cambiar estado de «${taskTitle}»`}
             >
               {busy ? (
                 <LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />

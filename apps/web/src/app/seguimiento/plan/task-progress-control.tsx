@@ -125,7 +125,7 @@ export function TaskProgressControl({
         disabled={isDisabled}
         aria-busy={busy || undefined}
         aria-describedby={describedBy}
-        aria-label={`Actualizar avance de «${taskTitle}» (actual: ${formatPercent(value)})`}
+        aria-label={`${formatPercent(value)}. Actualizar avance de «${taskTitle}»`}
         aria-haspopup="dialog"
         onClick={() => setOpen(true)}
       >

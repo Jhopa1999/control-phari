@@ -97,7 +97,7 @@ test('cambia el estado de una tarea desde el listado del plan (sin abrir la fich
   // El control de estado de esa fila: su aria-label incluye el título y el
   // estado actual (Por hacer). Abrirlo.
   const statusTrigger = row.getByRole('button', {
-    name: new RegExp(`Cambiar estado de .*${taskTitle}.*Por hacer`),
+    name: new RegExp(`Por hacer\. Cambiar estado de .*${taskTitle}`),
   });
   await expect(statusTrigger).toBeEnabled();
   await statusTrigger.click();

@@ -72,28 +72,29 @@ Las tareas siguen el orden de la sección 15 del encargo (12 fases) y llevan, en
   - Verificación: `npm run test:scripts` pasa; `npm run check:tokens` devuelve las cifras de línea base y código 0 (modo aviso); una prueba demuestra que un umbral superado devuelve código distinto de 0 en modo bloqueante.
   - _Requisitos: 3.7, 18.2_
 
-- [ ] 1.9 Corregir H-001: `aria-controls` hacia panel inexistente en las pestañas de Bitácora (crítico)
+- [x] 1.9 Corregir H-001: `aria-controls` hacia panel inexistente en las pestañas de Bitácora (crítico)
   - Archivos: `apps/web/src/components/ui/tabs.tsx`, vista de Bitácora bajo `apps/web/src/app/seguimiento/bitacora/` (confirmar con `grep`)
   - Cambio: montar el panel inactivo con `forceMount` y ocultarlo, o no emitir `aria-controls`. Sin cambio visual.
   - Riesgo: Bajo. Esfuerzo: S. Dependencias: ninguna.
   - Verificación: axe sin `aria-valid-attr-value` en las 6 pantallas afectadas (jefe y líder, claro y oscuro); spec e2e de Bitácora y `accessibility.spec.ts` pasan.
   - _Requisitos: 6.5, 11.2_
 
-- [ ] 1.10 Corregir H-005 y H-006: nombres accesibles y objetivos de puntero
+- [x] 1.10 Corregir H-005 y H-006: nombres accesibles y objetivos de puntero
   - Archivos: `apps/web/src/components/stat-tile.tsx`, vistas de Mi trabajo, Actividades recurrentes y Portafolio (nombres de tiles y enlaces), 9 enlaces de Mi trabajo con alto menor de 24 px
   - Cambio: `aria-label` que empieza por el texto visible («Vencidas, 0. Ir al grupo»); alto mínimo de 24 px en los 9 enlaces de Mi trabajo con integrante.
   - Riesgo: Bajo. Esfuerzo: S. Dependencias: ninguna.
   - Verificación: axe sin `label-content-name-mismatch` ni `target-size` en las 10 pantallas en claro y 2 en oscuro; sin cambio visible en captura; specs de las vistas tocadas pasan (cuidado con selectores por nombre).
   - _Requisitos: 11.2, 11.3_
 
-- [ ] 1.11 Corregir H-032, H-033, H-034, H-031 y H-022
+- [x] 1.11 Corregir H-032, H-033, H-034, H-031 y H-022
   - Archivos: `apps/web/src/components/app-shell.tsx` (`nav aria-label="Acciones globales"`), vista de Documentos de cierre (nombres distintos por sección), `apps/web/src/components/app-sidebar.tsx` (`priority` del logotipo y 11 px a 12 px), vistas de Reuniones y Chat (9 usos de `text-[10px]`/`text-[11px]` a `text-xs`), vista de Planificación (texto del estado inicial)
   - Riesgo: Bajo. Esfuerzo: S. Dependencias: ninguna.
   - Verificación: axe sin `region` en las pantallas con barra; Lighthouse sin la advertencia de LCP del logotipo; capturas de menú, Reuniones y Chat sin chips desbordados; 0 usos de 10 y 11 px; `npm run check:tokens` baja de 9 a 0 en esa regla.
   - _Requisitos: 3.4, 5.4, 9.4, 11.2, 11.6, 11.7_
 
-- [ ] 1.12 Puerta de la ola 1 y cierre de M13
+- [x] 1.12 Puerta de la ola 1 y cierre de M13
   - Archivos: `modulos/bitacora-semanal.md`, `08-matriz-de-hallazgos.md`, `09-matriz-de-calificaciones-iniciales.md`, `evidencias/despues/` (índice inicial), `docs/aplicacion/frontend-pantallas.md` y `changelog.json` (D-14)
+  - Hecho en la ola 1: H-001, H-005, H-006, H-022, H-031, H-032, H-033 y H-034 cerrados (08, sección «Hallazgos cerrados por la Ola 1»); notas antes/después en docs/gibo-frontend-optimization/15-notas-antes-despues-ola-1.md. Variaciones frente a lo planeado: H-032 con `<header>` en lugar de `<nav>`; el logotipo vive en `brand.tsx`; el texto de 11 px no estaba en Reuniones; la regresión visual muestra además el cambio de 1 px del contador de la campana (H-031). 09 y M13 se recalculan en la ola 7.
   - Riesgo: Bajo. Dependencias: 1.9 a 1.11.
   - Verificación: puerta de calidad completa; `npm run test:e2e` pasa; H-001, H-005, H-006, H-031, H-032, H-033, H-034 y H-022 pasan a «cerrado» con evidencia; M13 sin crítico abierto.
   - _Requisitos: 11.1, 11.2, 13.1, 13.2_

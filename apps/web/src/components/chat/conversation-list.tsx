@@ -94,12 +94,12 @@ function ConversationRow({
             <span className="sr-only">{`, ${summary}`}</span>
             <span aria-hidden="true" className="flex shrink-0 items-center gap-1">
               {c.mentionCount > 0 ? (
-                <span className="rounded-full bg-destructive px-1.5 text-[11px] font-semibold leading-[1.125rem] text-destructive-foreground tabular-nums">
+                <span className="rounded-full bg-destructive px-1.5 text-xs font-semibold leading-[1.125rem] text-destructive-foreground tabular-nums">
                   @ {formatBadge(c.mentionCount)}
                 </span>
               ) : null}
               {c.unreadCount > 0 ? (
-                <span className="rounded-full bg-primary px-1.5 text-[11px] font-semibold leading-[1.125rem] text-primary-foreground tabular-nums">
+                <span className="rounded-full bg-primary px-1.5 text-xs font-semibold leading-[1.125rem] text-primary-foreground tabular-nums">
                   {formatBadge(c.unreadCount)}
                 </span>
               ) : null}

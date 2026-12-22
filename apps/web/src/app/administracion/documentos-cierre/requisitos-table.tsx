@@ -116,7 +116,7 @@ export function RequisitosTable({
   return (
     <>
       <div className="hidden md:block">
-        <Table density="compact" scrollLabel={`Documentos ${scopeLabel}`}>
+        <Table density="compact" scrollLabel={`Tabla de documentos ${scopeLabel}`}>
           <TableHeader>
             <TableRow>
               <TableHead className="w-px whitespace-nowrap">Orden</TableHead>

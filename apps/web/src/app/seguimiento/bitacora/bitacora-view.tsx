@@ -396,8 +396,8 @@ function BitacoraViewContent(): React.ReactElement {
           }
         >
           <TabsList aria-label="Vista de la bitácora" className="overflow-x-auto">
-            <TabsTrigger value="mis">Mis diarios</TabsTrigger>
-            <TabsTrigger value="equipo">
+            <TabsTrigger value="mis" aria-controls={undefined}>Mis diarios</TabsTrigger>
+            <TabsTrigger value="equipo" aria-controls={undefined}>
               {summary && url.view === 'equipo' && summary.sentCount > 0
                 ? `Equipo · ${summary.sentCount} por revisar`
                 : 'Equipo'}
