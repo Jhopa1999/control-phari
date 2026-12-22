@@ -259,6 +259,25 @@ test.describe.serial('Controles y cierre (D10, D11)', () => {
     });
     await ok(request, 'post', `/documents/${doc.id}/submit-approval`, {});
     await ok(request, 'post', `/documents/${doc.id}/review`, { decision: 'APROBAR' });
+    // BL-099: además, cada documento requerido del proceso debe quedar aprobado (aquí, como enlace).
+    const closure = await ok<{ requirements: Array<{ requirementId: string; name: string; status: string }> }>(
+      request,
+      'get',
+      `/requests/${requestId}/closure`,
+    );
+    for (const requirement of closure.requirements.filter((r) => r.status !== 'APROBADO')) {
+      const required = await ok<{ id: string }>(request, 'post', '/documents', {
+        assetId,
+        requestId,
+        requirementId: requirement.requirementId,
+        title: requirement.name,
+        categoryCode: 'CIERRE',
+        kind: 'ENLACE',
+        linkUrl: 'https://example.com/e2e-documento-cierre',
+      });
+      await ok(request, 'post', `/documents/${required.id}/submit-approval`, {});
+      await ok(request, 'post', `/documents/${required.id}/review`, { decision: 'APROBAR' });
+    }
     // Antes del cierre, GC5 sigue pendiente.
     const before = await ok<{ gates: Array<{ gateCode: string; status: string }> }>(
       request,

@@ -5,7 +5,7 @@ import {
 } from './module-matrix';
 import { RoleCode } from './role-code';
 describe('MODULE_MATRIX / allowedModulesFor', () => {
-  it('expone exactamente las 28 claves (21 de design 3.3 + systemSettings + areas + processesAdmin + requesters + aiSettings + recurring + chat)', () => {
+  it('expone exactamente las 29 claves (21 de design 3.3 + systemSettings + areas + processesAdmin + requesters + aiSettings + recurring + chat + closureRequirements)', () => {
     expect(MODULE_KEYS).toEqual([
       'demandOverview',
       'dashboard',
@@ -35,6 +35,7 @@ describe('MODULE_MATRIX / allowedModulesFor', () => {
       'aiSettings',
       'recurring',
       'chat',
+      'closureRequirements',
     ]);
   });
   it('admin y team solo son para JEFE_AREA (specs/10)', () => {
@@ -111,6 +112,7 @@ describe('MODULE_MATRIX / allowedModulesFor', () => {
       'permissions',
       'recurring',
       'chat',
+      'closureRequirements',
     ];
     expect(allowedModulesFor([RoleCode.INTEGRANTE]).sort()).toEqual(
       [...esperadosIntegrante].sort(),

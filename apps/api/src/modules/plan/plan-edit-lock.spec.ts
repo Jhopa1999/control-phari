@@ -132,7 +132,7 @@ describe.each(['EN_AUTORIZACION', 'AUTORIZADO'])('Servicios con el plan %s: estr
     const prisma = {
       planPhase: { findFirst: jest.fn().mockResolvedValue({ id: 'ph1', planId: 'plan1' }) },
     } as unknown as PrismaService;
-    const svc = new TaskService(prisma, audit, planState, {} as never, { open: jest.fn().mockResolvedValue(null), close: jest.fn().mockResolvedValue(null), closeForDeletedTasks: jest.fn().mockResolvedValue([]), assertClosingNote: jest.fn().mockResolvedValue(undefined), afterCommit: jest.fn().mockResolvedValue(undefined) } as never);
+    const svc = new TaskService(prisma, audit, planState, {} as never, { open: jest.fn().mockResolvedValue(null), close: jest.fn().mockResolvedValue(null), closeForDeletedTasks: jest.fn().mockResolvedValue([]), assertClosingNote: jest.fn().mockResolvedValue(undefined), afterCommit: jest.fn().mockResolvedValue(undefined) } as never, { notifyDocsPending: jest.fn().mockResolvedValue(undefined) } as never);
     await expect(svc.create(actor, 'ph1', { title: 'T' })).rejects.toBeInstanceOf(ConflictException);
     await expect(svc.remove(actor, 't1')).rejects.toBeInstanceOf(ConflictException);
   });
@@ -184,6 +184,7 @@ describe('Editar tarea según el estado del plan', () => {
       planState,
       notifier as never,
       { open: jest.fn().mockResolvedValue(null), close: jest.fn().mockResolvedValue(null), closeForDeletedTasks: jest.fn().mockResolvedValue([]), assertClosingNote: jest.fn().mockResolvedValue(undefined), afterCommit: jest.fn().mockResolvedValue(undefined) } as never,
+      { notifyDocsPending: jest.fn().mockResolvedValue(undefined) } as never,
     );
     return { svc, auditMock, prismaObj };
   }

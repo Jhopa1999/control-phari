@@ -18,6 +18,7 @@ import {
 } from '../../project-note/restriction-period.service';
 import { TASK_STATUS_LABELS } from '../../project-note/timeline-events';
 import { RoleCode } from '../../auth/role-code';
+import { ClosureRequirementsService } from '../../closure/closure-requirements.service';
 import { PlanStateService } from '../plan-state.service';
 import {
   assertOnlyAdjustableChanges,
@@ -109,6 +110,7 @@ export class TaskService {
     private readonly planState: PlanStateService,
     private readonly notifications: NotificationService,
     private readonly restrictions: RestrictionPeriodService,
+    private readonly closureRequirements: ClosureRequirementsService,
   ) {}
 
   private isPlanManager(actor: CurrentActor): boolean {
@@ -434,6 +436,19 @@ export class TaskService {
       link: `/demanda/solicitudes/${encodeURIComponent(requestId)}`,
       requestId,
     });
+    // BL-099: si aún faltan documentos de cierre, avisa a los líderes (agrupada).
+    const full = await this.prisma.request.findFirst({
+      where: { id: requestId },
+      select: {
+        id: true,
+        code: true,
+        title: true,
+        mainProcessId: true,
+        assetId: true,
+        operationalState: true,
+      },
+    });
+    if (full) await this.closureRequirements.notifyDocsPending(actor, full);
   }
 
   async update(

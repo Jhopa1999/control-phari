@@ -122,7 +122,7 @@ export const ESCRITURA_SPECS: ReadonlyArray<ToolSpec> = [
   escritura(
     'document.create',
     'POST /documents',
-    'Crea un documento con su versión 1 en Markdown (POST /documents). El backend valida los datos y el alcance: lo cargan el jefe y el líder de cualquier proceso autorizado del activo (dueño o visibilidad); el integrante autorizado solo si el activo está en Borrador. La categoría, si se envía, debe existir y estar activa en la maestra DOC_CATEGORY (400 si no).',
+    'Crea un documento con su versión 1 en Markdown, o con un enlace externo (kind ENLACE y linkUrl) (POST /documents). Con requirementId cubre un documento requerido para el cierre del proyecto: exige requestId, que el requisito aplique al proyecto, un enlace (no Markdown) y que no haya otro documento activo para ese requisito (409). Los archivos no se suben por MCP. El backend valida los datos y el alcance: lo cargan el jefe y el líder de cualquier proceso autorizado del activo (dueño o visibilidad); el integrante autorizado solo si el activo está en Borrador. La categoría, si se envía, debe existir y estar activa en la maestra DOC_CATEGORY (400 si no).',
   ),
   escritura(
     'document.update',
@@ -132,7 +132,7 @@ export const ESCRITURA_SPECS: ReadonlyArray<ToolSpec> = [
   escritura(
     'document.version.create',
     'POST /documents/{id}/versions',
-    'Crea una nueva versión del documento con contenido Markdown (POST /documents/{id}/versions). Editar el contenido siempre genera una versión nueva. Si el documento está Vigente, vuelve a Borrador y necesita aprobación para volver a ser vigente (en cualquier categoría). Versiona el jefe o el líder de cualquier proceso autorizado del activo.',
+    'Crea una nueva versión del documento con contenido Markdown o con un enlace externo (kind ENLACE y linkUrl) (POST /documents/{id}/versions). En un documento requerido para el cierre solo admite enlaces. Editar el contenido siempre genera una versión nueva. Si el documento está Vigente, vuelve a Borrador y necesita aprobación para volver a ser vigente (en cualquier categoría). Versiona el jefe o el líder de cualquier proceso autorizado del activo.',
   ),
 
   // Actividades recurrentes

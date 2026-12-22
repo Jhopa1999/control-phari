@@ -241,4 +241,30 @@ describe('RequestStateService', () => {
       });
     });
   });
+
+  describe('requesterHasEmail (BL-099)', () => {
+    const base = {
+      id: 'r1', code: 'PRY-0001', title: 'T', registeredAt: new Date(), requesterArea: null,
+      requesterName: 'Marta', functionalOwner: null, targetDate: null, referenceUrl: null,
+      expectedResult: null, mainProcessId: null, assetId: null, operationalState: 'REGISTRADA',
+      participants: [],
+    };
+    it('indica si el solicitante del maestro tiene correo sin exponerlo', async () => {
+      const p = prisma as unknown as Record<string, Record<string, jest.Mock>>;
+      p.triage.findMany = jest.fn().mockResolvedValue([]);
+      p.priorityEvaluation.findMany = jest.fn().mockResolvedValue([]);
+      (prisma as unknown as { requester: { findMany: jest.Mock } }).requester.findMany = jest
+        .fn()
+        .mockResolvedValue([{ id: 'q1' }]);
+      const out = await service.buildResponses([
+        { ...base, id: 'r1', requesterId: 'q1' },
+        { ...base, id: 'r2', requesterId: 'q2' },
+        { ...base, id: 'r3', requesterId: null },
+      ] as never);
+      expect(out.map((r) => r.requesterHasEmail)).toEqual([true, false, false]);
+      expect(JSON.stringify(out)).not.toMatch(/@/);
+      const call = (prisma as unknown as { requester: { findMany: jest.Mock } }).requester.findMany.mock.calls[0][0];
+      expect(call.where).toEqual({ id: { in: ['q1', 'q2'] }, email: { not: null } });
+    });
+  });
 });

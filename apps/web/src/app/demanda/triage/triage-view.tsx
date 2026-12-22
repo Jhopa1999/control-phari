@@ -18,6 +18,7 @@ import {
   RequestSummary,
   type RequestPickerGroup,
 } from '@/components/request-context-bar';
+import { MissingEmailNotice, isRequesterEmailMissing } from '@/components/requester-email-notice';
 import { RequestWorkbench, useWorkbenchDesktop } from '@/components/request-workbench';
 import { RequirementsPanel, type RequirementItem } from '@/components/requirements-panel';
 import { DescriptionList, type DescriptionItem } from '@/components/description-list';
@@ -1353,7 +1354,15 @@ function TriageViewContent(): React.ReactElement {
         >
           {selected ? (
           <div className="grid gap-4 min-[1800px]:grid-cols-[minmax(0,45rem)_minmax(18rem,1fr)] min-[1800px]:items-start">
-            <div className="min-w-0">{isTriageable(selected) ? renderForm() : renderBlock(selected)}</div>
+            <div className="flex min-w-0 flex-col gap-4">
+              {isRequesterEmailMissing(selected) ? (
+                <MissingEmailNotice
+                  requesterName={selected.requesterName ?? 'el solicitante'}
+                  body="Pedir el cierre del proyecto con aceptación del solicitante necesitará su correo. Puedes seguir con el triage; pídele a un jefe de área que lo agregue."
+                />
+              ) : null}
+              {isTriageable(selected) ? renderForm() : renderBlock(selected)}
+            </div>
             <div className="flex min-w-0 flex-col gap-6">
               <section
                 aria-labelledby="triage-facts-title"

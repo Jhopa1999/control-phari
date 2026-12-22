@@ -29,6 +29,8 @@ export enum NotificationType {
   CLOSURE_REQUESTED = 'CLOSURE_REQUESTED',
   CLOSURE_APPROVED = 'CLOSURE_APPROVED',
   CLOSURE_REJECTED = 'CLOSURE_REJECTED',
+  /** Terminaron las tareas y aún faltan documentos de cierre (a líderes; agrupada por persona). */
+  CLOSURE_DOCS_PENDING = 'CLOSURE_DOCS_PENDING',
   PROJECT_REOPENED = 'PROJECT_REOPENED',
   COMMITMENT_ASSIGNED = 'COMMITMENT_ASSIGNED',
   /** Una solicitud fue devuelta en triage con un motivo (a quien la registró). */

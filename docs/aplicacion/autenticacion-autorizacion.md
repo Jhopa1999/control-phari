@@ -397,6 +397,7 @@ de verdad** compartida con el frontend: el menú usa las mismas claves para filt
 | `requesters` | — | — | ✓ |
 | `aiSettings` | — | — | — |
 | `recurring` | ✓ | ✓ | ✓ (también `ADMIN`) |
+| `closureRequirements` (BL-099) | ✓ (solo lectura) | ✓ (solo lectura) | ✓ (lee y define) |
 
 > `systemSettings` (configuración del sistema: SMTP y administradores), `areas`
 > (gestión de áreas organizativas) y `aiSettings` (configuración de los agentes de
@@ -446,6 +447,16 @@ La lectura (`GET`) queda abierta a cualquier actor porque los formularios usan l
 maestras. La web lo refleja: sin el módulo `admin`, `/catalogs` se muestra en solo
 lectura.
 
+## Documentos requeridos para el cierre (BL-099)
+Qué documentos exige el cierre es una decisión del jefe de área; el resto del equipo los ve y los carga.
+| Qué | Quién |
+| --- | --- |
+| Ver la configuración (`GET /closure/requirements`) y descargar la guía | `JEFE_AREA`, `LIDER_PROCESO` e `INTEGRANTE`. |
+| Crear, editar, ordenar, activar o desactivar, excluir un base en un proceso y adjuntar o quitar la guía | **Solo `JEFE_AREA`** (capacidad `closure.requirements.manage`). Líder, integrante y `ADMIN` reciben `403`; el servicio lo comprueba además del `@Roles`. |
+| Ver el checklist de un proyecto | El alcance de lectura de solicitudes (`RequestScopeService`) en `GET /requests/:id/closure/requirements`; el estado del cierre (`GET /requests/:id/closure`) conserva su alcance propio. |
+| Cargar, enviar a aprobación y aprobar los documentos | Sin reglas nuevas: los permisos de Documentos (PR #148). El líder de cualquier proceso autorizado del activo (dueño o visibilidad) carga y envía; el integrante autorizado solo en borrador; solo el jefe aprueba. |
+| Editar el correo de un solicitante | Sin cambios: `JEFE_AREA` y `ADMIN` (`/requesters`). |
+La capacidad aparece en `/me/permissions` con grupo «Conocimiento» y alcance `AREA`.
 ## Chat de GIBO: visibilidad y permisos (BL-091)
 
 El módulo de navegación `chat` (`MODULE_MATRIX.chat`) está abierto a los tres roles de área **y a `ADMIN`**, porque también conversa. La API (`/chat/*`) no declara `@Roles`: toda decisión de acceso se toma por membresía en `ChatAccessService`, nunca por rol.

@@ -635,6 +635,7 @@ export function SolicitudesView(): React.ReactElement {
         editing={editing}
         requesters={requesters}
         onRequesterCreated={(r) => setRequesters((prev) => [...prev, r])}
+        onRequesterUpdated={(r) => setRequesters((prev) => prev.map((x) => (x.id === r.id ? r : x)))}
         submitting={submitting}
         errorMessage={formError}
         onSubmit={(values) => void handleSubmit(values)}

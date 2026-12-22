@@ -9,10 +9,14 @@ import {
   Post,
   Query,
   Res,
+  UploadedFile,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import {
   ApiBody,
+  ApiConsumes,
   ApiOperation,
   ApiParam,
   ApiResponse,
@@ -28,7 +32,12 @@ import { ListDocumentsDto } from './dto/list-documents.dto';
 import { ChangeDocumentStatusDto } from './dto/change-document-status.dto';
 import { ReviewDocumentDto } from './dto/review-document.dto';
 import { DocumentResponseDto } from './dto/document-response.dto';
-import { DocumentVersionResponseDto } from './dto/document-version-response.dto';
+import {
+  DocumentFileDownloadDto,
+  DocumentVersionResponseDto,
+} from './dto/document-version-response.dto';
+import { UploadDocumentDto, UploadDocumentVersionDto } from './dto/upload-document.dto';
+import type { UploadedEvidenceFile } from '../../storage/evidence-file';
 import { DocumentContentResponseDto } from './dto/document-content-response.dto';
 import { CurrentActor } from '../../auth/current-actor.decorator';
 import { CurrentActor as CurrentActorType } from '../../auth/current-actor';
@@ -36,6 +45,9 @@ import { CurrentUserGuard } from '../../auth/current-user.guard';
 import { RolesGuard } from '../../auth/roles.guard';
 import { Roles } from '../../auth/roles.decorator';
 import { RoleCode } from '../../auth/role-code';
+
+/** Tope duro de la capa HTTP para archivos de documentos; el servicio aplica el parámetro CIERRE_PARAM (ARCHIVO_MAX_MB, hasta 100). */
+const DOCUMENT_FILE_HARD_MAX_BYTES = 100 * 1024 * 1024;
 
 /**
  * API REST de documentos (design §3.3). Documentos y versiones heredan el
@@ -85,7 +97,7 @@ export class DocumentController {
   @Post()
   @ApiOperation({
     summary:
-      'Crea un documento + version 1 (contenido Markdown). Lo cargan el jefe y el líder de cualquier proceso autorizado del activo (dueño o visibilidad); el integrante autorizado solo en un activo en Borrador.',
+      'Crea un documento + version 1 (contenido Markdown, o un enlace externo con kind ENLACE; con requirementId cubre un documento requerido para el cierre). Lo cargan el jefe y el líder de cualquier proceso autorizado del activo (dueño o visibilidad); el integrante autorizado solo en un activo en Borrador.',
   })
   @ApiBody({ type: CreateDocumentDto })
   @ApiResponse({ status: 201, description: 'Documento creado.', type: DocumentResponseDto })
@@ -98,6 +110,29 @@ export class DocumentController {
     @Body() dto: CreateDocumentDto,
   ) {
     return this.documentService.createDocument(actor, dto);
+  }
+
+  @Post('upload')
+  @ApiOperation({
+    summary:
+      'Crea un documento de un proyecto con un archivo como versión 1 (multipart). Con requirementId cubre un documento requerido para el cierre. Mismos permisos que POST /documents. Tipos y tamaño según la maestra CIERRE_PARAM.',
+  })
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({ type: UploadDocumentDto })
+  @ApiResponse({ status: 201, description: 'Documento creado.', type: DocumentResponseDto })
+  @ApiResponse({ status: 400, description: 'Archivo vacío, muy grande o de tipo no permitido; o el requisito no aplica al proyecto.' })
+  @ApiResponse({ status: 403, description: 'Rol insuficiente.' })
+  @ApiResponse({ status: 404, description: 'Activo o proyecto fuera de alcance.' })
+  @ApiResponse({ status: 409, description: 'Proyecto cerrado o ya hay un documento activo para el requisito.' })
+  @UseInterceptors(
+    FileInterceptor('file', { limits: { fileSize: DOCUMENT_FILE_HARD_MAX_BYTES, files: 1 } }),
+  )
+  upload(
+    @CurrentActor() actor: CurrentActorType,
+    @Body() dto: UploadDocumentDto,
+    @UploadedFile() file: UploadedEvidenceFile | undefined,
+  ) {
+    return this.documentService.uploadDocument(actor, dto, file);
   }
 
   @Get(':id')
@@ -131,7 +166,7 @@ export class DocumentController {
 
   @Post(':id/versions')
   @ApiOperation({
-    summary: 'Editar contenido = crear una nueva versión (AC-020). Un documento Vigente vuelve a Borrador y necesita aprobación.',
+    summary: 'Editar contenido = crear una nueva versión (AC-020), de texto Markdown o de enlace. Un documento Vigente vuelve a Borrador y necesita aprobación.',
   })
   @ApiParam({ name: 'id', format: 'uuid' })
   @ApiBody({ type: CreateDocumentVersionDto })
@@ -148,6 +183,30 @@ export class DocumentController {
     return this.documentService.createVersion(actor, id, dto);
   }
 
+  @Post(':id/versions/upload')
+  @ApiOperation({
+    summary:
+      'Nueva versión de un documento de proyecto como archivo (multipart). Un documento Vigente vuelve a Borrador y necesita aprobación.',
+  })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({ type: UploadDocumentVersionDto })
+  @ApiResponse({ status: 201, description: 'Versión creada.', type: DocumentResponseDto })
+  @ApiResponse({ status: 400, description: 'Archivo vacío, muy grande o de tipo no permitido.' })
+  @ApiResponse({ status: 403, description: 'Rol insuficiente.' })
+  @ApiResponse({ status: 404, description: 'Documento fuera de alcance.' })
+  @ApiResponse({ status: 409, description: 'Proyecto cerrado o conflicto de concurrencia.' })
+  @UseInterceptors(
+    FileInterceptor('file', { limits: { fileSize: DOCUMENT_FILE_HARD_MAX_BYTES, files: 1 } }),
+  )
+  uploadVersion(
+    @CurrentActor() actor: CurrentActorType,
+    @Param('id', ParseUUIDPipe) id: string,
+    @UploadedFile() file: UploadedEvidenceFile | undefined,
+  ) {
+    return this.documentService.uploadVersion(actor, id, file);
+  }
+
   @Get(':id/versions')
   @ApiOperation({ summary: 'Historial de versiones (sin contenido).' })
   @ApiParam({ name: 'id', format: 'uuid' })
@@ -162,7 +221,7 @@ export class DocumentController {
   }
 
   @Get(':id/versions/:versionId/content')
-  @ApiOperation({ summary: 'Contenido Markdown de una version (preview/descarga).' })
+  @ApiOperation({ summary: 'Contenido Markdown de una version de texto (preview/descarga); 400 si la versión es un archivo o un enlace.' })
   @ApiParam({ name: 'id', format: 'uuid' })
   @ApiParam({ name: 'versionId', format: 'uuid' })
   @ApiResponse({ status: 200, description: 'Contenido de la version.', type: DocumentContentResponseDto })
@@ -174,6 +233,22 @@ export class DocumentController {
     @Param('versionId', ParseUUIDPipe) versionId: string,
   ) {
     return this.documentService.getVersionContent(actor, id, versionId);
+  }
+
+  @Get(':id/versions/:versionId/download')
+  @ApiOperation({ summary: 'URL temporal de descarga del archivo de una versión (kind ARCHIVO), con el alcance de quien la pide.' })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiParam({ name: 'versionId', format: 'uuid' })
+  @ApiResponse({ status: 200, description: 'URL prefirmada.', type: DocumentFileDownloadDto })
+  @ApiResponse({ status: 400, description: 'La versión no es un archivo.' })
+  @ApiResponse({ status: 403, description: 'Rol insuficiente.' })
+  @ApiResponse({ status: 404, description: 'Documento o versión fuera de alcance.' })
+  downloadVersion(
+    @CurrentActor() actor: CurrentActorType,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('versionId', ParseUUIDPipe) versionId: string,
+  ) {
+    return this.documentService.downloadVersion(actor, id, versionId);
   }
 
   @Get(':id/content')

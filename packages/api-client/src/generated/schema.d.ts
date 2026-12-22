@@ -357,7 +357,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Lista solicitantes (filtros: active, areaId). */
+        /** Lista solicitantes (filtros: active, areaId, withoutEmail para los que no tienen correo). */
         get: operations["RequesterController_findMany"];
         put?: never;
         /** Crea un solicitante asociado a un área (ADMIN/JEFE_AREA). */
@@ -454,6 +454,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/closure/pending-documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Documentos de cierre pendientes en los procesos de quien consulta («Mi trabajo»): por proyecto, requisitos pendientes, cargados o rechazados y progreso. Respeta el alcance de solicitudes. */
+        get: operations["ClosureController_pendingDocuments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/requests/{id}/closure": {
         parameters: {
             query?: never;
@@ -461,11 +478,28 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Estado del cierre: validaciones de tareas y documentación, e historial. */
+        /** Estado del cierre: validaciones de tareas y de los documentos de cierre requeridos (checklist y progreso), e historial. */
         get: operations["ClosureController_status"];
         put?: never;
         /** Solicita el cierre del proyecto (tareas terminadas y documentación aprobada). */
         post: operations["ClosureController_request"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/requests/{id}/closure/requirements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Checklist de documentos de cierre del proyecto: requisitos (base, del proceso principal y de los participantes), documento ligado, estado y progreso. */
+        get: operations["ClosureController_checklist"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -501,6 +535,77 @@ export interface paths {
         /** Reabre un proyecto cerrado (solo JEFE_AREA, con motivo). */
         post: operations["ClosureController_reopen"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/closure/requirements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lista los documentos requeridos para el cierre (base y por proceso) con sus exclusiones. Filtros: scope, processId, active. */
+        get: operations["ClosureRequirementsController_list"];
+        put?: never;
+        /** Crea un documento requerido para el cierre (solo JEFE_AREA). */
+        post: operations["ClosureRequirementsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/closure/requirements/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Edita, ordena, activa o desactiva un documento requerido (solo JEFE_AREA). No se borra: se desactiva con active = false. */
+        patch: operations["ClosureRequirementsController_update"];
+        trace?: never;
+    };
+    "/closure/requirements/{id}/exclusions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Define los procesos donde un documento BASE no se exige (reemplaza el conjunto; solo JEFE_AREA). Un base solo deja de exigirse a un proyecto si está excluido en todos sus procesos. */
+        put: operations["ClosureRequirementsController_setExclusions"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/closure/requirements/{id}/guide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** URL temporal para descargar el archivo guía de un documento requerido. */
+        get: operations["ClosureRequirementsController_downloadGuide"];
+        put?: never;
+        /** Adjunta o reemplaza el archivo guía o plantilla de un documento requerido (multipart, solo JEFE_AREA). */
+        post: operations["ClosureRequirementsController_uploadGuide"];
+        /** Quita el archivo guía de un documento requerido (solo JEFE_AREA). */
+        delete: operations["ClosureRequirementsController_removeGuide"];
         options?: never;
         head?: never;
         patch?: never;
@@ -765,7 +870,7 @@ export interface paths {
         /** Lista documentos en alcance (sin contenido) con filtros opcionales, búsqueda q en el título, orden sort/dir y paginación page/pageSize (take queda como alias obsoleto). Sin page, pageSize ni take devuelve el listado completo con un tope de 1000 filas. Cada fila trae el nombre del activo y el código y título del proyecto. La respuesta es siempre un arreglo; el total tras filtros llega en la cabecera X-Total-Count. */
         get: operations["DocumentController_list"];
         put?: never;
-        /** Crea un documento + version 1 (contenido Markdown). Lo cargan el jefe y el líder de cualquier proceso autorizado del activo (dueño o visibilidad); el integrante autorizado solo en un activo en Borrador. */
+        /** Crea un documento + version 1 (contenido Markdown, o un enlace externo con kind ENLACE; con requirementId cubre un documento requerido para el cierre). Lo cargan el jefe y el líder de cualquier proceso autorizado del activo (dueño o visibilidad); el integrante autorizado solo en un activo en Borrador. */
         post: operations["DocumentController_create"];
         delete?: never;
         options?: never;
@@ -784,6 +889,23 @@ export interface paths {
         get: operations["DocumentController_pendingApproval"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/documents/upload": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Crea un documento de un proyecto con un archivo como versión 1 (multipart). Con requirementId cubre un documento requerido para el cierre. Mismos permisos que POST /documents. Tipos y tamaño según la maestra CIERRE_PARAM. */
+        post: operations["DocumentController_upload"];
         delete?: never;
         options?: never;
         head?: never;
@@ -818,8 +940,25 @@ export interface paths {
         /** Historial de versiones (sin contenido). */
         get: operations["DocumentController_listVersions"];
         put?: never;
-        /** Editar contenido = crear una nueva versión (AC-020). Un documento Vigente vuelve a Borrador y necesita aprobación. */
+        /** Editar contenido = crear una nueva versión (AC-020), de texto Markdown o de enlace. Un documento Vigente vuelve a Borrador y necesita aprobación. */
         post: operations["DocumentController_createVersion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/documents/{id}/versions/upload": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Nueva versión de un documento de proyecto como archivo (multipart). Un documento Vigente vuelve a Borrador y necesita aprobación. */
+        post: operations["DocumentController_uploadVersion"];
         delete?: never;
         options?: never;
         head?: never;
@@ -833,8 +972,25 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Contenido Markdown de una version (preview/descarga). */
+        /** Contenido Markdown de una version de texto (preview/descarga); 400 si la versión es un archivo o un enlace. */
         get: operations["DocumentController_getVersionContent"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/documents/{id}/versions/{versionId}/download": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** URL temporal de descarga del archivo de una versión (kind ARCHIVO), con el alcance de quien la pide. */
+        get: operations["DocumentController_downloadVersion"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3881,7 +4037,7 @@ export interface components {
          * @description Clave estable de la acción.
          * @enum {string}
          */
-        CapabilityKey: "request.create" | "request.triage" | "request.prioritize" | "request.approve" | "plan.manage" | "plan.authorize" | "task.execute" | "task.review" | "capacity.schedule.manage" | "log.record" | "gate.manage" | "closure.approve" | "asset.manage" | "document.review" | "team.manage" | "admin.catalogs" | "admin.structure" | "system.settings" | "chat.channel.public.create";
+        CapabilityKey: "request.create" | "request.triage" | "request.prioritize" | "request.approve" | "plan.manage" | "plan.authorize" | "task.execute" | "task.review" | "capacity.schedule.manage" | "log.record" | "gate.manage" | "closure.approve" | "asset.manage" | "document.review" | "closure.requirements.manage" | "team.manage" | "admin.catalogs" | "admin.structure" | "system.settings" | "chat.channel.public.create";
         MyCapabilityRoleDto: {
             /**
              * @description Código del rol.
@@ -4405,6 +4561,11 @@ export interface components {
              */
             name: string;
             /**
+             * Format: email
+             * @description Correo del solicitante; nulo en los registros históricos que aún no lo tienen.
+             */
+            email: string | null;
+            /**
              * Format: uuid
              * @description Area asociada (maestro de areas).
              */
@@ -4434,6 +4595,11 @@ export interface components {
             /** @description Nombre del solicitante. */
             name: string;
             /**
+             * Format: email
+             * @description Correo del solicitante (obligatorio). Se guarda en minúsculas y sin espacios.
+             */
+            email: string;
+            /**
              * Format: uuid
              * @description Area del maestro de areas.
              */
@@ -4442,6 +4608,11 @@ export interface components {
         UpdateRequesterDto: {
             /** @description Nombre del solicitante. */
             name?: string;
+            /**
+             * Format: email
+             * @description Correo del solicitante. Se guarda en minúsculas y sin espacios; no se puede dejar vacío.
+             */
+            email?: string;
             /**
              * Format: uuid
              * @description Area del maestro de areas.
@@ -4490,12 +4661,104 @@ export interface components {
             requestedAt: string;
             requestedByName: string | null;
         };
+        ClosureRequirementsProgressDto: {
+            total: number;
+            approved: number;
+            /** @description Porcentaje aprobado (100 si no se exige nada). */
+            percent: number;
+        };
+        PendingClosureDocumentItemDto: {
+            /** Format: uuid */
+            requirementId: string;
+            /** @example Manual técnico */
+            name: string;
+            /** @enum {string} */
+            scope: "BASE" | "PROCESO";
+            /**
+             * Format: uuid
+             * @description Proceso del requisito (nulo si es BASE).
+             */
+            processId: string | null;
+            /**
+             * @description Pendiente, Cargado o Rechazado (los aprobados y en aprobación no se listan).
+             * @enum {string}
+             */
+            status: "PENDIENTE" | "CARGADO" | "EN_APROBACION" | "RECHAZADO" | "APROBADO";
+            /**
+             * Format: uuid
+             * @description Documento ligado, si ya se cargó.
+             */
+            documentId: string | null;
+            /** @description Motivo del rechazo, si lo hubo. */
+            reviewReason: string | null;
+        };
+        PendingClosureDocumentsProjectDto: {
+            /** Format: uuid */
+            requestId: string;
+            /** @example PRY-0042 */
+            requestCode: string;
+            requestTitle: string;
+            /** @description Algún requisito del proyecto está rechazado. */
+            hasRejected: boolean;
+            /** @description Progreso del proyecto completo (no solo de lo que le toca a quien consulta). */
+            progress: components["schemas"]["ClosureRequirementsProgressDto"];
+            /** @description Requisitos que a quien consulta le toca cargar o corregir; los rechazados primero. */
+            items: components["schemas"]["PendingClosureDocumentItemDto"][];
+        };
+        PendingClosureDocumentsDto: {
+            /** @description Número de documentos pendientes (suma de los items de todos los proyectos). */
+            totalDocuments: number;
+            /** @description Proyectos con rechazados primero y luego por menor avance. */
+            projects: components["schemas"]["PendingClosureDocumentsProjectDto"][];
+        };
         ClosureDocumentDto: {
             /** Format: uuid */
             id: string;
             title: string;
             status: string;
             reviewReason: string | null;
+        };
+        ClosureRequirementDocumentDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example DOC-0012 */
+            code: string;
+            title: string;
+            /** @description Estado del documento (DocStatus). */
+            status: string;
+            /** @description Motivo del rechazo, si lo hubo. */
+            reviewReason: string | null;
+            /**
+             * Format: uuid
+             * @description Versión vigente.
+             */
+            versionId: string | null;
+            versionNumber: number | null;
+            /** @enum {string|null} */
+            kind: "TEXTO" | "ARCHIVO" | "ENLACE" | null;
+            /** @description Nombre del archivo (kind ARCHIVO). */
+            fileName: string | null;
+            sizeBytes: number | null;
+            /** @description URL externa (kind ENLACE). */
+            linkUrl: string | null;
+        };
+        ClosureRequirementItemDto: {
+            /** Format: uuid */
+            requirementId: string;
+            name: string;
+            instructions: string | null;
+            /** @enum {string} */
+            scope: "BASE" | "PROCESO";
+            /** Format: uuid */
+            processId: string | null;
+            hasGuide: boolean;
+            guideFileName: string | null;
+            /**
+             * @description Pendiente, Cargado, En aprobación, Rechazado o Aprobado.
+             * @enum {string}
+             */
+            status: "PENDIENTE" | "CARGADO" | "EN_APROBACION" | "RECHAZADO" | "APROBADO";
+            document: components["schemas"]["ClosureRequirementDocumentDto"] | null;
         };
         ClosureRecordDto: {
             /** Format: uuid */
@@ -4533,6 +4796,20 @@ export interface components {
             tasksCompleted: number;
             /** @description Documentación de cierre (categoría CIERRE). */
             documents: components["schemas"]["ClosureDocumentDto"][];
+            /**
+             * Format: uuid
+             * @description Activo base de la solicitud, donde se guardan los documentos de cierre.
+             */
+            assetId: string | null;
+            /**
+             * @description Regla de documentación aplicada: REQUISITOS (todos los documentos requeridos aprobados) o ANTERIOR (cierre solicitado antes de BL-099: al menos un documento de cierre aprobado).
+             * @enum {string}
+             */
+            documentationRule: "REQUISITOS" | "ANTERIOR";
+            /** @description Documentos requeridos del proyecto con su documento y estado (checklist). */
+            requirements: components["schemas"]["ClosureRequirementItemDto"][];
+            /** @description Progreso del checklist. */
+            requirementsProgress: components["schemas"]["ClosureRequirementsProgressDto"];
             canRequestClosure: boolean;
             /** @description Motivos por los que aún no se puede solicitar el cierre. */
             blockers: string[];
@@ -4544,6 +4821,19 @@ export interface components {
             closedAt: string | null;
             closedByName: string | null;
         };
+        ClosureChecklistDto: {
+            /** Format: uuid */
+            requestId: string;
+            /** @example PRY-0012 */
+            requestCode: string;
+            /**
+             * Format: uuid
+             * @description Activo base de la solicitud, donde se guardan los documentos de cierre.
+             */
+            assetId: string | null;
+            items: components["schemas"]["ClosureRequirementItemDto"][];
+            progress: components["schemas"]["ClosureRequirementsProgressDto"];
+        };
         ClosureDecisionDto: {
             /** @enum {string} */
             decision: "APROBAR" | "RECHAZAR";
@@ -4553,6 +4843,76 @@ export interface components {
         ReopenProjectDto: {
             /** @description Motivo de la reapertura (obligatorio). */
             reason: string;
+        };
+        ClosureRequirementDto: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * @description BASE: se exige a todo proyecto; PROCESO: solo a los de ese proceso.
+             * @enum {string}
+             */
+            scope: "BASE" | "PROCESO";
+            /**
+             * Format: uuid
+             * @description Proceso del requisito (nulo si es BASE).
+             */
+            processId: string | null;
+            /**
+             * @description Código del proceso (nulo si es BASE).
+             * @example BI
+             */
+            processCode: string | null;
+            /** @description Nombre del proceso (nulo si es BASE). */
+            processName: string | null;
+            /** @example Manual técnico */
+            name: string;
+            /** @description Texto de ayuda para quien carga el documento. */
+            instructions: string | null;
+            /** @description Tiene archivo guía o plantilla descargable. */
+            hasGuide: boolean;
+            guideFileName: string | null;
+            guideSizeBytes: number | null;
+            sortOrder: number;
+            active: boolean;
+            /** @description Procesos donde este requisito BASE está excluido (vacío en los de proceso). */
+            excludedProcessIds: string[];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        CreateClosureRequirementDto: {
+            /** @enum {string} */
+            scope: "BASE" | "PROCESO";
+            /**
+             * Format: uuid
+             * @description Obligatorio si el alcance es PROCESO; debe omitirse si es BASE.
+             */
+            processId?: string;
+            /** @example Contrato de datos */
+            name: string;
+            /** @description Texto de ayuda para quien carga el documento. */
+            instructions?: string;
+            /** @description Orden de aparición (menor primero). */
+            sortOrder?: number;
+        };
+        UpdateClosureRequirementDto: {
+            name?: string;
+            /** @description Texto vacío borra la ayuda. */
+            instructions?: string;
+            sortOrder?: number;
+            /** @description Activa o desactiva el requisito (no se borra). */
+            active?: boolean;
+        };
+        SetClosureRequirementExclusionsDto: {
+            /** @description Procesos donde NO se exige el requisito base. */
+            processIds: string[];
+        };
+        ClosureFileDownloadDto: {
+            /** @description URL temporal de descarga. */
+            url: string;
+            /** @description Segundos de vigencia de la URL. */
+            expiresInSeconds: number;
         };
         RequestParticipantResponseDto: {
             /**
@@ -4593,6 +4953,8 @@ export interface components {
             requesterId: string | null;
             /** @description Nombre del solicitante. */
             requesterName: string | null;
+            /** @description El solicitante del maestro tiene correo registrado (el correo no se expone aquí). Falso si no hay solicitante del maestro. */
+            requesterHasEmail: boolean;
             /** @description Dueno funcional. */
             functionalOwner: string | null;
             /**
@@ -5163,6 +5525,17 @@ export interface components {
             /** @description Numero de version correlativo. */
             versionNumber: number;
             /**
+             * @description Tipo de la versión vigente.
+             * @enum {string}
+             */
+            kind: "TEXTO" | "ARCHIVO" | "ENLACE";
+            /** @description Nombre del archivo (kind ARCHIVO). */
+            fileName: string | null;
+            /** @description Tamaño del archivo en bytes (kind ARCHIVO). */
+            sizeBytes: number | null;
+            /** @description URL externa (kind ENLACE). */
+            linkUrl: string | null;
+            /**
              * Format: uuid
              * @description Autor de la version.
              */
@@ -5209,6 +5582,11 @@ export interface components {
             /** @description Título del proyecto (solicitud) vinculado (null si no tiene o fue eliminado). */
             requestTitle: string | null;
             /**
+             * Format: uuid
+             * @description Documento requerido para el cierre que cubre (BL-099).
+             */
+            requirementId: string | null;
+            /**
              * Format: date-time
              * @description Envío a aprobación.
              */
@@ -5246,8 +5624,46 @@ export interface components {
              * @description Proyecto (solicitud) al que pertenece el documento, p. ej. documentación de cierre.
              */
             requestId?: string;
-            /** @description Contenido Markdown de la version 1. */
-            content: string;
+            /**
+             * Format: uuid
+             * @description Documento requerido para el cierre que cubre (BL-099). Exige requestId, que el requisito aplique al proyecto y un documento de tipo ENLACE (los archivos van por POST /documents/upload). Fuerza la categoría de cierre.
+             */
+            requirementId?: string;
+            /**
+             * @description TEXTO (Markdown, por defecto) o ENLACE (URL externa). Los archivos se cargan con POST /documents/upload.
+             * @enum {string}
+             */
+            kind?: "TEXTO" | "ENLACE";
+            /** @description Contenido Markdown de la version 1 (obligatorio si el tipo es TEXTO). */
+            content?: string;
+            /** @description URL http o https (obligatoria si el tipo es ENLACE). */
+            linkUrl?: string;
+        };
+        UploadDocumentDto: {
+            /**
+             * Format: uuid
+             * @description Activo del documento (el activo base del proyecto).
+             */
+            assetId: string;
+            /**
+             * Format: uuid
+             * @description Proyecto (solicitud) al que pertenece el documento (obligatorio para archivos).
+             */
+            requestId: string;
+            /**
+             * Format: uuid
+             * @description Documento requerido para el cierre que cubre.
+             */
+            requirementId?: string;
+            /** @description Título del documento. */
+            title: string;
+            /** @description Categoría (maestra DOC_CATEGORY); con requirementId se fuerza la de cierre. */
+            categoryCode?: string;
+            /**
+             * Format: binary
+             * @description Archivo (tipos y tamaño según la maestra CIERRE_PARAM).
+             */
+            file: string;
         };
         UpdateDocumentDto: {
             /** @description Titulo del documento. */
@@ -5256,8 +5672,22 @@ export interface components {
             categoryCode?: string | null;
         };
         CreateDocumentVersionDto: {
-            /** @description Contenido Markdown de la nueva version. */
-            content: string;
+            /**
+             * @description TEXTO (Markdown, por defecto) o ENLACE (URL externa).
+             * @enum {string}
+             */
+            kind?: "TEXTO" | "ENLACE";
+            /** @description Contenido Markdown de la nueva version (obligatorio si el tipo es TEXTO). */
+            content?: string;
+            /** @description URL http o https (obligatoria si el tipo es ENLACE). */
+            linkUrl?: string;
+        };
+        UploadDocumentVersionDto: {
+            /**
+             * Format: binary
+             * @description Archivo (tipos y tamaño según la maestra CIERRE_PARAM).
+             */
+            file: string;
         };
         DocumentVersionResponseDto: {
             /** Format: uuid */
@@ -5269,6 +5699,19 @@ export interface components {
             documentId: string;
             /** @description Numero de version correlativo. */
             versionNumber: number;
+            /**
+             * @description Tipo de la versión.
+             * @enum {string}
+             */
+            kind: "TEXTO" | "ARCHIVO" | "ENLACE";
+            /** @description Nombre del archivo (kind ARCHIVO). */
+            fileName: string | null;
+            /** @description Tipo MIME del archivo (kind ARCHIVO). */
+            contentType: string | null;
+            /** @description Tamaño del archivo en bytes (kind ARCHIVO). */
+            sizeBytes: number | null;
+            /** @description URL externa (kind ENLACE). */
+            linkUrl: string | null;
             /**
              * Format: uuid
              * @description Autor de la version.
@@ -5294,6 +5737,14 @@ export interface components {
             title: string;
             /** @description Contenido Markdown. */
             content: string;
+        };
+        DocumentFileDownloadDto: {
+            /** @description URL temporal de descarga. */
+            url: string;
+            /** @description Segundos de vigencia de la URL. */
+            expiresInSeconds: number;
+            /** @description Nombre original del archivo. */
+            fileName: string;
         };
         ReviewDocumentDto: {
             /**
@@ -10931,7 +11382,7 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description Filtra por tipo de objeto. */
-                objectType?: "PROCESS" | "AREA" | "REQUESTER" | "PROJECT_CLOSURE" | "USER" | "GRANT" | "CATALOG_ITEM" | "REQUEST" | "TRIAGE" | "PRIORITY_EVALUATION" | "APPROVAL" | "PLAN" | "PLAN_PHASE" | "TASK" | "TASK_DEPENDENCY" | "MONTHLY_AVAILABILITY" | "ASSIGNMENT" | "DAILY_LOG" | "DAILY_LOG_ACTIVITY" | "WEEKLY_REPORT" | "ISSUE" | "MEETING" | "COMMITMENT" | "ASSET" | "DOCUMENT" | "DOCUMENT_VERSION" | "GATE_CHECK" | "GATE_PENDING_ITEM" | "VALIDATION_RECORD" | "RECURRING_ACTIVITY" | "RECURRING_ACTIVITY_OCCURRENCE" | "ACCESS_TOKEN" | "WORK_SCHEDULE" | "CAPACITY_EXCEPTION" | "CHAT_CONVERSATION" | "CHAT_MESSAGE" | "PROJECT_NOTE" | "RESTRICTION_PERIOD";
+                objectType?: "PROCESS" | "AREA" | "REQUESTER" | "PROJECT_CLOSURE" | "CLOSURE_REQUIREMENT" | "USER" | "GRANT" | "CATALOG_ITEM" | "REQUEST" | "TRIAGE" | "PRIORITY_EVALUATION" | "APPROVAL" | "PLAN" | "PLAN_PHASE" | "TASK" | "TASK_DEPENDENCY" | "MONTHLY_AVAILABILITY" | "ASSIGNMENT" | "DAILY_LOG" | "DAILY_LOG_ACTIVITY" | "WEEKLY_REPORT" | "ISSUE" | "MEETING" | "COMMITMENT" | "ASSET" | "DOCUMENT" | "DOCUMENT_VERSION" | "GATE_CHECK" | "GATE_PENDING_ITEM" | "VALIDATION_RECORD" | "RECURRING_ACTIVITY" | "RECURRING_ACTIVITY_OCCURRENCE" | "ACCESS_TOKEN" | "WORK_SCHEDULE" | "CAPACITY_EXCEPTION" | "CHAT_CONVERSATION" | "CHAT_MESSAGE" | "PROJECT_NOTE" | "RESTRICTION_PERIOD";
                 /** @description Filtra por verbo de la mutacion. */
                 action?: "CREATE" | "UPDATE" | "DELETE" | "REVOKE" | "LOGIN_FAILED" | "PASSWORD_RESET_THROTTLED" | "PASSWORD_CHANGE_REQUIRED" | "PASSWORD_CHANGE_CLEARED" | "PASSWORD_CHANGED";
                 /** @description Código visible del objeto (PRY-0012, ACT-0007, DOC-0003...). */
@@ -11309,6 +11760,8 @@ export interface operations {
             query?: {
                 /** @description Filtra por estado activo. */
                 active?: boolean;
+                /** @description true: solo los solicitantes sin correo registrado («Sin correo»). */
+                withoutEmail?: boolean;
                 /** @description Filtra por area. */
                 areaId?: string;
             };
@@ -11356,7 +11809,7 @@ export interface operations {
                     "application/json": components["schemas"]["RequesterResponseDto"];
                 };
             };
-            /** @description Datos inválidos o área inexistente/inactiva. */
+            /** @description Datos inválidos (incluido un correo ausente o inválido) o área inexistente/inactiva. */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -11436,6 +11889,13 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["RequesterResponseDto"];
                 };
+            };
+            /** @description Correo inválido, o solicitante sin correo que se edita sin indicarlo. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Rol insuficiente. */
             403: {
@@ -11563,6 +12023,25 @@ export interface operations {
             };
         };
     };
+    ClosureController_pendingDocuments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PendingClosureDocumentsDto"];
+                };
+            };
+        };
+    };
     ClosureController_status: {
         parameters: {
             query?: never;
@@ -11612,6 +12091,34 @@ export interface operations {
             };
             /** @description No se cumplen las condiciones (se indica el motivo). */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ClosureController_checklist: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClosureChecklistDto"];
+                };
+            };
+            /** @description Solicitud fuera de alcance. */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -11683,6 +12190,301 @@ export interface operations {
             };
             /** @description El proyecto no está cerrado. */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ClosureRequirementsController_list: {
+        parameters: {
+            query?: {
+                /** @description Filtra por alcance. */
+                scope?: "BASE" | "PROCESO";
+                /** @description Filtra los requisitos propios de un proceso. */
+                processId?: string;
+                /** @description Filtra por estado activo. */
+                active?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClosureRequirementDto"][];
+                };
+            };
+            /** @description Filtros inválidos. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Rol insuficiente. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ClosureRequirementsController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateClosureRequirementDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClosureRequirementDto"];
+                };
+            };
+            /** @description Datos inválidos o proceso inexistente o inactivo. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Solo el jefe de área. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Ya existe un documento con ese nombre en ese alcance. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ClosureRequirementsController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateClosureRequirementDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClosureRequirementDto"];
+                };
+            };
+            /** @description Datos inválidos. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Solo el jefe de área. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No existe. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Nombre duplicado en ese alcance. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ClosureRequirementsController_setExclusions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetClosureRequirementExclusionsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClosureRequirementDto"];
+                };
+            };
+            /** @description El documento no es base o algún proceso no existe. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Solo el jefe de área. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No existe. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ClosureRequirementsController_downloadGuide: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClosureFileDownloadDto"];
+                };
+            };
+            /** @description No existe o no tiene guía. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ClosureRequirementsController_uploadGuide: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClosureRequirementDto"];
+                };
+            };
+            /** @description Archivo vacío, muy grande o de tipo no permitido. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Solo el jefe de área. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No existe. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ClosureRequirementsController_removeGuide: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClosureRequirementDto"];
+                };
+            };
+            /** @description Solo el jefe de área. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No existe. */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -12809,6 +13611,58 @@ export interface operations {
             };
         };
     };
+    DocumentController_upload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["UploadDocumentDto"];
+            };
+        };
+        responses: {
+            /** @description Documento creado. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentResponseDto"];
+                };
+            };
+            /** @description Archivo vacío, muy grande o de tipo no permitido; o el requisito no aplica al proyecto. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Rol insuficiente. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Activo o proyecto fuera de alcance. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Proyecto cerrado o ya hay un documento activo para el requisito. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     DocumentController_get: {
         parameters: {
             query?: never;
@@ -12982,6 +13836,60 @@ export interface operations {
             };
         };
     };
+    DocumentController_uploadVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["UploadDocumentVersionDto"];
+            };
+        };
+        responses: {
+            /** @description Versión creada. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentResponseDto"];
+                };
+            };
+            /** @description Archivo vacío, muy grande o de tipo no permitido. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Rol insuficiente. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Documento fuera de alcance. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Proyecto cerrado o conflicto de concurrencia. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     DocumentController_getVersionContent: {
         parameters: {
             query?: never;
@@ -13011,6 +13919,50 @@ export interface operations {
                 content?: never;
             };
             /** @description Documento o version fuera de alcance. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    DocumentController_downloadVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description URL prefirmada. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentFileDownloadDto"];
+                };
+            };
+            /** @description La versión no es un archivo. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Rol insuficiente. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Documento o versión fuera de alcance. */
             404: {
                 headers: {
                     [name: string]: unknown;

@@ -8,6 +8,14 @@ export class RequesterResponseDto {
   @ApiProperty({ type: String, description: 'Nombre del solicitante.', example: 'Ana Perez' })
   name!: string;
 
+  @ApiProperty({
+    type: String,
+    format: 'email',
+    nullable: true,
+    description: 'Correo del solicitante; nulo en los registros históricos que aún no lo tienen.',
+  })
+  email!: string | null;
+
   @ApiProperty({ type: String, format: 'uuid', description: 'Area asociada (maestro de areas).' })
   areaId!: string;
 

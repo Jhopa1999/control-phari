@@ -16,6 +16,12 @@ export class ListRequestersDto {
   @IsBoolean()
   active?: boolean;
 
+  @ApiPropertyOptional({ type: Boolean, description: 'true: solo los solicitantes sin correo registrado («Sin correo»).' })
+  @IsOptional()
+  @Transform(toBool)
+  @IsBoolean()
+  withoutEmail?: boolean;
+
   @ApiPropertyOptional({ type: String, format: 'uuid', description: 'Filtra por area.' })
   @IsOptional()
   @IsUUID()

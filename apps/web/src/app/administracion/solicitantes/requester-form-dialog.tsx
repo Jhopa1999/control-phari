@@ -9,6 +9,7 @@ import { ApiError, createArea } from '@/lib/areas';
 import { useResetOnChange } from '@/lib/use-reset-on-change';
 import { useDialogReturnFocus } from '@/components/confirm-dialog';
 import { Field, FormError, RequiredHint } from '@/components/field';
+import { InlineNotice } from '@/components/inline-notice';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -28,16 +29,25 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import type { Area, Requester } from '@/lib/api-client';
+import { isEmailShape } from '@/lib/closure-requirements-format';
 
 export interface RequesterFormValues {
   name: string;
+  email: string;
   areaId: string;
+}
+
+/** El mensaje del servidor habla del correo: se muestra junto a ese campo. */
+function isEmailMessage(message: string | null | undefined): boolean {
+  return Boolean(message && /correo/i.test(message));
 }
 
 interface RequesterFormDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   editing?: Requester | null;
+  /** Foco inicial en «Correo» (acción «Agregar correo»). */
+  focusEmail?: boolean;
   /** Áreas activas del maestro de áreas. */
   areas: Area[];
   submitting: boolean;
@@ -60,6 +70,7 @@ export function RequesterFormDialog({
   open,
   onOpenChange,
   editing,
+  focusEmail = false,
   areas,
   submitting,
   errorMessage,
@@ -75,11 +86,15 @@ export function RequesterFormDialog({
   const [areaCreateError, setAreaCreateError] = React.useState<string | null>(null);
   const [name, setName] = React.useState('');
   const [areaId, setAreaId] = React.useState('');
+  const [email, setEmail] = React.useState('');
+  const [emailError, setEmailError] = React.useState<string | null>(null);
   const [nameError, setNameError] = React.useState<string | null>(null);
   const [areaError, setAreaError] = React.useState<string | null>(null);
   const nameRef = React.useRef<HTMLInputElement>(null);
   const [duplicateDismissed, setDuplicateDismissed] = React.useState(false);
   const duplicate = isDuplicateRequesterMessage(errorMessage);
+  const emailServerError = isEmailMessage(errorMessage) ? errorMessage : null;
+  const emailFocus = focusEmail || Boolean(editing && !editing.email);
   const showDuplicate = duplicate && !duplicateDismissed;
   const { captureTrigger, handleCloseAutoFocus } = useDialogReturnFocus();
 
@@ -89,6 +104,8 @@ export function RequesterFormDialog({
     setAreaError(null);
     setName(editing?.name ?? '');
     setAreaId(editing?.areaId ?? '');
+    setEmail(editing?.email ?? '');
+    setEmailError(null);
   });
 
   // Un error nuevo del servidor vuelve a mostrarse aunque el anterior se hubiera descartado.
@@ -104,14 +121,22 @@ export function RequesterFormDialog({
     event.preventDefault();
     const nErr = name.trim() === '' ? 'El nombre es obligatorio.' : null;
     const aErr = areaId === '' ? 'Selecciona el área del solicitante.' : null;
+    const trimmedEmail = email.trim().toLowerCase();
+    const eErr =
+      trimmedEmail === ''
+        ? 'Escribe el correo del solicitante.'
+        : isEmailShape(trimmedEmail)
+          ? null
+          : 'Escribe un correo válido, por ejemplo nombre@empresa.com.';
     setNameError(nErr);
     setAreaError(aErr);
+    setEmailError(eErr);
     if (nErr) {
       nameRef.current?.focus();
       return;
     }
-    if (aErr) return;
-    onSubmit({ name: name.trim(), areaId });
+    if (aErr || eErr) return;
+    onSubmit({ name: name.trim(), email: trimmedEmail, areaId });
   }
 
   // Si el área actual del solicitante quedó inactiva, se mantiene visible.
@@ -176,13 +201,42 @@ export function RequesterFormDialog({
             >
               <Input
                 ref={nameRef}
-                autoFocus
+                autoFocus={!emailFocus}
                 value={name}
                 onChange={(e) => {
                   setName(e.target.value);
                   setNameError(null);
                   setDuplicateDismissed(true);
                 }}
+              />
+            </Field>
+
+            {editing && !editing.email ? (
+              <InlineNotice tone="warning" role="status">
+                Este solicitante todavía no tiene correo.
+              </InlineNotice>
+            ) : null}
+            <Field
+              id="requester-email"
+              label="Correo"
+              required
+              help="Aquí llegará el correo de cierre de los proyectos de este solicitante."
+              error={emailError ?? emailServerError}
+              errorRole="alert"
+            >
+              <Input
+                type="email"
+                inputMode="email"
+                autoComplete="off"
+                autoFocus={emailFocus}
+                placeholder="nombre@empresa.com"
+                maxLength={254}
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  setEmailError(null);
+                }}
+                onBlur={() => setEmail((value) => value.trim().toLowerCase())}
               />
             </Field>
 
@@ -234,7 +288,7 @@ export function RequesterFormDialog({
               )}
             </Field>
 
-            <FormError id={FORM_ID} message={duplicate ? null : errorMessage} />
+            <FormError id={FORM_ID} message={duplicate || emailServerError ? null : errorMessage} />
           </DialogBody>
 
           <DialogFooter>

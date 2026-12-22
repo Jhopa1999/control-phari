@@ -413,6 +413,23 @@ test.describe('Autorizar plan (2.5)', () => {
     });
     await call(request, JEFE, 'post', `/documents/${closureDoc.id}/submit-approval`, {});
     await call(request, JEFE, 'post', `/documents/${closureDoc.id}/review`, { decision: 'APROBAR' });
+    // BL-099: cada documento requerido del proceso debe quedar aprobado (aquí, como enlace).
+    const closureStatus = await call<{
+      requirements: Array<{ requirementId: string; name: string; status: string }>;
+    }>(request, JEFE, 'get', `/requests/${req.id}/closure`);
+    for (const requirement of closureStatus.requirements.filter((r) => r.status !== 'APROBADO')) {
+      const required = await call<{ id: string }>(request, JEFE, 'post', '/documents', {
+        assetId: asset.id,
+        requestId: req.id,
+        requirementId: requirement.requirementId,
+        title: requirement.name,
+        categoryCode: 'CIERRE',
+        kind: 'ENLACE',
+        linkUrl: 'https://example.com/e2e-documento-cierre',
+      });
+      await call(request, JEFE, 'post', `/documents/${required.id}/submit-approval`, {});
+      await call(request, JEFE, 'post', `/documents/${required.id}/review`, { decision: 'APROBAR' });
+    }
     await call(request, JEFE, 'post', `/requests/${req.id}/closure`, {});
 
     await page.goto('/administracion/revision');

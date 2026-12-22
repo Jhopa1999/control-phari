@@ -118,6 +118,8 @@ export const EXCLUSIONS: ReadonlyArray<Exclusion> = [
     'Descarga binaria (Excel, PDF del acta, contenido de documento o evidencia): una tool MCP devuelve texto JSON, no archivos. El contenido del acta ya lo da meeting.get.',
     [
       'GET /documents/{id}/versions/{versionId}/content',
+      'GET /documents/{id}/versions/{versionId}/download',
+      'GET /closure/requirements/{id}/guide',
       'GET /documents/{id}/content',
       'GET /requests/{requestId}/plan/export-excel',
       'GET /meetings/{id}/minutes.pdf',
@@ -165,8 +167,20 @@ export const EXCLUSIONS: ReadonlyArray<Exclusion> = [
   ...permanente(
     'Subida multipart/form-data de un archivo: una tool MCP no transporta binarios.',
     [
+      'POST /documents/upload',
+      'POST /documents/{id}/versions/upload',
+      'POST /closure/requirements/{id}/guide',
       'POST /tasks/{taskId}/evidence',
       'POST /recurring-activities/occurrences/{id}/evidence',
+    ],
+  ),
+  ...permanente(
+    'Definir qué documentos exige el cierre (BL-099) es decisión exclusiva del jefe de área y se hace desde Administración en la web: un agente solo lee la configuración con closure.requirements y el checklist de un proyecto con closure.checklist. Quitar el archivo guía acompaña a la subida multipart, que no se expone.',
+    [
+      'POST /closure/requirements',
+      'PATCH /closure/requirements/{id}',
+      'PUT /closure/requirements/{id}/exclusions',
+      'DELETE /closure/requirements/{id}/guide',
     ],
   ),
   ...permanente(

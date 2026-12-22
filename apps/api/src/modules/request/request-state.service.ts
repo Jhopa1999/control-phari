@@ -28,6 +28,8 @@ export type TriageDecision = (typeof TRIAGE_DECISIONS)[number];
 interface RequestReferenceNames {
   processes: Map<string, { id: string; code: string; name: string }>;
   assets: Map<string, string>;
+  /** Solicitantes del maestro que tienen correo (el correo no sale en los DTO de solicitud). */
+  requestersWithEmail: Set<string>;
 }
 
 /** Request con sus participantes (shape de lectura comun del modulo). */
@@ -150,7 +152,7 @@ equest-scope.service.ts). */
    * tipo de referencia, con `select` mínimo.
    */
   private async referenceNames(
-    requests: Pick<RequestModel, 'mainProcessId' | 'assetId'>[],
+    requests: Pick<RequestModel, 'mainProcessId' | 'assetId' | 'requesterId'>[],
   ): Promise<RequestReferenceNames> {
     const processIds = [
       ...new Set(requests.flatMap((r) => (r.mainProcessId ? [r.mainProcessId] : []))),
@@ -158,7 +160,10 @@ equest-scope.service.ts). */
     const assetIds = [
       ...new Set(requests.flatMap((r) => (r.assetId ? [r.assetId] : []))),
     ];
-    const [processes, assets] = await Promise.all([
+    const requesterIds = [
+      ...new Set(requests.flatMap((r) => (r.requesterId ? [r.requesterId] : []))),
+    ];
+    const [processes, assets, requesters] = await Promise.all([
       processIds.length > 0
         ? this.prisma.process.findMany({
             where: { id: { in: processIds } },
@@ -171,10 +176,17 @@ equest-scope.service.ts). */
             select: { id: true, name: true },
           })
         : Promise.resolve([]),
+      requesterIds.length > 0
+        ? this.prisma.requester.findMany({
+            where: { id: { in: requesterIds }, email: { not: null } },
+            select: { id: true },
+          })
+        : Promise.resolve([]),
     ]);
     return {
       processes: new Map(processes.map((p) => [p.id, p])),
       assets: new Map(assets.map((a) => [a.id, a.name])),
+      requestersWithEmail: new Set(requesters.map((r) => r.id)),
     };
   }
 
@@ -195,6 +207,7 @@ equest-scope.service.ts). */
       requesterId: request.requesterId,
       requesterArea: request.requesterArea,
       requesterName: request.requesterName,
+      requesterHasEmail: request.requesterId ? refs.requestersWithEmail.has(request.requesterId) : false,
       functionalOwner: request.functionalOwner,
       targetDate: request.targetDate,
       referenceUrl: request.referenceUrl,

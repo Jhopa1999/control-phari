@@ -7,6 +7,7 @@ import {
   ChartGantt,
   ChartLine,
   Database,
+  FileCheck2,
   FileText,
   FolderKanban,
   FolderTree,
@@ -73,6 +74,7 @@ export type ModuleKey =
   | 'areas'
   | 'processesAdmin'
   | 'requesters'
+  | 'closureRequirements'
   | 'aiSettings'
   | 'recurring'
   | 'chat';
@@ -296,6 +298,12 @@ export const NAV_GROUPS: NavGroup[] = [
         icon: UserRound,
       },
       {
+        href: '/administracion/documentos-cierre',
+        label: 'Documentos de cierre',
+        moduleKey: 'closureRequirements',
+        icon: FileCheck2,
+      },
+      {
         href: '/administracion/configuracion-smtp',
         label: 'Configuración SMTP',
         moduleKey: 'systemSettings',
@@ -348,6 +356,7 @@ export const MODULE_LABELS: Record<ModuleKey, string> = {
   areas: 'Áreas',
   processesAdmin: 'Procesos',
   requesters: 'Solicitantes',
+  closureRequirements: 'Documentos de cierre',
   aiSettings: 'Agentes de IA',
   recurring: 'Actividades recurrentes',
   chat: 'Chat',

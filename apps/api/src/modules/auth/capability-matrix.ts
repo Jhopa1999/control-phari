@@ -17,6 +17,7 @@ export enum CapabilityKey {
   CLOSURE_APPROVE = 'closure.approve',
   ASSET_MANAGE = 'asset.manage',
   DOCUMENT_REVIEW = 'document.review',
+  CLOSURE_REQUIREMENTS_MANAGE = 'closure.requirements.manage',
   TEAM_MANAGE = 'team.manage',
   ADMIN_CATALOGS = 'admin.catalogs',
   ADMIN_STRUCTURE = 'admin.structure',
@@ -195,6 +196,22 @@ export const CAPABILITY_CATALOG: readonly CapabilityDef[] = [
     scope: 'AREA',
     roles: [JEFE],
     enforcedBy: [{ controller: 'DocumentController', handler: 'review' }],
+  },
+  {
+    key: CapabilityKey.CLOSURE_REQUIREMENTS_MANAGE,
+    label: 'Definir los documentos requeridos para el cierre',
+    description:
+      'Definir qué documentos exige el cierre de cada proceso: crear, editar, ordenar, activar, excluir y adjuntar la guía. El resto del equipo solo ve lo que se pide y lo carga.',
+    group: 'Conocimiento',
+    scope: 'AREA',
+    roles: [JEFE],
+    enforcedBy: [
+      { controller: 'ClosureRequirementsController', handler: 'create' },
+      { controller: 'ClosureRequirementsController', handler: 'update' },
+      { controller: 'ClosureRequirementsController', handler: 'setExclusions' },
+      { controller: 'ClosureRequirementsController', handler: 'uploadGuide' },
+      { controller: 'ClosureRequirementsController', handler: 'removeGuide' },
+    ],
   },
   {
     key: CapabilityKey.TEAM_MANAGE,

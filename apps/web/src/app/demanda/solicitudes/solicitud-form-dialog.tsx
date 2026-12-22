@@ -37,7 +37,8 @@ import { RequesterFormDialog, type RequesterFormValues } from '@/app/administrac
 import { useActor } from '@/lib/actor-context';
 import { listApprovals } from '@/lib/approval';
 import { listAreas } from '@/lib/areas';
-import { createRequester } from '@/lib/requesters';
+import { MissingEmailNotice } from '@/components/requester-email-notice';
+import { createRequester, updateRequester } from '@/lib/requesters';
 import { formatDate, formatDateTime } from '@/lib/format';
 import { EDIT_JUSTIFICATION_MIN_LENGTH, JUSTIFIED_EDIT_STATES } from '@/lib/request-state';
 import { cn } from '@/lib/utils';
@@ -75,6 +76,8 @@ interface SolicitudFormDialogProps {
   onSubmit: (values: SolicitudFormValues) => void;
   /** Se invoca al crear un solicitante desde el formulario (para refrescar la lista). */
   onRequesterCreated?: (requester: Requester) => void;
+  /** Un solicitante existente se actualizó (p. ej. se le agregó el correo). */
+  onRequesterUpdated?: (requester: Requester) => void;
 }
 
 /** Id del formulario: el FormError lleva `sol-form-error`. */
@@ -199,6 +202,7 @@ export function SolicitudFormDialog({
   errorMessage,
   onSubmit,
   onRequesterCreated,
+  onRequesterUpdated,
 }: SolicitudFormDialogProps): React.ReactElement {
   const isEdit = Boolean(editing);
   // Desde «Comprometida» hasta antes del cierre editar exige justificación (D4).
@@ -209,6 +213,9 @@ export function SolicitudFormDialog({
   const [newReqAreas, setNewReqAreas] = React.useState<Area[]>([]);
   const [newReqSubmitting, setNewReqSubmitting] = React.useState(false);
   const [newReqError, setNewReqError] = React.useState<string | null>(null);
+  const [emailOpen, setEmailOpen] = React.useState(false);
+  const [emailSubmitting, setEmailSubmitting] = React.useState(false);
+  const [emailError, setEmailError] = React.useState<string | null>(null);
   const [values, setValues] = React.useState<SolicitudFormValues>(emptyValues());
   const [fieldErrors, setFieldErrors] = React.useState<FieldErrors>({});
   // Historial de decisiones de aprobación de la solicitud en edición (0 o más).
@@ -303,11 +310,39 @@ export function SolicitudFormDialog({
       .catch(() => setNewReqError('No fue posible cargar las áreas. Intenta de nuevo.'));
   }
 
+  function openAddEmail(): void {
+    setEmailError(null);
+    setEmailOpen(true);
+    void listAreas({ active: true })
+      .then(setNewReqAreas)
+      .catch(() => setEmailError('No fue posible cargar las áreas. Intenta de nuevo.'));
+  }
+
+  async function handleAddEmail(v: RequesterFormValues): Promise<void> {
+    if (!selectedRequester) return;
+    setEmailSubmitting(true);
+    setEmailError(null);
+    try {
+      const updated = await updateRequester(selectedRequester.id, {
+        name: v.name,
+        email: v.email,
+        areaId: v.areaId,
+      });
+      onRequesterUpdated?.(updated);
+      setEmailOpen(false);
+      toast.success('Solicitante actualizado.');
+    } catch (err) {
+      setEmailError(err instanceof Error ? err.message : 'Ocurrió un error inesperado.');
+    } finally {
+      setEmailSubmitting(false);
+    }
+  }
+
   async function handleCreateRequester(v: RequesterFormValues): Promise<void> {
     setNewReqSubmitting(true);
     setNewReqError(null);
     try {
-      const created = await createRequester({ name: v.name, areaId: v.areaId });
+      const created = await createRequester({ name: v.name, email: v.email, areaId: v.areaId });
       onRequesterCreated?.(created);
       update('requesterId', created.id);
       setNewReqOpen(false);
@@ -456,6 +491,7 @@ export function SolicitudFormDialog({
                             {duplicatedNames.has(normalizeName(r.name)) ? (
                               <span className="text-muted-foreground"> · {r.areaName}</span>
                             ) : null}
+                            {!r.email ? <span className="text-muted-foreground"> · Sin correo</span> : null}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -469,6 +505,13 @@ export function SolicitudFormDialog({
                   />
                 </Field>
               </div>
+              {selectedRequester && !selectedRequester.email ? (
+                <MissingEmailNotice
+                  requesterName={selectedRequester.name}
+                  body="Sin correo no se podrá enviar el cierre del proyecto. Pídele a un jefe de área que lo agregue en Administración → Solicitantes."
+                  onAddEmail={openAddEmail}
+                />
+              ) : null}
             </div>
 
             <div className="grid gap-4 border-t pt-5">
@@ -546,6 +589,18 @@ export function SolicitudFormDialog({
         </form>
       </DialogContent>
     </Dialog>
+    {canCreateRequester && selectedRequester ? (
+      <RequesterFormDialog
+        open={emailOpen}
+        onOpenChange={setEmailOpen}
+        editing={selectedRequester}
+        areas={newReqAreas}
+        submitting={emailSubmitting}
+        errorMessage={emailError}
+        focusEmail
+        onSubmit={(v) => void handleAddEmail(v)}
+      />
+    ) : null}
     {canCreateRequester ? (
       <RequesterFormDialog
         open={newReqOpen}

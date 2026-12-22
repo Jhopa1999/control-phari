@@ -1,32 +1,17 @@
 'use client';
 
 import * as React from 'react';
-import { useResetOnChange } from '@/lib/use-reset-on-change';
-import Link from 'next/link';
-import { CircleCheck, CircleDashed, FilePlus2, Lock, RotateCcw } from 'lucide-react';
+import { CircleCheck, CircleDashed, Lock, RotateCcw } from 'lucide-react';
 import { toast } from 'sonner';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { DisabledReason } from '@/components/disabled-reason';
-import { Field, FormError, RequiredHint } from '@/components/field';
 import { IdChip } from '@/components/id-chip';
 import { InlineNotice } from '@/components/inline-notice';
 import { ReasonDialog } from '@/components/reason-dialog';
 import { Section } from '@/components/section';
-import { StatusBadge } from '@/components/status-badge';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Textarea } from '@/components/ui/textarea';
 import { useActor } from '@/lib/actor-context';
 import type { ClosureStatus, Request } from '@/lib/api-client';
 import {
@@ -38,14 +23,10 @@ import {
   reopenProject,
   requestClosure,
 } from '@/lib/closure';
-import {
-  DocumentError,
-  createDocument,
-  submitDocumentForApproval,
-} from '@/lib/documents';
+import { DocumentError } from '@/lib/documents';
 import { formatDateTime } from '@/lib/format';
-
-const CLOSURE_CATEGORY = 'CIERRE';
+import { approvedSummary } from '@/lib/closure-requirements-format';
+import { ClosureDocuments } from './closure-documents';
 
 function messageOf(err: unknown): string {
   if (err instanceof ApiError || err instanceof DocumentError) return err.message;
@@ -80,7 +61,6 @@ export function ClosurePanel({
   const [rejectOpen, setRejectOpen] = React.useState(false);
   const [reopenOpen, setReopenOpen] = React.useState(false);
   const [dialogError, setDialogError] = React.useState<string | null>(null);
-  const [docOpen, setDocOpen] = React.useState(false);
 
   const load = React.useCallback(() => {
     return getClosureStatus(request.id)
@@ -96,6 +76,18 @@ export function ClosurePanel({
   React.useEffect(() => {
     void load();
   }, [load]);
+
+  // Enlace «…#cierre» (Mi trabajo, notificaciones): la ficha y este bloque cargan por cliente, así
+  // que el navegador no encuentra el ancla al llegar. Se desplaza una vez, cuando el bloque ya tiene contenido.
+  const hashScrolled = React.useRef(false);
+  React.useEffect(() => {
+    if (!status || hashScrolled.current || window.location.hash !== '#cierre') return;
+    hashScrolled.current = true;
+    const frame = window.requestAnimationFrame(() => {
+      document.getElementById('cierre')?.scrollIntoView({ block: 'start' });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [status]);
 
   async function run(action: () => Promise<unknown>, success: string): Promise<boolean> {
     setBusy(true);
@@ -133,26 +125,37 @@ export function ClosurePanel({
 
   const closed = status.phase === 'CERRADO';
   const allTasksDone = status.tasksTotal > 0 && status.tasksCompleted === status.tasksTotal;
+  const legacyRule = status.documentationRule === 'ANTERIOR';
   const docApproved = status.documents.some((d) => d.status === 'VIGENTE');
   const docPending = status.documents.some((d) => d.status === 'PENDIENTE_APROBACION');
+  const progress = status.requirementsProgress;
   const pending = status.pending;
+
+  const docsCheck = legacyRule
+    ? {
+        ok: docApproved && !docPending,
+        label:
+          status.documents.length === 0
+            ? 'Documentación de cierre: no cargada'
+            : docPending
+              ? 'Documentación de cierre: pendiente de aprobación'
+              : docApproved
+                ? 'Documentación de cierre: aprobada'
+                : 'Documentación de cierre: sin aprobar',
+      }
+    : progress.total === 0
+      ? { ok: true, label: 'Documentos de cierre: este proyecto no exige ninguno' }
+      : {
+          ok: progress.approved === progress.total,
+          label: `Documentos de cierre: ${approvedSummary(progress.approved, progress.total)}`,
+        };
 
   const checks = [
     {
       ok: allTasksDone,
       label: `Tareas terminadas: ${status.tasksCompleted} de ${status.tasksTotal}`,
     },
-    {
-      ok: docApproved && !docPending,
-      label:
-        status.documents.length === 0
-          ? 'Documentación de cierre: no cargada'
-          : docPending
-            ? 'Documentación de cierre: pendiente de aprobación'
-            : docApproved
-              ? 'Documentación de cierre: aprobada'
-              : 'Documentación de cierre: sin aprobar',
-    },
+    docsCheck,
   ];
 
   return (
@@ -189,56 +192,16 @@ export function ClosurePanel({
           </ul>
         )}
 
-        <div className="flex flex-col gap-2">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-sm font-semibold">Documentación de cierre</h3>
-            {!closed && isManager ? (
-              <Button type="button" variant="outline" size="sm" onClick={() => setDocOpen(true)}>
-                <FilePlus2 aria-hidden="true" />
-                Cargar documento de cierre
-              </Button>
-            ) : null}
-          </div>
-          {status.documents.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Aún no hay documentos de cierre.</p>
-          ) : (
-            <ul className="flex flex-col gap-2">
-              {status.documents.map((d) => (
-                <li key={d.id} className="flex flex-wrap items-center gap-2 rounded-md border px-3 py-2 text-sm">
-                  <Link
-                    href={`/activos/documentos?documentId=${encodeURIComponent(d.id)}`}
-                    className="font-medium underline-offset-4 hover:underline"
-                  >
-                    {d.title}
-                  </Link>
-                  <StatusBadge kind="document" value={d.status} />
-                  {d.status === 'RECHAZADO' && d.reviewReason ? (
-                    <span className="text-meta text-muted-foreground">{`Motivo: ${d.reviewReason}`}</span>
-                  ) : null}
-                  {!closed && isManager && (d.status === 'BORRADOR' || d.status === 'RECHAZADO') ? (
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      className="ml-auto"
-                      disabled={busy}
-                      onClick={() =>
-                        void run(() => submitDocumentForApproval(d.id), 'Documento enviado a aprobación.')
-                      }
-                    >
-                      Enviar a aprobación
-                    </Button>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
-          )}
-          {status.documents.some((d) => d.status === 'RECHAZADO') && !closed ? (
-            <p className="text-meta text-muted-foreground">
-              Para subsanar un rechazo, edita el documento en Documentos (se guarda una versión nueva) y vuelve a enviarlo.
-            </p>
-          ) : null}
-        </div>
+        <ClosureDocuments
+          request={request}
+          status={status}
+          canAct={isManager}
+          closed={closed}
+          onChanged={async () => {
+            await load();
+            onChanged();
+          }}
+        />
 
         {pending ? (
           <InlineNotice tone="info" title="Cierre pendiente de aprobación">
@@ -402,121 +365,6 @@ export function ClosurePanel({
         }
       />
 
-      <ClosureDocumentDialog
-        open={docOpen}
-        onOpenChange={setDocOpen}
-        request={request}
-        onCreated={() => {
-          setDocOpen(false);
-          void load();
-        }}
-      />
     </Section>
-  );
-}
-
-/** Alta de un documento de cierre (categoría CIERRE) ligado al proyecto. */
-function ClosureDocumentDialog({
-  open,
-  onOpenChange,
-  request,
-  onCreated,
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  request: Request;
-  onCreated: () => void;
-}): React.ReactElement {
-  const [title, setTitle] = React.useState('');
-  const [content, setContent] = React.useState('');
-  const [errors, setErrors] = React.useState<{ title?: string; content?: string }>({});
-  const [formError, setFormError] = React.useState<string | null>(null);
-  const [submitting, setSubmitting] = React.useState(false);
-
-  useResetOnChange([open, request.title], () => {
-    if (!open) return;
-    setTitle(`Acta de cierre · ${request.title}`.slice(0, 300));
-    setContent('');
-    setErrors({});
-    setFormError(null);
-  });
-
-  async function handleSubmit(event: React.FormEvent): Promise<void> {
-    event.preventDefault();
-    const next: { title?: string; content?: string } = {};
-    if (!title.trim()) next.title = 'El título es obligatorio.';
-    if (!content.trim()) next.content = 'Escribe el contenido del documento de cierre.';
-    setErrors(next);
-    if (next.title || next.content) return;
-    if (!request.assetId) {
-      setFormError('La solicitud no tiene un activo base asociado. Asócialo en el triage para cargar documentación.');
-      return;
-    }
-    setSubmitting(true);
-    setFormError(null);
-    try {
-      await createDocument({
-        assetId: request.assetId,
-        title: title.trim(),
-        categoryCode: CLOSURE_CATEGORY,
-        requestId: request.id,
-        content,
-      });
-      toast.success('Documento de cierre creado. Envíalo a aprobación cuando esté listo.');
-      onCreated();
-    } catch (err) {
-      setFormError(messageOf(err));
-    } finally {
-      setSubmitting(false);
-    }
-  }
-
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent size="lg">
-        <DialogHeader>
-          <DialogTitle>Cargar documento de cierre</DialogTitle>
-          <DialogDescription>
-            Se guarda como documento del activo base del proyecto, en la categoría «Cierre de proyecto».
-          </DialogDescription>
-        </DialogHeader>
-        <form id="closure-doc-form" noValidate onSubmit={(e) => void handleSubmit(e)} className="flex min-h-0 flex-1 flex-col">
-          <DialogBody className="grid gap-4">
-            <RequiredHint />
-            <Field id="closure-doc-title" label="Título" required error={errors.title}>
-              <Input value={title} maxLength={300} onChange={(e) => setTitle(e.target.value)} />
-            </Field>
-            <Field
-              id="closure-doc-content"
-              label="Contenido (Markdown)"
-              required
-              error={errors.content}
-              help="Incluye resultados, entregables, lecciones aprendidas y aceptación del cliente."
-            >
-              <Textarea
-                rows={12}
-                value={content}
-                maxLength={200000}
-                onChange={(e) => setContent(e.target.value)}
-              />
-            </Field>
-            {!request.assetId ? (
-              <InlineNotice tone="warning">
-                La solicitud no tiene un activo base. Asócialo en el triage para poder cargar la documentación de cierre.
-              </InlineNotice>
-            ) : null}
-            <FormError id="closure-doc-form" message={formError} />
-          </DialogBody>
-          <DialogFooter>
-            <Button type="button" variant="outline" disabled={submitting} onClick={() => onOpenChange(false)}>
-              Cancelar
-            </Button>
-            <Button type="submit" loading={submitting}>
-              {submitting ? 'Guardando…' : 'Crear documento'}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
   );
 }

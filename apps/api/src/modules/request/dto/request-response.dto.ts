@@ -45,6 +45,12 @@ export class RequestResponseDto {
 
   @ApiProperty({ type: String, nullable: true, description: 'Nombre del solicitante.' })
   requesterName!: string | null;
+  @ApiProperty({
+    type: Boolean,
+    description:
+      'El solicitante del maestro tiene correo registrado (el correo no se expone aquí). Falso si no hay solicitante del maestro.',
+  })
+  requesterHasEmail!: boolean;
 
   @ApiProperty({ type: String, nullable: true, description: 'Dueno funcional.' })
   functionalOwner!: string | null;

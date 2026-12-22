@@ -33,7 +33,8 @@ export type ModuleKey =
   | 'requesters'
   | 'aiSettings'
   | 'recurring'
-  | 'chat';
+  | 'chat'
+  | 'closureRequirements';
 
 /**
  * Matriz de modulos -> roles permitidos. Reproduce LITERALMENTE la "Matriz de
@@ -118,6 +119,14 @@ export const MODULE_MATRIX: Record<ModuleKey, readonly RoleCode[]> = {
   // conversación lo decide la API por membresía, no esta matriz.
   chat: [
     RoleCode.ADMIN,
+    RoleCode.JEFE_AREA,
+    RoleCode.LIDER_PROCESO,
+    RoleCode.INTEGRANTE,
+  ],
+  // Documentos requeridos para el cierre (BL-099): los tres roles de área ven
+  // qué se pide a cada proceso; definirlo es solo del jefe de área (lo aplica
+  // ClosureRequirementsController, no esta matriz).
+  closureRequirements: [
     RoleCode.JEFE_AREA,
     RoleCode.LIDER_PROCESO,
     RoleCode.INTEGRANTE,
