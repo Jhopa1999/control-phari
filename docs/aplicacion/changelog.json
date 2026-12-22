@@ -1399,6 +1399,14 @@
           "docs/aplicacion/autenticacion-autorizacion.md"
         ],
         "summary": "Cierre con documentos requeridos, entrega A (BL-099), parte web: pantalla Administración > Documentos de cierre (lectura para los tres roles de área, edición solo del jefe), clave de módulo closureRequirements, bloque Documentos de cierre con checklist, progreso y carga de archivo o enlace en la ficha, cola «Documentos de cierre pendientes» en Mi trabajo, columna, filtro y campo Correo en Solicitantes, y avisos «Falta el correo del solicitante» en la ficha, el triage y el formulario de solicitud."
+      },
+      {
+        "timestamp": "2026-12-23T18:00:00Z",
+        "trigger_file": "apps/web/src/app/demanda/solicitudes/[id]/closure-panel.tsx",
+        "updated_docs": [
+          "docs/aplicacion/frontend-pantallas.md"
+        ],
+        "summary": "Cierre con documentos requeridos, entrega A (BL-099), revisión web: el enlace …#cierre (Mi trabajo, notificaciones) desplaza la ficha al bloque de cierre cuando termina de cargar."
       }
     ]
   }

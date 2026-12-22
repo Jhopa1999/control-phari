@@ -369,6 +369,7 @@ test.describe('navigation', () => {
       '/administracion/areas',
       '/administracion/procesos',
       '/administracion/solicitantes',
+      '/administracion/documentos-cierre',
       '/administracion/configuracion-smtp',
       '/administracion/tokens-acceso',
       '/administracion/ia',

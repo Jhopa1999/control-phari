@@ -465,8 +465,8 @@ export function FichaView({
           <EjecucionSection requestId={request.id} canOpenPlan={allowedModules.has('plan')} />
         ) : null}
         <div id="cierre" className="scroll-mt-20">
-            <ClosurePanel request={request} onChanged={() => void load()} />
-          </div>
+          <ClosurePanel request={request} onChanged={() => void load()} />
+        </div>
       </div>
         </TabsContent>
         <TabsContent value="bitacora" forceMount className="data-[state=inactive]:hidden">

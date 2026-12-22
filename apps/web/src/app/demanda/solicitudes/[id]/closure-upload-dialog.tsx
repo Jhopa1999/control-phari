@@ -170,6 +170,9 @@ export function ClosureUploadDialog({
                       type="file"
                       className="sr-only"
                       aria-label="Archivo"
+                      aria-required={control['aria-required']}
+                      aria-invalid={control['aria-invalid']}
+                      aria-describedby={control['aria-describedby']}
                       onChange={(e) => {
                         pickFile(e.target.files?.[0] ?? null);
                         e.target.value = '';
@@ -179,7 +182,9 @@ export function ClosureUploadDialog({
                       type="button"
                       variant="outline"
                       size="sm"
-                      {...control}
+                      // aria-required y aria-invalid no se permiten en un botón: van en el input de archivo.
+                      id={control.id}
+                      aria-describedby={control['aria-describedby']}
                       disabled={submitting}
                       onClick={() => fileRef.current?.click()}
                     >

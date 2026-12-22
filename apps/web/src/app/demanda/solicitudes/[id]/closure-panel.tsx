@@ -77,6 +77,18 @@ export function ClosurePanel({
     void load();
   }, [load]);
 
+  // Enlace «…#cierre» (Mi trabajo, notificaciones): la ficha y este bloque cargan por cliente, así
+  // que el navegador no encuentra el ancla al llegar. Se desplaza una vez, cuando el bloque ya tiene contenido.
+  const hashScrolled = React.useRef(false);
+  React.useEffect(() => {
+    if (!status || hashScrolled.current || window.location.hash !== '#cierre') return;
+    hashScrolled.current = true;
+    const frame = window.requestAnimationFrame(() => {
+      document.getElementById('cierre')?.scrollIntoView({ block: 'start' });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [status]);
+
   async function run(action: () => Promise<unknown>, success: string): Promise<boolean> {
     setBusy(true);
     try {
