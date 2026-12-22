@@ -113,7 +113,7 @@ Lo siguiente acota cuánto se puede afirmar. El detalle y los motivos están en 
 - **Entorno sin IA, S3 ni SMTP, y en modo `dev-header`.** No se evaluaron el asistente, la carga de archivos, los correos, el `/login` real, la sesión expirada ni las páginas de error y 404.
 - **Escritura poco cubierta.** Solo el camino feliz del flujo (23 pasos, 2 por la API). Devolución, rechazo, acciones destructivas y la mayoría de los formularios no se probaron. Los pasos 16 y 17 quedan por reproducir a mano (H-028, H-029).
 - **Volumen y rendimiento.** Tablas de 25 filas; sin miles de filas, sin móvil ni CPU ralentizada y sin otros roles en Lighthouse. Sin medición de bundles. No hay evidencia para decidir virtualización.
-- **Capturas sin revisión individual** en 11 pantallas (Inicio de sesión y cuenta, Auditoría, Mis permisos, Documentos, Procesos, Solicitantes, Documentos de cierre, SMTP, Tokens, Agentes de IA y Asistente): sus notas visuales usan base 88.
+- **Capturas sin revisión individual** en 11 pantallas (Inicio de sesión y cuenta, Auditoría, Mis permisos, Documentos, Procesos, Solicitantes, Documentos de cierre, SMTP, Tokens, Agentes de IA y Asistente): sus notas visuales usan base 88. Revisadas en la ola 0: ver [14](14-revision-capturas-pendientes.md).
 - **Cobertura por rol y resolución desigual.** Tableta, móvil y zoom, solo con jefe; los otros roles, en 1440×900 y una muestra de 15 pantallas en 1280×720 y 1920×1080.
 - **Notas con techo de procedimiento.** Sin evidencia «después» no pueden subir de la base; no es un juicio de que cada pantalla sea mediocre.
 - **Stylelint, Storybook, `jscpd`:** no existen o no se instalaron; la duplicación por bloques de JSX no se midió.

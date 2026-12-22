@@ -68,6 +68,10 @@ jobs:
 
       - name: Verificar codificacion del texto (sin mojibake ni BOM)
         run: npm run check:encoding
+      # Puerta «no empeorar» de tokens de diseño (BL-102): falla solo si una
+      # categoría supera scripts/check-tokens.baseline.json.
+      - name: Verificar tokens de diseño (no empeorar)
+        run: npm run check:tokens
       - name: Pruebas de los scripts
         run: npm run test:scripts
       - name: Pruebas unitarias (Jest)
@@ -138,3 +142,155 @@ jobs:
           DOCS_SYNC_HEAD: ${{ github.event.pull_request.head.sha }}
         # El script nunca falla por defecto (sin --strict): solo avisa.
         run: node scripts/check-docs-sync.mjs
+  # Aviso (no bloqueante) de codigo muerto en apps/web con Knip (BL-102, Ola 0).
+  # Job independiente con continue-on-error: nunca bloquea el PR. Sin
+  # devDependency nueva: se ejecuta con npx y version fijada.
+  knip:
+    name: Codigo sin uso en web (Knip, aviso)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Instalar dependencias
+        run: npm ci
+      - name: Knip (solo aviso)
+        continue-on-error: true
+        run: |
+          set +e
+          npx --yes knip@6.57.0 --workspace apps/web --no-progress --no-config-hints > knip.txt 2>&1
+          codigo=$?
+          {
+            echo "## Knip en apps/web (aviso, no bloquea)"
+            echo ""
+            echo "Codigo de salida: $codigo"
+            echo ""
+            echo '```'
+            head -n 60 knip.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$codigo" -ne 0 ]; then echo "::warning::Knip encontro codigo sin uso en apps/web (ver el resumen del job)."; fi
+          exit 0
+      - name: Publicar salida de Knip
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: knip-apps-web
+          path: knip.txt
+          retention-days: 7
+          if-no-files-found: ignore
+  # Regresion visual (BL-102, Ola 0; docs/gibo-frontend-optimization/10 §6.2,
+  # opcion 1). Job paralelo e independiente de "verify". Solo corre de verdad
+  # cuando el cambio toca apps/web, e2e/visual o playwright.config.ts; si no,
+  # termina en exito sin ejecutar nada. Bloqueante cuando corre.
+  # Datos: cargador determinista de herramientas/datos-prueba (solo acepta la
+  # API en localhost:3101). Las fechas de los datos son relativas a "hoy": la
+  # API, la web y el cargador corren con faketime en la fecha de las lineas base
+  # (VISUAL_FECHA) y el navegador fija el mismo reloj (page.clock).
+  visual:
+    name: Regresion visual (Playwright)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: gibo_visual_ci
+          POSTGRES_USER: ci_user
+          POSTGRES_PASSWORD: ci_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci_user -d gibo_visual_ci"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql://ci_user:ci_password@localhost:5432/gibo_visual_ci
+      VISUAL_FECHA: "2026-12-22 15:04:00"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Decidir si el cambio afecta a la interfaz
+        id: alcance
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            base="origin/${{ github.base_ref }}"
+          else
+            base="${{ github.event.before }}"
+          fi
+          if git diff --name-only "$base"...HEAD 2>/dev/null | grep -Eq '^(apps/web/|e2e/visual/|playwright\.config\.ts$)'; then
+            echo "corre=true" >> "$GITHUB_OUTPUT"
+          elif ! git rev-parse --verify --quiet "$base" >/dev/null; then
+            echo "corre=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "corre=false" >> "$GITHUB_OUTPUT"
+            echo "El cambio no toca la interfaz: se omite la regresion visual." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Setup Node 24
+        if: steps.alcance.outputs.corre == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Instalar dependencias y faketime
+        if: steps.alcance.outputs.corre == 'true'
+        run: |
+          npm ci
+          sudo apt-get update && sudo apt-get install -y faketime
+      - name: Prisma, migraciones y seed
+        if: steps.alcance.outputs.corre == 'true'
+        run: |
+          npm run prisma:generate
+          npm run prisma:migrate:deploy --workspace apps/api
+          faketime -f "@$VISUAL_FECHA" npm run prisma:seed --workspace apps/api
+      - name: Construir API y cliente tipado
+        if: steps.alcance.outputs.corre == 'true'
+        run: |
+          npm run build:api
+          npm run build:api-client
+      - name: Arrancar API (3101) y web (3100) con la fecha de las lineas base
+        if: steps.alcance.outputs.corre == 'true'
+        run: |
+          export FAKETIME_DONT_FAKE_MONOTONIC=1
+          AUTH_MODE=dev-header PORT=3101 CORS_ORIGINS=http://localhost:3100 APP_WEB_URL=http://localhost:3100 \
+            LOG_PRETTY=false RECURRING_ACTIVITY_SCHEDULER_ENABLED=false COMMITMENT_SCHEDULER_ENABLED=false \
+            nohup faketime -f "@$VISUAL_FECHA" node apps/api/dist/main.js > api.log 2>&1 &
+          (cd apps/web && NEXT_PUBLIC_AUTH_MODE=dev-header NEXT_PUBLIC_API_BASE_URL=http://localhost:3101 NEXT_TELEMETRY_DISABLED=1 \
+            nohup faketime -f "@$VISUAL_FECHA" npx next dev -p 3100 > ../../web.log 2>&1 &)
+          for url in http://localhost:3101/health http://localhost:3100/login; do
+            for i in $(seq 1 90); do curl -fs "$url" > /dev/null && break; sleep 2; done
+            curl -fs "$url" > /dev/null || { echo "::error::No responde $url"; tail -n 50 api.log web.log; exit 1; }
+          done
+      - name: Cargar datos de prueba deterministas
+        if: steps.alcance.outputs.corre == 'true'
+        run: FAKETIME_DONT_FAKE_MONOTONIC=1 faketime -f "@$VISUAL_FECHA" node docs/gibo-frontend-optimization/herramientas/datos-prueba/cargar-datos.mjs --api http://localhost:3101
+      - name: Instalar Chromium para Playwright
+        if: steps.alcance.outputs.corre == 'true'
+        run: npx playwright install --with-deps chromium
+      - name: Regresion visual
+        if: steps.alcance.outputs.corre == 'true'
+        env:
+          E2E_WEB_URL: http://localhost:3100
+          E2E_API_URL: http://localhost:3101
+          NEXT_PUBLIC_API_BASE_URL: http://localhost:3101
+          CI: "true"
+          E2E_REUSE_SERVERS: "1"
+        run: npm run test:visual
+      - name: Publicar capturas con diferencia
+        if: ${{ failure() && steps.alcance.outputs.corre == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: regresion-visual
+          path: |
+            test-results/
+            api.log
+            web.log
+          retention-days: 7
+          if-no-files-found: ignore

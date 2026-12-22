@@ -40,7 +40,8 @@ Las tareas siguen el orden de la sección 15 del encargo (12 fases) y llevan, en
   - Verificación: respuesta registrada por decisión. Sin respuesta, 1.7 usa la alternativa del ejecutor de auditoría y los PR no tocan `docs/aplicacion`.
   - _Requisitos: 2.4, 19.2, 19.4_
 
-- [ ] 1.5 Revisar las capturas pendientes de M01, M17 y M22 y de otras pantallas sin revisión una a una
+- [x] 1.5 Revisar las capturas pendientes de M01, M17 y M22 y de otras pantallas sin revisión una a una
+  - Hecho en la ola 0: informe en `docs/gibo-frontend-optimization/14-revision-capturas-pendientes.md`; hallazgos nuevos propuestos al final de 08 (HP-01 a HP-07, sin ID H-0XX hasta aceptarlos). Las notas de 09 se recalculan en la ola 7.
   - Archivos: `modulos/acceso-cuenta.md`, `modulos/auditoria-permisos.md`, `modulos/asistente.md`, `08-matriz-de-hallazgos.md`, `09-matriz-de-calificaciones-iniciales.md`
   - Alcance: Inicio de sesión y cuenta, Auditoría, Mis permisos, Documentos, Procesos, Solicitantes, Documentos de cierre, SMTP, Tokens, Agentes de IA y Asistente.
   - Riesgo: Bajo. Esfuerzo: S a M.
@@ -54,7 +55,8 @@ Las tareas siguen el orden de la sección 15 del encargo (12 fases) y llevan, en
   - Verificación: tabla con cifra, comando y fecha para cada métrica; las cifras alimentan los umbrales de 1.8.
   - _Requisitos: 3.5, 3.6, 4.4_
 
-- [ ] 1.7 Congelar las capturas «antes» de regresión y calibrar el umbral visual
+- [x] 1.7 Congelar las capturas «antes» de regresión y calibrar el umbral visual
+  - Hecho en la ola 0: `e2e/visual/visual.spec.ts` (90 capturas, sin `helpers.ts`), líneas base Linux en `e2e/visual/__screenshots__` generadas con `herramientas/visual-docker.ps1`, calibración de 20 corridas y umbrales en 12 («Calibración de regresión visual»), job `visual` en CI.
   - Archivos: `e2e/visual/visual.spec.ts`, `e2e/visual/helpers.ts`, `e2e/visual/__screenshots__/` (solo si D-10 autoriza), `playwright.config.ts` (proyecto `visual`), `docs/gibo-frontend-optimization/evidencias/antes/INDICE.md`
   - Riesgo: Medio (falsos positivos). Dependencias: 1.4.
   - Pasos: crear el proyecto `visual` con la matriz de `design.md` (90 capturas); fijar reloj, animaciones, fuentes y máscaras; correr 20 veces sobre el mismo commit en Linux de CI; elegir `threshold` y `maxDiffPixelRatio` sin falsos positivos.
@@ -62,7 +64,8 @@ Las tareas siguen el orden de la sección 15 del encargo (12 fases) y llevan, en
   - Verificación: 20 ejecuciones consecutivas con 0 diferencias; líneas base subidas.
   - _Requisitos: 15.1 a 15.6_
 
-- [ ] 1.8 Crear `scripts/check-tokens.mjs` en modo aviso
+- [x] 1.8 Crear `scripts/check-tokens.mjs` en modo aviso
+  - Hecho en la ola 0 con cuatro categorías (sombras arbitrarias, `text-[Npx]`, colores directos, `max-w-[`) y línea base versionada (`scripts/check-tokens.baseline.json`): sale con 1 solo si una categoría empeora. Paso en el job `verify` de CI. Las demás reglas de la lista se añaden en la ola 2, cuando pasa a bloqueante.
   - Archivos: `scripts/check-tokens.mjs`, `scripts/check-tokens.test.mjs`, `package.json` (script `check:tokens`; requiere D-10)
   - Reglas y umbral inicial (hoy): paleta cruda 0; `text-[10px]`/`text-[11px]` 9; `max-w-[...]` 75; `shadow`, `shadow-sm`, `shadow-md`, `shadow-lg` 17; `bg-black`/`bg-white` directos 3; `ui/table` fuera de `DataTable` 21 archivos. Reutiliza la lógica de `herramientas/analisis-estatico.mjs`; sin dependencias nuevas.
   - Riesgo: Bajo. Dependencias: 1.4, 1.6.
@@ -570,7 +573,8 @@ Cada tarea de módulo cierra los hallazgos que le quedan después de las fases 1
 
 ## Anexo A. Fuera de las olas visuales (requieren autorización; no entran en los PR visuales)
 
-- [ ] A.1 H-002: restringir `POST /users` al jefe (decisión de seguridad)
+- [x] A.1 H-002: restringir `POST /users` al jefe (decisión de seguridad)
+  - Hecho en la ola 0 (D-01) en un commit aislado: `@Roles(JEFE_AREA)` en el método, prueba Jest de metadatos, contrato sin diferencias, MCP sin cambios. En la API aislada: líder 403, administrador 403, jefe 201 (usuario de prueba borrado). No se limpió nada en producción.
   - Archivos (solo si D-01 se aprueba): `apps/api/src/modules/user/user.controller.ts` (`@Roles(RoleCode.JEFE_AREA)`), prueba Jest del controlador, `apps/api/openapi/openapi.json`, `packages/api-client/src/generated/`, catálogo de `apps/mcp/src/tools/specs/` si afecta, `docs/aplicacion/modulos-backend.md`, `autenticacion-autorizacion.md` y `changelog.json`
   - Riesgo: Medio (permisos). Dependencias: **D-01**.
   - Verificación: `npm run test:unit`, `npm run contracts:generate` sin diferencias pendientes, `npm run test:mcp`; el líder recibe 403 y el jefe 201; limpiar los 4 usuarios `auditoria.l.*` del entorno aislado.

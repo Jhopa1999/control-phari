@@ -7,6 +7,14 @@ const WEB_URL = process.env.E2E_WEB_URL ?? 'http://localhost:3000';
 const API_URL = process.env.E2E_API_URL ?? 'http://localhost:3001';
 const API_HEALTH = `${API_URL}/health`;
 const isCI = Boolean(process.env.CI);
+// El proyecto `visual` (regresion visual) solo existe cuando se pide con
+// `--project=visual` (`npm run test:visual`), para que `npm run test:e2e` siga
+// corriendo solo la suite funcional. La marca se pasa a los workers por entorno.
+const argv = process.argv;
+if (argv.includes('--project=visual') || argv.some((a, i) => a === '--project' && argv[i + 1] === 'visual')) {
+  process.env.PLAYWRIGHT_VISUAL = '1';
+}
+const withVisual = process.env.PLAYWRIGHT_VISUAL === '1';
 
 /**
  * storageState con el actor de desarrollo preseleccionado en localStorage. Lo
@@ -44,11 +52,40 @@ export default defineConfig({
     trace: 'retain-on-failure',
     video: 'off',
   },
+  // Umbrales de la regresion visual calibrados en la Ola 0 de BL-102
+  // (docs/gibo-frontend-optimization/12, seccion "Calibracion de regresion
+  // visual"). VISUAL_THRESHOLD y VISUAL_MAX_DIFF_RATIO solo se usan para calibrar.
+  expect: {
+    toHaveScreenshot: {
+      threshold: Number(process.env.VISUAL_THRESHOLD ?? 0.1),
+      maxDiffPixelRatio: Number(process.env.VISUAL_MAX_DIFF_RATIO ?? 0),
+      animations: 'disabled',
+      caret: 'hide',
+    },
+  },
+  snapshotPathTemplate: '{testDir}/__screenshots__/{arg}{ext}',
   projects: [
     {
+      // Suite funcional: no incluye la regresion visual (proyecto visual).
       name: 'chromium',
+      testIgnore: /visual[\\/].*\.spec\.ts$/,
       use: { ...devices['Desktop Chrome'] },
     },
+    ...(withVisual
+      ? [
+          {
+            // Regresion visual: ejecutar con test:visual. Lineas base solo de Linux.
+            name: 'visual',
+            testDir: './e2e/visual',
+            timeout: 120_000,
+            snapshotPathTemplate: '{testDir}/__screenshots__/{arg}{ext}',
+            use: {
+              ...devices['Desktop Chrome'],
+              reducedMotion: 'reduce',
+            },
+          },
+        ]
+      : []),
   ],
   webServer: [
     {
@@ -65,13 +102,13 @@ export default defineConfig({
           ? { ASSISTANT_MODEL_PROVIDER: process.env.ASSISTANT_MODEL_PROVIDER }
           : {}),
       },
-      reuseExistingServer: !isCI,
+      reuseExistingServer: !isCI || process.env.E2E_REUSE_SERVERS === '1',
       timeout: 120_000,
     },
     {
       command: 'npm run dev:web',
       url: WEB_URL,
-      reuseExistingServer: !isCI,
+      reuseExistingServer: !isCI || process.env.E2E_REUSE_SERVERS === '1',
       timeout: 120_000,
     },
   ],

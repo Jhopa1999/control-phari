@@ -869,3 +869,17 @@ Evidencia:
 Recomendación: Inspeccionar el DOM de la ruta con el administrador.
 
 Esfuerzo S, riesgo Bajo. No resta nota (ya reflejado o fuera de la rúbrica).
+
+## Hallazgos propuestos (Ola 0, pendientes de aceptar)
+
+Salen de la revisión de las capturas pendientes ([14](14-revision-capturas-pendientes.md)). No tienen ID H-0XX hasta que se acepten y no entran en el resumen por severidad ni en las notas de 09.
+
+| ID | Módulo | Pantalla | Severidad propuesta | Categoría | Evidencia | Recomendación |
+| --- | --- | --- | --- | --- | --- | --- |
+| HP-01 | M01 acceso-cuenta | Cambiar contraseña (`/cambiar-contrasena`) | Baja | Arquitectura de información | 14, fila «Cambiar contraseña» | Mostrar el formulario obligatorio sin el menú de módulos, como Inicio de sesión. Confirmar antes en modo `jwt`. |
+| HP-02 | M17 auditoria-permisos | Auditoría, filtro «Código del objeto» | Baja | Calidad visual | 14, fila «Auditoría» | Ensanchar el campo o acortar el texto de ejemplo para que se lea completo. |
+| HP-03 | M19 maestras-estructura | Documentos de cierre | Baja | Rendimiento | 14, fila «Documentos de cierre» (23,8 s hasta el contenido en `next dev`) | Medir en `next build`; si se repite, revisar las peticiones de la vista. |
+| HP-04 | M19 maestras-estructura | Documentos de cierre, «¿Cómo se calcula?» | Baja | Sistema de diseño | 14, fila «Documentos de cierre» | Usar el mismo acordeón con chevrón del resto de pantallas. |
+| HP-05 | M20 configuracion-sistema | Configuración SMTP, tabla «Administradores del sistema» | Media | Calidad visual | 14, fila «Configuración SMTP» (columna «Administrador» cortada a 1440×900) | Ajustar las columnas o permitir el desplazamiento horizontal visible dentro de la tarjeta. |
+| HP-06 | M20 configuracion-sistema | Tokens de acceso, filtro de estado | Baja | Sistema de diseño | 14, fila «Tokens de acceso» | Usar el `Select` del sistema de diseño. |
+| HP-07 | M20 configuracion-sistema | Agentes de IA, tarjeta «Llamadas de IA» | Baja | Calidad visual | 14, fila «Agentes de IA» | Mismo tratamiento que H-023: no truncar con espacio libre. |

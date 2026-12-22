@@ -85,6 +85,7 @@ export class UserController {
   }
 
   @Post()
+  @Roles(RoleCode.JEFE_AREA)
   @ApiOperation({ summary: 'Crea una identidad funcional (solo JEFE_AREA).' })
   @ApiBody({ type: CreateUserDto })
   @ApiResponse({ status: 201, description: 'Usuario creado.', type: UserResponseDto })

@@ -34,6 +34,7 @@ Esfuerzo en días-persona de un desarrollador frontend con revisión, **estimado
 ## 3. Detalle por ola
 
 ### Ola 0. Línea base y decisiones (2 a 3 d)
+**Estado: hecha** en la rama `feat/bl-102-ola-0` (BL-102). Línea base y calibración visual en [12](12-resultados-de-pruebas-linea-base.md) (secciones «Línea base ejecutada en la ola 0» y «Calibración de regresión visual»); revisión de capturas pendientes en [14](14-revision-capturas-pendientes.md). Además de lo listado: `check:tokens` y job `visual` en CI, Knip como aviso y D-01 (`POST /users` solo para el jefe). La medición de `gap-5`/`p-5`, `rounded-lg` y `h-11` queda para la ola 2, que la necesita para los umbrales.
 
 - Generar la Spec de Kiro con este plan.
 - Congelar capturas «antes» del conjunto de pantallas de regresión (§6) con `herramientas/ejecutor-auditoria-visual.mjs` o con el proyecto de Playwright de la ola 7.
