@@ -94,8 +94,7 @@ Las tareas siguen el orden de la sección 15 del encargo (12 fases) y llevan, en
 
 - [x] 1.12 Puerta de la ola 1 y cierre de M13
   - Archivos: `modulos/bitacora-semanal.md`, `08-matriz-de-hallazgos.md`, `09-matriz-de-calificaciones-iniciales.md`, `evidencias/despues/` (índice inicial), `docs/aplicacion/frontend-pantallas.md` y `changelog.json` (D-14)
-  - Hecho en la ola 1: H-001, H-005, H-006, H-022, H-031, H-032, H-033 y H-034 cerrados (08, sección «Hallazgos cerrados por la Ola 1»); notas antes/después en docs/gibo-frontend-optimization/15-notas-antes-despues-ola-1.md. Variaciones frente a lo planeado: H-032 con <header> en lugar de 
-av; el logotipo vive en rand.tsx; el texto de 11 px no estaba en Reuniones; la regresión visual muestra además el cambio de 1 px del contador de la campana (H-031). 09 y M13 se recalculan en la ola 7.
+  - Hecho en la ola 1: H-001, H-005, H-006, H-022, H-031, H-032, H-033 y H-034 cerrados (08, sección «Hallazgos cerrados por la Ola 1»); notas antes/después en docs/gibo-frontend-optimization/15-notas-antes-despues-ola-1.md. Variaciones frente a lo planeado: H-032 con `<header>` en lugar de `<nav>`; el logotipo vive en `brand.tsx`; el texto de 11 px no estaba en Reuniones; la regresión visual muestra además el cambio de 1 px del contador de la campana (H-031). 09 y M13 se recalculan en la ola 7.
   - Riesgo: Bajo. Dependencias: 1.9 a 1.11.
   - Verificación: puerta de calidad completa; `npm run test:e2e` pasa; H-001, H-005, H-006, H-031, H-032, H-033, H-034 y H-022 pasan a «cerrado» con evidencia; M13 sin crítico abierto.
   - _Requisitos: 11.1, 11.2, 13.1, 13.2_
