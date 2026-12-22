@@ -184,3 +184,41 @@ describe('RequesterService', () => {
     });
   });
 });
+
+describe('RequesterService.findMany · filtro «Sin correo»', () => {
+  function buildList() {
+    const findMany = jest.fn().mockResolvedValue([
+      {
+        id: 'r1',
+        name: 'Ana Histórica',
+        areaId: 'a1',
+        email: null,
+        active: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        area: { name: 'Finanzas', active: true },
+      },
+    ]);
+    const service = new RequesterService({ requester: { findMany } } as never, {} as never);
+    return { service, findMany };
+  }
+
+  it('withoutEmail=true consulta solo a los solicitantes sin correo y los devuelve con email nulo', async () => {
+    const { service, findMany } = buildList();
+    const res = await service.findMany({ withoutEmail: true });
+    expect(findMany.mock.calls[0][0].where).toEqual({ email: null });
+    expect(res[0].email).toBeNull();
+  });
+
+  it('withoutEmail=false consulta solo a los que ya tienen correo', async () => {
+    const { service, findMany } = buildList();
+    await service.findMany({ withoutEmail: false });
+    expect(findMany.mock.calls[0][0].where).toEqual({ email: { not: null } });
+  });
+
+  it('sin withoutEmail no filtra por correo y respeta los demás filtros', async () => {
+    const { service, findMany } = buildList();
+    await service.findMany({ active: true, areaId: 'a1' });
+    expect(findMany.mock.calls[0][0].where).toEqual({ active: true, areaId: 'a1' });
+  });
+});
