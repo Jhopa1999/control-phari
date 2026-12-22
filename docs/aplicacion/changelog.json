@@ -1409,13 +1409,21 @@
         "summary": "Cierre con documentos requeridos, entrega A (BL-099), revisión web: el enlace …#cierre (Mi trabajo, notificaciones) desplaza la ficha al bloque de cierre cuando termina de cargar."
       },
       {
-        "timestamp": "2026-12-24T12:00:00Z",
+        "timestamp": "2026-12-22T14:00:00Z",
         "trigger_file": "apps/api/src/modules/user/user.controller.ts",
         "updated_docs": [
           "docs/aplicacion/modulos-backend.md",
           "docs/aplicacion/autenticacion-autorizacion.md"
         ],
         "summary": "BL-102 Ola 0, D-01 (H-002): POST /users queda restringido al jefe de área con @Roles(JEFE_AREA) en el método; líder y admin reciben 403. El contrato OpenAPI y el MCP no cambian (el resumen ya decía solo JEFE_AREA)."
+      },
+      {
+        "timestamp": "2026-12-22T21:00:00Z",
+        "trigger_file": "playwright.config.ts",
+        "updated_docs": [
+          "docs/aplicacion/frontend-pantallas.md"
+        ],
+        "summary": "BL-102 Ola 0, sin cambios de interfaz: proyecto de regresión visual de Playwright (90 capturas, líneas base Linux, job visual en CI), puerta check:tokens «no empeorar» en CI y Knip como aviso no bloqueante."
       }
     ]
   }

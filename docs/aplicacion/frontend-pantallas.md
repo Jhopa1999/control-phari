@@ -457,3 +457,13 @@ secciones 3 y 6):
   columnas, edición y desactivación. Mide 1,06 pantallas a 1366×768 (antes 6,15).
 - **Tablas `twoline`**: la altura de 52 px se aplica solo a las filas del cuerpo; la
   cabecera vuelve a 36 px.
+
+## Regresión visual y puertas del frontend (BL-102, ola 0)
+
+Sin cambios de interfaz: la ola 0 solo añade controles sobre las pantallas existentes.
+
+- **Regresión visual** (`npm run test:visual`, proyecto `visual` de Playwright, `e2e/visual/visual.spec.ts`): 20 pantallas (Panel, Mi trabajo, Solicitudes, ficha de solicitud, Triage, Priorización, Planificación, Capacidad, Portafolio, Bitácora, Reuniones, Activos, Compromisos, Tareas, Actividades recurrentes, Maestras, Equipo, Agentes de IA, Auditoría y Chat) con el jefe en claro y oscuro a 1440×900 y 1366×768, más Panel, Mi trabajo, Equipo, Maestras y Auditoría con el integrante y el administrador: 90 capturas. Reloj fijo, sin animaciones, fuentes cargadas y máscara de horas, avatares y contador de notificaciones. Las líneas base son solo de Linux (`e2e/visual/__screenshots__`); un cambio visual intencionado actualiza su línea base en el mismo PR. La suite funcional (`npm run test:e2e`) no incluye estas capturas.
+- **Tokens de diseño** (`npm run check:tokens`): la CI falla si crecen los valores fuera de los tokens en `apps/web/src` (sombras arbitrarias, `text-[Npx]`, colores directos, `max-w-[...]`) respecto de `scripts/check-tokens.baseline.json`.
+- **Código sin uso** (Knip): aviso en la CI, nunca bloquea.
+
+Detalle, calibración y umbrales: `docs/gibo-frontend-optimization/12-resultados-de-pruebas-linea-base.md`.

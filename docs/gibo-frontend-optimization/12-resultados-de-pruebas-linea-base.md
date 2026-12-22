@@ -67,6 +67,59 @@ Una persona sin acceso al proceso y que no creó la solicitud recibe 404 y no la
 
 Por tanto no existe una línea base de typecheck, lint ni pruebas automáticas del producto en estos documentos. Se debe registrar en la ola 0 (ver [10](10-plan-de-implementacion.md)) antes de la primera modificación, para que cualquier fallo posterior se compare con ella.
 
+## 3.1 Línea base ejecutada en la ola 0
+
+Fecha: 2026-12-22. Rama `feat/bl-102-ola-0` sobre `d140df1`, con el commit de D-01 (`POST /users` solo para el jefe; solo cambia ese permiso) ya aplicado. Windows, Node 24, `npm ci` propio del worktree. La e2e usó el entorno aislado (Postgres 5434, API 3101 en `AUTH_MODE=dev-header`, web 3100 con `next dev`) con el seed y los datos de `herramientas/datos-prueba`, no la base solo con seed de la CI. Comandos con `cmd /c` desde la raíz del worktree.
+
+| Comando | Duración | Resultado |
+| --- | ---: | --- |
+| `npm run typecheck` | 30 s | Código 0 |
+| `npm run lint --workspace apps/web` | 40 s | Código 0, sin avisos |
+| `npm run test:unit` (Jest de la API) | 186 s | 2774 de 2775 pruebas en 205 suites. Falla `plan-excel.service.spec.ts` por tiempo de espera de 5000 ms; sola pasa 4 de 4. Se registra como intermitente bajo carga. La segunda corrida, al cierre de la ola, pasó 2775 de 2775 |
+| `npm run test:mcp` | 11 s | 87 de 87 |
+| `npm run test:scripts` | 2 s | 11 de 11 (incluye las 3 de `check-tokens.test.mjs`) |
+| `npm run check:encoding` | 3 s | Código 0 |
+| `npm run check:tokens` | 1 s | Código 0 (línea base: sombras arbitrarias 1, `text-[Npx]` 9, colores directos 1, `max-w-[...]` 75) |
+| `npm run build` | 46 s | Código 0 con `NEXT_PUBLIC_API_BASE_URL` definida, como en la CI. Sin esa variable la web falla al prerenderizar (`/_not-found`, `/inicio`): es la comprobación de configuración de `apps/web/src/lib/api-client.ts`, no un defecto |
+| `npx --yes knip@6.57.0 --workspace apps/web --no-progress --no-config-hints` | 40 s | Código 1, la misma salida que `herramientas/salida-knip-apps-web.txt`: 1 archivo, 1 dependencia, 99 exportaciones y 99 tipos sin uso |
+| `npx playwright test` (suite funcional completa, 60 specs, 649 pruebas) | 20,4 min | 606 pasan, 10 fallan, 24 omitidas por la propia spec, 9 sin ejecutar (pruebas en serie tras un fallo) |
+
+Fallos de la e2e y repetición aislada (`--last-failed` y luego `--repeat-each=3` sobre los 11 casos):
+
+| Spec y línea | Suite completa | `--repeat-each=3` | Lectura |
+| --- | --- | --- | --- |
+| `bitacora-integracion.spec.ts:213` | Falla | 0 de 3 | Persistente con estos datos |
+| `capacidad-semanal-aceptacion.spec.ts:245` | Falla | 0 de 3 | Persistente: espera 83 % y recibe 118 %, porque los datos de auditoría añaden asignaciones a la misma persona |
+| `catalogs.spec.ts:149` | Falla | 0 de 3 | Persistente |
+| `cierre-documentos.spec.ts:452` | Falla | 0 de 3 | Persistente (`Cannot read properties of undefined (reading 'id')` al preparar datos) |
+| `cierre-documentos.spec.ts:577` | Falla | 0 de 3 | Persistente (misma causa) |
+| `reuniones-participantes.spec.ts:192` | Falla | 0 de 3 | Persistente: la spec supone que el integrante no es de Integraciones y los datos de auditoría lo hacen miembro |
+| `semanal-validaciones.spec.ts:260` | Sin ejecutar | 0 de 3 | Persistente |
+| `semanal-borrador.spec.ts:99` | Falla | 1 de 3 | Intermitente |
+| `semanal-validaciones.spec.ts:83` | Falla | 3 de 3 | Intermitente (pasa sola) |
+| `shell-navigation.spec.ts:55` | Falla | 3 de 3 | Intermitente (pasa sola) |
+| `shell-navigation.spec.ts:101` | Falla | 3 de 3 | Intermitente (pasa sola) |
+
+No se corrigió ninguno: ninguno toca código de esta ola y los persistentes dependen de los datos de auditoría, que la CI no carga. La comparación de olas siguientes se hace contra esta tabla, en el mismo entorno.
+
+Al reiniciar el entorno aislado para la regresión visual (`arrancar-entorno.ps1 -Reiniciar`) se recreó la base, así que ya no existen los 4 usuarios `auditoria.l.*` de la prueba de H-002 (13 §6). La comprobación de D-01 en la API aislada dio líder 403, administrador 403 y jefe 201; el usuario creado por el jefe y su evento de auditoría se borraron de la base aislada. No se tocó ninguna otra base.
+
+## 3.2 Calibración de regresión visual
+
+- Proyecto `visual` de Playwright (`e2e/visual/visual.spec.ts`): 90 capturas (20 pantallas × claro y oscuro × 1440×900 y 1366×768 con el jefe, más 5 pantallas con el integrante y 5 con el administrador).
+- Entorno: contenedor `mcr.microsoft.com/playwright:v1.63.0-noble` (Linux, Chromium de Playwright 1.63.0) contra la web y la API del entorno aislado, con `herramientas/visual-docker.ps1`. Base recién creada (seed y datos de prueba, sin restos de la e2e). Líneas base generadas una vez con `-Actualizar`.
+- Estabilidad: `page.clock.setFixedTime(2026-12-22T15:00:00Z)`, `reducedMotion: 'reduce'`, `animations: 'disabled'`, `caret: 'hide'`, CSS sin transiciones, `document.fonts.ready`, espera a que no queden esqueletos (`.animate-pulse`) ni regiones `aria-busy`, y máscara de `time`, textos con hora (`H:MM`), avatares y contador de notificaciones.
+- Ajustes antes de calibrar: la primera generación falló en Triage a 1366×768 («Failed to take two consecutive stable screenshots») porque capturaba durante la carga; se añadió la espera de esqueletos. Las horas de Auditoría cambian con el momento de la carga de datos; se añadió su máscara.
+- Calibración: 20 corridas seguidas sobre el mismo árbol con el criterio más estricto, `threshold: 0.1` y `maxDiffPixelRatio: 0`, de modo que cualquier píxel distinto se habría contado.
+
+| Corridas | Capturas por corrida | Con diferencia | Otros errores | Razón máxima de píxeles distintos | Duración por corrida |
+| ---: | ---: | ---: | ---: | ---: | --- |
+| 20 | 90 | 0 en las 20 | 0 en las 20 | 0 | 508 a 526 s |
+
+Umbrales finales en `playwright.config.ts`: `threshold: 0.1` (0 diferencias en 20 con 0,1, como pide 10 §6.2 para bajar de 0,2) y `maxDiffPixelRatio: 0` (máximo observado 0 × 2, por debajo del tope de 0,002). Una 21.ª corrida con esos valores pasó 90 de 90 (8,8 min).
+
+Riesgo abierto: las líneas base se generaron en un contenedor local, no en el runner de GitHub. El job `visual` de la CI usa la misma imagen de Chromium, pero no se pudo ejecutar porque en esta ola no se hace push; queda como verificación pendiente en el primer PR. Si el runner da diferencias de antialias, se sube `maxDiffPixelRatio` hasta el doble de lo medido, sin pasar de 0,002, y se anota aquí. El job fija la fecha de los datos con `faketime` (`VISUAL_FECHA`), porque el cargador de datos usa fechas relativas a hoy.
+
 ## 4. Qué no se pudo ejecutar o evaluar, y por qué
 
 | Elemento | Motivo |
