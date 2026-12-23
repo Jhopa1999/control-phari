@@ -527,3 +527,54 @@ export function isNavItemActive(item: NavItem, pathname: string): boolean {
     (path) => pathname === path || pathname.startsWith(`${path}/`),
   );
 }
+
+/** Pantalla fuera del menú y la sección que la nombra en las migas (H-007). */
+export interface OffMenuRoute {
+  /** Ruta exacta o prefijo (`/ruta` cubre también `/ruta/...`). */
+  path: string;
+  /** Segundo tramo de las migas. */
+  label: string;
+  /** App a la que enlaza el tramo (si es una app); ausente = solo texto. */
+  appId?: AppId;
+}
+
+/** Rutas que no están en NAV_GROUPS ni en `activeFor`, declaradas aparte. */
+export const OFF_MENU_ROUTES: readonly OffMenuRoute[] = [
+  { path: '/perfil', label: 'Cuenta' },
+  { path: '/cambiar-contrasena', label: 'Cuenta' },
+  { path: '/asistente', label: 'Asistente' },
+  { path: '/seguimiento/proyectos', label: 'Demanda', appId: 'demanda' },
+];
+
+/** Ubicación de una página en las migas del workspace; no depende de permisos ni de historial. */
+export type WorkspaceLocation =
+  | { kind: 'launcher' }
+  | { kind: 'section'; label: string; appId: AppId | null }
+  | { kind: 'none' };
+
+/**
+ * Segundo tramo de las migas «Workspace › …», resuelto solo por la ruta (H-007):
+ * (1) /aplicaciones; (2) ítem de un grupo de app de NAV_GROUPS completo, sin
+ * filtrar por permisos; (3) ítem de un grupo transversal; (4) OFF_MENU_ROUTES;
+ * (5) ninguna coincidencia. La app usada por última vez no interviene.
+ */
+export function resolveWorkspaceLocation(pathname: string): WorkspaceLocation {
+  if (pathname === '/aplicaciones' || pathname.startsWith('/aplicaciones/')) {
+    return { kind: 'launcher' };
+  }
+  const own = NAV_GROUPS.find((group) =>
+    group.items.some((item) => isNavItemActive(item, pathname)),
+  );
+  if (own?.appId) {
+    const app = NAV_APPS.find((candidate) => candidate.id === own.appId);
+    if (app) return { kind: 'section', label: app.name, appId: app.id };
+  }
+  if (own && !own.appId && own.label) {
+    return { kind: 'section', label: own.label, appId: null };
+  }
+  const off = OFF_MENU_ROUTES.find(
+    (route) => pathname === route.path || pathname.startsWith(`${route.path}/`),
+  );
+  if (off) return { kind: 'section', label: off.label, appId: off.appId ?? null };
+  return { kind: 'none' };
+}

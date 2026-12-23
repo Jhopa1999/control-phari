@@ -92,6 +92,7 @@ import {
   getVisibleNavGroups,
   getWorkspaceGroups,
   resolveActiveApp,
+  resolveWorkspaceLocation,
   isNavItemActive,
   listScreens,
   searchNavItems,
@@ -478,6 +479,30 @@ test.describe('navigation', () => {
     expect(getWorkspaceGroups(visible).map((g) => g.id)).toEqual(['gobierno', 'administracion']);
   });
 
+  test('resolveWorkspaceLocation: la ubicación depende solo de la ruta (H-007)', () => {
+    const seccion = (ruta: string) => {
+      const location = resolveWorkspaceLocation(ruta);
+      return location.kind === 'section' ? [location.label, location.appId] : location.kind;
+    };
+    expect(resolveWorkspaceLocation('/aplicaciones').kind).toBe('launcher');
+    expect(resolveWorkspaceLocation('/aplicaciones/x').kind).toBe('launcher');
+    expect(seccion('/demanda/solicitudes')).toEqual(['Demanda', 'demanda']);
+    expect(seccion('/mi-trabajo')).toEqual(['Demanda', 'demanda']);
+    expect(seccion('/seguimiento/tareas')).toEqual(['Demanda', 'demanda']);
+    expect(seccion('/seguimiento/compromisos')).toEqual(['Demanda', 'demanda']);
+    expect(seccion('/administracion/revision')).toEqual(['Demanda', 'demanda']);
+    expect(seccion('/chat')).toEqual(['Chat', 'chat']);
+    expect(seccion('/gobierno/mis-permisos')).toEqual(['Gobierno', null]);
+    expect(seccion('/administracion/maestras')).toEqual(['Administración', null]);
+    expect(seccion('/catalogs')).toEqual(['Administración', null]);
+    expect(seccion('/perfil')).toEqual(['Cuenta', null]);
+    expect(seccion('/cambiar-contrasena')).toEqual(['Cuenta', null]);
+    expect(seccion('/asistente')).toEqual(['Asistente', null]);
+    expect(seccion('/asistente/nueva')).toEqual(['Asistente', null]);
+    expect(seccion('/seguimiento/proyectos')).toEqual(['Demanda', 'demanda']);
+    expect(resolveWorkspaceLocation('/no-existe').kind).toBe('none');
+    expect(resolveWorkspaceLocation('/perfilado').kind).toBe('none');
+  });
   test('resolveActiveApp: dueña de la ruta, si no la última usada y si no la primera visible', () => {
     const allKeys = new Set(NAV_GROUPS.flatMap((g) => g.items.map((i) => i.moduleKey)));
     const groups = getVisibleNavGroups(allKeys);

@@ -143,16 +143,18 @@ Las tareas siguen el orden de la sección 15 del encargo (12 fases) y llevan, en
 
 ### Fase 3. Optimización de la estructura global (ola 2, PR 2b; módulo M02)
 
-- [ ] 3.1 Menú lateral: plegado por defecto y pie compacto (H-010)
+- [x] 3.1 Menú lateral: plegado por defecto y pie compacto (H-010)
   - Archivos: `apps/web/src/components/app-sidebar.tsx`, hook `use-collapsed-nav-groups`, `apps/web/src/lib/navigation.ts` (solo lectura de `NAV_GROUPS`; no se reagrupa ni renombra)
   - Cambio: abrir por defecto el grupo con la ruta activa y el primero de la app; pie de una línea en producción; si no basta, cabecera de grupo de 24 px. El grupo con la ruta activa siempre queda abierto.
+  - Hecho en el PR 2b: todo grupo plegable nace plegado salvo el de la ruta activa (apertura efímera; preferencia en `navOpenGroups`) y el pie de desarrollo pasa de 103 a 65 px. No hizo falta la cabecera de 24 px: a 1440×900 el menú del jefe no se desplaza en ninguna ruta medida. I-10 verificado (resuelto en 2a).
   - Riesgo: Medio. Dependencias: 2.6, 1.6 (estado inicial real). La parte de agrupación requiere D-06; esta tarea no reagrupa.
   - Verificación: a 1366×768 y 1440×900, con el jefe, sesión limpia y sin desplazar el menú, se ven las cabeceras de grupo de la app activa y «Workspace» (`getBoundingClientRect` del último ítem visible); el menú coincide con los módulos del servidor en jefe, líder e integrante.
   - _Requisitos: 5.1, 5.2, 5.5, 5.9_
 
-- [ ] 3.2 Barra superior: contexto en rutas transversales (H-007)
+- [x] 3.2 Barra superior: contexto en rutas transversales (H-007)
   - Archivos: `apps/web/src/components/workspace-crumbs.tsx`, `apps/web/src/lib/navigation.ts` (resolución de contexto, línea ≈ 415)
   - Cambio: `/perfil` y `/cambiar-contrasena` muestran «Workspace › Cuenta»; `/asistente*` y las rutas fuera del menú resuelven su sección; Gobierno y Administración ya resuelven por ruta.
+  - Hecho en el PR 2b: `resolveWorkspaceLocation` y `OFF_MENU_ROUTES` en `navigation.ts`; la ubicación sale solo de la ruta.
   - Riesgo: Bajo. Dependencias: 2.6.
   - Verificación: captura de cada ruta transversal con jefe, líder, integrante y administrador sin heredar la última app; spec e2e de navegación pasa.
   - _Requisitos: 5.3_
@@ -176,6 +178,7 @@ Las tareas siguen el orden de la sección 15 del encargo (12 fases) y llevan, en
   - Riesgo: Bajo. Dependencias: 3.1 a 3.4.
   - Verificación: puerta de módulo y de calidad completas; 598 mediciones sin desbordamiento; Lighthouse de las 8 pantallas sin empeorar; `flujos-por-rol.mjs` 23 de 23 y permisos sin cambio; H-007, H-010 y H-011 (si D-07) cerrados con evidencia.
   - Avance: no se inicia la fase 4 con un error crítico abierto.
+  - Estado de la ola 2 (PR 2a + 2b): las filas de la tabla de la ola 2 de `10` están implementadas (H-038, H-010, H-007, H-011, I-10). Siguen abiertas 2.4 y 2.5 (radios, alturas y escala de espaciado, pendientes desde la 2a), 3.4 y la parte de 3.5 que pide 598 mediciones y Lighthouse de las 8 pantallas: no se ejecutaron en el PR 2b.
   - _Requisitos: 5.1 a 5.9, 13.1, 13.2, 16.1, 16.4_
 
 ### Fase 4. Estandarización de componentes compartidos (ola 3)

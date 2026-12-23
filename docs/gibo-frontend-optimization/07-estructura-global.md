@@ -14,7 +14,15 @@ Fase 4 del encargo (sección 8): menú lateral, barra superior, encabezado de p�
 | Área de contenido | `main` con `px-4 md:px-6 xl:px-8 py-4`; `PageLayout` `fluid` 1760 px centrado |
 | Sin desbordes | 0 desbordamientos horizontales en 598 mediciones (incluidos 375 px y zoom 150 %) |
 
-Observado en la captura `EV-VIS-jefe-demanda_solicitudes` (1440×915): el menú muestra los grupos de Demanda y la sección «Workspace» **desplegada** (se ve «Gobierno», «Controles» y «Auditoría» cortada al pie) y el pie con el selector de desarrollo ocupa unos 100 px. El código declara `DEFAULT_COLLAPSED = ['workspace', 'activos']` (`use-collapsed-nav-groups`), así que la captura puede reflejar un estado guardado de la sesión de auditoría. **Por verificar** en una sesión limpia antes de decidir el ajuste de H-010; el pie de desarrollo no existe en producción (`design-system-desktop.md` §2.5).
+Medido en sesión limpia (jefe, `dev-header`, `localStorage` vacío, Chromium, sin el paso (c) de la cabecera de 24 px). El «por verificar» se resuelve así: el corte de la captura de auditoría se reproduce al heredar el estado guardado o al estar en una ruta de Gobierno o Administración, no en las rutas de la app.
+
+| Ruta (1440×900) | Antes: contenido / alto visible del menú | Después |
+| --- | --- | --- |
+| `/demanda/solicitudes` | 749 / 749 (cabe) | 787 / 787, sin desplazar |
+| `/gobierno/auditoria` y `/administracion/maestras` | 1035 / 749 (se desplaza; último ítem 278 px por debajo) | 787 / 787, sin desplazar; 128 px libres bajo el último ítem |
+| `/perfil` | 749 / 749 | 787 / 787 |
+
+A 1366×768: `/demanda/solicitudes` pasa de 673 / 617 (se desplaza) a 655 / 655 (cabe); en Gobierno y Administración pasa de 1035 / 617 a 667 / 655 (12 px de desplazamiento, criterio M4 aceptado). El pie de desarrollo mide 65 px (antes 103 px). Mediciones y capturas antes/después, en claro y oscuro: `.agents/tasks/ola2-bl102/evidencia-2b/` (`medidas-antes.json`, `medidas-despues.json`).
 
 ## 2. Menú lateral
 
@@ -29,7 +37,7 @@ Anchura de 240 px y carril; fondo marino; ítem activo con `--sidebar-active`, b
 | Se recortan Gobierno y Administración a 1440×900 | (a) Abrir por defecto solo el grupo que contiene la ruta activa y el primero de la app; (b) el pie en producción es de una línea; (c) si tras (a) y (b) no cabe, reducir la cabecera de grupo a 24 px. El grupo con la ruta activa siempre queda abierto | H-010 |
 | La sombra de desplazamiento ya existe (`nav-scroll-shadow`), pero el usuario no sabe cuántos grupos hay | Mantener plegado los grupos secundarios y mostrar el número de ítems visibles al plegar solo si la medición lo justifica | H-010 |
 | Texto de 11 px en la insignia del menú | 12 px | H-031 |
-| Barra activa con `before:bg-white` | Token `sidebar-accent-foreground` | I-10 |
+| Barra activa con `before:bg-white` | Token `sidebar-accent-foreground` (hecho en la 2a; verificado en la 2b) | I-10 |
 | Logotipo con advertencia de LCP | `priority` o `loading="eager"` | H-034 |
 
 Criterio de aceptación: a 1366×768 y a 1440×900, con el jefe, sesión limpia y sin desplazar el menú, se ven la cabecera de cada grupo de la app activa y al menos el encabezado «Workspace». Se mide con captura y con `getBoundingClientRect` del último ítem visible.

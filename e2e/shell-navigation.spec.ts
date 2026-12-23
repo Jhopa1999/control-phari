@@ -59,14 +59,17 @@ test.describe('escritorio 1440×900', () => {
     const menu = mainNav(page);
 
     // Un grupo de entrada sin título y los 4 grupos de la app Demanda, en orden.
-    // «Activos y conocimiento» y la sección «Workspace» (Gobierno y Administración)
-    // llegan plegados: se despliega «Activos» para comprobar el orden completo.
+    // Desde /inicio (grupo de entrada, sin título) todos los grupos con título y
+    // la sección «Workspace» llegan plegados: se despliegan para comprobar el
+    // orden completo.
     const lists = menu.getByRole('list');
-    await expect(lists).toHaveCount(APP_GROUP_LABELS.length);
-    const activos = menu.getByRole('button', { name: 'Activos y conocimiento', exact: true });
-    await expect(activos).toHaveAttribute('aria-expanded', 'false');
-    await activos.click();
-    await expect(activos).toHaveAttribute('aria-expanded', 'true');
+    await expect(lists).toHaveCount(1);
+    for (const label of APP_GROUP_LABELS) {
+      const group = menu.getByRole('button', { name: label, exact: true });
+      await expect(group).toHaveAttribute('aria-expanded', 'false');
+      await group.click();
+      await expect(group).toHaveAttribute('aria-expanded', 'true');
+    }
     await expect(lists).toHaveCount(APP_GROUP_LABELS.length + 1);
     await expect(lists.first().getByRole('link')).toHaveText([
       'Panel del área',
@@ -83,8 +86,7 @@ test.describe('escritorio 1440×900', () => {
     await expect(lists).toHaveCount(APP_GROUP_LABELS.length + WORKSPACE_GROUP_LABELS.length + 1);
     for (const [index, label] of WORKSPACE_GROUP_LABELS.entries()) {
       await expect(lists.nth(APP_GROUP_LABELS.length + 1 + index)).toHaveAccessibleName(label);
-    }
-    // El menú no usa encabezados.
+    }    // El menú no usa encabezados.
     await expect(menu.getByRole('heading')).toHaveCount(0);
 
     const solicitudes = menu.getByRole('link', { name: 'Solicitudes', exact: true });
@@ -98,40 +100,70 @@ test.describe('escritorio 1440×900', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
   });
 
-  test('un grupo del menú se pliega, se recuerda al recargar y se reabre al llegar a una de sus pantallas', async ({
+  test('solo el grupo de la ruta activa llega abierto; lo que el usuario despliega se recuerda y navegar no escribe en localStorage', async ({
     page,
   }) => {
-    await page.goto('/inicio');
-    const menu = mainNav(page);
-    const demanda = menu.getByRole('button', { name: 'Demanda', exact: true });
-    const triage = menu.getByRole('link', { name: 'Triage', exact: true });
-
-    await expect(demanda).toHaveAttribute('aria-expanded', 'true');
-    await expect(triage).toBeVisible();
-
-    await demanda.click();
-    await expect(demanda).toHaveAttribute('aria-expanded', 'false');
-    await expect(triage).toBeHidden();
-
-    // Se recuerda en el navegador.
-    await page.reload();
-    await expect(menu.getByRole('button', { name: 'Demanda', exact: true })).toHaveAttribute(
-      'aria-expanded',
-      'false',
-    );
-    await expect(triage).toBeHidden();
-
-    // Una URL directa a una pantalla del grupo plegado lo reabre y la marca activa.
     await page.goto('/demanda/solicitudes');
-    await expect(menu.getByRole('button', { name: 'Demanda', exact: true })).toHaveAttribute(
-      'aria-expanded',
-      'true',
-    );
-    await expect(
-      menu.getByRole('link', { name: 'Solicitudes', exact: true }),
-    ).toHaveAttribute('aria-current', 'page');
+    const menu = mainNav(page);
+    const group = (name: string) => menu.getByRole('button', { name, exact: true });
+    const triage = menu.getByRole('link', { name: 'Triage', exact: true });
+    const planificacion = menu.getByRole('link', { name: 'Planificación', exact: true });
+
+    // Sin preferencias: el grupo activo abierto y el resto plegado.
+    await expect(group('Demanda')).toHaveAttribute('aria-expanded', 'true');
+    await expect(triage).toBeVisible();
+    for (const label of ['Ejecución', 'Seguimiento', 'Activos y conocimiento', 'Workspace']) {
+      await expect(group(label)).toHaveAttribute('aria-expanded', 'false');
+    }
+    // La apertura por llegada no se guarda.
+    const navKeys = () =>
+      page.evaluate(() => Object.keys(window.localStorage).filter((key) => key.startsWith('nav')));
+    expect(await navKeys()).toEqual([]);
+
+    // Cambiar de ruta (Demanda → Administración → Demanda) tampoco escribe.
+    await menu.getByRole('link', { name: 'Solicitudes', exact: true }).click();
+    await page.goto('/administracion/maestras');
+    await expect(group('Workspace')).toHaveAttribute('aria-expanded', 'true');
+    await expect(group('Demanda')).toHaveAttribute('aria-expanded', 'false');
+    await page.goto('/demanda/solicitudes');
+    await expect(group('Demanda')).toHaveAttribute('aria-expanded', 'true');
+    await expect(group('Workspace')).toHaveAttribute('aria-expanded', 'false');
+    expect(await navKeys()).toEqual([]);
+
+    // Un despliegue manual se recuerda al recargar; el pliegue manual también.
+    await group('Ejecución').click();
+    await expect(planificacion).toBeVisible();
+    expect(await navKeys()).toEqual(['navOpenGroups']);
+    await page.reload();
+    await expect(group('Ejecución')).toHaveAttribute('aria-expanded', 'true');
+    await expect(planificacion).toBeVisible();
+    await group('Ejecución').click();
+    await expect(planificacion).toBeHidden();
+    await page.reload();
+    await expect(group('Ejecución')).toHaveAttribute('aria-expanded', 'false');
+
+    // Plegar a mano el grupo activo se respeta mientras no se cambie de ruta.
+    await group('Demanda').click();
+    await expect(triage).toBeHidden();
+    await expect(group('Demanda')).toHaveAttribute('aria-expanded', 'false');
   });
 
+  test('1440×900 con la BD limpia: el menú no se desplaza ni en rutas de Gobierno y Administración', async ({
+    page,
+  }) => {
+    for (const ruta of ['/demanda/solicitudes', '/gobierno/auditoria', '/administracion/maestras']) {
+      await page.goto(ruta);
+      const menu = mainNav(page);
+      await expect(menu.getByRole('link').first()).toBeVisible();
+      const medida = await menu.evaluate((nav) => ({
+        scroll: nav.scrollHeight,
+        client: nav.clientHeight,
+      }));
+      expect(medida.scroll, ruta).toBeLessThanOrEqual(medida.client);
+    }
+    // El último ítem del menú queda dentro del viewport.
+    await expect(mainNav(page).getByRole('link').last()).toBeInViewport();
+  });
   test('el integrante solo ve los módulos que tiene habilitados', async ({
     page,
     context,
@@ -139,6 +171,10 @@ test.describe('escritorio 1440×900', () => {
     await seedLocalStorage(context, { actorId: INTEGRANTE_IDENTIFIER });
     await page.goto('/inicio');
     const menu = mainNav(page);
+    // Los grupos llegan plegados: se abren todos para que la comprobación sea real.
+    await expect(menu.getByRole('link', { name: 'Panel del área', exact: true })).toBeVisible();
+    const plegados = menu.locator('button[aria-expanded="false"]');
+    while ((await plegados.count()) > 0) await plegados.first().click();
 
     for (const label of ['Panel del área', 'Mi trabajo', 'Solicitudes', 'Capacidad']) {
       await expect(menu.getByRole('link', { name: label, exact: true })).toBeVisible();
@@ -241,6 +277,68 @@ test.describe('workspace y aplicaciones 1440×900', () => {
   });
 });
 
+test.describe('migas del workspace (H-007) 1440×900', () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+
+  /** Ruta → tramo esperado tras «Workspace» (null = solo «Workspace») y si es enlace. */
+  type Esperado = { ruta: string; tramo: string | null; enlace?: boolean };
+
+  async function comprobar(page: Page, casos: Esperado[]): Promise<void> {
+    for (const caso of casos) {
+      await page.goto(caso.ruta);
+      const migas = page.getByRole('navigation', { name: 'Ubicación en el workspace' });
+      await expect(migas.getByText('Workspace', { exact: true }), caso.ruta).toBeVisible();
+      const items = migas.getByRole('listitem');
+      if (caso.tramo === null) {
+        await expect(items, caso.ruta).toHaveCount(1);
+        continue;
+      }
+      await expect(items, caso.ruta).toHaveCount(2);
+      await expect(items.nth(1), caso.ruta).toHaveText(caso.tramo);
+      await expect(items.nth(1).getByRole('link'), caso.ruta).toHaveCount(caso.enlace ? 1 : 0);
+    }
+  }
+
+  test('jefe: la ubicación sale de la ruta, no del historial', async ({ context, page }) => {
+    // El historial dice «Chat»: no debe influir en ninguna miga.
+    await seedLocalStorage(context, { activeAppId: 'chat' });
+    await comprobar(page, [
+      { ruta: '/demanda/solicitudes', tramo: 'Demanda', enlace: true },
+      { ruta: '/seguimiento/proyectos', tramo: 'Demanda', enlace: true },
+      { ruta: '/seguimiento/tareas', tramo: 'Demanda', enlace: true },
+      { ruta: '/catalogs', tramo: 'Administración' },
+      { ruta: '/chat', tramo: 'Chat', enlace: true },
+      { ruta: '/perfil', tramo: 'Cuenta' },
+      { ruta: '/cambiar-contrasena', tramo: 'Cuenta' },
+      { ruta: '/asistente/nueva', tramo: 'Asistente' },
+      { ruta: '/aplicaciones', tramo: null },
+      { ruta: '/ruta-que-no-existe', tramo: null },
+    ]);
+  });
+
+  test('administrador: /mi-trabajo dice Demanda y /gobierno dice Gobierno aunque el historial sea Chat', async ({
+    context,
+    page,
+  }) => {
+    await seedLocalStorage(context, { actorId: 'admin@demo.local', activeAppId: 'chat' });
+    await comprobar(page, [
+      { ruta: '/mi-trabajo', tramo: 'Demanda', enlace: true },
+      { ruta: '/gobierno/mis-permisos', tramo: 'Gobierno' },
+      { ruta: '/perfil', tramo: 'Cuenta' },
+    ]);
+  });
+
+  test('integrante: una ruta de Administración que no ve se nombra Administración', async ({
+    context,
+    page,
+  }) => {
+    await seedLocalStorage(context, { actorId: INTEGRANTE_IDENTIFIER, activeAppId: 'demanda' });
+    await comprobar(page, [
+      { ruta: '/administracion/maestras', tramo: 'Administración' },
+      { ruta: '/seguimiento/tareas', tramo: 'Demanda', enlace: true },
+    ]);
+  });
+});
 test.describe('móvil 390×844', () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
@@ -262,6 +360,8 @@ test.describe('móvil 390×844', () => {
     await menuButton(page).click();
     await expect(drawer(page)).toBeVisible();
 
+    // Desde /inicio el grupo «Demanda» llega plegado.
+    await drawer(page).getByRole('button', { name: 'Demanda', exact: true }).click();
     await drawer(page).getByRole('link', { name: 'Solicitudes', exact: true }).click();
     await expect(
       page.getByRole('heading', { level: 1, name: 'Solicitudes', exact: true }),
@@ -299,6 +399,7 @@ test.describe('móvil 390×844', () => {
     await page.keyboard.press('Enter');
     await expect(drawer(page)).toBeVisible();
 
+    await drawer(page).getByRole('button', { name: 'Demanda', exact: true }).click();
     const link = drawer(page).getByRole('link', { name: 'Solicitudes', exact: true });
     await link.focus();
     await expect(link).toBeFocused();
@@ -333,6 +434,8 @@ test.describe('riel 1100×800', () => {
     await page.keyboard.press('Enter');
     await expect(collapse).toBeFocused();
     await expect(expand).toHaveCount(0);
+    // Expandido, el grupo «Demanda» llega plegado desde /inicio.
+    await menu.getByRole('button', { name: 'Demanda', exact: true }).click();
     await expect
       .poll(async () => (await solicitudesText.boundingBox())?.width ?? 0)
       .toBeGreaterThan(1);

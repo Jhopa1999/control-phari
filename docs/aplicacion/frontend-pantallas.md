@@ -22,7 +22,11 @@ permitido) y el acceso a *Inicio del workspace* (`/aplicaciones`). La app activa
 de la ruta; en una pantalla transversal o en `/aplicaciones` se conserva la última usada
 (`localStorage`, clave `activeAppId`). El logo lleva al inicio de la única app visible, o a
 `/aplicaciones` si hay varias. En escritorio, la barra superior muestra migas
-*Workspace › {app | Gobierno | Administración}*. La paleta de búsqueda (`Ctrl/⌘+K`, ver «IDs
+*Workspace › {app | Gobierno | Administración | Cuenta | Asistente}*. El segundo tramo
+sale solo de la ruta (`resolveWorkspaceLocation`, con `OFF_MENU_ROUTES` para `/perfil`,
+`/cambiar-contrasena`, `/asistente*` y `/seguimiento/proyectos`): no depende de los permisos
+ni de la última app usada. Es un enlace solo si es una app visible para el usuario; en
+`/aplicaciones` solo aparece *Workspace*, y en una ruta desconocida también. La paleta de búsqueda (`Ctrl/⌘+K`, ver «IDs
 visibles») busca pantallas en todo lo visible, también en otras apps. El selector y el inicio del workspace anuncian además las
 **apps próximas** (`NAV_UPCOMING_APPS`), hoy **Service Desk**, con la etiqueta *Próximamente* (la insignia es el único anuncio: las descripciones ya no repiten la palabra y el texto para lector de pantalla es «(no disponible)»):
 se ven atenuadas y no son navegables, no cuentan como app activa y no cambian el logo ni el
@@ -30,8 +34,10 @@ estado de la app real (Demanda sigue siendo la tarjeta destacada del launcher).
 
 El menú lateral se define en `apps/web/src/lib/navigation.ts`: 7 grupos y 27 ítems.
 Con el menú expandido (no en el riel de iconos), cada grupo con título se puede
-plegar con su encabezado; el navegador recuerda los grupos plegados y un grupo se
-vuelve a abrir al llegar a una de sus pantallas. La búsqueda de pantallas, solicitudes y
+plegar con su encabezado. Sin preferencia, todos nacen plegados salvo el de la ruta activa
+(en una ruta de Gobierno o Administración, la sección «Workspace»), que se abre al llegar sin
+escribir en `localStorage`. El navegador recuerda solo lo que el usuario despliega a mano
+(clave `navOpenGroups`; la clave anterior `navCollapsedGroups` se ignora). La búsqueda de pantallas, solicitudes y
 tareas es la paleta `Ctrl/⌘+K` (ver «IDs visibles»); el menú no lleva campo de búsqueda, así
 que su zona con desplazamiento tiene más altura para los ítems.
 Cada ítem declara una `moduleKey` que coincide con las claves de `MODULE_MATRIX` del
@@ -319,11 +325,13 @@ Cambios compartidos que heredan todas las vistas (especificación en
   (Solicitudes, Capacidad semanal, Activos, Documentos, Áreas y Maestras); por
   debajo de 2064 px de ventana se ve igual que `fluid`. Separación entre bloques de 24 px y de 16 px desde `lg`. El `main`
   usa `py-4`.
-- **Menú lateral** (`AppSidebar`): cabeceras de grupo de 28 px; «Activos y
-  conocimiento» y «Workspace» (Gobierno y Administración) llegan plegados la
-  primera vez, y el grupo de la ruta activa se despliega al llegar a ella. La
-  elección del usuario se sigue recordando por navegador. Pie y marca más
-  compactos.
+- **Menú lateral** (`AppSidebar`): cabeceras de grupo de 28 px; todos los grupos con título y
+  «Workspace» (Gobierno y Administración) llegan plegados salvo el de la ruta activa, que se
+  abre al llegar a ella (efímero, sin escribir en `localStorage`). Solo se recuerda lo que el
+  usuario despliega a mano (`navOpenGroups`). En modo de desarrollo el selector «Usuario
+  actual (dev)» comparte fila con «Mi perfil» y «Contraer menú» (pie de 65 px en lugar de
+  103 px); el pie de producción no cambia. A 1440×900 el menú del jefe no se desplaza en
+  ninguna ruta probada (antes, 1035 px de contenido en 749 px en Gobierno y Administración).
 - **Indicadores** (`StatTile` y `StatStrip`): tile de 64 px con valor de 20 px;
   un valor 0 se muestra atenuado y sin tono; la pista va en la línea del valor;
   la propiedad `href` convierte el tile en enlace con chevron y foco visible. La
