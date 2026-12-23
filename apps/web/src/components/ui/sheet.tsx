@@ -20,7 +20,7 @@ const SheetOverlay = React.forwardRef<
   <SheetPrimitive.Overlay
     ref={ref}
     className={cn(
-      'fixed inset-0 z-50 bg-black/40 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
+      'fixed inset-0 z-50 bg-overlay data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
       className,
     )}
     {...props}
@@ -29,7 +29,8 @@ const SheetOverlay = React.forwardRef<
 SheetOverlay.displayName = SheetPrimitive.Overlay.displayName;
 
 const sheetVariants = cva(
-  'fixed inset-y-0 z-50 flex h-dvh w-72 max-w-[85vw] flex-col bg-popover text-popover-foreground p-0 shadow-lg duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out',
+  // token-exception: porcentaje del ancho de la ventana
+  'fixed inset-y-0 z-50 flex h-dvh w-72 max-w-[85vw] flex-col bg-popover text-popover-foreground p-0 shadow-modal duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out',
   {
     variants: {
       side: {

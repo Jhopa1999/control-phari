@@ -73,6 +73,7 @@ export function AppSwitcher({
         align={isDrawer ? 'end' : 'start'}
         sideOffset={6}
         collisionPadding={8}
+        // token-exception: calc con vw y min() con variable de Radix
         className="max-h-[min(24rem,var(--radix-dropdown-menu-content-available-height))] w-72 max-w-[calc(100vw-1rem)] overflow-y-auto p-1.5"
       >
         <DropdownMenuLabel>Aplicaciones</DropdownMenuLabel>

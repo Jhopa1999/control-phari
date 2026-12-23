@@ -145,10 +145,12 @@ Los tres anchos de `PageLayout` se convierten en tokens y los 75 `max-w-[...]` s
   --container-reading: 45rem;  /* 720 px: texto largo */
   --container-form: 60rem;     /* 960 px: formularios de página */
   --container-fluid: 110rem;   /* 1760 px: listas, tablas, paneles */
+  --container-wide: 137.5rem;  /* 2200 px: tablas con columnas P3 y matriz de Capacidad (D-07) */
+  --container-p3: 75rem;       /* 1200 px: umbral de las columnas P3, variante @p3: */
 }
 ```
 
-`PageLayout` pasa de `max-w-[1760px]` a `max-w-fluid`, `max-w-form` y `max-w-reading`. El resultado es idéntico.
+`PageLayout` pasa de `max-w-[1760px]` a `max-w-fluid`, `max-w-form` y `max-w-reading`. El resultado es idéntico. Aplicado en la ola 2a, con un cuarto ancho, `wide` (`max-w-wide`, 2200 px, centrado), decidido en D-07 y usado solo en Solicitudes, Capacidad semanal, Activos, Documentos, Áreas y Maestras. `--breakpoint-3xl: 112.5rem` sustituye `min-[1800px]:`. Tras la ola quedan 19 valores `max-w-[...]` en 17 líneas, todos con `token-exception` y su motivo: 4 de `DIALOG_SIZES` (API de `DialogContent`) y 15 con `calc()`, `min()`, `%`, `vw` o `ch`, que no tienen utilidad equivalente. Superan en 4 el tope de 15 de §7.3; ninguno se puede expresar con la escala sin cambiar el comportamiento.
 
 Equivalencias de los `max-w` arbitrarios más frecuentes, todas con utilidades que Tailwind 4 ya trae (sin tokens nuevos):
 

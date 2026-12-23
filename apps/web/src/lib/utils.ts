@@ -6,7 +6,11 @@ import { extendTailwindMerge } from 'tailwind-merge';
 // que lo acompaña (p. ej. en el botón pequeño o en las etiquetas).
 const twMerge = extendTailwindMerge({
   extend: {
-    theme: { text: ['meta'] },
+    theme: {
+      text: ['meta'],
+      container: ['reading', 'form', 'fluid', 'wide', 'p3'],
+      shadow: ['card', 'pop', 'modal', 'control'],
+    },
   },
 });
 

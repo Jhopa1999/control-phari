@@ -201,7 +201,7 @@ export function CapacidadSemanalView({
   })();
 
   return (
-    <PageLayout>
+    <PageLayout width="wide">
       <PageHeader
         title="Capacidad"
         description="Horas planificadas frente al horario de cada persona, semana a semana, dentro de tu alcance."

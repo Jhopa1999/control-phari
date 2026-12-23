@@ -248,6 +248,9 @@ test.describe('Bitácora con sugerencias del día', () => {
     try {
       const sheet = await openDiary(participant, diaryId);
       await sheet.getByRole('button', { name: 'Revisar sugerencias del día' }).click();
+      // Con tareas planificadas del día (datos de auditoría) la lista muestra 5 y el resto tras «Ver las N restantes»: se expande para no depender de cuántas haya.
+      const more = sheet.getByRole('button', { name: /^Ver las \d+ restantes$/ });
+      if (await more.count()) await more.click();
       const row = sheet.getByRole('listitem').filter({ hasText: title });
       await expect(row).toBeVisible();
       await expect(row.getByText('Se consolidó el reporte y se envió al área.')).toBeVisible();

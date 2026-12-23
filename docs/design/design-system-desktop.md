@@ -29,7 +29,7 @@ marca (`.kiro/steering/25-marca-gibo.md`).
 | --- | --- |
 | Cabecera de página | Una fila: título + acciones; descripción de una línea; trazo de marca de 2 px pegado al borde inferior. De unos 155 px a unos 56 px. |
 | Espaciado vertical | `gap-4` entre bloques desde `lg` (hoy `gap-6`); `py-4` en el `main`. |
-| Anchos | Tres anchos de contenido: `fluid` (1760 px), `form` (960 px) y `reading` (720 px). |
+| Anchos | Cuatro anchos de contenido: `fluid` (1760 px), `wide` (2200 px), `form` (960 px) y `reading` (720 px). |
 | Tablas | Tres densidades: compacta 32, estándar 40 (por defecto), dos líneas 52. Cabecera fija. Todas las listas largas paginan a 25. |
 | Columnas | Prioridad P1/P2/P3 con consultas de contenedor (`@4xl`, `@[1200px]`), no con el ancho de ventana. |
 | Filtros | `FilterBar` de una fila, con la etiqueta visible dentro del campo. Notas en un icono con tooltip. |
@@ -98,9 +98,10 @@ mx-auto flex w-full flex-col gap-6 lg:gap-4 <ancho>
 
 | `width` | Clase | Cuándo |
 | --- | --- | --- |
-| `fluid` | `max-w-[1760px]` | Listas, tablas, paneles, maestro-detalle. Hoy es `max-w-[1600px]`. A 1920 el contenido pasa de 1600 a 1616 px (todo el ancho disponible); el tope solo actúa por encima de 2000 px. |
-| `form` | `max-w-[960px]` | Formularios de una página (Configuración, IA, alta de solicitud). No se centra: queda a la izquierda del contenido (`mr-auto`) para alinear con el título. |
-| `reading` | `max-w-[720px]` | Texto largo (ayuda, políticas, actas en lectura). |
+| `fluid` | `max-w-fluid` (1760 px) | Listas, tablas, paneles, maestro-detalle. Hoy es `max-w-[1600px]`. A 1920 el contenido pasa de 1600 a 1616 px (todo el ancho disponible); el tope solo actúa por encima de 2000 px. |
+| `form` | `max-w-form` (960 px) | Formularios de una página (Configuración, IA, alta de solicitud). No se centra: queda a la izquierda del contenido (`mr-auto`) para alinear con el título. |
+| `reading` | `max-w-reading` (720 px) | Texto largo (ayuda, políticas, actas en lectura). |
+| `wide` | `max-w-wide` (2200 px) | Solo tablas con columnas de prioridad P3 y la matriz de Capacidad (D-07). Centrado. Por debajo de 2064 px de ventana se ve igual que `fluid`. |
 
 ### 2.4 Layout por breakpoint de escritorio
 

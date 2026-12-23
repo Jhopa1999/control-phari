@@ -254,7 +254,7 @@ export function ParticipantesField({
                   key={id}
                   className="inline-flex max-w-full items-center gap-1 rounded-full bg-primary-subtle py-0.5 pl-2.5 pr-1 text-xs font-medium text-foreground"
                 >
-                  <span className="max-w-[16rem] truncate" title={name}>
+                  <span className="max-w-3xs truncate" title={name}>
                     {name}
                   </span>
                   <button
@@ -286,7 +286,7 @@ export function ParticipantesField({
                   key={name}
                   className="inline-flex max-w-full items-center gap-1 rounded-full border bg-muted py-0.5 pl-2.5 pr-1 text-xs font-medium text-foreground"
                 >
-                  <span className="max-w-[16rem] truncate" title={name}>
+                  <span className="max-w-3xs truncate" title={name}>
                     {name} (externo)
                   </span>
                   <button

@@ -37,7 +37,7 @@ export function AssistantPanel(): React.ReactElement {
           event.preventDefault();
           textareaRef.current?.focus();
         }}
-        className="w-full max-w-none gap-0 bg-background sm:w-[440px] xl:w-[480px]"
+        className="w-full max-w-none gap-0 bg-background sm:w-110 xl:w-120"
       >
         <header className="flex h-14 shrink-0 items-center gap-1 border-b pr-14 pl-4">
           {a.view === 'history' ? (

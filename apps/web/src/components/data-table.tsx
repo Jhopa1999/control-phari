@@ -321,7 +321,7 @@ const CELL_TITLE_CONTROL =
  * Celda de título: identificador legible y acción principal de la fila. El
  * recorte a dos líneas va en un span interior, no en el control, para que el
  * outline de foco rodee las dos líneas. La celda que lo contiene lleva
- * "min-w-56 max-w-[28rem]".
+ * "min-w-56 max-w-md".
  */
 export function CellTitle({
   children,

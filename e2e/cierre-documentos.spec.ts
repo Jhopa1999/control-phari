@@ -156,6 +156,11 @@ async function closure(api: APIRequestContext, requestId: string): Promise<Closu
   return ok<ClosureStatus>(api, 'get', `/requests/${requestId}/closure`);
 }
 
+/** Total de requisitos de la solicitud de Integraciones: base activos más el propio. No se fija en 4 porque el entorno puede tener más requisitos base que el seed mínimo. */
+async function requirementsTotal(api: APIRequestContext): Promise<number> {
+  return (await closure(api, projectId.id)).requirements.length;
+}
+
 /** Carga un enlace como documento del requisito, lo envía y (si se pide) lo aprueba. */
 async function coverWithLink(
   api: APIRequestContext,
@@ -456,7 +461,7 @@ test.describe.serial('Checklist y cierre en la ficha (BL-099 A)', () => {
     await asActor(page, JEFE);
     await page.goto(`/demanda/solicitudes/${projectId.id}`);
     const panel = page.locator('#cierre');
-    await expect(panel.getByText('0 de 4 aprobados').first()).toBeVisible({ timeout: 60_000 });
+    await expect(panel.getByText(`0 de ${await requirementsTotal(page.request)} aprobados`).first()).toBeVisible({ timeout: 60_000 });
     for (const name of ['Arquitectura', 'Acta de cierre', 'Manual técnico', idReq.name]) {
       await expect(panel.getByText(name, { exact: false }).first()).toBeVisible();
     }
@@ -488,7 +493,7 @@ test.describe.serial('Checklist y cierre en la ficha (BL-099 A)', () => {
     const item = (await closure(page.request, projectId.id)).requirements.find((r) => r.name === idReq.name)!;
     await ok(page.request, 'post', `/documents/${item.document!.id}/review`, { decision: 'APROBAR' });
     await page.reload();
-    await expect(page.locator('#cierre').getByText('1 de 4 aprobados').first()).toBeVisible({ timeout: 60_000 });
+    await expect(page.locator('#cierre').getByText(`1 de ${await requirementsTotal(page.request)} aprobados`).first()).toBeVisible({ timeout: 60_000 });
     const after = await closure(page.request, projectId.id);
     expect(after.requirements.find((r) => r.name === idReq.name)?.status).toBe('APROBADO');
     expect(after.requirementsProgress.approved).toBe(1);
@@ -505,7 +510,7 @@ test.describe.serial('Checklist y cierre en la ficha (BL-099 A)', () => {
       await route.fulfill({ status: 503, json: { message: 'Simulado: sin almacenamiento en pruebas.' } });
     });
     await page.goto(`/demanda/solicitudes/${projectId.id}`);
-    await expect(page.locator('#cierre').getByText('1 de 4 aprobados').first()).toBeVisible({ timeout: 60_000 });
+    await expect(page.locator('#cierre').getByText(`1 de ${await requirementsTotal(page.request)} aprobados`).first()).toBeVisible({ timeout: 60_000 });
     await page.getByRole('button', { name: 'Cargar archivo para Arquitectura' }).click();
     const dialog = page.getByRole('dialog');
     await dialog.locator('input[type="file"]').setInputFiles({
@@ -532,7 +537,8 @@ test.describe.serial('Checklist y cierre en la ficha (BL-099 A)', () => {
   }) => {
     test.setTimeout(120_000);
     const pending = (await closure(page.request, projectId.id)).requirements.filter((r) => r.status !== 'APROBADO');
-    expect(pending.map((r) => r.name).sort()).toEqual(['Acta de cierre', 'Arquitectura', 'Manual técnico']);
+    // Todos los base activos (el entorno puede tener más que el seed mínimo) menos el requisito propio ya aprobado por la UI.
+    expect(pending.map((r) => r.name).sort()).toEqual(baseReqs.map((r) => r.name).sort());
     // Uno rechazado antes de aprobarse: el bloqueo lo nombra.
     const rejected = await ok<{ id: string }>(page.request, 'post', '/documents', {
       assetId: projectId.assetId,
@@ -551,7 +557,7 @@ test.describe.serial('Checklist y cierre en la ficha (BL-099 A)', () => {
 
     for (const item of pending) await coverWithLink(page.request, projectId, item, true);
     const ready = await closure(page.request, projectId.id);
-    expect(ready.requirementsProgress).toMatchObject({ total: 4, approved: 4, percent: 100 });
+    expect(ready.requirementsProgress).toMatchObject({ total: baseReqs.length + 1, approved: baseReqs.length + 1, percent: 100 });
     expect(ready.canRequestClosure).toBe(true);
 
     await asActor(page, JEFE);

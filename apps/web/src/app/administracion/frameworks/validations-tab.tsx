@@ -159,7 +159,7 @@ export function ValidationsTab({
                     <TableCell className="whitespace-nowrap">
                       {catalogLabel(typeCatalog, record.validationTypeCode)}
                     </TableCell>
-                    <TableCell className="min-w-48 max-w-[24rem] wrap-break-word">{record.testCase}</TableCell>
+                    <TableCell className="min-w-48 max-w-sm wrap-break-word">{record.testCase}</TableCell>
                     <TableCell className="whitespace-nowrap">{orDash(record.version)}</TableCell>
                     <TableCell className="whitespace-nowrap">{orDash(record.environment)}</TableCell>
                     <TableCell className="whitespace-nowrap tabular-nums text-muted-foreground">
@@ -178,7 +178,7 @@ export function ValidationsTab({
                         <span className="text-muted-foreground">No</span>
                       )}
                     </TableCell>
-                    <TableCell className="min-w-32 max-w-[16rem]">
+                    <TableCell className="min-w-32 max-w-3xs">
                       <Evidence record={record} />
                     </TableCell>
                     {canReview ? (

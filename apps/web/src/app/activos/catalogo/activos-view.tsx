@@ -429,7 +429,7 @@ export function ActivosView(): React.ReactElement {
   else viewState = 'ready';
 
   return (
-    <PageLayout>
+    <PageLayout width="wide">
       <PageHeader
         title="Activos"
         description="Activos de datos y soluciones de cada proceso."
@@ -570,7 +570,7 @@ export function ActivosView(): React.ReactElement {
                 onSort={table.toggleSort}
               />
               <TableHead className="hidden @4xl:table-cell">Proceso</TableHead>
-              <TableHead className="hidden @[1200px]:table-cell">Solicitud</TableHead>
+              <TableHead className="hidden @p3:table-cell">Solicitud</TableHead>
               <TableHead className="hidden @4xl:table-cell">Responsable</TableHead>
               <SortableTableHead
                 label="Estado"
@@ -587,17 +587,17 @@ export function ActivosView(): React.ReactElement {
                 <TableCell className="whitespace-nowrap">
                   <CodeCell code={asset.code} />
                 </TableCell>
-                <TableCell className="min-w-56 max-w-[28rem]">
+                <TableCell className="min-w-56 max-w-md">
                   <CellTitle href={`/activos/catalogo/${asset.id}`}>{asset.name}</CellTitle>
                 </TableCell>
-                <TableCell className="hidden @4xl:table-cell min-w-40 max-w-[18rem]">
+                <TableCell className="hidden @4xl:table-cell min-w-40 max-w-2xs">
                   <ProcessRefCell
                     name={asset.processName}
                     code={asset.processCode}
                     missingLabel="Sin proceso"
                   />
                 </TableCell>
-                <TableCell className="hidden @[1200px]:table-cell min-w-40 max-w-[18rem]">
+                <TableCell className="hidden @p3:table-cell min-w-40 max-w-2xs">
                   <RequestRefCell
                     code={asset.requestCode}
                     title={asset.requestTitle}
@@ -605,7 +605,7 @@ export function ActivosView(): React.ReactElement {
                     missingLabel="Sin solicitud de origen"
                   />
                 </TableCell>
-                <TableCell className="hidden @4xl:table-cell min-w-32 max-w-[18rem]">
+                <TableCell className="hidden @4xl:table-cell min-w-32 max-w-2xs">
                   {asset.ownerName ? (
                     <span className="line-clamp-1" title={asset.ownerName}>
                       {asset.ownerName}

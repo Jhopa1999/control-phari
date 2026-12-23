@@ -234,7 +234,7 @@ export function PlanAuthorizationSection(): React.ReactElement | null {
             {/* eslint-disable-next-line react-hooks/refs -- falso positivo: la función solo lee el ref dentro de un manejador o callback, nunca durante el render. */}
             {rows.map((row, index) => (
               <TableRow key={row.plan.id}>
-                <TableCell className="min-w-56 max-w-[28rem]">
+                <TableCell className="min-w-56 max-w-md">
                   <CellTitle href={planAllowed ? `/seguimiento/plan?requestId=${encodeURIComponent(row.request.id)}` : undefined} meta={<span className="flex h-5 items-center"><IdChip code={row.request.code} /></span>}>
                     {row.request.title}
                   </CellTitle>

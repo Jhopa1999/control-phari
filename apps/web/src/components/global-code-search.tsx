@@ -199,7 +199,7 @@ function PaletteHost({ placement }: GlobalCodeSearchProps): React.ReactElement {
         <DialogContent
           {...{ [PALETTE_ATTR]: '' }}
           size="lg"
-          className="left-0 top-0 h-dvh max-h-dvh w-full max-w-none translate-x-0 translate-y-0 gap-0 overflow-hidden rounded-none border-0 p-0 motion-reduce:animate-none md:top-[12vh] md:left-1/2 md:h-auto md:max-h-[min(34rem,76dvh)] md:w-[calc(100%-2rem)] md:max-w-[640px] md:-translate-x-1/2 md:translate-y-0 md:rounded-xl md:border md:border-border"
+          className="left-0 top-0 h-dvh max-h-dvh w-full max-w-none translate-x-0 translate-y-0 gap-0 overflow-hidden rounded-none border-0 p-0 motion-reduce:animate-none md:top-[12vh] md:left-1/2 md:h-auto md:max-h-[min(34rem,76dvh)] md:w-[calc(100%-2rem)] md:max-w-160 md:-translate-x-1/2 md:translate-y-0 md:rounded-xl md:border md:border-border"
           aria-describedby="search-palette-description"
           onCloseAutoFocus={(event) => {
             event.preventDefault();
@@ -710,7 +710,7 @@ function Note({
 }
 
 const ROW_CLASS =
-  'relative flex min-h-12 cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-left pointer-coarse:min-h-14 hover:bg-accent data-[active=true]:bg-primary-subtle data-[active=true]:hover:bg-primary-subtle before:absolute before:inset-y-1.5 before:left-0 before:w-[3px] before:rounded-full data-[active=true]:before:bg-link aria-disabled:cursor-default forced-colors:data-[active=true]:bg-[Highlight] forced-colors:data-[active=true]:text-[HighlightText]';
+  'relative flex min-h-12 cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-left pointer-coarse:min-h-14 hover:bg-accent data-[active=true]:bg-primary-subtle data-[active=true]:hover:bg-primary-subtle before:absolute before:inset-y-1.5 before:left-0 before:w-0.75 before:rounded-full data-[active=true]:before:bg-link aria-disabled:cursor-default forced-colors:data-[active=true]:bg-[Highlight] forced-colors:data-[active=true]:text-[HighlightText]';
 
 function ScreenRow({
   id,

@@ -126,7 +126,8 @@ export function PriorityLegend({ className }: { className?: string }): React.Rea
       </summary>
       <ul
         aria-label="Bandas de prioridad"
-        className="absolute right-0 top-full z-20 mt-1 flex w-max max-w-[min(22rem,calc(100vw-2rem))] flex-col gap-1.5 rounded-lg border bg-popover p-3 text-popover-foreground shadow-md"
+        // token-exception: min() con calc y vw
+        className="absolute right-0 top-full z-20 mt-1 flex w-max max-w-[min(22rem,calc(100vw-2rem))] flex-col gap-1.5 rounded-lg border bg-popover p-3 text-popover-foreground shadow-pop"
       >
         {(['P1', 'P2', 'P3', 'P4'] as const).map((band) => (
           <li key={band} className="flex items-center gap-1.5">

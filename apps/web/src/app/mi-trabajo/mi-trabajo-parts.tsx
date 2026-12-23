@@ -326,6 +326,7 @@ function MyWorkTableRow(props: RowCommon): React.ReactElement {
   const closed = isProjectClosed(item);
   return (
     <TableRow data-task-id={item.taskId} aria-busy={actions.busyId === item.taskId || undefined}>
+      {/* token-exception: marca inset de vencida, no es una elevación */}
       <TableCell className={cn('[[data-density=twoline]_&]:py-0.5', overdue && 'shadow-[inset_3px_0_0_0_var(--color-danger)]')}>
         <div className="flex min-w-0 flex-wrap items-center gap-x-2">
           <TitleLink item={item} onOpen={actions.onOpen} />
@@ -375,7 +376,7 @@ function MyWorkCard(props: RowCommon): React.ReactElement {
       aria-busy={actions.busyId === item.taskId || undefined}
       className={cn(
         'relative flex flex-col gap-2 overflow-hidden rounded-xl bg-card p-4 shadow-card',
-        overdue && "before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:bg-danger before:content-['']",
+        overdue && "before:absolute before:inset-y-0 before:left-0 before:w-0.75 before:bg-danger before:content-['']",
       )}
     >
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">

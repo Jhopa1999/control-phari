@@ -35,6 +35,7 @@ export function UserMessage({
   return (
     <article
       aria-label="Tu mensaje"
+      // token-exception: porcentaje del ancho de la conversación
       className="ml-auto max-w-[85%] rounded-xl bg-primary-subtle px-3.5 py-2.5 text-sm wrap-break-word text-foreground"
     >
       {text !== '' ? <p className="whitespace-pre-wrap">{text}</p> : null}

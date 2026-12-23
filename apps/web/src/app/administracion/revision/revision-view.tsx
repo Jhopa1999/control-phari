@@ -461,7 +461,7 @@ export function RevisionView(): React.ReactElement {
                         </label>
                       </TableCell>
                     ) : null}
-                    <TableCell className="min-w-56 max-w-[28rem]">
+                    <TableCell className="min-w-56 max-w-md">
                       {/* Código delante del título, en la misma línea (design §3.1). */}
                       <div className="flex items-center gap-2">
                         <IdChip code={req.code} />

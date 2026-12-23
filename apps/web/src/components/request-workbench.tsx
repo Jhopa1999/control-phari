@@ -173,7 +173,7 @@ export function RequestWorkbench({
       <div className="sticky top-12 z-10 -mt-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b bg-background py-2">
         <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
           <IdChip code={selected.code} />
-          <p className="min-w-0 max-w-[28rem] truncate text-sm font-semibold" title={selected.title}>
+          <p className="min-w-0 max-w-md truncate text-sm font-semibold" title={selected.title}>
             {selected.title}
           </p>
           {summary}

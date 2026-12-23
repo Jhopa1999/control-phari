@@ -63,7 +63,7 @@ export function CeldaSemana({
       onFocus={onFocusCell}
       onClick={(event) => onOpen(event.currentTarget)}
       className={cn(
-        'flex min-h-[5.5rem] w-full flex-col items-start gap-1 px-3 py-2 text-left text-foreground transition-colors hover:bg-muted/50 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring',
+        'flex min-h-[5.5rem] w-full flex-col items-start gap-1 px-3 py-2 text-left text-foreground transition-colors hover:bg-muted/50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
         cell.estado ? EMPHASIS[cell.estado] : undefined,
         active && 'bg-primary-subtle hover:bg-primary-subtle',
       )}

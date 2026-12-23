@@ -599,7 +599,7 @@ export function PortafolioView(): React.ReactElement {
           <TableBody>
             {table.rows.map((item) => (
               <TableRow key={item.id}>
-                <TableCell className="min-w-56 max-w-[30rem]">
+                <TableCell className="min-w-56 max-w-120">
                   <div className="flex items-center gap-2">
                     <IdChip code={item.code} />
                     <CellTitle
@@ -618,7 +618,7 @@ export function PortafolioView(): React.ReactElement {
                     </div>
                     {item.blocked && item.blockedReason ? (
                       <span
-                        className="line-clamp-1 max-w-[16rem] text-meta wrap-break-word text-muted-foreground"
+                        className="line-clamp-1 max-w-3xs text-meta wrap-break-word text-muted-foreground"
                         title={item.blockedReason}
                       >
                         {item.blockedReason}
@@ -635,7 +635,7 @@ export function PortafolioView(): React.ReactElement {
                 <TableCell className="whitespace-nowrap">
                   <DeliveryCell item={item} />
                 </TableCell>
-                <TableCell className="min-w-28 max-w-[14rem]">
+                <TableCell className="min-w-28 max-w-56">
                   {item.responsibleName ? (
                     <span className="line-clamp-1 wrap-break-word" title={item.responsibleName}>
                       {item.responsibleName}

@@ -352,7 +352,7 @@ export function SearchableSelect({
         className={cn(
           'relative flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm sm:min-h-10 pointer-coarse:min-h-11',
           isActive &&
-            'bg-accent text-accent-foreground before:absolute before:inset-y-1 before:left-0 before:w-[3px] before:rounded-full before:bg-link forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:before:bg-[HighlightText]',
+            'bg-accent text-accent-foreground before:absolute before:inset-y-1 before:left-0 before:w-0.75 before:rounded-full before:bg-link forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:before:bg-[HighlightText]',
           isSelected && 'font-medium',
         )}
       >
@@ -463,7 +463,7 @@ export function SearchableSelect({
           aria-label={listLabel}
           onMouseDown={(event) => event.preventDefault()}
           style={selMax ? ({ '--sel-max': `${selMax}px` } as React.CSSProperties) : undefined}
-          className="mt-1 max-h-[min(18rem,45dvh,var(--sel-max,18rem))] overflow-y-auto overscroll-contain rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-sm"
+          className="mt-1 max-h-[min(18rem,45dvh,var(--sel-max,18rem))] overflow-y-auto overscroll-contain rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-pop"
         >
           {hasGroups
             ? groups.map((group, groupIndex) => {

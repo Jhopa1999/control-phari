@@ -132,6 +132,7 @@ export function NotificationBell({ className }: { className?: string }): React.R
           ) : null}
         </Button>
       </DropdownMenuTrigger>
+      {/* token-exception: calc con vw */}
       <DropdownMenuContent align="end" className="w-80 max-w-[calc(100vw-2rem)]">
         <div className="flex items-center justify-between gap-2 px-2 py-1">
           <DropdownMenuLabel className="px-0">Notificaciones</DropdownMenuLabel>

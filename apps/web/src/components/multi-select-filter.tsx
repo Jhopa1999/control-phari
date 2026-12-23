@@ -113,6 +113,7 @@ export function MultiSelectFilter({
           align="start"
           sideOffset={4}
           collisionPadding={8}
+          // token-exception: min() con calc y variable de Radix
           className="max-h-[min(24rem,var(--radix-dropdown-menu-content-available-height))] min-w-[max(14rem,var(--radix-dropdown-menu-trigger-width))] max-w-[min(18rem,calc(100vw-1rem))] overflow-y-auto"
         >
           <div role="status" className="sr-only">

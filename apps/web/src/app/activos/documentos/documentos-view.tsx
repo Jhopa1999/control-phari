@@ -603,7 +603,7 @@ export function DocumentosView(): React.ReactElement {
   );
 
   return (
-    <PageLayout>
+    <PageLayout width="wide">
       <PageHeader
         title="Documentos"
         description="Documentación en Markdown versionada y ligada a un activo. Cada edición crea una versión nueva."
@@ -772,8 +772,8 @@ export function DocumentosView(): React.ReactElement {
                 onSort={table.toggleSort}
               />
               <TableHead className="hidden @4xl:table-cell">Activo</TableHead>
-              <TableHead className="hidden @[1200px]:table-cell">Proceso</TableHead>
-              <TableHead className="hidden @[1200px]:table-cell">Solicitud</TableHead>
+              <TableHead className="hidden @p3:table-cell">Proceso</TableHead>
+              <TableHead className="hidden @p3:table-cell">Solicitud</TableHead>
               <TableHead className="hidden @4xl:table-cell text-right">Versión</TableHead>
               <SortableTableHead
                 label="Estado"
@@ -792,7 +792,7 @@ export function DocumentosView(): React.ReactElement {
                   <TableCell className="whitespace-nowrap">
                     <CodeCell code={doc.code} />
                   </TableCell>
-                  <TableCell className="min-w-56 max-w-[28rem]">
+                  <TableCell className="min-w-56 max-w-md">
                     <CellTitle
                       meta={
                         doc.status === 'RECHAZADO' && doc.reviewReason
@@ -805,7 +805,7 @@ export function DocumentosView(): React.ReactElement {
                       {doc.title}
                     </CellTitle>
                   </TableCell>
-                  <TableCell className="hidden @4xl:table-cell min-w-40 max-w-[18rem]">
+                  <TableCell className="hidden @4xl:table-cell min-w-40 max-w-2xs">
                     <div className="flex items-center gap-x-2">
                       <CodeCell code={assetCodeOf(doc)} />
                       <span className="line-clamp-1" title={doc.assetName}>
@@ -813,14 +813,14 @@ export function DocumentosView(): React.ReactElement {
                       </span>
                     </div>
                   </TableCell>
-                  <TableCell className="hidden @[1200px]:table-cell min-w-32 max-w-[18rem]">
+                  <TableCell className="hidden @p3:table-cell min-w-32 max-w-2xs">
                     <ProcessRefCell
                       name={asset ? processName(asset.processId) : null}
                       code={null}
                       missingLabel="Proceso no disponible"
                     />
                   </TableCell>
-                  <TableCell className="hidden @[1200px]:table-cell min-w-40 max-w-[18rem]">
+                  <TableCell className="hidden @p3:table-cell min-w-40 max-w-2xs">
                     <RequestRefCell
                       code={doc.requestCode}
                       title={doc.requestTitle}

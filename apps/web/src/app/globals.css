@@ -87,6 +87,12 @@
 
   /* Sombra de tarjeta flotante (marino, muy suave). */
   --shadow-card: 0 1px 2px oklch(0.281 0.095 263.6 / 6%), 0 6px 20px -6px oklch(0.281 0.095 263.6 / 10%);
+  /* Elevación (BL-102, ola 2a): menús y popovers, diálogos y paneles, controles. */
+  --shadow-pop: 0 1px 2px oklch(0.281 0.095 263.6 / 8%), 0 4px 12px -2px oklch(0.281 0.095 263.6 / 14%);
+  --shadow-modal: 0 1px 2px oklch(0.281 0.095 263.6 / 10%), 0 16px 40px -12px oklch(0.281 0.095 263.6 / 28%);
+  --shadow-control: 0 1px 2px oklch(0.281 0.095 263.6 / 8%);
+  /* Velo detrás de diálogos y paneles laterales. */
+  --overlay: oklch(0.2 0.053 261.9 / 45%);
 
   --success: oklch(0.46 0.12 150);
   --success-subtle: oklch(0.96 0.035 152);
@@ -154,6 +160,10 @@
   --input: oklch(0.58 0.06 260);
 
   --shadow-card: 0 1px 2px oklch(0 0 0 / 30%), 0 8px 24px -8px oklch(0 0 0 / 40%);
+  --shadow-pop: 0 1px 2px oklch(0 0 0 / 30%), 0 4px 12px -2px oklch(0 0 0 / 40%);
+  --shadow-modal: 0 1px 2px oklch(0 0 0 / 40%), 0 16px 40px -12px oklch(0 0 0 / 55%);
+  --shadow-control: 0 1px 2px oklch(0 0 0 / 30%);
+  --overlay: oklch(0 0 0 / 60%);
 
   --success: oklch(0.8 0.13 152);
   --success-subtle: oklch(0.27 0.04 152);
@@ -183,6 +193,18 @@
 @utility shadow-card {
   box-shadow: var(--shadow-card);
 }
+/* Menús desplegables, select, popover y tooltip. */
+@utility shadow-pop {
+  box-shadow: var(--shadow-pop);
+}
+/* Diálogos y paneles laterales. */
+@utility shadow-modal {
+  box-shadow: var(--shadow-modal);
+}
+/* Elemento interno de un control (pulgar del interruptor). */
+@utility shadow-control {
+  box-shadow: var(--shadow-control);
+}
 /* Se elimina la paleta neutral-50…950 de Tailwind (no se usa) para que
    text-neutral, bg-neutral-subtle y border-neutral-border sean los tokens
    semánticos. text-meta es el tamaño de 13/18 px de §5.2. */
@@ -190,9 +212,18 @@
   --color-neutral-*: initial;
   --text-meta: 0.8125rem;
   --text-meta--line-height: 1.125rem;
+  /* Anchos de página y de contenedor (04 §5.3, D-07). Las variantes @p3: usan
+     --container-p3. */
+  --container-reading: 45rem; /* 720 px */
+  --container-form: 60rem; /* 960 px */
+  --container-fluid: 110rem; /* 1760 px */
+  --container-wide: 137.5rem; /* 2200 px: tablas con columnas P3 y matriz de Capacidad */
+  --container-p3: 75rem; /* 1200 px: umbral de las columnas de prioridad P3 */
+  --breakpoint-3xl: 112.5rem; /* 1800 px */
 }
 
 @theme inline {
+  --color-overlay: var(--overlay);
   --font-heading: var(--font-montserrat, ui-sans-serif), system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-sans: var(--font-inter, ui-sans-serif), system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 

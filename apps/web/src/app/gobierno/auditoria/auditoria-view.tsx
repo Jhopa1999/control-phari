@@ -614,13 +614,13 @@ function AuditoriaViewContent(): React.ReactElement {
                 <TableCell className="whitespace-nowrap">
                   <ActorCell event={event} />
                 </TableCell>
-                <TableCell className="hidden @4xl:table-cell max-w-[14rem]">
+                <TableCell className="hidden @4xl:table-cell max-w-56">
                   <span className="line-clamp-1" title={processLabel(event.scopeProcessId)}>
                     {processLabel(event.scopeProcessId)}
                   </span>
                 </TableCell>
                 <TableCell className="whitespace-nowrap">{auditActionLabel(event.action)}</TableCell>
-                <TableCell className="min-w-64 max-w-[26rem]">
+                <TableCell className="min-w-64 max-w-104">
                   <div className="flex items-center gap-x-2">
                     <IdChip code={event.objectCode} />
                     {event.objectLabel ? (

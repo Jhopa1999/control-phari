@@ -666,7 +666,7 @@ export function ActasPanel({
                   >
                     {person.name.trim().slice(0, 1).toUpperCase() || '?'}
                   </span>
-                  <span className="max-w-[16rem] truncate" title={person.name}>
+                  <span className="max-w-3xs truncate" title={person.name}>
                     {person.name}
                     {person.id === myId ? <span className="text-muted-foreground"> (tú)</span> : null}
                   </span>

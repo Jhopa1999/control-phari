@@ -226,7 +226,8 @@ export function FilterNote({ label, text, children, className }: FilterNoteProps
         <Info aria-hidden="true" className="size-4" />
         {text ? <span aria-hidden="true">{text}</span> : null}
       </summary>
-      <div className="absolute right-0 top-full z-20 mt-1 w-max max-w-[min(24rem,calc(100vw-2rem))] rounded-lg border bg-popover p-3 text-meta text-popover-foreground shadow-md">
+      {/* token-exception: min() con calc y vw */}
+      <div className="absolute right-0 top-full z-20 mt-1 w-max max-w-[min(24rem,calc(100vw-2rem))] rounded-lg border bg-popover p-3 text-meta text-popover-foreground shadow-pop">
         {children}
       </div>
     </details>
