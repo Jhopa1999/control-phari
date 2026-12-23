@@ -100,6 +100,8 @@ Fallos de la e2e y repetición aislada (`--last-failed` y luego `--repeat-each=3
 | `shell-navigation.spec.ts:55` | Falla | 3 de 3 | Intermitente (pasa sola) |
 | `shell-navigation.spec.ts:101` | Falla | 3 de 3 | Intermitente (pasa sola) |
 
+Diagnóstico posterior (paso previo de la Ola 2): los 7 persistentes no son bugs de producto. Seis dependen de los datos de auditoría o del procedimiento de limpieza y uno es una cascada intermitente; dos specs frágiles se corrigieron. Detalle, causas y cómo correr la e2e para comparar en [16](16-diagnostico-fallos-e2e-linea-base.md).
+
 No se corrigió ninguno: ninguno toca código de esta ola y los persistentes dependen de los datos de auditoría, que la CI no carga. La comparación de olas siguientes se hace contra esta tabla, en el mismo entorno.
 
 Al reiniciar el entorno aislado para la regresión visual (`arrancar-entorno.ps1 -Reiniciar`) se recreó la base, así que ya no existen los 4 usuarios `auditoria.l.*` de la prueba de H-002 (13 §6). La comprobación de D-01 en la API aislada dio líder 403, administrador 403 y jefe 201; el usuario creado por el jefe y su evento de auditoría se borraron de la base aislada. No se tocó ninguna otra base.
