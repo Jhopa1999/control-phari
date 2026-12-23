@@ -57,6 +57,7 @@ Esfuerzo en días-persona de un desarrollador frontend con revisión, **estimado
 Pruebas: axe sin `aria-valid-attr-value`, `label-content-name-mismatch` ni `target-size` en las pantallas afectadas (se repite el mismo ejecutor del diagnóstico). Cierra el único crítico de accesibilidad (M13).
 
 ### Ola 2. Tokens y estructura global (5 a 7 d)
+**Estado: PR 2a y PR 2b implementados** (BL-102). 2a: tokens y ancho wide. 2b: H-010, H-007 e I-10 (ver [08](08-matriz-de-hallazgos.md), «Hallazgos cerrados por la Ola 2b», y las mediciones de [07](07-estructura-global.md) §1). Pendientes de la ola: tareas 2.4 y 2.5 de la Spec (radios, alturas, escala de espaciado).
 
 | Cambio | PR |
 | --- | --- |

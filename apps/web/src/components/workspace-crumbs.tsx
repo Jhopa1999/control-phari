@@ -5,16 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ChevronRight } from 'lucide-react';
 import { useActor } from '@/lib/actor-context';
-import {
-  findAppForPath,
-  getAppHomeHref,
-  getVisibleNavApps,
-  getVisibleNavGroups,
-  getWorkspaceGroups,
-  isNavItemActive,
-  resolveActiveApp,
-} from '@/lib/navigation';
-import { useLastAppId } from '@/lib/use-active-app';
+import { getAppHomeHref, getVisibleNavApps, resolveWorkspaceLocation } from '@/lib/navigation';
 
 const LINK_CLASS =
   'rounded-sm underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
@@ -28,38 +19,22 @@ const LINK_CLASS =
 export function WorkspaceCrumbs(): React.ReactElement | null {
   const pathname = usePathname();
   const { state, allowedModules } = useActor();
-  const [lastAppId] = useLastAppId();
 
   const crumbs = React.useMemo(() => {
     if (state !== 'success') return null;
-    const groups = getVisibleNavGroups(allowedModules);
-    const apps = getVisibleNavApps(allowedModules);
-    if (pathname === '/aplicaciones' || pathname.startsWith('/aplicaciones/')) {
-      return { launcher: true as const, second: null };
-    }
-    const owner = findAppForPath(pathname, apps, groups);
-    if (owner) {
-      return {
-        launcher: false as const,
-        second: { label: owner.name, href: getAppHomeHref(owner, allowedModules) },
-      };
-    }
-    const transversal = getWorkspaceGroups(groups).find((group) =>
-      group.items.some((item) => isNavItemActive(item, pathname)),
-    );
-    if (transversal?.label) {
-      return { launcher: false as const, second: { label: transversal.label, href: null } };
-    }
-    // Pantalla fuera del menú (p. ej. el asistente): la última app usada.
-    const fallback = resolveActiveApp(pathname, apps, groups, lastAppId);
+    // La ubicación depende solo de la ruta (H-007): ni de los permisos ni de la
+    // última app usada. El permiso solo decide si el tramo es un enlace.
+    const location = resolveWorkspaceLocation(pathname);
+    if (location.kind === 'launcher') return { launcher: true as const, second: null };
+    if (location.kind === 'none') return { launcher: false as const, second: null };
+    const app = location.appId
+      ? getVisibleNavApps(allowedModules).find((candidate) => candidate.id === location.appId)
+      : undefined;
     return {
       launcher: false as const,
-      second: fallback
-        ? { label: fallback.name, href: getAppHomeHref(fallback, allowedModules) }
-        : null,
+      second: { label: location.label, href: app ? getAppHomeHref(app, allowedModules) : null },
     };
-  }, [state, allowedModules, pathname, lastAppId]);
-
+  }, [state, allowedModules, pathname]);
   if (!crumbs) return <span aria-hidden="true" />;
 
   return (

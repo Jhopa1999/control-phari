@@ -4,17 +4,16 @@ import * as React from 'react';
 import { createLocalPrefStore } from './local-pref-store';
 
 /**
- * Grupos del menú lateral que el usuario plegó (BL-027). Se recuerda por
- * navegador en localStorage, como la preferencia del riel: sin valor = los
- * grupos plegados por defecto (la sección «workspace» y el grupo «activos»). El valor
- * guardado es la lista de ids separada por comas (un primitivo, para que el
- * snapshot de useSyncExternalStore sea estable); `-` significa «ninguno
- * plegado» (el usuario abrió todo), distinto de «sin valor».
+ * Grupos plegables del menú lateral (BL-027, BL-102 ola 2b). Regla por
+ * defecto: todo grupo plegable nace plegado, salvo el de la ruta activa, que se
+ * abre al llegar (apertura efímera, en memoria, que no se escribe en
+ * localStorage). Solo se guarda lo que el usuario despliega a mano, como
+ * excepción sobre ese defecto, en la clave `navOpenGroups` (lista de ids
+ * separada por comas: un primitivo, para que el snapshot de
+ * useSyncExternalStore sea estable). La clave anterior `navCollapsedGroups`
+ * mezclaba preferencia y aperturas automáticas: se ignora.
  */
-const STORAGE_KEY = 'navCollapsedGroups';
-/** Grupos plegados mientras el usuario no haya elegido nada. */
-const DEFAULT_COLLAPSED = ['workspace', 'activos'];
-const NONE = '-';
+const STORAGE_KEY = 'navOpenGroups';
 
 const store = createLocalPrefStore<string>(readRaw, writeRaw, '');
 
@@ -22,7 +21,7 @@ function readRaw(): string {
   try {
     return window.localStorage.getItem(STORAGE_KEY) ?? '';
   } catch {
-    // localStorage no disponible: todos abiertos.
+    // localStorage no disponible: todo plegado salvo el grupo activo.
     return '';
   }
 }
@@ -36,24 +35,20 @@ function writeRaw(value: string): void {
   }
 }
 
-function parse(raw: string): string[] {
-  if (raw === '') return DEFAULT_COLLAPSED;
-  if (raw === NONE) return [];
-  return raw.split(',').filter((id) => id !== '' && id !== NONE);
-}
-
-function serialize(ids: Iterable<string>): string {
-  const list = Array.from(ids);
-  return list.length === 0 ? NONE : list.join(',');
+function parse(raw: string): Set<string> {
+  return new Set(raw.split(',').filter((id) => id !== ''));
 }
 
 export interface CollapsedNavGroups {
-  /** Ids de los grupos plegados. */
-  collapsed: ReadonlySet<string>;
+  /** El grupo está abierto: llegada a su ruta o despliegue manual guardado. */
+  isOpen: (id: string) => boolean;
   /** Pliega o despliega un grupo y lo recuerda. */
   toggle: (id: string) => void;
-  /** Despliega un grupo (no hace nada si ya está abierto). */
-  expand: (id: string) => void;
+  /**
+   * Abre `id` por haber llegado a una de sus pantallas, sin escribir en
+   * localStorage. Sustituye la apertura de la ruta anterior.
+   */
+  openOnArrival: (id: string) => void;
 }
 
 export function useCollapsedNavGroups(): CollapsedNavGroups {
@@ -62,20 +57,28 @@ export function useCollapsedNavGroups(): CollapsedNavGroups {
     store.getSnapshot,
     store.getServerSnapshot,
   );
-  const collapsed = React.useMemo<ReadonlySet<string>>(() => new Set(parse(raw)), [raw]);
+  const stored = React.useMemo(() => parse(raw), [raw]);
+  const [arrival, setArrival] = React.useState<string | null>(null);
 
-  const toggle = React.useCallback((id: string) => {
-    const current = new Set(parse(store.getSnapshot()));
-    if (current.has(id)) current.delete(id);
-    else current.add(id);
-    store.set(serialize(current));
-  }, []);
+  const isOpen = React.useCallback(
+    (id: string) => arrival === id || stored.has(id),
+    [arrival, stored],
+  );
 
-  const expand = React.useCallback((id: string) => {
-    const current = new Set(parse(store.getSnapshot()));
-    if (!current.delete(id)) return;
-    store.set(serialize(current));
-  }, []);
+  const toggle = React.useCallback(
+    (id: string) => {
+      const open = arrival === id || stored.has(id);
+      const next = new Set(stored);
+      if (open) next.delete(id);
+      else next.add(id);
+      // La elección manual manda sobre la apertura por llegada.
+      if (arrival === id) setArrival(null);
+      store.set(Array.from(next).join(','));
+    },
+    [arrival, stored],
+  );
 
-  return { collapsed, toggle, expand };
+  const openOnArrival = React.useCallback((id: string) => setArrival(id), []);
+
+  return { isOpen, toggle, openOnArrival };
 }

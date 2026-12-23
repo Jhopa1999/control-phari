@@ -899,3 +899,12 @@ Estado al cierre de la Ola 1 (rama `feat/bl-102-ola-1`). La evidencia «después
 | H-032 | Cerrado | `/inicio` sin `region` |
 | H-033 | Cerrado | Documentos de cierre sin `landmark-unique` |
 | H-034 | Cerrado | `priority` en el wordmark inverso del menú |
+
+## Hallazgos cerrados por la Ola 2b
+Estado al cierre del PR 2b (rama `ola2b-estructura-global`). Evidencia en `.agents/tasks/ola2-bl102/evidencia-2b/` y mediciones en [07](07-estructura-global.md) §1. La calificación de 09 no se recalcula aquí (ola 7).
+
+| ID | Estado | Evidencia «después» |
+|----|--------|---------------------|
+| H-010 | Cerrado | A 1440×900 el menú del jefe no se desplaza en `/demanda/solicitudes`, `/gobierno/auditoria` ni `/administracion/maestras` (787 / 787 px; antes 1035 / 749). A 1366×768 solo se desplazan 12 px en Gobierno y Administración. Sin reagrupar ni renombrar (D-06) |
+| H-007 | Cerrado | Las migas salen solo de la ruta: Cuenta en `/perfil` y `/cambiar-contrasena`, Asistente en `/asistente*`, Administración en Maestras para el integrante, Demanda en `/mi-trabajo` del administrador, con el historial en Chat. Pruebas en `e2e/web-lib.spec.ts` y `e2e/shell-navigation.spec.ts` |
+| I-10 | Cerrado en la Ola 2a | `before:bg-sidebar-accent-foreground` en el ítem activo; verificado en la 2b |

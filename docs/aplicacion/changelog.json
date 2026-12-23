@@ -1440,6 +1440,14 @@
           "docs/aplicacion/frontend-pantallas.md"
         ],
         "summary": "BL-102 Ola 2a, sin cambio de reglas ni de API: tokens de diseño (velo, sombras pop, modal y control, anchos de contenedor y breakpoint 3xl), max-w-[...] a utilidades con nombre, ancho wide de 2200 px en Solicitudes, Capacidad semanal, Activos, Documentos, Áreas y Maestras, y check:tokens con cinco categorías nuevas y excepciones con motivo."
+      },
+      {
+        "timestamp": "2026-12-23T20:00:00Z",
+        "trigger_file": "apps/web/src/components/app-sidebar.tsx",
+        "updated_docs": [
+          "docs/aplicacion/frontend-pantallas.md"
+        ],
+        "summary": "BL-102 Ola 2b, sin cambio de reglas, de permisos ni de API: el menú lateral nace plegado salvo el grupo de la ruta activa (apertura efímera, sin escribir en localStorage; la preferencia pasa a la clave navOpenGroups y los pliegues guardados en navCollapsedGroups se pierden una vez), pie de desarrollo compacto con el selector en la misma fila que los botones, y migas Workspace › {app, Gobierno, Administración, Cuenta o Asistente} resueltas solo por la ruta, sin depender del historial ni de los permisos."
       }
     ]
   }

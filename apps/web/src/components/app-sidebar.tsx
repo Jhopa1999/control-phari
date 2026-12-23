@@ -154,8 +154,8 @@ export function AppSidebar({ variant, onNavigate }: AppSidebarProps): React.Reac
   const actorSelectId = isDrawer ? 'drawer-actor-select' : 'actor-select';
   const groupLabelId = (group: string): string => `${isDrawer ? 'drawer-' : ''}nav-g-${group}`;
 
-  const { collapsed, toggle, expand } = useCollapsedNavGroups();
-  // Pestaña del grupo ya desplegado para la ruta actual (ver el efecto de abajo).
+  const { isOpen, toggle, openOnArrival } = useCollapsedNavGroups();
+  // Ruta para la que ya se abrió el grupo activo (ver el efecto de abajo).
   const expandedForPathRef = React.useRef<string | null>(null);
 
   const collapseRef = React.useRef<HTMLButtonElement>(null);
@@ -242,8 +242,8 @@ export function AppSidebar({ variant, onNavigate }: AppSidebarProps): React.Reac
       group.items.some((item) => isNavItemActive(item, pathname)),
     );
     // Los grupos transversales viven dentro de la sección «workspace».
-    if (active) expand(active.appId ? active.id : 'workspace');
-  }, [pathname, visibleGroups, expand]);
+    if (active) openOnArrival(active.appId ? active.id : 'workspace');
+  }, [pathname, visibleGroups, openOnArrival]);
 
   // Mismas condiciones que antes del rediseño. Mientras la identidad no se ha
   // leído o los permisos aún no empezaron a cargar ('none' con actor), se
@@ -352,7 +352,7 @@ export function AppSidebar({ variant, onNavigate }: AppSidebarProps): React.Reac
                 // El grupo de entrada no tiene título y no se pliega. En riel
                 // todos los grupos se ven (solo iconos): el plegado no aplica.
                 const foldable = group.label !== null && !isRail;
-                const isCollapsed = foldable && collapsed.has(group.id);
+                const isCollapsed = foldable && !isOpen(group.id);
                 const listId = `${groupLabelId(group.id)}-list`;
                 return (
                   <div
@@ -424,7 +424,7 @@ export function AppSidebar({ variant, onNavigate }: AppSidebarProps): React.Reac
   function renderWorkspace(): React.ReactNode {
     if (workspaceGroups.length === 0) return null;
     const foldable = visibleApps.length > 0 && !isRail;
-    const isCollapsed = foldable && collapsed.has('workspace');
+    const isCollapsed = foldable && !isOpen('workspace');
     const headerId = groupLabelId('workspace');
     const listId = `${headerId}-list`;
     const title = (
@@ -577,18 +577,17 @@ export function AppSidebar({ variant, onNavigate }: AppSidebarProps): React.Reac
         {renderMenu()}
       </nav>
 
-      <div className={cn('flex flex-col gap-0.5 border-t border-sidebar-border p-1.5 rail:items-center', isDrawer && isJwt && 'hidden')}>
-        <div className="flex w-full items-center gap-1 rail:flex-col">
-          <span className="flex-1 rail:hidden" />
-          {footerControls}
-        </div>
-
+      <div className={cn('flex flex-col gap-1 border-t border-sidebar-border p-1.5 rail:items-center', isDrawer && isJwt && 'hidden')}>
         {isJwt ? null : (
-          <>
-            <div className="flex w-full flex-col gap-1 px-1 pb-1 rail:hidden">
-              <Label htmlFor={actorSelectId} className="text-xs text-sidebar-foreground">
-                Usuario actual (dev)
-              </Label>
+          <Label htmlFor={actorSelectId} className="px-1 text-xs text-sidebar-foreground rail:hidden">
+            Usuario actual (dev)
+          </Label>
+        )}
+        <div className="flex w-full items-center gap-1 rail:flex-col">
+          {isJwt ? (
+            <span className="flex-1 rail:hidden" />
+          ) : (
+            <div className="min-w-0 flex-1 rail:hidden">
               {actorsState === 'loading' ? (
                 <Skeleton className="h-8 w-full bg-sidebar-accent" />
               ) : actorsState === 'error' ? (
@@ -611,6 +610,9 @@ export function AppSidebar({ variant, onNavigate }: AppSidebarProps): React.Reac
                 </Select>
               )}
             </div>
+          )}
+          {footerControls}
+          {isJwt ? null : (
             <LabelTooltip label={actorDisplay ?? 'Ningún usuario elegido'} side="right">
               <Button
                 type="button"
@@ -625,8 +627,8 @@ export function AppSidebar({ variant, onNavigate }: AppSidebarProps): React.Reac
                 </span>
               </Button>
             </LabelTooltip>
-          </>
-        )}
+          )}
+        </div>
       </div>
     </>
   );
