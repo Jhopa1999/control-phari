@@ -4,6 +4,10 @@
 // compara con la línea base versionada (scripts/check-tokens.baseline.json).
 // Sale con 1 solo si una categoría supera su línea base.
 // Uso: `npm run check:tokens` | `node scripts/check-tokens.mjs --update-baseline`.
+//
+// Excepciones: una coincidencia no cuenta si su línea, o la anterior, contiene
+// `token-exception: <motivo>` (el motivo es obligatorio). Ejemplo:
+//   // token-exception: calc con dvh
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -16,12 +20,43 @@ export const CATEGORIAS = [
   { id: 'texto-en-px', descripcion: 'tamaños de texto text-[Npx]', regex: /\btext-\[\d+(?:\.\d+)?px\]/g },
   { id: 'color-directo', descripcion: 'colores directos (#hex, rgb(), bg-[#...])', regex: /(?<![\w&/-])#[0-9a-fA-F]{6}\b|\brgba?\(|\b[a-z]+-\[#/g },
   { id: 'ancho-maximo-arbitrario', descripcion: 'anchos máximos arbitrarios max-w-[...]', regex: /\bmax-w-\[/g },
+  {
+    id: 'sombra-fuera-de-token',
+    descripcion: 'sombras de Tailwind fuera de shadow-card|pop|modal|control',
+    regex: /(?<![\w-])shadow(?:-(?:xs|sm|md|lg|xl|2xl))?(?![\w-])/g,
+  },
+  {
+    id: 'color-superficie-directo',
+    descripcion: 'bg|text|border|ring|fill|stroke con black o white',
+    regex: /(?<![\w-])(?:bg|text|border|ring|fill|stroke)-(?:black|white)(?![\w-])/g,
+  },
+  {
+    id: 'variante-arbitraria',
+    descripcion: 'variantes arbitrarias min-[Npx]:, max-[Npx]:, @[Npx]: y outline-offset-[',
+    regex: /(?<![\w-])(?:min|max)-\[\d+px\]:|@\[\d+px\]:|(?<![\w])outline-offset-\[/g,
+  },
+  {
+    id: 'dimension-px-arbitraria',
+    descripcion: 'dimensiones en px w|h|min-w|min-h|max-h|size-[Npx]',
+    regex: /(?<![\w-])(?:min-w|min-h|max-h|w|h|size)-\[\d+px\]/g,
+  },
+  {
+    id: 'espaciado-fuera-de-escala',
+    descripcion: 'gap|p|px|py|pt|pb|pl|pr con 5 o 6 (solo medición)',
+    regex: /(?<![\w-])(?:gap-x|gap-y|gap|px|py|pt|pb|pl|pr|p)-[56](?![\w.-])/g,
+  },
 ];
 
-/** Cuenta coincidencias por categoría en un texto. */
+const EXCEPCION = /token-exception:\s*\S/;
+
+/** Cuenta coincidencias por categoría en un texto, sin las líneas con excepción. */
 export function contar(texto) {
-  const r = {};
-  for (const c of CATEGORIAS) r[c.id] = (texto.match(c.regex) ?? []).length;
+  const lineas = texto.split(/\r?\n/);
+  const r = Object.fromEntries(CATEGORIAS.map((c) => [c.id, 0]));
+  lineas.forEach((linea, i) => {
+    if (EXCEPCION.test(linea) || (i > 0 && EXCEPCION.test(lineas[i - 1]))) return;
+    for (const c of CATEGORIAS) r[c.id] += (linea.match(c.regex) ?? []).length;
+  });
   return r;
 }
 

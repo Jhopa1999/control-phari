@@ -2,5 +2,10 @@
   "sombra-arbitraria": 1,
   "texto-en-px": 0,
   "color-directo": 1,
-  "ancho-maximo-arbitrario": 75
+  "ancho-maximo-arbitrario": 75,
+  "sombra-fuera-de-token": 14,
+  "color-superficie-directo": 3,
+  "variante-arbitraria": 61,
+  "dimension-px-arbitraria": 10,
+  "espaciado-fuera-de-escala": 124
 }
