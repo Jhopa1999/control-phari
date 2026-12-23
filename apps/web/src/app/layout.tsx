@@ -22,6 +22,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
+  // token-exception: themeColor de Next exige HEX
   themeColor: '#0F2557',
 };
 export default function RootLayout({

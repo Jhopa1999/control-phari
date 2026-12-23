@@ -312,8 +312,12 @@ Cambios compartidos que heredan todas las vistas (especificación en
   una fila, descripción de una línea en `text-meta` (`max-w-3xl`) y trazo de
   marca de 2 px pegado al borde inferior. El `h1` no cambia.
 - **Ancho y ritmo** (`PageLayout`): propiedad `width` con `fluid` (1760 px, por
-  defecto), `form` (960 px) y `reading` (720 px), estos dos alineados a la
-  izquierda. Separación entre bloques de 24 px y de 16 px desde `lg`. El `main`
+  defecto), `wide` (2200 px, centrado), `form` (960 px) y `reading` (720 px), estos
+  dos alineados a la izquierda. Los anchos son tokens (`max-w-fluid`, `max-w-wide`,
+  `max-w-form`, `max-w-reading`, de `--container-*` en `globals.css`). `wide` solo
+  se usa en tablas con columnas de prioridad P3 y en la matriz de Capacidad
+  (Solicitudes, Capacidad semanal, Activos, Documentos, Áreas y Maestras); por
+  debajo de 2064 px de ventana se ve igual que `fluid`. Separación entre bloques de 24 px y de 16 px desde `lg`. El `main`
   usa `py-4`.
 - **Menú lateral** (`AppSidebar`): cabeceras de grupo de 28 px; «Activos y
   conocimiento» y «Workspace» (Gobierno y Administración) llegan plegados la
@@ -463,7 +467,7 @@ secciones 3 y 6):
 Sin cambios de interfaz: la ola 0 solo añade controles sobre las pantallas existentes.
 
 - **Regresión visual** (`npm run test:visual`, proyecto `visual` de Playwright, `e2e/visual/visual.spec.ts`): 20 pantallas (Panel, Mi trabajo, Solicitudes, ficha de solicitud, Triage, Priorización, Planificación, Capacidad, Portafolio, Bitácora, Reuniones, Activos, Compromisos, Tareas, Actividades recurrentes, Maestras, Equipo, Agentes de IA, Auditoría y Chat) con el jefe en claro y oscuro a 1440×900 y 1366×768, más Panel, Mi trabajo, Equipo, Maestras y Auditoría con el integrante y el administrador: 90 capturas. Reloj fijo, sin animaciones, fuentes cargadas y máscara de horas, avatares y contador de notificaciones. Las líneas base son solo de Linux (`e2e/visual/__screenshots__`); un cambio visual intencionado actualiza su línea base en el mismo PR. La suite funcional (`npm run test:e2e`) no incluye estas capturas.
-- **Tokens de diseño** (`npm run check:tokens`): la CI falla si crecen los valores fuera de los tokens en `apps/web/src` (sombras arbitrarias, `text-[Npx]`, colores directos, `max-w-[...]`) respecto de `scripts/check-tokens.baseline.json`.
+- **Tokens de diseño** (`npm run check:tokens`): la CI falla si crecen los valores fuera de los tokens en `apps/web/src` respecto de `scripts/check-tokens.baseline.json`. Categorías: sombras arbitrarias y fuera de token (`shadow`, `shadow-sm|md|lg`...), `text-[Npx]`, colores directos (`#hex`, `bg-black`, `bg-white`), `max-w-[...]`, variantes arbitrarias (`min-[Npx]:`, `@[Npx]:`, `outline-offset-[`), dimensiones en px y, solo como medición, `gap|p` 5 y 6. Una coincidencia legítima lleva en su línea o en la anterior `token-exception: <motivo>`. Elevación: `shadow-card` (tarjetas), `shadow-pop` (menús, select, popover, tooltip), `shadow-modal` (diálogos y paneles) y `shadow-control` (pulgar del interruptor); el velo de diálogos y paneles es `bg-overlay`. `cn()` conoce estos tokens (`lib/utils.ts`).
 - **Código sin uso** (Knip): aviso en la CI, nunca bloquea.
 
 Detalle, calibración y umbrales: `docs/gibo-frontend-optimization/12-resultados-de-pruebas-linea-base.md`.

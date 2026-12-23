@@ -1432,6 +1432,14 @@
           "docs/aplicacion/frontend-pantallas.md"
         ],
         "summary": "BL-102 Ola 1, sin cambio de reglas ni de API: barra superior como header, pestañas de Bitácora sin aria-controls, nombres accesibles que empiezan por el texto visible (contadores de Actividades recurrentes, avance y estado de tareas, nota del Portafolio), objetivo de puntero de 24 px en Mi trabajo, nombres únicos de región en Documentos de cierre, texto propio del estado inicial de Planificación, texto de 10 y 11 px a 12 px y prioridad de carga del logotipo."
+      },
+      {
+        "timestamp": "2026-12-23T18:00:00Z",
+        "trigger_file": "apps/web/src/components/page-layout.tsx",
+        "updated_docs": [
+          "docs/aplicacion/frontend-pantallas.md"
+        ],
+        "summary": "BL-102 Ola 2a, sin cambio de reglas ni de API: tokens de diseño (velo, sombras pop, modal y control, anchos de contenedor y breakpoint 3xl), max-w-[...] a utilidades con nombre, ancho wide de 2200 px en Solicitudes, Capacidad semanal, Activos, Documentos, Áreas y Maestras, y check:tokens con cinco categorías nuevas y excepciones con motivo."
       }
     ]
   }

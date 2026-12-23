@@ -69,7 +69,7 @@ function WeekButton({
       aria-haspopup="dialog"
       onClick={(event) => onOpen(event.currentTarget)}
       className={cn(
-        'flex min-h-11 w-full flex-col items-start gap-0.5 rounded-md px-2 py-1.5 text-left text-foreground focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring',
+        'flex min-h-11 w-full flex-col items-start gap-0.5 rounded-md px-2 py-1.5 text-left text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
         cell.estado ? EMPHASIS[cell.estado] : undefined,
         active && 'bg-primary-subtle',
       )}

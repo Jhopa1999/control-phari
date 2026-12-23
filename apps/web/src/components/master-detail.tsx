@@ -224,7 +224,7 @@ export function SelectableList({
     return (
       <div aria-hidden="true" className="divide-y">
         {Array.from({ length: 4 }, (_, index) => (
-          <div key={index} className="flex h-[52px] flex-col justify-center gap-2 px-3">
+          <div key={index} className="flex h-13 flex-col justify-center gap-2 px-3">
             <Skeleton className="h-4 w-3/4" />
             <Skeleton className="h-3 w-1/2" />
           </div>
@@ -249,7 +249,7 @@ export function SelectableList({
                 notifyUserSelect?.();
               }}
               className={cn(
-                'relative flex min-h-[52px] w-full items-center gap-3 px-3 py-1.5 text-left transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
+                'relative flex min-h-13 w-full items-center gap-3 px-3 py-1.5 text-left transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
                 selected ? 'bg-primary-subtle' : 'hover:bg-muted/40',
               )}
             >

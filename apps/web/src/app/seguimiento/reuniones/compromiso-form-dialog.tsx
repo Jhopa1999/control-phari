@@ -341,6 +341,7 @@ export function CompromisoFormDialog({
                 ref={dueRef}
                 type="date"
                 value={dueDate}
+                // token-exception: calc con porcentaje de la rejilla
                 className="sm:max-w-[calc(50%-0.5rem)]"
                 onChange={(e) => {
                   setDueDate(e.target.value);

@@ -287,7 +287,7 @@ export function PlanTasksKanban({
                               }}
                               onDragEnd={() => setDraggingTaskId(null)}
                               className={cn(
-                                'group relative flex cursor-pointer flex-col gap-2.5 rounded-xl bg-card p-3 text-card-foreground shadow-card ring-1 ring-border transition-shadow hover:shadow-md',
+                                'group relative flex cursor-pointer flex-col gap-2.5 rounded-xl bg-card p-3 text-card-foreground shadow-card ring-1 ring-border transition-shadow hover:shadow-pop',
                                 due.kind === 'overdue' && 'border-l-4 border-l-danger',
                                 task.status === 'BLOQUEADA' && 'border-l-4 border-l-warning',
                                 draggingTaskId === task.id && 'opacity-50 ring-2 ring-primary',

@@ -906,7 +906,7 @@ export function PlanView(): React.ReactElement {
                     <TableCell>
                       <IdChip code={phase.code} variant="short" />
                     </TableCell>
-                    <TableCell className="min-w-48 max-w-[22rem]">
+                    <TableCell className="min-w-48 max-w-88">
                       <div className="flex flex-col gap-0.5 py-0.5">
                         <span className="flex flex-wrap items-center gap-2">
                           <span className="font-medium wrap-break-word">{phase.name}</span>
@@ -925,7 +925,7 @@ export function PlanView(): React.ReactElement {
                         ? `${formatDateOnly(phase.startDate)} – ${formatDateOnly(phase.endDate)}`
                         : '—'}
                     </TableCell>
-                    <TableCell className="min-w-40 max-w-[20rem] text-muted-foreground">
+                    <TableCell className="min-w-40 max-w-xs text-muted-foreground">
                       {phase.deliverable ? (
                         <span className="line-clamp-2 wrap-break-word" title={phase.deliverable}>
                           {phase.deliverable}
@@ -1147,7 +1147,7 @@ export function PlanView(): React.ReactElement {
                         <IdChip code={task.code} variant="short" />
                       </div>
                     </TableCell>
-                    <TableCell className="min-w-56 max-w-[26rem]">
+                    <TableCell className="min-w-56 max-w-104">
                       <div className="flex flex-col gap-1 py-0.5">
                         <div className="flex items-center gap-2">
                           <CellTitle id={`task-${task.id}-open`} onOpen={() => setDetailTaskId(task.id)}>

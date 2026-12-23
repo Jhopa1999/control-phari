@@ -101,20 +101,20 @@ Las tareas siguen el orden de la sección 15 del encargo (12 fases) y llevan, en
 
 ### Fase 2. Definición del sistema de diseño (ola 2, PR 2a)
 
-- [ ] 2.1 Agregar los tokens nuevos a `globals.css`
+- [x] 2.1 Agregar los tokens nuevos a `globals.css`
   - Archivos: `apps/web/src/app/globals.css`
   - Cambio: `--overlay`, `--shadow-pop`, `--shadow-modal` en `:root` y `.dark`; `--container-reading/form/fluid` en `@theme`; `--color-overlay` en `@theme inline`; `@utility shadow-pop` y `shadow-modal`. Ninguna variable existente cambia.
   - Riesgo: Bajo. Dependencias: 1.12.
   - Verificación: `npm run build` y typecheck pasan; las 171 variables previas conservan su valor (diff); contraste del texto sobre el velo medido en los dos temas.
   - _Requisitos: 3.1, 3.8, 3.9_
 
-- [ ] 2.2 Sustituir velo, sombras y colores directos por tokens
+- [x] 2.2 Sustituir velo, sombras y colores directos por tokens
   - Archivos: `apps/web/src/components/ui/dialog.tsx`, `ui/sheet.tsx`, `ui/dropdown-menu.tsx`, `ui/select.tsx`, `ui/tooltip.tsx`, `app-sidebar.tsx` (`before:bg-white` por `before:bg-sidebar-accent-foreground`), y los 17 usos de `shadow*` (localizar con `check:tokens`)
   - Riesgo: Medio (cambia el píxel). Dependencias: 2.1.
   - Verificación: `check:tokens` en 0 para sombras y colores directos; capturas de diálogo, panel, menú desplegable y tooltip en los dos temas; la barra activa del menú no cambia.
   - _Requisitos: 3.2, 6.9_
 
-- [ ] 2.3 Pasar `PageLayout` y los `max-w-[...]` a utilidades con nombre
+- [x] 2.3 Pasar `PageLayout` y los `max-w-[...]` a utilidades con nombre
   - Archivos: `apps/web/src/components/page-layout.tsx`, vistas con `max-w-[...]` (75 usos, lista de `check:tokens`)
   - Cambio: `max-w-[1760px]` a `max-w-fluid`, `[960px]` a `max-w-form`, `[720px]` a `max-w-reading`; equivalentes: `[28rem]` a `max-w-md`, `[18rem]` a `max-w-2xs`, `[16rem]` a `max-w-3xs`, `[400px]` a `max-w-100`, `[14rem]` a `max-w-56`, `[560px]` a `max-w-140`, `[24rem]` a `max-w-sm`, `[26rem]` a `max-w-104`. Si una utilidad no existe en la versión instalada, se conserva el valor con un comentario.
   - Riesgo: Medio. Dependencias: 2.1.
@@ -134,7 +134,8 @@ Las tareas siguen el orden de la sección 15 del encargo (12 fases) y llevan, en
   - Verificación: la escala y los z-index documentados coinciden con lo medido en 1.6; los enlaces entre documentos resuelven.
   - _Requisitos: 4.4, 17.1_
 
-- [ ] 2.6 Activar `check:tokens` como bloqueante para las reglas cerradas y puerta de la ola 2a
+- [x] 2.6 Activar `check:tokens` como bloqueante para las reglas cerradas y puerta de la ola 2a
+  - PR 2a: cinco categorías nuevas, excepción `token-exception: motivo` y línea base reducida. Quedan fuera de este PR las tareas 2.4 (radios y alturas) y 2.5 (escala de espaciado); el espaciado solo se mide.
   - Archivos: `scripts/check-tokens.mjs`, `.github/workflows/*.yml` (paso de `check:tokens`; requiere D-10), `docs/gibo-frontend-optimization/09-matriz-de-calificaciones-iniciales.md`
   - Riesgo: Medio (bloquea PR). Dependencias: 2.2 a 2.4.
   - Verificación: puerta de calidad completa; `check:tokens` bloqueante para sombras, `text-[1Xpx]` y colores directos; regresión visual completa revisada; H-038 cerrado en lo que corresponde; 598 mediciones sin desbordamiento nuevo.
@@ -156,7 +157,8 @@ Las tareas siguen el orden de la sección 15 del encargo (12 fases) y llevan, en
   - Verificación: captura de cada ruta transversal con jefe, líder, integrante y administrador sin heredar la última app; spec e2e de navegación pasa.
   - _Requisitos: 5.3_
 
-- [ ] 3.3 Ancho `wide` para pantallas grandes (H-011)
+- [x] 3.3 Ancho `wide` para pantallas grandes (H-011)
+  - Adelantada al PR 2a (D-07 decidido): `width="wide"` en Solicitudes, Capacidad semanal, Activos, Documentos, Áreas y Maestras. Capacidad mensual, horarios y mi semana siguen en `fluid`.
   - Archivos: `apps/web/src/app/globals.css` (`--container-wide: 137.5rem`), `components/page-layout.tsx`, vistas de tablas con P3 y Capacidad
   - Riesgo: Medio. Dependencias: 3.1. **Requiere D-07.**
   - Verificación: capturas a 1920×1080 y 2560×1440 de Solicitudes y Capacidad; las tablas de pocas columnas no se alargan; formularios y lectura siguen en 960 y 720 px.

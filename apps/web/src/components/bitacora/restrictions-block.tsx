@@ -80,7 +80,7 @@ export function RestrictionsBlock({
           ))}
           {closed.length > 0 ? (
             <details className="rounded-xl bg-card shadow-card forced-colors:border">
-              <summary className="flex min-h-11 cursor-pointer items-center rounded-xl px-3 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-[-2px]">
+              <summary className="flex min-h-11 cursor-pointer items-center rounded-xl px-3 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-ring focus-visible:-outline-offset-2">
                 {`Restricciones cerradas (${closed.length})`}
               </summary>
               <ul className="divide-y">

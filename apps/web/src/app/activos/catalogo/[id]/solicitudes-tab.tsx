@@ -161,7 +161,7 @@ export function SolicitudesTab({ assetId }: SolicitudesTabProps): React.ReactEle
           <TableBody>
             {sortedRows.map((row) => (
               <TableRow key={row.id}>
-                <TableCell className="min-w-56 max-w-[28rem]">
+                <TableCell className="min-w-56 max-w-md">
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                     <IdChip code={row.code} />
                     <Link href={`/demanda/solicitudes/${row.id}`} className={LINK_CLASS}>

@@ -49,6 +49,7 @@ export function MessageAttachments({
                 className="inline-flex min-h-11 w-full items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:min-h-8 sm:w-auto"
               >
                 <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                {/* token-exception: ancho en ch para truncar nombres */}
                 <span className="max-w-[18ch] truncate" title={attachment.fileName}>
                   {attachment.fileName}
                 </span>

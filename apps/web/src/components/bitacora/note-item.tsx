@@ -160,7 +160,7 @@ function ReplyRow({ reply, ctx }: { reply: ProjectNote; ctx: NoteContext }): Rea
       id={noteDomId(reply.id)}
       tabIndex={-1}
       className={cn(
-        'flex flex-col gap-1 rounded-md focus-visible:outline-offset-[-2px]',
+        'flex flex-col gap-1 rounded-md focus-visible:-outline-offset-2',
         highlighted && 'ring-2 ring-primary forced-colors:outline-2',
       )}
     >
@@ -246,7 +246,7 @@ export function NoteItem({
 
   if (note.deleted) {
     return (
-      <li id={noteDomId(note.id)} tabIndex={-1} className="flex flex-col gap-2 focus-visible:outline-offset-[-2px]">
+      <li id={noteDomId(note.id)} tabIndex={-1} className="flex flex-col gap-2 focus-visible:-outline-offset-2">
         <DeletedNote note={note} ctx={ctx} />
         {note.replies.length > 0 ? (
           <ol className="ml-6 flex flex-col gap-3 border-l-2 border-border pl-3 max-sm:ml-3">
@@ -268,7 +268,7 @@ export function NoteItem({
       id={noteDomId(note.id)}
       tabIndex={-1}
       className={cn(
-        'flex flex-col gap-2 rounded-xl p-4 shadow-sm forced-colors:border focus-visible:outline-offset-[-2px]',
+        'flex flex-col gap-2 rounded-xl p-4 shadow-card forced-colors:border focus-visible:-outline-offset-2',
         viaReference
           ? 'border border-dashed border-border-strong bg-transparent shadow-none'
           : 'bg-card',

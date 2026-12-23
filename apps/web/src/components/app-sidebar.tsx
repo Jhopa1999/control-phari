@@ -76,7 +76,7 @@ function NavLink({
           className={cn(
             'group relative flex h-8 items-center gap-2.5 rounded-md px-2.5 text-sm text-sidebar-foreground transition-colors pointer-coarse:min-h-10 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sidebar-ring rail:justify-center rail:px-0',
             active &&
-              'bg-sidebar-active font-medium text-sidebar-accent-foreground hover:bg-sidebar-active before:absolute before:inset-y-1.5 before:left-0 before:w-[3px] before:rounded-full before:bg-white forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]',
+              'bg-sidebar-active font-medium text-sidebar-accent-foreground hover:bg-sidebar-active before:absolute before:inset-y-1.5 before:left-0 before:w-0.75 before:rounded-full before:bg-sidebar-accent-foreground forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]',
           )}
         >
           <Icon

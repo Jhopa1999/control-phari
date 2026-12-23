@@ -126,7 +126,7 @@ Márgenes de 16, 24 y 32 px según el ancho; 16 px entre bloques desde `lg`; tre
 
 | Problema | Corrección | Hallazgo |
 | --- | --- | --- |
-| A 2560×1440 hay 280 px de margen por lado | Opciones en D-07. Recomendación: mantener `fluid` en 1760 px para formularios y lectura y añadir un ancho `wide` de 2200 px solo para tablas y la matriz de Capacidad | H-011 |
+| A 2560×1440 hay 280 px de margen por lado | Decidido en D-07 y aplicado en la ola 2a: `fluid` sigue en 1760 px, formularios y lectura en 960 y 720 px, y el ancho `wide` de 2200 px se usa solo en tablas con columnas P3 (Solicitudes, Activos, Documentos, Áreas y Maestras) y en la matriz de Capacidad semanal | H-011 |
 | Poca ocupación con listas vacías (Mi trabajo, Recurrentes, Bitácora, Áreas) a 1440×900 | Medir con datos de volumen antes de actuar; si se confirma, acercar el vacío al encabezado | H-012 |
 | Fichas largas (3114 px en la ficha de solicitud) | «Cierre del proyecto» y «Ejecución» en la columna con espacio; requisitos de cierre en tabla compacta | H-027 |
 | Triage y Priorización: 2000 px en una columna | Dos columnas y ficha como panel lateral | H-018 |

@@ -987,7 +987,7 @@ function CapacidadViewContent(): React.ReactElement {
                 <TableHead scope="col" className="text-right tabular-nums">
                   Horas
                 </TableHead>
-                <TableHead scope="col" className="hidden @[1200px]:table-cell">Descripción</TableHead>
+                <TableHead scope="col" className="hidden @p3:table-cell">Descripción</TableHead>
                 <TableHead scope="col" className="text-right">
                   Acciones
                 </TableHead>
@@ -998,7 +998,7 @@ function CapacidadViewContent(): React.ReactElement {
                 <TableRow key={row.id}>
                   <TableCell className="min-w-40 font-medium">{personName(row.userId)}</TableCell>
                   <TableCell className="hidden @4xl:table-cell min-w-32">{processName(row.processId)}</TableCell>
-                  <TableCell className="min-w-48 max-w-[24rem]">
+                  <TableCell className="min-w-48 max-w-sm">
                     <span className="flex items-center gap-2">
                       <IdChip code={row.requestCode} />
                       <span className="line-clamp-1" title={row.requestTitle ?? requestTitle(row.requestId)}>
@@ -1009,7 +1009,7 @@ function CapacidadViewContent(): React.ReactElement {
                   <TableCell className="text-right whitespace-nowrap tabular-nums">
                     {formatHours(row.committedHours)}
                   </TableCell>
-                  <TableCell className="hidden @[1200px]:table-cell max-w-xs truncate text-muted-foreground">
+                  <TableCell className="hidden @p3:table-cell max-w-xs truncate text-muted-foreground">
                     <span title={row.description ?? undefined}>{orDash(row.description)}</span>
                   </TableCell>
                   <RowActionsCell>

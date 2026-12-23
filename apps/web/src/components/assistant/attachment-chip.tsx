@@ -81,6 +81,7 @@ export function AttachmentChip({
     <>
       <KindIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
       <span className="flex min-w-0 flex-col text-left">
+        {/* token-exception: ancho en ch para truncar nombres */}
         <span className="max-w-[16ch] truncate font-medium sm:max-w-[24ch]" title={item.name}>
           {item.name}
         </span>

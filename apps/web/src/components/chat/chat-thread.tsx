@@ -276,7 +276,7 @@ export function ChatThread({
             side="right"
             closeLabel="Cerrar detalles"
             aria-describedby={undefined}
-            className="w-full overflow-y-auto sm:w-[360px] sm:max-w-none"
+            className="w-full overflow-y-auto sm:w-90 sm:max-w-none"
           >
             <SheetTitle className="border-b border-border/60 px-4 py-4 pr-12">Detalles de la conversación</SheetTitle>
             {detailsPanel}

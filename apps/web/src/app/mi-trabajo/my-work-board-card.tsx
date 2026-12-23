@@ -57,7 +57,7 @@ export function MyWorkBoardCard({ item, today, actions }: MyWorkBoardCardProps):
         aria-busy={busy || undefined}
         aria-label={item.title}
         className={cn(
-          'flex flex-col gap-2 rounded-xl bg-card p-3 text-card-foreground shadow-card ring-1 ring-border transition-shadow hover:shadow-md',
+          'flex flex-col gap-2 rounded-xl bg-card p-3 text-card-foreground shadow-card ring-1 ring-border transition-shadow hover:shadow-pop',
           due.kind === 'overdue' && 'border-l-4 border-l-danger',
           blocked && due.kind !== 'overdue' && 'border-l-4 border-l-warning',
         )}

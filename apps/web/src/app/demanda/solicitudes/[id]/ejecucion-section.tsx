@@ -161,7 +161,7 @@ function TaskTable({ phase }: { phase: PortfolioExecutionPhase }): React.ReactEl
           <TableBody>
             {phase.tasks.map((task) => (
               <TableRow key={task.id}>
-                <TableCell className="min-w-56 max-w-[28rem]">
+                <TableCell className="min-w-56 max-w-md">
                   <div className="flex items-start gap-2">
                     <IdChip code={task.code} variant="short" className="mt-0.5" />
                     <span className="line-clamp-2 wrap-break-word">{task.title}</span>
@@ -184,7 +184,7 @@ function TaskTable({ phase }: { phase: PortfolioExecutionPhase }): React.ReactEl
                 >
                   {dates(task)}
                 </TableCell>
-                <TableCell className="min-w-36 max-w-[14rem]">
+                <TableCell className="min-w-36 max-w-56">
                   {task.responsibleName ? (
                     <span className="line-clamp-2 wrap-break-word">{task.responsibleName}</span>
                   ) : (

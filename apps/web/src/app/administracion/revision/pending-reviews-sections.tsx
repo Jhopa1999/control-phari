@@ -141,7 +141,7 @@ export function PendingReviewsSections(): React.ReactElement | null {
             <TableBody>
               {docs.map((doc) => (
                 <TableRow key={doc.id}>
-                  <TableCell className="min-w-56 max-w-[28rem]">
+                  <TableCell className="min-w-56 max-w-md">
                     <CellTitle
                       href={`/activos/documentos?documentId=${encodeURIComponent(doc.id)}`}
                       meta={doc.categoryCode === 'CIERRE' ? 'Documentación de cierre' : undefined}
@@ -218,7 +218,7 @@ export function PendingReviewsSections(): React.ReactElement | null {
             <TableBody>
               {closures.map((c) => (
                 <TableRow key={c.closureId}>
-                  <TableCell className="min-w-56 max-w-[28rem]">
+                  <TableCell className="min-w-56 max-w-md">
                     <CellTitle
                       href={`/demanda/solicitudes/${encodeURIComponent(c.requestId)}`}
                       meta={

@@ -21,7 +21,8 @@ import { formatDateTime } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
 const BUBBLE =
-  'max-w-[85%] rounded-xl px-3 py-2 text-sm wrap-break-word sm:max-w-[75%] xl:max-w-[36rem] forced-colors:border';
+  // token-exception: porcentaje del ancho de la conversación
+  'max-w-[85%] rounded-xl px-3 py-2 text-sm wrap-break-word sm:max-w-[75%] xl:max-w-xl forced-colors:border';
 
 async function copyText(text: string): Promise<void> {
   try {
@@ -107,7 +108,7 @@ export function MessageItem(props: MessageItemProps): React.ReactElement {
                 ? 'border border-dashed border-border-strong bg-transparent'
                 : mine
                   ? 'bg-primary-subtle text-foreground'
-                  : 'bg-card text-card-foreground shadow-sm',
+                  : 'bg-card text-card-foreground shadow-card',
               props.highlighted && 'ring-2 ring-primary',
               mentionsMe && 'ring-1 ring-primary',
             )}
@@ -196,7 +197,8 @@ export function PendingItem({
 }): React.ReactElement {
   return (
     <li className="mt-3 flex justify-end">
-      <div className="flex max-w-[85%] flex-col items-end sm:max-w-[75%] xl:max-w-[36rem]">
+      {/* token-exception: porcentaje del ancho de la conversación */}
+      <div className="flex max-w-[85%] flex-col items-end sm:max-w-[75%] xl:max-w-xl">
         <div className="rounded-xl bg-primary-subtle px-3 py-2 text-sm text-foreground wrap-break-word whitespace-pre-wrap forced-colors:border">
           <span className="sr-only">Tú dices:</span>
           {item.body}

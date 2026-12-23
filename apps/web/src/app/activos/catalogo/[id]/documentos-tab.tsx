@@ -140,7 +140,7 @@ export function DocumentosTab({ assetId }: DocumentosTabProps): React.ReactEleme
           <TableBody>
             {rows.map((doc) => (
               <TableRow key={doc.id}>
-                <TableCell className="min-w-56 max-w-[28rem]">
+                <TableCell className="min-w-56 max-w-md">
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                     <IdChip code={doc.code} />
                     <span className="font-medium text-foreground wrap-break-word">{doc.title}</span>

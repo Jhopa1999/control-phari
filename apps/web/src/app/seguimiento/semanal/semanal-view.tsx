@@ -374,7 +374,7 @@ export function SemanalView(): React.ReactElement {
           tone="danger"
           role="alert"
           title="No se pudo armar el borrador"
-          className="max-w-[720px]"
+          className="max-w-reading"
         >
           {draftNotice.message} Puedes escribir las secciones a mano.
         </InlineNotice>
@@ -386,7 +386,7 @@ export function SemanalView(): React.ReactElement {
           tone="neutral"
           role="status"
           title="No hay nada que proponer para esta semana"
-          className="max-w-[720px]"
+          className="max-w-reading"
         >
           No encontramos diarios, bloqueos ni compromisos. No se cambió ningún campo. Escribe las
           secciones a mano o registra tus diarios y vuelve a intentarlo.
@@ -398,7 +398,7 @@ export function SemanalView(): React.ReactElement {
         tone="info"
         role="status"
         title={`Borrador generado desde ${plural(draftNotice.dailyLogs, 'diario', 'diarios')}`}
-        className="max-w-[720px]"
+        className="max-w-reading"
       >
         {plural(draftNotice.activities, 'actividad', 'actividades')} de tu bitácora. Revísalo antes
         de guardar: todavía no se ha guardado nada.
@@ -408,7 +408,7 @@ export function SemanalView(): React.ReactElement {
         tone="info"
         role="status"
         title="No hay diarios tuyos en esta semana"
-        className="max-w-[720px]"
+        className="max-w-reading"
       >
         El borrador solo trae los bloqueos o compromisos abiertos que se encontraron. Revísalo antes
         de guardar.
@@ -533,8 +533,8 @@ export function SemanalView(): React.ReactElement {
       return (
         <div aria-hidden="true" className="flex flex-col gap-4">
           <Skeleton className="h-20 w-full" />
-          <Skeleton className="h-24 w-full max-w-[720px]" />
-          <Skeleton className="h-24 w-full max-w-[720px]" />
+          <Skeleton className="h-24 w-full max-w-reading" />
+          <Skeleton className="h-24 w-full max-w-reading" />
         </div>
       );
     }
@@ -566,7 +566,7 @@ export function SemanalView(): React.ReactElement {
         <Section title="Secciones del reporte" headingLevel={3}>
           {renderStatusNotice(detail)}
           {isDraft ? (
-            <div className="flex max-w-[720px] flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+            <div className="flex max-w-reading flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
               <p id="semanal-borrador-help" className="text-sm text-muted-foreground">
                 Arma un borrador con tus diarios de la semana. No se guarda hasta que pulses
                 «Guardar secciones».
@@ -589,7 +589,7 @@ export function SemanalView(): React.ReactElement {
           ) : null}
           {isDraft ? <div aria-live="polite">{renderDraftNotice()}</div> : null}
           {isDraft ? (
-            <form noValidate onSubmit={handleSaveSections} className="grid max-w-[720px] gap-4">
+            <form noValidate onSubmit={handleSaveSections} className="grid max-w-reading gap-4">
               {SECTION_FIELDS.map((field) => (
                 <Field key={field.id} id={field.id} label={field.label} help={field.help}>
                   <Textarea
@@ -608,7 +608,7 @@ export function SemanalView(): React.ReactElement {
             // Reporte enviado: se lee como texto (un campo deshabilitado y vacío
             // parecía un formulario roto).
             <DescriptionList
-              className="max-w-[720px]"
+              className="max-w-reading"
               items={SECTION_FIELDS.map((field) => ({
                 term: field.label,
                 value: sections[field.key],

@@ -572,7 +572,7 @@ function PriorizacionViewContent(): React.ReactElement {
           }
         >
           {selected ? (
-          <div className="grid gap-4 min-[1800px]:grid-cols-[minmax(0,45rem)_minmax(18rem,1fr)] min-[1800px]:items-start">
+          <div className="grid gap-4 3xl:grid-cols-[minmax(0,45rem)_minmax(18rem,1fr)] 3xl:items-start">
             <div className="flex min-w-0 flex-col gap-4">
               {isPrioritizable(selected) ? renderForm() : renderBlock(selected)}
               {/* El detalle solo aparece cuando ya se cargó la evaluación vigente

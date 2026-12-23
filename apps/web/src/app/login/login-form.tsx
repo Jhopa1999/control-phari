@@ -129,7 +129,7 @@ export function LoginForm(): React.ReactElement {
     }
   }
   return (
-    <Card className="w-full max-w-[400px]">
+    <Card className="w-full max-w-100">
       <CardHeader className="gap-1.5 p-6 pb-4">
         <CardTitle as="h1" className="text-lg tracking-tight">
           Iniciar sesión

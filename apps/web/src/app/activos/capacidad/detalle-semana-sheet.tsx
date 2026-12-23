@@ -69,7 +69,7 @@ export function DetalleSemanaSheet({
         side="right"
         closeLabel="Cerrar"
         closeClassName="max-sm:size-11"
-        className="w-full max-w-none gap-0 bg-card p-0 sm:max-w-[560px]"
+        className="w-full max-w-none gap-0 bg-card p-0 sm:max-w-140"
         onCloseAutoFocus={onCloseAutoFocus}
       >
         <header className="flex flex-col gap-1 border-b px-5 pb-3 pt-4 pr-14">

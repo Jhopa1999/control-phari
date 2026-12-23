@@ -598,7 +598,7 @@ function Stepper({
     <FichaStrip steps={strip} />
     <ol
       aria-label="Recorrido de la solicitud por etapas"
-      className="flex flex-col lg:-mb-3 lg:block lg:columns-2 lg:gap-4 min-[1800px]:columns-3"
+      className="flex flex-col lg:-mb-3 lg:block lg:columns-2 lg:gap-4 3xl:columns-3"
     >
       <FichaStep index={1} title="Solicitud" state={states.solicitud} headingId="paso-solicitud">
         <p className="text-sm text-muted-foreground">

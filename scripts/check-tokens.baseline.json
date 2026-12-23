@@ -1,11 +1,11 @@
 {
-  "sombra-arbitraria": 1,
+  "sombra-arbitraria": 0,
   "texto-en-px": 0,
-  "color-directo": 1,
-  "ancho-maximo-arbitrario": 75,
-  "sombra-fuera-de-token": 14,
-  "color-superficie-directo": 3,
-  "variante-arbitraria": 61,
-  "dimension-px-arbitraria": 10,
+  "color-directo": 0,
+  "ancho-maximo-arbitrario": 0,
+  "sombra-fuera-de-token": 0,
+  "color-superficie-directo": 0,
+  "variante-arbitraria": 33,
+  "dimension-px-arbitraria": 0,
   "espaciado-fuera-de-escala": 124
 }
