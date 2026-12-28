@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { type APIRequestContext, type Page, expect, test } from '@playwright/test';
+import { abrirMenuFila } from './helpers/menu-fila';
 
 /**
  * Oleada 3 · PR-D: códigos visibles (ACT-####, DOC-####) y criterio común de
@@ -170,7 +171,7 @@ test.describe('Activos: código, búsqueda y retiro', () => {
     await page.getByLabel('Buscar por nombre o código').fill(free.name);
     const row = page.getByRole('row', { name: new RegExp(free.name) });
     await expect(row).toBeVisible({ timeout: 20_000 });
-    await row.getByRole('button', { name: 'Retirar' }).click();
+    await (await abrirMenuFila(page, row, 'Retirar')).click();
     const undo = page.getByRole('button', { name: /Deshacer/ });
     await expect(undo).toBeVisible();
     await expect(page.getByText(/ACT-\d{4,} retirado\./)).toBeVisible();
@@ -202,7 +203,7 @@ test.describe('Activos: código, búsqueda y retiro', () => {
     await page.getByLabel('Buscar por nombre o código').fill(used.name);
     const row = page.getByRole('row', { name: new RegExp(used.name) });
     await expect(row).toBeVisible({ timeout: 20_000 });
-    await row.getByRole('button', { name: 'Retirar' }).click();
+    await (await abrirMenuFila(page, row, 'Retirar')).click();
     const dialog = page.getByRole('alertdialog', { name: /¿Retirar ACT-\d{4,}\?/ });
     await expect(dialog).toBeVisible();
     await expect(dialog.getByText(/asociado a 2 documentos/)).toBeVisible();
@@ -211,7 +212,7 @@ test.describe('Activos: código, búsqueda y retiro', () => {
     await page.keyboard.press('Escape');
     await expect(dialog).toHaveCount(0);
     expect((await call<AssetDto>(request, JEFE, 'get', `/assets/${used.id}`)).status).toBe('ACTIVO');
-    await row.getByRole('button', { name: 'Retirar' }).click();
+    await (await abrirMenuFila(page, row, 'Retirar')).click();
     await page.getByRole('alertdialog').getByRole('button', { name: 'Retirar activo' }).click();
     await expect(page.getByText(/ACT-\d{4,} retirado\. Puedes recuperarlo/)).toBeVisible();
     // Con dependientes no hay «Deshacer»: la vía de vuelta es «Recuperar».

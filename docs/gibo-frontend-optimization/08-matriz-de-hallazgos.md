@@ -450,6 +450,7 @@ Recomendación: Un único patrón: acción afirmativa rellena, negativa con cont
 Esfuerzo M, riesgo Bajo.
 
 ### H-021
+**Cerrado por la ola 3a (BL-102): Maestras, Áreas, Procesos, Activos y Equipo usan una acción principal en línea y el resto en «Más acciones».**
 
 **Media · Sistema de diseño · Acciones por fila en Activos y Maestras**
 

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { abrirMenuFila } from './helpers/menu-fila';
 import {
   cleanupE2ECatalog,
   E2E_CATALOG,
@@ -118,9 +119,7 @@ test('flujo principal de maestras', async ({ page }) => {
     (r) =>
       r.url().includes('/catalog-items') && r.request().method() === 'PATCH',
   );
-  await rowByCode(page, 'HIGH')
-    .getByRole('button', { name: 'Desactivar' })
-    .click();
+  await (await abrirMenuFila(page, rowByCode(page, 'HIGH'), 'Desactivar')).click();
   await deactivate;
   await applyFilter(page, 'Todos');
   await expect(
@@ -138,7 +137,7 @@ test('flujo principal de maestras', async ({ page }) => {
     (r) =>
       r.url().includes('/catalog-items') && r.request().method() === 'PATCH',
   );
-  await rowByCode(page, 'HIGH').getByRole('button', { name: 'Activar' }).click();
+  await (await abrirMenuFila(page, rowByCode(page, 'HIGH'), 'Activar')).click();
   await activate;
   await applyFilter(page, 'Todos');
   await expect(

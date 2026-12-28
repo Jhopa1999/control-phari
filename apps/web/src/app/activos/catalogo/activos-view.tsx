@@ -395,7 +395,8 @@ export function ActivosView(): React.ReactElement {
         key: 'history',
         label: 'Ver historial',
         href: `/activos/catalogo/${asset.id}?tab=solicitudes`,
-        placement: 'menu',
+        // Sin «Editar» (no jefe), «Ver historial» es la acción principal en línea.
+        placement: isJefe ? 'menu' : 'inline',
       },
     ];
     // Editar: solo el jefe de área (gobernanza; el control real es del servidor).
@@ -412,7 +413,7 @@ export function ActivosView(): React.ReactElement {
       actions.push({
         key: 'status',
         label: transition.label,
-        placement: 'inline',
+        placement: 'menu',
         busy: statusBusyId === asset.id,
         busyLabel: transition.label,
         onSelect: () => startStatusChange(asset, transition.target),

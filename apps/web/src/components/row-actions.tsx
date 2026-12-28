@@ -231,6 +231,13 @@ function MenuAction({ action }: { action: RowAction }): React.ReactElement {
  * lleva tooltip: Radix le devuelve el foco al cerrarse y el tooltip se abriría
  * solo (§14). Con alguna acción del menú en curso, el disparador muestra
  * LoaderCircle y aria-busy, y sigue habilitado.
+ *
+ * Regla de reparto (H-021, ola 3a): una acción principal con etiqueta en línea y
+ * las demás en «Más acciones». Maestras, Áreas, Procesos, Activos y Equipo la
+ * aplican con `placement: 'menu'` en las acciones de estado. Excepción: una
+ * acción destructiva única de la tabla (p. ej. «Revocar») queda en línea.
+ * El defecto de `splitActions` (2 en línea) se mantiene hasta la ola 4, cuando
+ * el resto de las tablas migre a `DataTable`.
  */
 export function RowActions({
   actions,

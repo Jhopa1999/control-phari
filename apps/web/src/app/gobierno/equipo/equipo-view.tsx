@@ -777,18 +777,22 @@ export function EquipoView(): React.ReactElement {
                       </TableCell>
                       <RowActionsCell>
                         {grant.active ? (
-                          <Button
-                            id={revokeButtonId(grant.id)}
-                            type="button"
-                            variant="ghost-destructive"
-                            size="sm"
-                            onClick={() => {
-                              setRevokeTarget(grant);
-                              setRevokeOpen(true);
-                            }}
-                          >
-                            Revocar
-                          </Button>
+                          <RowActions
+                            rowLabel={`${userName(grant.userId)} · ${processName(grant.processId)}`}
+                            actions={[
+                              {
+                                key: 'revoke',
+                                label: 'Revocar',
+                                tone: 'danger',
+                                placement: 'inline',
+                                id: revokeButtonId(grant.id),
+                                onSelect: () => {
+                                  setRevokeTarget(grant);
+                                  setRevokeOpen(true);
+                                },
+                              },
+                            ]}
+                          />
                         ) : null}
                       </RowActionsCell>
                     </TableRow>

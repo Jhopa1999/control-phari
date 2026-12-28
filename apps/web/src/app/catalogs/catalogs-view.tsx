@@ -230,7 +230,7 @@ export function CatalogsView(): React.ReactElement {
       {
         key: 'toggle',
         label: toggleLabel,
-        placement: 'inline',
+        placement: 'menu',
         busy: togglingId === item.id,
         busyLabel: toggleLabel,
         onSelect: () => void handleToggleActive(item),
