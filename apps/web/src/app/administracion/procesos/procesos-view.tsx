@@ -277,7 +277,7 @@ export function ProcesosView(): React.ReactElement {
         key: 'deactivate',
         label: 'Desactivar',
         onSelect: () => void handleRowDeactivate(process),
-        placement: 'inline',
+        placement: 'menu',
       });
     }
     return actions;

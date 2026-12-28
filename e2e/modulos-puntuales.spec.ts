@@ -6,6 +6,7 @@ import {
   type BrowserContext,
   type Page,
 } from '@playwright/test';
+import { abrirMenuFila } from './helpers/menu-fila';
 
 /**
  * Oleada 3 · PR-E «módulos puntuales»:
@@ -319,17 +320,12 @@ test.describe('Áreas (web)', () => {
     await expect(row).toBeVisible();
     await expect(page.getByRole('columnheader', { name: 'Procesos activos' })).toBeVisible();
     await expect(page.getByRole('columnheader', { name: 'Solicitantes' })).toBeVisible();
-    const deactivate = row.getByRole('button', { name: 'Desactivar' });
+    // El ítem del menú queda con aria-disabled y muestra el motivo sin hover.
+    const deactivate = await abrirMenuFila(page, row, /^Desactivar/);
     await expect(deactivate).toHaveAttribute('aria-disabled', 'true');
-    // aria-disabled: Playwright lo considera «no habilitado»; el clic real abre el motivo.
-    await deactivate.click({ force: true });
-    await expect(
-      page
-        .getByRole('tooltip')
-        .getByText(
-          'No se puede desactivar el área: tiene 1 proceso activo. Desactiva o reasigna esos procesos primero.',
-        ),
-    ).toBeVisible();
+    await expect(deactivate).toContainText(
+      'No se puede desactivar el área: tiene 1 proceso activo. Desactiva o reasigna esos procesos primero.',
+    );
     await expectNoSeriousA11y(page);
   });
 
@@ -412,7 +408,7 @@ test.describe('Procesos (web)', () => {
     // La lista de áreas es el maestro: se elige el área del proceso antes de buscar su fila.
     await page.getByRole('list', { name: 'Áreas con procesos' }).getByRole('button', { name: areaName }).click();
     const row = page.getByRole('row').filter({ hasText: `${PREFIX}_W` });
-    await row.getByRole('button', { name: 'Desactivar' }).click();
+    await (await abrirMenuFila(page, row, 'Desactivar')).click();
     const confirm = page.getByRole('alertdialog');
     await expect(
       confirm.getByRole('heading', { name: `¿Desactivar el proceso «E2E Proceso web ${RUN}»?` }),
@@ -427,7 +423,7 @@ test.describe('Procesos (web)', () => {
     const still = await call(request, JEFE, 'get', `/processes/${id}`);
     expect((still.body as { active: boolean }).active).toBe(true);
 
-    await row.getByRole('button', { name: 'Desactivar' }).click();
+    await (await abrirMenuFila(page, row, 'Desactivar')).click();
     await page.getByRole('alertdialog').getByRole('button', { name: 'Desactivar proceso' }).click();
     await expect(page.getByText('Proceso desactivado.')).toBeVisible();
     const done = await call(request, JEFE, 'get', `/processes/${id}`);
@@ -617,8 +613,8 @@ test.describe('Capturas (solo con E2E_CAPTURES_DIR)', () => {
         if (width >= 768) {
           const row = page.getByRole('row').filter({ hasText: areaCode });
           await row.scrollIntoViewIfNeeded();
-          await row.getByRole('button', { name: 'Desactivar' }).click({ force: true });
-          await expect(page.getByRole('tooltip')).toBeVisible();
+          await abrirMenuFila(page, row, /^Desactivar/);
+          await expect(page.getByRole('menuitem', { name: /^Desactivar/ })).toBeVisible();
         } else {
           // Móvil: la tarjeta con los conteos y el menú de acciones abierto.
           const card = page
@@ -649,11 +645,9 @@ test.describe('Capturas (solo con E2E_CAPTURES_DIR)', () => {
         });
         await page.goto('/administracion/procesos');
         await page.getByRole('list', { name: 'Áreas con procesos' }).getByRole('button', { name: areaName }).click();
-        await page
-          .getByRole('row')
-          .filter({ hasText: capCode })
-          .getByRole('button', { name: 'Desactivar' })
-          .click();
+        await (
+          await abrirMenuFila(page, page.getByRole('row').filter({ hasText: capCode }), 'Desactivar')
+        ).click();
         await expect(page.getByRole('alertdialog')).toBeVisible();
         await shot('proceso-confirmar');
         await page.getByRole('button', { name: 'Cancelar' }).click();

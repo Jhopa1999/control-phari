@@ -176,7 +176,7 @@ export function AreasView(): React.ReactElement {
         key: 'deactivate',
         label: 'Desactivar',
         onSelect: () => void handleDeactivate(area),
-        placement: 'inline',
+        placement: 'menu',
         ...(reason ? { disabled: true, disabledReason: reason } : {}),
       });
     }

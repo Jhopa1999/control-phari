@@ -209,7 +209,7 @@ Las tareas siguen el orden de la sección 15 del encargo (12 fases) y llevan, en
   - Verificación: una implementación o una regla escrita; rango y total «1 a 25 de 143» en todas las listas; se oculta con una sola página; specs de listados pasan.
   - _Requisitos: 6.4, 7.6_
 
-- [ ] 4.5 `RowActions` en Activos, Maestras, Áreas, Procesos y Equipo (H-021)
+- [x] 4.5 `RowActions` en Activos, Maestras, Áreas, Procesos y Equipo (H-021)
   - Archivos: `apps/web/src/components/row-actions.tsx`, vistas de Activos (catálogo), Maestras, Áreas, Procesos y Equipo
   - Cambio: una acción principal con etiqueta y el resto en «Más acciones»; la acción destructiva nunca es la visible principal.
   - Riesgo: Bajo a medio (selectores de e2e). Dependencias: 4.4.
