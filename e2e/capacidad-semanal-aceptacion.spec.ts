@@ -1,19 +1,26 @@
 import { type APIRequestContext, expect, test } from '@playwright/test';
+import { addDaysIso, mondayOfIso, weekLabelSpoken } from '../apps/web/src/lib/capacity-format';
 import { createActiveAsset } from './helpers/activo-activo';
 
 /**
  * BL-087, fase 1: caso de aceptación del criterio 5 (docs/design/capacidad-semanal-ui.md).
  *
- * Persona con horario de 42 h y 35 h planificadas en la semana del 21 al 27 de
- * diciembre de 2026 (5 h lun, 7 h mar, 12,5 h mié, 10,5 h jue). Con el jueves 24
- * como medio día y el viernes 25 como festivo: 118 %, Sobrecarga, «35 h de 29,75 h»
- * y 2 días sobre capacidad. Sin las excepciones: 83 %, Normal, «35 h de 42 h».
+ * Persona con horario de 42 h y 35 h planificadas en una semana futura (5 h lun,
+ * 7 h mar, 12,5 h mié, 10,5 h jue). Con el jueves como medio día y el viernes como
+ * festivo: 118 %, Sobrecarga, «35 h de 29,75 h» y 2 días sobre capacidad. Sin las
+ * excepciones: 83 %, Normal, «35 h de 42 h».
+ * La semana se calcula a partir de hoy (dos semanas después de la actual): la API
+ * no planifica horas en semanas pasadas, así que una fecha fija caduca.
  * Las excepciones son globales: la prueba crea y elimina las suyas (motivo «E2E …»)
  * y exige una BD aislada, sin otras excepciones en esas fechas.
  */
 const API_URL = process.env.E2E_API_URL ?? 'http://localhost:3001';
 const JEFE = 'jefe@demo.local';
-const WEEK = '2026-12-21';
+const WEEK = addDaysIso(mondayOfIso(new Date().toISOString().slice(0, 10)), 14);
+const day = (offset: number): string => addDaysIso(WEEK, offset);
+const NEXT_WEEK = day(7);
+const nextWeekSpoken = weekLabelSpoken(NEXT_WEEK);
+const NEXT_WEEK_STATUS = `${nextWeekSpoken.charAt(0).toUpperCase()}${nextWeekSpoken.slice(1)}:`;
 const ts = Date.now();
 const person = { id: '', name: `E2E Aceptación capacidad ${ts}` };
 let exceptionIds: string[] = [];
@@ -34,14 +41,14 @@ async function call<T = Record<string, unknown>>(
 
 async function createExceptions(api: APIRequestContext): Promise<void> {
   const half = await call<{ id: string }>(api, 'post', '/capacity/exceptions', {
-    dateFrom: '2026-12-24',
-    dateTo: '2026-12-24',
+    dateFrom: day(3),
+    dateTo: day(3),
     workPercent: 50,
     reason: 'E2E Nochebuena',
   });
   const holiday = await call<{ id: string }>(api, 'post', '/capacity/exceptions', {
-    dateFrom: '2026-12-25',
-    dateTo: '2026-12-25',
+    dateFrom: day(4),
+    dateTo: day(4),
     workPercent: 0,
     reason: 'E2E Navidad',
   });
@@ -100,16 +107,16 @@ test.describe.serial('Capacidad semanal: caso de aceptación del criterio 5', ()
     const plan = await call<{ id: string }>(request, 'post', `/requests/${req.id}/plan`, {});
     const phase = await call<{ id: string }>(request, 'post', `/plans/${plan.id}/phases`, {
       name: 'Fase aceptación',
-      startDate: '2026-12-21',
-      endDate: '2026-12-31',
+      startDate: WEEK,
+      endDate: day(10),
     });
     // Las horas estimadas son enteras: 12,5 h y 10,5 h salen de 25 h y 21 h con
     // avance del 50 % (planificado = horas estimadas × lo que falta de avance).
     const tasks: Array<{ date: string; hours: number; progress: number }> = [
-      { date: '2026-12-21', hours: 5, progress: 0 },
-      { date: '2026-12-22', hours: 7, progress: 0 },
-      { date: '2026-12-23', hours: 25, progress: 50 },
-      { date: '2026-12-24', hours: 21, progress: 50 },
+      { date: day(0), hours: 5, progress: 0 },
+      { date: day(1), hours: 7, progress: 0 },
+      { date: day(2), hours: 25, progress: 50 },
+      { date: day(3), hours: 21, progress: 50 },
     ];
     const created: Array<{ id: string; progress: number }> = [];
     for (const t of tasks) {
@@ -122,7 +129,7 @@ test.describe.serial('Capacidad semanal: caso de aceptación del criterio 5', ()
       });
       created.push({ id: task.id, progress: t.progress });
     }
-    await call(request, 'patch', `/requests/${req.id}/plan`, { commitmentDate: '2026-12-31' });
+    await call(request, 'patch', `/requests/${req.id}/plan`, { commitmentDate: day(10) });
     await call(request, 'post', `/requests/${req.id}/plan/submit`, {});
     await call(request, 'post', `/requests/${req.id}/plan/authorize`, {});
     for (const t of created.filter((c) => c.progress > 0)) {
@@ -171,7 +178,7 @@ test.describe.serial('Capacidad semanal: caso de aceptación del criterio 5', ()
     await expect(grid.locator('[tabindex="0"]')).toHaveCount(1);
     await cell.focus();
     await page.keyboard.press('ArrowRight');
-    await expect(page.locator(`[data-cell="${person.id}|2026-12-28"]:visible`)).toBeFocused();
+    await expect(page.locator(`[data-cell="${person.id}|${NEXT_WEEK}"]:visible`)).toBeFocused();
     await page.keyboard.press('Home');
     await expect(cell).toBeFocused();
     await expect(grid.locator('[tabindex="0"]')).toHaveCount(1);
@@ -183,7 +190,7 @@ test.describe.serial('Capacidad semanal: caso de aceptación del criterio 5', ()
     await expect(sheet.getByRole('heading', { name: 'Tareas de la semana (4)' })).toBeVisible({ timeout: 15_000 });
     const next = sheet.getByRole('button', { name: 'Semana siguiente' });
     await next.click();
-    await expect(sheet.getByRole('status').filter({ hasText: 'Semana del 28 de diciembre' })).toHaveCount(1);
+    await expect(sheet.getByRole('status').filter({ hasText: NEXT_WEEK_STATUS })).toHaveCount(1);
     await expect(next).toBeFocused();
     await expect(sheet).toBeVisible();
     await sheet.getByRole('button', { name: 'Semana anterior' }).click();
