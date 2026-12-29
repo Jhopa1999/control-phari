@@ -42,7 +42,7 @@ export function AssistantEmptyState({
       </div>
       <ul aria-label="Preguntas sugeridas" className="flex w-full max-w-md flex-col gap-2">
         {SUGGESTED_QUESTIONS.map((question, index) => (
-          <li key={question} className={index >= 3 ? 'max-[520px]:hidden' : undefined}>
+          <li key={question} className={index >= 3 ? 'max-assist-sm:hidden' : undefined}>
             <Button
               type="button"
               variant="outline"

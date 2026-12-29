@@ -59,7 +59,7 @@ export function MobileNav(): React.ReactElement {
           <AppSidebar variant="drawer" onNavigate={() => setOpen(false)} />
         </SheetContent>
       </Sheet>
-      <BrandName showTagline={false} className="hidden min-w-0 min-[400px]:flex" />
+      <BrandName showTagline={false} className="hidden min-w-0 nav-sm:flex" />
       <div className="ml-auto flex items-center gap-1">
         {/* La lupa abre la paleta a pantalla completa; la barra no cambia de forma. */}
         <React.Suspense fallback={null}>

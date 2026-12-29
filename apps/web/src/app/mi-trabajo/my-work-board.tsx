@@ -192,14 +192,14 @@ export function MyWorkBoard({
       tabIndex={0}
       className="snap-x snap-proximity scroll-px-3 overflow-x-auto rounded-xl pb-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
     >
-      <div className="flex w-max items-start gap-3 @[1240px]:grid @[1240px]:w-auto @[1240px]:grid-cols-5">
+      <div className="flex w-max items-start gap-3 @board-3col:grid @board-3col:w-auto @board-3col:grid-cols-5">
         {columns.map((column) => (
           <section
             key={column.key}
             aria-labelledby={boardHeadingId(column.key)}
             className={cn(
               'flex w-64 shrink-0 snap-start flex-col gap-2 rounded-xl bg-muted/40 p-2',
-              '@[1240px]:w-auto @[1240px]:min-w-0',
+              '@board-3col:w-auto @board-3col:min-w-0',
             )}
           >
             <div className="flex items-center gap-2 px-1 pb-1">

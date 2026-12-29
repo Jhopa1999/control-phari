@@ -219,7 +219,16 @@
   --container-fluid: 110rem; /* 1760 px */
   --container-wide: 137.5rem; /* 2200 px: tablas con columnas P3 y matriz de Capacidad */
   --container-p3: 75rem; /* 1200 px: umbral de las columnas de prioridad P3 */
+  /* Puntos de corte por contenedor de Mi trabajo (equivalen a @[920px], @[1240px], @[640px]). */
+  --container-board-2col: 57.5rem; /* 920 px: tablero en dos columnas, bloques como tarjeta */
+  --container-board-3col: 77.5rem; /* 1240 px: tablero de cinco columnas en rejilla */
+  --container-board-sm: 40rem; /* 640 px: fila de revisión en una línea */
   --breakpoint-3xl: 112.5rem; /* 1800 px */
+  /* Puntos de corte por rol (equivalen a las variantes arbitrarias retiradas en BL-102 ola 3). */
+  --breakpoint-assist-sm: 32.5rem; /* 520 px: estado vacío del asistente (max-assist-sm = ancho < 520 px) */
+  --breakpoint-card-xs: 22.5rem; /* 360 px: pie de tarjeta móvil en dos columnas */
+  --breakpoint-nav-sm: 25rem; /* 400 px: marca visible en la barra móvil */
+  --breakpoint-detail-wide: 100rem; /* 1600 px: columna maestra más ancha en maestro-detalle */
 }
 
 @theme inline {

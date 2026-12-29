@@ -119,7 +119,7 @@ export function MasterDetail({
           'flex flex-col gap-4 lg:grid lg:items-start',
           collapsed
             ? 'lg:grid-cols-[2.5rem_minmax(0,1fr)]'
-            : 'lg:grid-cols-[320px_minmax(0,1fr)] xl:grid-cols-[340px_minmax(0,1fr)] min-[1600px]:grid-cols-[380px_minmax(0,1fr)]',
+            : 'lg:grid-cols-[320px_minmax(0,1fr)] xl:grid-cols-[340px_minmax(0,1fr)] detail-wide:grid-cols-[380px_minmax(0,1fr)]',
         )}
       >
         <section
