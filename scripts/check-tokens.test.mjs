@@ -1,6 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CATEGORIAS, comparar, contar } from './check-tokens.mjs';
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { CATEGORIAS, comparar, contar, contarArbol } from './check-tokens.mjs';
 
 test('cuenta cada categoría', () => {
   const r = contar(
@@ -55,4 +58,24 @@ test('solo marca las categorías que empeoran', () => {
     { 'sombra-arbitraria': 2, 'texto-en-px': 4, 'color-directo': 3, 'ancho-maximo-arbitrario': 0 },
   );
   assert.deepEqual(peor.map((p) => p.id), ['texto-en-px']);
+});
+
+test('tabla-directa cuenta <Table> raíz y no sus partes ni DataTable', () => {
+  const r = contar(
+    '<Table density="compact">\n<Table\n  density="twoline">\n<TableBody /><TableRow /><TableHead /><TableHeader /><TableCell /><TableCaption /><DataTable state="ready" /><table />',
+  );
+  assert.equal(r['tabla-directa'], 2);
+});
+
+test('tabla-directa no cuenta data-table.tsx, la composición de DataTable', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'check-tokens-'));
+  try {
+    mkdirSync(join(dir, 'components'), { recursive: true });
+    mkdirSync(join(dir, 'app'), { recursive: true });
+    writeFileSync(join(dir, 'components', 'data-table.tsx'), '<Table density="compact" />');
+    writeFileSync(join(dir, 'app', 'vista.tsx'), '<Table density="compact" />');
+    assert.equal(contarArbol(dir)['tabla-directa'], 1);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

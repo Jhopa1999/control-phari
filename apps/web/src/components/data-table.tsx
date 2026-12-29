@@ -10,6 +10,7 @@ import {
   ChevronRight,
   Loader2,
 } from 'lucide-react';
+import { DataView, type DataViewProps } from '@/components/data-view';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import {
@@ -19,7 +20,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { TableHead } from '@/components/ui/table';
+import { Table, TableHead } from '@/components/ui/table';
 import { LabelTooltip } from '@/components/ui/tooltip';
 import { formatCount } from '@/lib/format';
 import type { SortState } from '@/lib/table-sort';
@@ -372,5 +373,79 @@ export function CellTitle({
       {control}
       <span className="line-clamp-1 text-meta text-muted-foreground">{meta}</span>
     </div>
+  );
+}
+
+export interface DataTableProps
+  extends Pick<
+    DataViewProps,
+    'state' | 'loading' | 'error' | 'empty' | 'noResults' | 'statusText' | 'bordered'
+  > {
+  /** Filas de la tabla: 'compact' (32 px), 'default' (40 px) o 'twoline' (52 px). */
+  density: 'default' | 'compact' | 'twoline';
+  /** Nombre de la región desplazable de la tabla (obligatorio, en español). */
+  scrollLabel: string;
+  /** Clases extra de la región desplazable. */
+  regionClassName?: string;
+  /**
+   * La vista ofrece tarjetas en móvil (BL-024): la tabla va en `hidden md:block`,
+   * el esqueleto de carga muestra tarjetas por debajo de md y `cards` se pinta
+   * tras la tabla.
+   */
+  mobileCards?: DataViewProps['mobileCards'];
+  /** Lista de tarjetas móviles (DataCardList); solo con `mobileCards`. */
+  cards?: React.ReactNode;
+  /** Paginación en cliente al pie, con las props de DataTablePagination. */
+  pagination?: DataTablePaginationProps;
+  /** Pie propio (p. ej. ListPager en paginación de servidor); va tras la paginación. */
+  footer?: React.ReactNode;
+  /** Encabezado y filas (TableHeader, TableBody); solo se pintan en 'ready'. */
+  children?: React.ReactNode;
+}
+
+/**
+ * Tabla de datos estándar (BL-102, ola 4): une los estados de DataView
+ * (cargando, error, vacío, sin resultados), la región desplazable de Table
+ * (density y scrollLabel obligatorios) y la paginación opcional. Las filas y
+ * celdas siguen siendo TableHeader/TableRow/TableCell hijos: no duplica estilos.
+ */
+export function DataTable({
+  state,
+  density,
+  scrollLabel,
+  regionClassName,
+  loading,
+  error,
+  empty,
+  noResults,
+  statusText,
+  bordered,
+  mobileCards = false,
+  cards,
+  pagination,
+  footer,
+  children,
+}: DataTableProps): React.ReactElement {
+  const table = (
+    <Table density={density} scrollLabel={scrollLabel} regionClassName={regionClassName}>
+      {children}
+    </Table>
+  );
+  return (
+    <DataView
+      state={state}
+      loading={loading}
+      error={error}
+      empty={empty}
+      noResults={noResults}
+      statusText={statusText}
+      bordered={bordered}
+      mobileCards={mobileCards}
+    >
+      {mobileCards ? <div className="hidden md:block">{table}</div> : table}
+      {cards}
+      {pagination ? <DataTablePagination {...pagination} /> : null}
+      {footer}
+    </DataView>
   );
 }

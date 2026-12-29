@@ -4,8 +4,8 @@ import * as React from 'react';
 import { KeySquare } from 'lucide-react';
 import { toast } from 'sonner';
 import { ConfirmDialog } from '@/components/confirm-dialog';
-import { EmptyState } from '@/components/empty-state';
-import { ErrorState } from '@/components/error-state';
+import { DataTable } from '@/components/data-table';
+import type { DataViewState } from '@/components/data-view';
 import { Field } from '@/components/field';
 import { ListPager } from '@/components/list-pager';
 import { NoAccessNotice } from '@/components/no-access-notice';
@@ -15,9 +15,7 @@ import { Section } from '@/components/section';
 import { StatusBadge } from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Skeleton } from '@/components/ui/skeleton';
 import {
-  Table,
   TableBody,
   TableCell,
   TableHead,
@@ -178,6 +176,24 @@ export function TokensAccesoView(): React.ReactElement {
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const from = total === 0 ? 0 : (pageNumber - 1) * PAGE_SIZE + 1;
   const to = Math.min(total, pageNumber * PAGE_SIZE);
+  const filtered = debouncedQ !== '' || status !== '';
+  const tableState: DataViewState =
+    state === 'loading'
+      ? 'loading'
+      : state === 'error'
+        ? 'error'
+        : rows.length === 0
+          ? filtered
+            ? 'no-results'
+            : 'empty'
+          : 'ready';
+
+  function clearFilters(): void {
+    setQ('');
+    setDebouncedQ('');
+    setStatus('');
+    setPageNumber(1);
+  }
 
   return (
     <PageLayout>
@@ -244,89 +260,84 @@ export function TokensAccesoView(): React.ReactElement {
           </Field>
         </div>
 
-        <div className="rounded-xl bg-card shadow-card">
-          {state === 'loading' ? (
-            <div aria-busy="true" className="flex flex-col gap-2 p-4">
-              <Skeleton className="h-8 rounded-md" />
-              <Skeleton className="h-8 rounded-md" />
-              <Skeleton className="h-8 rounded-md" />
-            </div>
-          ) : state === 'error' ? (
-            <ErrorState
-              error={loadError}
-              onRetry={() => {
-                setState('loading');
-                void load();
-              }}
+        <DataTable
+          state={tableState}
+          density="twoline"
+          scrollLabel="Tokens de acceso de todas las personas"
+          bordered={false}
+          loading={{ rows: 5, columns: 7 }}
+          error={{
+            error: loadError,
+            onRetry: () => {
+              setState('loading');
+              void load();
+            },
+          }}
+          empty={{
+            icon: KeySquare,
+            title: 'Aún no hay tokens.',
+            description: 'Cuando alguien cree un token, aparecerá aquí.',
+          }}
+          noResults={{ onClear: clearFilters }}
+          footer={
+            <ListPager
+              label="Paginación de tokens"
+              page={pageNumber}
+              pageCount={pageCount}
+              from={from}
+              to={to}
+              total={total}
+              busy={false}
+              onPageChange={setPageNumber}
             />
-          ) : rows.length === 0 ? (
-            <EmptyState
-              icon={KeySquare}
-              title="No hay tokens que coincidan"
-              description="Cuando alguien cree un token, aparecerá aquí."
-            />
-          ) : (
-            <>
-              <Table aria-label="Tokens de acceso de todas las personas">
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Persona</TableHead>
-                    <TableHead>Token</TableHead>
-                    <TableHead>Estado</TableHead>
-                    <TableHead>Creado</TableHead>
-                    <TableHead>Vence</TableHead>
-                    <TableHead>Último uso</TableHead>
-                    <TableHead>
-                      <span className="sr-only">Acciones</span>
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {rows.map((token) => (
-                    <TableRow key={token.id}>
-                      <TableCell>
-                        <div className="flex flex-col">
-                          <span className="font-medium">{token.ownerName}</span>
-                          <span className="text-meta text-muted-foreground">{token.ownerIdentifier}</span>
-                        </div>
-                      </TableCell>
-                      <TableCell>{token.name}</TableCell>
-                      <TableCell>
-                        <StatusBadge kind="accessToken" value={token.status} />
-                      </TableCell>
-                      <TableCell>{formatTokenDate(token.createdAt)}</TableCell>
-                      <TableCell>{formatTokenDate(token.expiresAt)}</TableCell>
-                      <TableCell>{formatTokenDate(token.lastUsedAt)}</TableCell>
-                      <TableCell className="text-right">
-                        {isRevocable(token.status) ? (
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            aria-label={`Revocar token ${token.name} de ${token.ownerName}`}
-                            onClick={() => setToRevoke(token)}
-                          >
-                            Revocar
-                          </Button>
-                        ) : null}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-              <ListPager
-                label="Paginación de tokens"
-                page={pageNumber}
-                pageCount={pageCount}
-                from={from}
-                to={to}
-                total={total}
-                busy={false}
-                onPageChange={setPageNumber}
-              />
-            </>
-          )}
-        </div>
+          }
+        >
+          <TableHeader>
+            <TableRow>
+              <TableHead>Persona</TableHead>
+              <TableHead>Token</TableHead>
+              <TableHead>Estado</TableHead>
+              <TableHead>Creado</TableHead>
+              <TableHead>Vence</TableHead>
+              <TableHead>Último uso</TableHead>
+              <TableHead>
+                <span className="sr-only">Acciones</span>
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {rows.map((token) => (
+              <TableRow key={token.id}>
+                <TableCell>
+                  <div className="flex flex-col">
+                    <span className="font-medium">{token.ownerName}</span>
+                    <span className="text-meta text-muted-foreground">{token.ownerIdentifier}</span>
+                  </div>
+                </TableCell>
+                <TableCell>{token.name}</TableCell>
+                <TableCell>
+                  <StatusBadge kind="accessToken" value={token.status} />
+                </TableCell>
+                <TableCell>{formatTokenDate(token.createdAt)}</TableCell>
+                <TableCell>{formatTokenDate(token.expiresAt)}</TableCell>
+                <TableCell>{formatTokenDate(token.lastUsedAt)}</TableCell>
+                <TableCell className="text-right">
+                  {isRevocable(token.status) ? (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      aria-label={`Revocar token ${token.name} de ${token.ownerName}`}
+                      onClick={() => setToRevoke(token)}
+                    >
+                      Revocar
+                    </Button>
+                  ) : null}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </DataTable>
       </Section>
 
       <ConfirmDialog

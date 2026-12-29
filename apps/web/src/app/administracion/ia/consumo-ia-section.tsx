@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { BarChart3 } from 'lucide-react';
 import { DataCardList } from '@/components/data-card-list';
+import { DataTable } from '@/components/data-table';
 import { EmptyState } from '@/components/empty-state';
 import { InlineNotice } from '@/components/inline-notice';
 import { Section } from '@/components/section';
@@ -18,7 +19,6 @@ import {
 } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
-  Table,
   TableBody,
   TableCell,
   TableHead,
@@ -181,6 +181,7 @@ function UsageBody({ data, agentNames, modelLabels }: UsageBodyProps): React.Rea
         <StatTile
           label="Llamadas de IA"
           value={data.calls.toLocaleString('es')}
+          hintLines={2}
           hint={`Entrada ${formatCompact(data.inputTokens)} · Salida ${formatCompact(data.outputTokens)} tokens`}
         />
       </StatStrip>
@@ -283,57 +284,59 @@ function BreakdownBlock({
 
   return (
     <Section title={title} headingLevel={3} count={sorted.length} collapsible={collapsible}>
-      <div className="rounded-xl bg-card shadow-card">
-        <div className="hidden md:block">
-          <Table density="compact" scrollLabel={label}>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Nombre</TableHead>
-                <TableHead className="text-right">Llamadas</TableHead>
-                <TableHead className="text-right">Tokens de entrada</TableHead>
-                <TableHead className="text-right">Tokens de salida</TableHead>
-                <TableHead className="text-right">Costo</TableHead>
-                <TableHead className="text-right">% del gasto</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {sorted.map((row) => (
-                <TableRow key={row.key}>
-                  <TableCell>{nameCell(row.key)}</TableCell>
-                  <TableCell className="text-right tabular-nums">
-                    {row.calls.toLocaleString('es')}
-                  </TableCell>
-                  <TableCell className="text-right tabular-nums">
-                    {row.inputTokens.toLocaleString('es')}
-                  </TableCell>
-                  <TableCell className="text-right tabular-nums">
-                    {row.outputTokens.toLocaleString('es')}
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap text-right tabular-nums">
-                    {formatUsd(row.costUsd, 4)}
-                  </TableCell>
-                  <TableCell className="text-right tabular-nums">{share(row)}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-        <DataCardList
-          label={label}
-          rows={sorted}
-          getKey={(row) => row.key}
-          card={(row) => ({
-            title: nameCell(row.key),
-            subtitle: `${row.calls.toLocaleString('es')} ${row.calls === 1 ? 'llamada' : 'llamadas'}`,
-            meta: [
-              { label: 'Entrada', value: `${row.inputTokens.toLocaleString('es')} tokens` },
-              { label: 'Salida', value: `${row.outputTokens.toLocaleString('es')} tokens` },
-              { label: 'Costo', value: formatUsd(row.costUsd, 4) },
-              { label: '% del gasto', value: share(row) },
-            ],
-          })}
-        />
-      </div>
+      <DataTable
+        state="ready"
+        density="compact"
+        scrollLabel={label}
+        bordered={false}
+        mobileCards
+        cards={
+          <DataCardList
+            label={label}
+            rows={sorted}
+            getKey={(row) => row.key}
+            card={(row) => ({
+              title: nameCell(row.key),
+              subtitle: `${row.calls.toLocaleString('es')} ${row.calls === 1 ? 'llamada' : 'llamadas'}`,
+              meta: [
+                { label: 'Entrada', value: `${row.inputTokens.toLocaleString('es')} tokens` },
+                { label: 'Salida', value: `${row.outputTokens.toLocaleString('es')} tokens` },
+                { label: 'Costo', value: formatUsd(row.costUsd, 4) },
+                { label: '% del gasto', value: share(row) },
+              ],
+            })}
+          />
+        }
+      >
+        <TableHeader>
+          <TableRow>
+            <TableHead>Nombre</TableHead>
+            <TableHead className="text-right">Llamadas</TableHead>
+            <TableHead className="text-right">Tokens de entrada</TableHead>
+            <TableHead className="text-right">Tokens de salida</TableHead>
+            <TableHead className="text-right">Costo</TableHead>
+            <TableHead className="text-right">% del gasto</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {sorted.map((row) => (
+            <TableRow key={row.key}>
+              <TableCell>{nameCell(row.key)}</TableCell>
+              <TableCell className="text-right tabular-nums">{row.calls.toLocaleString('es')}</TableCell>
+              <TableCell className="text-right tabular-nums">
+                {row.inputTokens.toLocaleString('es')}
+              </TableCell>
+              <TableCell className="text-right tabular-nums">
+                {row.outputTokens.toLocaleString('es')}
+              </TableCell>
+              <TableCell className="whitespace-nowrap text-right tabular-nums">
+                {formatUsd(row.costUsd, 4)}
+              </TableCell>
+              <TableCell className="text-right tabular-nums">{share(row)}</TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </DataTable>
     </Section>
   );
 }

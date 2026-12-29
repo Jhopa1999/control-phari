@@ -244,31 +244,28 @@ Las tareas siguen el orden de la sección 15 del encargo (12 fases) y llevan, en
 
 ### Fase 5. Optimización de tablas (ola 4)
 
-- [ ] 5.1 Migrar las vistas del grupo A a `DataTable` (PR 4a)
-  - Archivos: vistas de Documentos (historial), Controles (validaciones), Capacidad (tablas), Panel (Inicio) y Mi trabajo bajo `apps/web/src/app/`; `data-table.tsx`
-  - Cambio: columnas, datos y orden iguales; densidad definida; paginación si puede superar 25 filas; números a la derecha con `tabular-nums`; valor vacío «—»; formateadores de `lib/format.ts`.
-  - Riesgo: Medio. Dependencias: 4.8.
-  - Verificación: spec e2e de cada vista; filas visibles medidas a 1366×768 y 1440×900 contra el presupuesto; axe sin violaciones nuevas; captura antes y después.
+- [x] 5.1 Crear `DataTable` y migrar el grupo B (PR 4a)
+  - Archivos: `apps/web/src/components/data-table.tsx` (`DataTable`), `stat-tile.tsx` (`hintLines`, HP-07), vistas de Áreas, Procesos, Documentos de cierre (`requisitos-table`), Tokens y Agentes de IA (2 tablas) bajo `apps/web/src/app/administracion/`, `scripts/check-tokens.mjs` (regla `tabla-directa`), su prueba y la línea base.
+  - Cambio: columnas, datos, orden, acciones y prioridades iguales; densidad definida (`compact`, `twoline` en Tokens y Catálogo de modelos); estados cargando, error, vacío y sin resultados por `DataView`; paginación solo donde puede superar 25 filas (Tokens, en servidor).
+  - Avance (PR 4a): hecho. El plan de la ola reordena los PR: 4a componente y grupo B, 4b las 22 vistas que ya usan el patrón más H-023 y H-030, 4c grupo C y 4d grupo A y cierre. `tabla-directa` parte de 42 apariciones.
+  - Riesgo: Bajo. Dependencias: 4.8.
+  - Verificación: specs `plan-gestionar-procesos`, `cierre-documentos-ui`, `perfil-tokens` y `accessibility`; proyecto `visual` sin diferencias salvo las previstas; evidencia antes y después por tabla en `docs/gibo-frontend-optimization/evidencias/despues/ola-4a/`.
   - _Requisitos: 7.1 a 7.6, 7.9_
-
-- [ ] 5.2 Migrar las vistas del grupo B (PR 4b)
-  - Archivos: vistas de Áreas, Procesos, Documentos de cierre, Tokens y Agentes de IA (2 tablas)
-  - Riesgo: Bajo. Dependencias: 5.1.
-  - Verificación: igual que 5.1.
-  - _Requisitos: 7.1 a 7.6, 7.9_
-
+- [ ] 5.2 Unificar las 22 vistas que ya usan el patrón, H-023 y H-030 (PR 4b)
+  - Archivos: las vistas con `DataView` + `Table` (lista en el plan de la ola 4), Portafolio (anchos y `line-clamp-2`, H-023) y Maestras (filtro que aplica al elegir y código en gris, H-030; el nombre legible depende de D-17)
+  - Riesgo: Bajo a medio. Dependencias: 5.1.
+  - Verificación: igual que 5.1; solo cambian las capturas `portafolio-*` y `maestras-*`.
+  - _Requisitos: 7.1 a 7.6, 7.8, 7.9_
 - [ ] 5.3 Migrar las vistas del grupo C (PR 4c)
   - Archivos: vistas de Actividades recurrentes (3), Indicadores, Ejecución de la ficha, Perfil y Compromisos de Reuniones
-  - Riesgo: Bajo a medio. Dependencias: 5.2.
+  - Riesgo: Medio. Dependencias: 5.2.
   - Verificación: igual que 5.1; las tablas de una a dos columnas útiles se presentan como lista.
   - _Requisitos: 7.1, 7.10_
-
-- [ ] 5.4 Ajustes puntuales de tablas (PR 4d)
-  - Archivos: vista de Portafolio (anchos y `line-clamp-2`, H-023), vista de Maestras (nombre del catálogo y filtro que aplica al elegir, H-030), `empty-state.tsx` (vacíos de baja ocupación, H-012, solo si se confirma con datos de volumen)
-  - Riesgo: Bajo. Dependencias: 5.3.
-  - Verificación: captura de Portafolio sin truncado con espacio libre; Maestras sin código crudo; `EmptyState` ≤ 160 px (200 px con acción).
-  - _Requisitos: 7.8, 9.4_
-
+- [ ] 5.4 Migrar las vistas del grupo A (PR 4d)
+  - Archivos: vistas de Documentos (historial), Controles (validaciones), Capacidad (horarios), Panel (Inicio) y Mi trabajo bajo `apps/web/src/app/`. `matriz-semanal.tsx` queda como excepción (ola 6a).
+  - Riesgo: Medio. Dependencias: 5.3.
+  - Verificación: igual que 5.1; filas visibles medidas a 1366×768 y 1440×900 contra el presupuesto.
+  - _Requisitos: 7.1 a 7.6, 7.9_
 - [ ] 5.5 Medir volumen y decidir la virtualización
   - Archivos: informe en `docs/gibo-frontend-optimization/herramientas/resultados-estaticos.md`
   - Cambio: cargar datos de volumen en el entorno aislado (cargador de `datos-prueba`), medir filas y nodos DOM por vista; no implementar virtualización.
@@ -279,6 +276,7 @@ Las tareas siguen el orden de la sección 15 del encargo (12 fases) y llevan, en
 - [ ] 5.6 `check:tokens` bloqueante para tablas y puerta de la ola 4
   - Archivos: `scripts/check-tokens.mjs`, `08`, `09`, `evidencias/despues/`, `docs/aplicacion/frontend-pantallas.md` y `changelog.json`
   - Riesgo: Bajo. Dependencias: 5.1 a 5.5.
+  - Avance (PR 4a): la regla `tabla-directa` existe en `check:tokens` con su prueba y su línea base (42); baja en cada PR hasta 0 en el 4d.
   - Verificación: 0 vistas con `ui/table` fuera de `DataTable`; puerta de calidad completa; `npm run test:e2e` pasa; H-037, H-023, H-030 y H-012 (si aplica) cerrados con evidencia.
   - _Requisitos: 7.1, 13.2_
 

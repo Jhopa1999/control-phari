@@ -5,14 +5,12 @@ import { Box, Pencil, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { DataCardList } from '@/components/data-card-list';
-import { EmptyState } from '@/components/empty-state';
-import { InlineNotice } from '@/components/inline-notice';
+import { DataTable } from '@/components/data-table';
+import type { DataViewState } from '@/components/data-view';
 import { Section } from '@/components/section';
 import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import {
-  Table,
   TableBody,
   TableCell,
   TableHead,
@@ -136,95 +134,40 @@ export function CatalogoModelosSection({
     </Button>
   );
 
-  let body: React.ReactNode;
-  if (state === 'loading') {
-    body = (
-      <div aria-busy="true" className="flex flex-col gap-2">
-        {Array.from({ length: 4 }, (_, i) => (
-          <Skeleton key={i} className="h-12 rounded-lg" />
-        ))}
-      </div>
-    );
-  } else if (state === 'error') {
-    body = (
-      <div className="rounded-xl bg-card shadow-card">
-        <InlineNotice tone="danger" title="No fue posible cargar el catálogo de modelos.">
-          <p className="text-muted-foreground">{loadError ?? 'Reintenta en unos momentos.'}</p>
-          <Button type="button" variant="outline" size="sm" onClick={retry}>
-            Reintentar
+  const tableState: DataViewState =
+    state === 'loading'
+      ? 'loading'
+      : state === 'error'
+        ? 'error'
+        : models.length === 0
+          ? 'empty'
+          : 'ready';
+
+  const body = (
+    <DataTable
+      state={tableState}
+      density="twoline"
+      scrollLabel="Modelos de IA"
+      bordered={false}
+      loading={{ rows: 4, columns: 7 }}
+      mobileCards
+      error={{
+        title: 'No fue posible cargar el catálogo de modelos.',
+        message: loadError ?? 'Reintenta en unos momentos.',
+        onRetry: retry,
+      }}
+      empty={{
+        icon: Box,
+        title: 'Aún no hay modelos',
+        description: 'Da de alta el primer modelo para poder asignarlo a un agente.',
+        action: (
+          <Button type="button" onClick={() => setDialog({ model: null })}>
+            <Plus aria-hidden="true" />
+            Nuevo modelo
           </Button>
-        </InlineNotice>
-      </div>
-    );
-  } else if (models.length === 0) {
-    body = (
-      <div className="rounded-xl bg-card shadow-card">
-        <EmptyState
-          icon={Box}
-          title="Aún no hay modelos"
-          description="Da de alta el primer modelo para poder asignarlo a un agente."
-          action={
-            <Button type="button" onClick={() => setDialog({ model: null })}>
-              <Plus aria-hidden="true" />
-              Nuevo modelo
-            </Button>
-          }
-        />
-      </div>
-    );
-  } else {
-    body = (
-      <div className="rounded-xl bg-card shadow-card">
-        <div className="hidden md:block">
-          <Table density="compact" scrollLabel="Modelos de IA">
-            <TableHeader>
-              <TableRow>
-                <TableHead>Modelo</TableHead>
-                <TableHead>Nivel</TableHead>
-                <TableHead>Capacidades</TableHead>
-                <TableHead>Precio</TableHead>
-                <TableHead className="text-right">Orden</TableHead>
-                <TableHead>Habilitado</TableHead>
-                <TableHead>
-                  <span className="sr-only">Acciones</span>
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {models.map((model) => (
-                <TableRow key={model.id}>
-                  <TableCell className="max-w-72">
-                    <div className="font-medium">{model.label}</div>
-                    <div className="font-mono text-meta break-all text-muted-foreground">
-                      {model.id}
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <ModelTierBadge tier={model.tier} />
-                  </TableCell>
-                  <TableCell>
-                    <CapabilityBadges model={model} />
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex flex-col gap-1 text-sm">
-                      <span>
-                        <span className="text-meta text-muted-foreground">Entrada </span>
-                        <PriceText value={model.inputUsdPerMTok} />
-                      </span>
-                      <span>
-                        <span className="text-meta text-muted-foreground">Salida </span>
-                        <PriceText value={model.outputUsdPerMTok} />
-                      </span>
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-right tabular-nums">{model.sortOrder}</TableCell>
-                  <TableCell>{toggle(model)}</TableCell>
-                  <TableCell className="text-right">{editButton(model)}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+        ),
+      }}
+      cards={
         <DataCardList
           label="Modelos de IA"
           rows={models}
@@ -248,10 +191,54 @@ export function CatalogoModelosSection({
             actions: editButton(model),
           })}
         />
-      </div>
-    );
-  }
-
+      }
+    >
+      <TableHeader>
+        <TableRow>
+          <TableHead>Modelo</TableHead>
+          <TableHead>Nivel</TableHead>
+          <TableHead>Capacidades</TableHead>
+          <TableHead>Precio</TableHead>
+          <TableHead className="text-right">Orden</TableHead>
+          <TableHead>Habilitado</TableHead>
+          <TableHead>
+            <span className="sr-only">Acciones</span>
+          </TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {models.map((model) => (
+          <TableRow key={model.id}>
+            <TableCell className="max-w-72">
+              <div className="font-medium">{model.label}</div>
+              <div className="font-mono text-meta break-all text-muted-foreground">{model.id}</div>
+            </TableCell>
+            <TableCell>
+              <ModelTierBadge tier={model.tier} />
+            </TableCell>
+            <TableCell>
+              <CapabilityBadges model={model} />
+            </TableCell>
+            <TableCell>
+              <div className="flex flex-col gap-1 text-sm">
+                <span>
+                  <span className="text-meta text-muted-foreground">Entrada </span>
+                  <PriceText value={model.inputUsdPerMTok} />
+                </span>
+                <span>
+                  <span className="text-meta text-muted-foreground">Salida </span>
+                  <PriceText value={model.outputUsdPerMTok} />
+                </span>
+              </div>
+            </TableCell>
+            <TableCell className="text-right tabular-nums">{model.sortOrder}</TableCell>
+            <TableCell>{toggle(model)}</TableCell>
+            <TableCell className="text-right">{editButton(model)}</TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </DataTable>
+  );
   const disabling = confirmDisable;
   const users = disabling ? agentsUsing(disabling) : [];
 
