@@ -64,6 +64,8 @@ export interface StatTileProps {
   value: React.ReactNode;
   /** Pista breve: va en la misma línea que el valor y se trunca. */
   hint?: React.ReactNode;
+  /** Líneas máximas de la pista antes de truncar: 1 (por defecto) o 2 (BL-102 HP-07). */
+  hintLines?: 1 | 2;
   tone?: keyof typeof VALUE_TONES;
   /** Si se indica, el tile entero es un enlace con chevron. */
   href?: string;
@@ -90,6 +92,7 @@ export function StatTile({
   label,
   value,
   hint,
+  hintLines = 1,
   tone = 'default',
   href,
   onToggle,
@@ -112,7 +115,16 @@ export function StatTile({
         >
           {value}
         </p>
-        {hint ? <div className="min-w-0 truncate text-xs text-muted-foreground">{hint}</div> : null}
+        {hint ? (
+          <div
+            className={cn(
+              'min-w-0 text-xs text-muted-foreground',
+              hintLines === 2 ? 'line-clamp-2 text-balance' : 'truncate',
+            )}
+          >
+            {hint}
+          </div>
+        ) : null}
         {href ? (
           <ChevronRight aria-hidden="true" className="ml-auto size-4 shrink-0 self-center text-muted-foreground" />
         ) : null}

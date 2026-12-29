@@ -1,0 +1,192 @@
+{
+  "ruta": "/administracion/tokens-acceso",
+  "mediciones": {
+    "1440x900": [
+      {
+        "region": "Tokens de acceso de todas las personas",
+        "regionFocusable": true,
+        "densidad": "twoline",
+        "columnas": [
+          "Persona",
+          "Token",
+          "Estado",
+          "Creado",
+          "Vence",
+          "Último uso",
+          "Acciones"
+        ],
+        "columnasVisibles": [
+          "Persona",
+          "Token",
+          "Estado",
+          "Creado",
+          "Vence",
+          "Último uso",
+          "Acciones"
+        ],
+        "ordenables": 0,
+        "filas": 25,
+        "alturaPrimeraFila": 52,
+        "filasVisiblesSinDesplazar": 8,
+        "accionesPrimeraFila": [
+          "Revocar token Token integrante@demo.local 10 de Integrante Generico"
+        ],
+        "paginacion": "Paginación de tokens",
+        "textoPaginacion": "",
+        "paradasDeTeclado": 26,
+        "anchoTabla": 1136,
+        "anchoRegion": 1136,
+        "desbordaHorizontal": false,
+        "estiloFoco": "none"
+      }
+    ],
+    "1366x768": [
+      {
+        "region": "Tokens de acceso de todas las personas",
+        "regionFocusable": true,
+        "densidad": "twoline",
+        "columnas": [
+          "Persona",
+          "Token",
+          "Estado",
+          "Creado",
+          "Vence",
+          "Último uso",
+          "Acciones"
+        ],
+        "columnasVisibles": [
+          "Persona",
+          "Token",
+          "Estado",
+          "Creado",
+          "Vence",
+          "Último uso",
+          "Acciones"
+        ],
+        "ordenables": 0,
+        "filas": 25,
+        "alturaPrimeraFila": 52,
+        "filasVisiblesSinDesplazar": 6,
+        "accionesPrimeraFila": [
+          "Revocar token Token integrante@demo.local 10 de Integrante Generico"
+        ],
+        "paginacion": "Paginación de tokens",
+        "textoPaginacion": "",
+        "paradasDeTeclado": 26,
+        "anchoTabla": 1062,
+        "anchoRegion": 1062,
+        "desbordaHorizontal": false,
+        "estiloFoco": "none"
+      }
+    ]
+  },
+  "estados": {
+    "cargando": {
+      "ariaBusy": 1,
+      "alertas": [
+        ""
+      ],
+      "botonesReintentar": 0,
+      "estadoVacio": null,
+      "tablas": 0
+    },
+    "error": {
+      "ariaBusy": 0,
+      "alertas": [
+        "No fue posible cargar la información.\n\nfallo simulado\n\nReintentar",
+        ""
+      ],
+      "botonesReintentar": 1,
+      "estadoVacio": null,
+      "tablas": 0
+    },
+    "vacio": {
+      "ariaBusy": 0,
+      "alertas": [
+        ""
+      ],
+      "botonesReintentar": 0,
+      "estadoVacio": "Aún no hay tokens.",
+      "tablas": 0
+    },
+    "sin-resultados": {
+      "texto": "Ningún resultado coincide con los filtros.",
+      "botonLimpiar": 1,
+      "filtroTrasLimpiar": ""
+    }
+  },
+  "tecladoPrimerasParadasEnTabla": [
+    {
+      "etiqueta": "Tokens de acceso de todas las personas",
+      "tag": "div",
+      "enTabla": true,
+      "region": "Tokens de acceso de todas las personas"
+    },
+    {
+      "etiqueta": "Revocar token Token integrante@demo.local 10 de In",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tokens de acceso de todas las personas"
+    },
+    {
+      "etiqueta": "Revocar token Token integrante@demo.local 9 de Int",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tokens de acceso de todas las personas"
+    },
+    {
+      "etiqueta": "Revocar token Token integrante@demo.local 8 de Int",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tokens de acceso de todas las personas"
+    },
+    {
+      "etiqueta": "Revocar token Token integrante@demo.local 7 de Int",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tokens de acceso de todas las personas"
+    },
+    {
+      "etiqueta": "Revocar token Token integrante@demo.local 6 de Int",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tokens de acceso de todas las personas"
+    },
+    {
+      "etiqueta": "Revocar token Token integrante@demo.local 5 de Int",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tokens de acceso de todas las personas"
+    },
+    {
+      "etiqueta": "Revocar token Token integrante@demo.local 4 de Int",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tokens de acceso de todas las personas"
+    },
+    {
+      "etiqueta": "Revocar token Token integrante@demo.local 3 de Int",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tokens de acceso de todas las personas"
+    },
+    {
+      "etiqueta": "Revocar token Token integrante@demo.local 2 de Int",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tokens de acceso de todas las personas"
+    },
+    {
+      "etiqueta": "Revocar token Token integrante@demo.local 1 de Int",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tokens de acceso de todas las personas"
+    },
+    {
+      "etiqueta": "Revocar token Token lider@demo.local 10 de Lider G",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tokens de acceso de todas las personas"
+    }
+  ]
+}

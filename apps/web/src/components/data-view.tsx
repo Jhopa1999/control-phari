@@ -35,6 +35,12 @@ export interface DataViewProps {
   /** Contenedor con borde; por defecto true. */
   bordered?: boolean;
   /**
+   * Tarjeta sin borde (`rounded-xl bg-card shadow-card`) para las vistas que ya
+   * la tenían así; solo aplica con `bordered={false}`. Mantiene los estados
+   * dentro de la misma tarjeta (steering 25).
+   */
+  surface?: 'card';
+  /**
    * La vista ofrece tarjetas en móvil (BL-024): en carga se muestra el esqueleto
    * de tarjetas por debajo de md y el de tabla desde md.
    */
@@ -56,6 +62,7 @@ export function DataView({
   noResults,
   statusText,
   bordered = true,
+  surface,
   mobileCards = false,
   children,
 }: DataViewProps): React.ReactElement {
@@ -93,7 +100,12 @@ export function DataView({
     content = children;
   }
   return (
-    <div className={cn(bordered && 'overflow-hidden rounded-xl border bg-card shadow-card')}>
+    <div
+      className={cn(
+        bordered && 'overflow-hidden rounded-xl border bg-card shadow-card',
+        !bordered && surface === 'card' && 'rounded-xl bg-card shadow-card',
+      )}
+    >
       {statusText !== undefined ? (
         <p role="status" className="sr-only">
           {statusText}

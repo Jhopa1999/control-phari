@@ -45,6 +45,11 @@ export const CATEGORIAS = [
     descripcion: 'gap|p|px|py|pt|pb|pl|pr con 5 o 6 (solo medición)',
     regex: /(?<![\w-])(?:gap-x|gap-y|gap|px|py|pt|pb|pl|pr|p)-[56](?![\w.-])/g,
   },
+  {
+    id: 'tabla-directa',
+    descripcion: '<Table> de ui/table fuera de DataTable (BL-102, ola 4; baja hasta 0)',
+    regex: /<Table(?=[\s>]|$)/g,
+  },
 ];
 
 const EXCEPCION = /token-exception:\s*\S/;
@@ -70,9 +75,13 @@ function archivosTsx(dir) {
   return salida;
 }
 
+/** Único archivo que puede pintar <Table> directo: DataTable lo compone. */
+const ARCHIVO_DATATABLE = join('components', 'data-table.tsx');
+
 export function contarArbol(dir = join(RAIZ, 'apps', 'web', 'src')) {
   const total = Object.fromEntries(CATEGORIAS.map((c) => [c.id, 0]));
   for (const f of archivosTsx(dir)) {
+    if (f.endsWith(ARCHIVO_DATATABLE)) continue;
     const r = contar(readFileSync(f, 'utf8'));
     for (const k of Object.keys(total)) total[k] += r[k];
   }

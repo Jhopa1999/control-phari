@@ -1,0 +1,133 @@
+{
+  "ruta": "/administracion/areas",
+  "mediciones": {
+    "1440x900": [
+      {
+        "region": "Tabla de áreas",
+        "regionFocusable": true,
+        "densidad": "compact",
+        "columnas": [
+          "Código",
+          "Nombre",
+          "Procesos activos",
+          "Solicitantes",
+          "Estado",
+          "Orden",
+          "Acciones"
+        ],
+        "columnasVisibles": [
+          "Código",
+          "Nombre",
+          "Procesos activos",
+          "Solicitantes",
+          "Estado",
+          "Acciones"
+        ],
+        "ordenables": 0,
+        "filas": 1,
+        "alturaPrimeraFila": 32,
+        "filasVisiblesSinDesplazar": 1,
+        "accionesPrimeraFila": [
+          "Editar",
+          "Más acciones para «Analitica»"
+        ],
+        "paginacion": null,
+        "textoPaginacion": null,
+        "paradasDeTeclado": 3,
+        "anchoTabla": 1134,
+        "anchoRegion": 1134,
+        "desbordaHorizontal": false,
+        "estiloFoco": "none"
+      }
+    ],
+    "1366x768": [
+      {
+        "region": "Tabla de áreas",
+        "regionFocusable": true,
+        "densidad": "compact",
+        "columnas": [
+          "Código",
+          "Nombre",
+          "Procesos activos",
+          "Solicitantes",
+          "Estado",
+          "Orden",
+          "Acciones"
+        ],
+        "columnasVisibles": [
+          "Código",
+          "Nombre",
+          "Procesos activos",
+          "Solicitantes",
+          "Estado",
+          "Acciones"
+        ],
+        "ordenables": 0,
+        "filas": 1,
+        "alturaPrimeraFila": 32,
+        "filasVisiblesSinDesplazar": 1,
+        "accionesPrimeraFila": [
+          "Editar",
+          "Más acciones para «Analitica»"
+        ],
+        "paginacion": null,
+        "textoPaginacion": null,
+        "paradasDeTeclado": 3,
+        "anchoTabla": 1060,
+        "anchoRegion": 1060,
+        "desbordaHorizontal": false,
+        "estiloFoco": "none"
+      }
+    ]
+  },
+  "estados": {
+    "cargando": {
+      "ariaBusy": 1,
+      "alertas": [
+        ""
+      ],
+      "botonesReintentar": 0,
+      "estadoVacio": null,
+      "tablas": 0
+    },
+    "error": {
+      "ariaBusy": 0,
+      "alertas": [
+        "No fue posible cargar las áreas.\n\nfallo simulado\n\nReintentar",
+        ""
+      ],
+      "botonesReintentar": 1,
+      "estadoVacio": null,
+      "tablas": 0
+    },
+    "vacio": {
+      "ariaBusy": 0,
+      "alertas": [
+        ""
+      ],
+      "botonesReintentar": 0,
+      "estadoVacio": "No hay áreas todavía.",
+      "tablas": 0
+    }
+  },
+  "tecladoPrimerasParadasEnTabla": [
+    {
+      "etiqueta": "Tabla de áreas",
+      "tag": "div",
+      "enTabla": true,
+      "region": "Tabla de áreas"
+    },
+    {
+      "etiqueta": "Editar",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de áreas"
+    },
+    {
+      "etiqueta": "Más acciones para «Analitica»",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de áreas"
+    }
+  ]
+}

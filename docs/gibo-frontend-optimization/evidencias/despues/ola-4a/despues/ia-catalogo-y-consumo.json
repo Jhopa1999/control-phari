@@ -1,0 +1,106 @@
+{
+  "ruta": "/administracion/ia",
+  "mediciones": {
+    "1440x900": [
+      {
+        "region": "Consumo por agente",
+        "regionFocusable": true,
+        "densidad": "compact",
+        "columnas": [
+          "Nombre",
+          "Llamadas",
+          "Tokens de entrada",
+          "Tokens de salida",
+          "Costo",
+          "% del gasto"
+        ],
+        "columnasVisibles": [
+          "Nombre",
+          "Llamadas",
+          "Tokens de entrada",
+          "Tokens de salida",
+          "Costo",
+          "% del gasto"
+        ],
+        "ordenables": 0,
+        "filas": 3,
+        "alturaPrimeraFila": 32,
+        "filasVisiblesSinDesplazar": 3,
+        "accionesPrimeraFila": [],
+        "paginacion": null,
+        "textoPaginacion": null,
+        "paradasDeTeclado": 1,
+        "anchoTabla": 597,
+        "anchoRegion": 597,
+        "desbordaHorizontal": false,
+        "estiloFoco": "none"
+      }
+    ],
+    "1366x768": [
+      {
+        "region": "Consumo por agente",
+        "regionFocusable": true,
+        "densidad": "compact",
+        "columnas": [
+          "Nombre",
+          "Llamadas",
+          "Tokens de entrada",
+          "Tokens de salida",
+          "Costo",
+          "% del gasto"
+        ],
+        "columnasVisibles": [
+          "Nombre",
+          "Llamadas",
+          "Tokens de entrada",
+          "Tokens de salida",
+          "Costo",
+          "% del gasto"
+        ],
+        "ordenables": 0,
+        "filas": 3,
+        "alturaPrimeraFila": 32,
+        "filasVisiblesSinDesplazar": 3,
+        "accionesPrimeraFila": [],
+        "paginacion": null,
+        "textoPaginacion": null,
+        "paradasDeTeclado": 1,
+        "anchoTabla": 592,
+        "anchoRegion": 548,
+        "desbordaHorizontal": true,
+        "estiloFoco": "none"
+      }
+    ]
+  },
+  "estados": {
+    "cargando": {
+      "ariaBusy": 1,
+      "alertas": [
+        ""
+      ],
+      "botonesReintentar": 0,
+      "estadoVacio": null,
+      "tablas": 2
+    },
+    "error": {
+      "ariaBusy": 0,
+      "alertas": [
+        "No fue posible cargar el catálogo de modelos.fallo simuladoReintentar",
+        ""
+      ],
+      "botonesReintentar": 0,
+      "estadoVacio": null,
+      "tablas": 2
+    },
+    "vacio": {
+      "ariaBusy": 0,
+      "alertas": [
+        ""
+      ],
+      "botonesReintentar": 0,
+      "estadoVacio": "Aún no hay modelos",
+      "tablas": 2
+    }
+  },
+  "tecladoPrimerasParadasEnTabla": []
+}

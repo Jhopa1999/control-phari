@@ -3,8 +3,8 @@
 import * as React from 'react';
 import { AlertTriangle, FolderKanban, Plus } from 'lucide-react';
 import { toast } from 'sonner';
+import { DataTable } from '@/components/data-table';
 import { EmptyState } from '@/components/empty-state';
-import { ErrorState } from '@/components/error-state';
 import { InlineNotice } from '@/components/inline-notice';
 import { MasterDetail, SelectableList } from '@/components/master-detail';
 import { NoAccessNotice, NO_ACCESS_COPY } from '@/components/no-access-notice';
@@ -13,9 +13,7 @@ import { PageLayout } from '@/components/page-layout';
 import { RowActions, RowActionsCell, type RowAction } from '@/components/row-actions';
 import { StatusBadge } from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
 import {
-  Table,
   TableBody,
   TableCell,
   TableHead,
@@ -307,21 +305,19 @@ export function ProcesosView(): React.ReactElement {
   }
 
   let content: React.ReactNode;
-  if (state === 'loading') {
+  if (state === 'loading' || state === 'error') {
     content = (
-      <div aria-busy="true" className="flex flex-col gap-6">
-        <Skeleton className="h-64 rounded-lg" />
-      </div>
-    );
-  } else if (state === 'error') {
-    content = (
-      <div className="rounded-lg border bg-card">
-        <ErrorState
-          title="No fue posible cargar los procesos."
-          error={loadError}
-          onRetry={() => void load()}
-        />
-      </div>
+      <DataTable
+        state={state}
+        density="compact"
+        scrollLabel="Tabla de procesos"
+        loading={{ rows: 5, columns: 6 }}
+        error={{
+          title: 'No fue posible cargar los procesos.',
+          error: loadError,
+          onRetry: () => void load(),
+        }}
+      />
     );
   } else if (processes.length === 0) {
     content = (
@@ -371,38 +367,40 @@ export function ProcesosView(): React.ReactElement {
                     {selectedGroup.processes.length}
                   </span>
                 </h2>
-            <div className="overflow-hidden rounded-xl border bg-card shadow-card">
-              <Table density="compact" scrollLabel={`Tabla de procesos de ${selectedGroup.areaLabel}`}>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Código</TableHead>
-                    <TableHead>Nombre</TableHead>
-                    <TableHead>Marco</TableHead>
-                    <TableHead>Estado</TableHead>
-                    <TableHead className="text-right">Orden</TableHead>
-                    <TableHead className="text-right">Acciones</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {selectedGroup.processes.map((process) => (
-                    <TableRow key={process.id}>
-                      <TableCell className="whitespace-nowrap font-medium">{process.code}</TableCell>
-                      <TableCell className="min-w-40">{process.name}</TableCell>
-                      <TableCell className="whitespace-nowrap text-muted-foreground">
-                        {process.framework ?? '—'}
-                      </TableCell>
-                      <TableCell className="whitespace-nowrap">
-                        <StatusBadge kind="active" value={String(process.active)} />
-                      </TableCell>
-                      <TableCell className="text-right tabular-nums">{process.sortOrder}</TableCell>
-                      <RowActionsCell>
-                        <RowActions rowLabel={process.name} actions={rowActions(process)} />
-                      </RowActionsCell>
+                <DataTable
+                  state="ready"
+                  density="compact"
+                  scrollLabel={`Tabla de procesos de ${selectedGroup.areaLabel}`}
+                >
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Código</TableHead>
+                      <TableHead>Nombre</TableHead>
+                      <TableHead>Marco</TableHead>
+                      <TableHead>Estado</TableHead>
+                      <TableHead className="text-right">Orden</TableHead>
+                      <TableHead className="text-right">Acciones</TableHead>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
+                  </TableHeader>
+                  <TableBody>
+                    {selectedGroup.processes.map((process) => (
+                      <TableRow key={process.id}>
+                        <TableCell className="whitespace-nowrap font-medium">{process.code}</TableCell>
+                        <TableCell className="min-w-40">{process.name}</TableCell>
+                        <TableCell className="whitespace-nowrap text-muted-foreground">
+                          {process.framework ?? '—'}
+                        </TableCell>
+                        <TableCell className="whitespace-nowrap">
+                          <StatusBadge kind="active" value={String(process.active)} />
+                        </TableCell>
+                        <TableCell className="text-right tabular-nums">{process.sortOrder}</TableCell>
+                        <RowActionsCell>
+                          <RowActions rowLabel={process.name} actions={rowActions(process)} />
+                        </RowActionsCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </DataTable>
               </section>
             ) : null
           }

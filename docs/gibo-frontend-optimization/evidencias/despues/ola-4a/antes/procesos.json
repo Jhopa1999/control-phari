@@ -1,0 +1,155 @@
+{
+  "ruta": "/administracion/procesos",
+  "mediciones": {
+    "1440x900": [
+      {
+        "region": "Tabla de procesos de Analitica (ANALITICA)",
+        "regionFocusable": true,
+        "densidad": "compact",
+        "columnas": [
+          "Código",
+          "Nombre",
+          "Marco",
+          "Estado",
+          "Orden",
+          "Acciones"
+        ],
+        "columnasVisibles": [
+          "Código",
+          "Nombre",
+          "Marco",
+          "Estado",
+          "Orden",
+          "Acciones"
+        ],
+        "ordenables": 0,
+        "filas": 3,
+        "alturaPrimeraFila": 32,
+        "filasVisiblesSinDesplazar": 3,
+        "accionesPrimeraFila": [
+          "Editar",
+          "Más acciones para «BI»"
+        ],
+        "paginacion": null,
+        "textoPaginacion": null,
+        "paradasDeTeclado": 7,
+        "anchoTabla": 778,
+        "anchoRegion": 778,
+        "desbordaHorizontal": false,
+        "estiloFoco": "none"
+      }
+    ],
+    "1366x768": [
+      {
+        "region": "Tabla de procesos de Analitica (ANALITICA)",
+        "regionFocusable": true,
+        "densidad": "compact",
+        "columnas": [
+          "Código",
+          "Nombre",
+          "Marco",
+          "Estado",
+          "Orden",
+          "Acciones"
+        ],
+        "columnasVisibles": [
+          "Código",
+          "Nombre",
+          "Marco",
+          "Estado",
+          "Orden",
+          "Acciones"
+        ],
+        "ordenables": 0,
+        "filas": 3,
+        "alturaPrimeraFila": 32,
+        "filasVisiblesSinDesplazar": 3,
+        "accionesPrimeraFila": [
+          "Editar",
+          "Más acciones para «BI»"
+        ],
+        "paginacion": null,
+        "textoPaginacion": null,
+        "paradasDeTeclado": 7,
+        "anchoTabla": 704,
+        "anchoRegion": 704,
+        "desbordaHorizontal": false,
+        "estiloFoco": "none"
+      }
+    ]
+  },
+  "estados": {
+    "cargando": {
+      "ariaBusy": 1,
+      "alertas": [
+        ""
+      ],
+      "botonesReintentar": 0,
+      "estadoVacio": null,
+      "tablas": 0
+    },
+    "error": {
+      "ariaBusy": 0,
+      "alertas": [
+        "No fue posible cargar los procesos.\n\nfallo simulado\n\nReintentar",
+        ""
+      ],
+      "botonesReintentar": 1,
+      "estadoVacio": null,
+      "tablas": 0
+    },
+    "vacio": {
+      "ariaBusy": 0,
+      "alertas": [
+        ""
+      ],
+      "botonesReintentar": 0,
+      "estadoVacio": "No hay procesos todavía.",
+      "tablas": 0
+    }
+  },
+  "tecladoPrimerasParadasEnTabla": [
+    {
+      "etiqueta": "Tabla de procesos de Analitica (ANALITICA)",
+      "tag": "div",
+      "enTabla": true,
+      "region": "Tabla de procesos de Analitica (ANALITICA)"
+    },
+    {
+      "etiqueta": "Editar",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de procesos de Analitica (ANALITICA)"
+    },
+    {
+      "etiqueta": "Más acciones para «BI»",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de procesos de Analitica (ANALITICA)"
+    },
+    {
+      "etiqueta": "Editar",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de procesos de Analitica (ANALITICA)"
+    },
+    {
+      "etiqueta": "Más acciones para «Integraciones»",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de procesos de Analitica (ANALITICA)"
+    },
+    {
+      "etiqueta": "Editar",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de procesos de Analitica (ANALITICA)"
+    },
+    {
+      "etiqueta": "Más acciones para «IA»",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de procesos de Analitica (ANALITICA)"
+    }
+  ]
+}

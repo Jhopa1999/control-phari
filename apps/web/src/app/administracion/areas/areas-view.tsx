@@ -4,8 +4,8 @@ import * as React from 'react';
 import { FolderTree, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { DataCardList } from '@/components/data-card-list';
-import { EmptyState } from '@/components/empty-state';
-import { ErrorState } from '@/components/error-state';
+import { DataTable } from '@/components/data-table';
+import type { DataViewState } from '@/components/data-view';
 import { InlineNotice } from '@/components/inline-notice';
 import { NoAccessNotice, NO_ACCESS_COPY } from '@/components/no-access-notice';
 import { PageHeader } from '@/components/page-header';
@@ -14,9 +14,7 @@ import { RowActions, RowActionsCell, type RowAction } from '@/components/row-act
 import { Section } from '@/components/section';
 import { StatusBadge } from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
 import {
-  Table,
   TableBody,
   TableCell,
   TableHead,
@@ -202,23 +200,82 @@ export function AreasView(): React.ReactElement {
     );
   }
 
-  let content: React.ReactNode;
-  if (state === 'loading') {
-    content = (
-      <div aria-busy="true" className="flex flex-col gap-6">
-        <Skeleton className="h-64 rounded-lg" />
-      </div>
-    );
-  } else if (state === 'error') {
-    content = (
-      <div className="rounded-lg border bg-card">
-        <ErrorState
-          title="No fue posible cargar las áreas."
-          error={loadError}
-          onRetry={() => void load()}
+  const tableState: DataViewState =
+    state === 'loading' ? 'loading' : state === 'error' ? 'error' : areas.length === 0 ? 'empty' : 'ready';
+  const areasTable = (
+    <DataTable
+      state={tableState}
+      density="compact"
+      scrollLabel="Tabla de áreas"
+      loading={{ rows: 5, columns: 7 }}
+      mobileCards
+      error={{
+        title: 'No fue posible cargar las áreas.',
+        error: loadError,
+        onRetry: () => void load(),
+      }}
+      empty={{
+        icon: FolderTree,
+        title: 'No hay áreas todavía.',
+        description: 'Crea la primera área organizativa (por ejemplo, Analítica).',
+        action: newButton,
+      }}
+      cards={
+        <DataCardList
+          label="Áreas"
+          rows={areas}
+          getKey={(area) => area.id}
+          card={(area) => ({
+            title: <span className="font-medium">{area.name}</span>,
+            subtitle: <span className="font-mono break-all">{area.code}</span>,
+            badges: [<StatusBadge key="estado" kind="active" value={String(area.active)} />],
+            note: (
+              <p className="flex flex-wrap gap-x-3 text-sm text-muted-foreground">
+                <span>{countLabel(area.processCount, 'proceso activo', 'procesos activos')}</span>
+                <span aria-hidden="true">·</span>
+                <span>{countLabel(area.requesterCount, 'solicitante', 'solicitantes')}</span>
+              </p>
+            ),
+            meta: [{ label: 'Orden', value: area.sortOrder }],
+            actions: <RowActions rowLabel={area.name} actions={rowActions(area)} menuOnly />,
+          })}
         />
-      </div>
-    );
+      }
+    >
+      <TableHeader>
+        <TableRow>
+          <TableHead>Código</TableHead>
+          <TableHead>Nombre</TableHead>
+          <TableHead className="hidden text-right @4xl:table-cell">Procesos activos</TableHead>
+          <TableHead className="hidden text-right @4xl:table-cell">Solicitantes</TableHead>
+          <TableHead>Estado</TableHead>
+          <TableHead className="hidden text-right @p3:table-cell">Orden</TableHead>
+          <TableHead className="text-right">Acciones</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {areas.map((area) => (
+          <TableRow key={area.id}>
+            <TableCell className="whitespace-nowrap font-medium">{area.code}</TableCell>
+            <TableCell className="min-w-40">{area.name}</TableCell>
+            <TableCell className="hidden text-right tabular-nums @4xl:table-cell">{area.processCount}</TableCell>
+            <TableCell className="hidden text-right tabular-nums @4xl:table-cell">{area.requesterCount}</TableCell>
+            <TableCell className="whitespace-nowrap">
+              <StatusBadge kind="active" value={String(area.active)} />
+            </TableCell>
+            <TableCell className="hidden text-right tabular-nums @p3:table-cell">{area.sortOrder}</TableCell>
+            <RowActionsCell>
+              <RowActions rowLabel={area.name} actions={rowActions(area)} />
+            </RowActionsCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </DataTable>
+  );
+
+  let content: React.ReactNode;
+  if (state === 'loading' || state === 'error') {
+    content = areasTable;
   } else {
     content = (
       <Section title="Áreas" count={areas.length}>
@@ -243,74 +300,10 @@ export function AreasView(): React.ReactElement {
             {rowNotice}
           </InlineNotice>
         ) : null}
-        <div className="overflow-hidden rounded-lg border bg-card">
-          {areas.length === 0 ? (
-            <EmptyState
-              icon={FolderTree}
-              title="No hay áreas todavía."
-              description="Crea la primera área organizativa (por ejemplo, Analítica)."
-              action={newButton}
-            />
-          ) : (
-            <>
-            <div className="hidden md:block">
-            <Table density="compact" scrollLabel="Tabla de áreas">
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Código</TableHead>
-                  <TableHead>Nombre</TableHead>
-                  <TableHead className="hidden text-right @4xl:table-cell">Procesos activos</TableHead>
-                  <TableHead className="hidden text-right @4xl:table-cell">Solicitantes</TableHead>
-                  <TableHead>Estado</TableHead>
-                  <TableHead className="hidden text-right @p3:table-cell">Orden</TableHead>
-                  <TableHead className="text-right">Acciones</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {areas.map((area) => (
-                  <TableRow key={area.id}>
-                    <TableCell className="whitespace-nowrap font-medium">{area.code}</TableCell>
-                    <TableCell className="min-w-40">{area.name}</TableCell>
-                    <TableCell className="hidden text-right tabular-nums @4xl:table-cell">{area.processCount}</TableCell>
-                    <TableCell className="hidden text-right tabular-nums @4xl:table-cell">{area.requesterCount}</TableCell>
-                    <TableCell className="whitespace-nowrap">
-                      <StatusBadge kind="active" value={String(area.active)} />
-                    </TableCell>
-                    <TableCell className="hidden text-right tabular-nums @p3:table-cell">{area.sortOrder}</TableCell>
-                    <RowActionsCell>
-                      <RowActions rowLabel={area.name} actions={rowActions(area)} />
-                    </RowActionsCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-            </div>
-            <DataCardList
-              label="Áreas"
-              rows={areas}
-              getKey={(area) => area.id}
-              card={(area) => ({
-                title: <span className="font-medium">{area.name}</span>,
-                subtitle: <span className="font-mono break-all">{area.code}</span>,
-                badges: [<StatusBadge key="estado" kind="active" value={String(area.active)} />],
-                note: (
-                  <p className="flex flex-wrap gap-x-3 text-sm text-muted-foreground">
-                    <span>{countLabel(area.processCount, 'proceso activo', 'procesos activos')}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{countLabel(area.requesterCount, 'solicitante', 'solicitantes')}</span>
-                  </p>
-                ),
-                meta: [{ label: 'Orden', value: area.sortOrder }],
-                actions: <RowActions rowLabel={area.name} actions={rowActions(area)} menuOnly />,
-              })}
-            />
-            </>
-          )}
-        </div>
+        {areasTable}
       </Section>
     );
   }
-
   return (
     <PageLayout width="wide">
       <PageHeader

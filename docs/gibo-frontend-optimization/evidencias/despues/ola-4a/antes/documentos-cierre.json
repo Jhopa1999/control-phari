@@ -1,0 +1,178 @@
+{
+  "ruta": "/administracion/documentos-cierre",
+  "mediciones": {
+    "1440x900": [
+      {
+        "region": "Tabla de documentos base",
+        "regionFocusable": true,
+        "densidad": "compact",
+        "columnas": [
+          "Orden",
+          "Documento",
+          "Instrucciones",
+          "Guía",
+          "Excluido en",
+          "Acciones"
+        ],
+        "columnasVisibles": [
+          "Orden",
+          "Documento",
+          "Instrucciones",
+          "Guía",
+          "Excluido en",
+          "Acciones"
+        ],
+        "ordenables": 0,
+        "filas": 7,
+        "alturaPrimeraFila": 49,
+        "filasVisiblesSinDesplazar": 7,
+        "accionesPrimeraFila": [
+          "Bajar Arquitectura (posición 1)",
+          "Editar",
+          "Más acciones para «Arquitectura»"
+        ],
+        "paginacion": null,
+        "textoPaginacion": null,
+        "paradasDeTeclado": 27,
+        "anchoTabla": 1134,
+        "anchoRegion": 1134,
+        "desbordaHorizontal": false,
+        "estiloFoco": "none"
+      }
+    ],
+    "1366x768": [
+      {
+        "region": "Tabla de documentos base",
+        "regionFocusable": true,
+        "densidad": "compact",
+        "columnas": [
+          "Orden",
+          "Documento",
+          "Instrucciones",
+          "Guía",
+          "Excluido en",
+          "Acciones"
+        ],
+        "columnasVisibles": [
+          "Orden",
+          "Documento",
+          "Instrucciones",
+          "Guía",
+          "Excluido en",
+          "Acciones"
+        ],
+        "ordenables": 0,
+        "filas": 7,
+        "alturaPrimeraFila": 49,
+        "filasVisiblesSinDesplazar": 7,
+        "accionesPrimeraFila": [
+          "Bajar Arquitectura (posición 1)",
+          "Editar",
+          "Más acciones para «Arquitectura»"
+        ],
+        "paginacion": null,
+        "textoPaginacion": null,
+        "paradasDeTeclado": 27,
+        "anchoTabla": 1060,
+        "anchoRegion": 1060,
+        "desbordaHorizontal": false,
+        "estiloFoco": "none"
+      }
+    ]
+  },
+  "estados": {
+    "cargando": {
+      "ariaBusy": 1,
+      "alertas": [
+        ""
+      ],
+      "botonesReintentar": 0,
+      "estadoVacio": null,
+      "tablas": 0
+    },
+    "error": {
+      "ariaBusy": 0,
+      "alertas": [
+        "No fue posible cargar los documentos de cierre.\n\nfallo simulado\n\nReintentar",
+        ""
+      ],
+      "botonesReintentar": 1,
+      "estadoVacio": null,
+      "tablas": 0
+    }
+  },
+  "tecladoPrimerasParadasEnTabla": [
+    {
+      "etiqueta": "Tabla de documentos base",
+      "tag": "div",
+      "enTabla": true,
+      "region": "Tabla de documentos base"
+    },
+    {
+      "etiqueta": "Bajar Arquitectura (posición 1)",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de documentos base"
+    },
+    {
+      "etiqueta": "Editar",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de documentos base"
+    },
+    {
+      "etiqueta": "Más acciones para «Arquitectura»",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de documentos base"
+    },
+    {
+      "etiqueta": "Subir Documento base 1 (posición 2)",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de documentos base"
+    },
+    {
+      "etiqueta": "Bajar Documento base 1 (posición 2)",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de documentos base"
+    },
+    {
+      "etiqueta": "Editar",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de documentos base"
+    },
+    {
+      "etiqueta": "Más acciones para «Documento base 1»",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de documentos base"
+    },
+    {
+      "etiqueta": "Subir Acta de cierre (posición 3)",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de documentos base"
+    },
+    {
+      "etiqueta": "Bajar Acta de cierre (posición 3)",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de documentos base"
+    },
+    {
+      "etiqueta": "Editar",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de documentos base"
+    },
+    {
+      "etiqueta": "Más acciones para «Acta de cierre»",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de documentos base"
+    }
+  ]
+}

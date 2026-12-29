@@ -1464,6 +1464,14 @@
           "docs/aplicacion/frontend-pantallas.md"
         ],
         "summary": "BL-102 Ola 3b, sin cambio de reglas, de permisos ni de API: Aprobaciones usa una sola jerarquía de decisión en sus cuatro colas (afirmativa rellena con icono, negativa con contorno, el resto en «…»). Componentes compartidos Avatar, ProgressBar/ProgressCell, CodeCell y GroupHeading; el avatar de «Mis compromisos abiertos» pasa de 28 a 24 px. Las variantes arbitrarias de punto de corte pasan a tokens equivalentes."
+      },
+      {
+        "timestamp": "2026-12-29T12:00:00Z",
+        "trigger_file": "apps/web/src/components/data-table.tsx",
+        "updated_docs": [
+          "docs/aplicacion/frontend-pantallas.md"
+        ],
+        "summary": "BL-102 Ola 4 (PR 4a), sin cambio de reglas, de permisos ni de API: nuevo componente DataTable (estados cargando, error, vacío y sin resultados, región desplazable con densidad y nombre, tarjetas móviles y pie de paginación opcional) y migración del grupo B: Áreas, Procesos, Documentos de cierre, Tokens de acceso y Agentes de IA (Catálogo de modelos y las dos tablas de Consumo). Tokens distingue «Aún no hay tokens.» de «Ningún resultado coincide con los filtros.» con «Limpiar filtros»; el Catálogo de modelos muestra su error con ErrorState; la tarjeta «Llamadas de IA» admite dos líneas de pista (HP-07). check:tokens suma la regla tabla-directa."
       }
     ]
   }
