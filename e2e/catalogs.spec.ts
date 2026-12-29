@@ -23,23 +23,24 @@ test.afterAll(async () => {
   await cleanupE2ECatalog();
 });
 
-/** Aplica el filtro de catalogo E2E y el estado indicado. */
+/**
+ * Filtra por el catálogo E2E y el estado indicado. Ambos filtros se aplican al
+ * elegir (sin botón «Aplicar»); el selector de catálogo solo ofrece los
+ * catálogos que ya tienen elementos o que se crearon en esta sesión.
+ */
 async function applyFilter(
   page: Page,
   estado: 'Todos' | 'Activos' | 'Inactivos',
 ) {
   // El filtro de catalogo y el campo del dialog comparten etiqueta "Catalogo";
-  // acotamos por los ids estables del formulario de filtros.
-  await page.locator('#filter-catalog').fill(E2E_CATALOG);
+  // acotamos por los ids estables de la barra de filtros.
+  await page.locator('#filter-catalog').click();
+  await page.getByRole('option', { name: E2E_CATALOG, exact: true }).click();
   await page.locator('#filter-active').click();
   await page.getByRole('option', { name: estado }).click();
-  const listResponse = page.waitForResponse(
-    (r) => r.url().includes('/catalog-items') && r.request().method() === 'GET',
-  );
-  await page.getByRole('button', { name: 'Aplicar' }).click();
-  await listResponse;
+  // Cada cambio recarga la lista sin esqueleto: se espera a que termine.
+  await expect(page.getByRole('status').filter({ hasText: 'Cargando elementos' })).toHaveCount(0);
 }
-
 /** Devuelve la fila de la tabla que contiene el codigo dado. */
 function rowByCode(page: Page, code: string) {
   return page.getByRole('row').filter({ hasText: code });
@@ -76,9 +77,11 @@ test('flujo principal de maestras', async ({ page }) => {
     page.getByRole('button', { name: 'Nuevo elemento' }).first(),
   ).toBeVisible();
 
-  // 3. Estado vacio para E2E_CATALOG.
-  await applyFilter(page, 'Todos');
-  await expect(page.getByText('No hay elementos todavía.')).toBeVisible();
+  // 3. El catálogo E2E aún no existe: el selector no lo ofrece.
+  await page.locator('#filter-catalog').click();
+  await expect(page.getByRole('option', { name: 'Todos' }).first()).toBeVisible();
+  await expect(page.getByRole('option', { name: E2E_CATALOG, exact: true })).toHaveCount(0);
+  await page.keyboard.press('Escape');
 
   // 4-5. Crear HIGH y confirmar en tabla.
   await createItem(page, { code: 'HIGH', label: 'Alta', sortOrder: 1 });
@@ -145,6 +148,21 @@ test('flujo principal de maestras', async ({ page }) => {
   ).toBeVisible();
 });
 
+test('los filtros se aplican al elegir y «Limpiar filtros» los restablece', async ({ page }) => {
+  await createItem(page, { code: 'HIGH', label: 'Alta', sortOrder: 1 });
+  // Sin botón «Aplicar»; «Limpiar filtros» solo aparece con un filtro activo.
+  await expect(page.getByRole('button', { name: 'Aplicar' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Limpiar filtros' })).toHaveCount(0);
+  // Elegir catálogo y estado filtra sin pulsar nada más: HIGH es activo.
+  await applyFilter(page, 'Inactivos');
+  await expect(page.getByText('No hay elementos todavía.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Limpiar filtros' })).toBeVisible();
+  await page.getByRole('button', { name: 'Limpiar filtros' }).click();
+  await expect(page.locator('#filter-catalog')).toBeFocused();
+  await expect(page.locator('#filter-catalog')).toHaveText('Todos');
+  await expect(page.locator('#filter-active')).toHaveText('Todos');
+  await expect(page.getByRole('button', { name: 'Limpiar filtros' })).toHaveCount(0);
+});
 test('duplicado muestra feedback entendible (409)', async ({ page }) => {
   // Prepara un HIGH en E2E_CATALOG.
   await createItem(page, { code: 'HIGH', label: 'Alta', sortOrder: 1 });

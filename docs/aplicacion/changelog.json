@@ -1472,6 +1472,14 @@
           "docs/aplicacion/frontend-pantallas.md"
         ],
         "summary": "BL-102 Ola 4 (PR 4a), sin cambio de reglas, de permisos ni de API: nuevo componente DataTable (estados cargando, error, vacío y sin resultados, región desplazable con densidad y nombre, tarjetas móviles y pie de paginación opcional) y migración del grupo B: Áreas, Procesos, Documentos de cierre, Tokens de acceso y Agentes de IA (Catálogo de modelos y las dos tablas de Consumo). Tokens distingue «Aún no hay tokens.» de «Ningún resultado coincide con los filtros.» con «Limpiar filtros»; el Catálogo de modelos muestra su error con ErrorState; la tarjeta «Llamadas de IA» admite dos líneas de pista (HP-07). check:tokens suma la regla tabla-directa."
+      },
+      {
+        "timestamp": "2026-12-29T18:00:00Z",
+        "trigger_file": "apps/web/src/components/data-table.tsx",
+        "updated_docs": [
+          "docs/aplicacion/frontend-pantallas.md"
+        ],
+        "summary": "BL-102 Ola 4 (PR 4b), sin cambio de reglas, de permisos ni de API: las vistas que ya usaban DataView + Table pasan a DataTable con el mismo DOM (Capacidad, Activos, Documentos, Aprobaciones, Solicitudes, Auditoría, Bitácora, Plan, Portafolio y Maestras); DataTable suma wrapBody (para ServerListBody) y CellTitle suma lines. Portafolio (H-023): título a dos líneas con más ancho, Entrega sin truncar y filtro Estado más ancho. Maestras (H-030, D-17): el filtro de catálogo es un selector y ambos filtros se aplican al elegir (sin botón Aplicar), con Limpiar filtros y el código del catálogo en gris. check:tokens: tabla-directa baja de 42 a 26."
       }
     ]
   }

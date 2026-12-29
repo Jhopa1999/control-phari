@@ -313,6 +313,8 @@ export interface CellTitleProps {
   meta?: React.ReactNode;
   /** Tarjetas móviles: objetivo táctil de al menos 44 px de alto. */
   touch?: boolean;
+  /** Líneas del título antes de recortar (2 en tablas con espacio libre, como Portafolio). */
+  lines?: 1 | 2;
 }
 
 const CELL_TITLE_CONTROL =
@@ -331,6 +333,7 @@ export function CellTitle({
   href,
   meta,
   touch = false,
+  lines = 1,
 }: CellTitleProps): React.ReactElement {
   // Una línea en las tablas (design §3.3); dos líneas en tarjetas móviles y en
   // la densidad twoline cuando no hay segunda línea propia.
@@ -339,7 +342,7 @@ export function CellTitle({
     <span
       className={cn(
         'wrap-break-word',
-        touch ? 'line-clamp-2' : 'line-clamp-1',
+        touch || lines === 2 ? 'line-clamp-2' : 'line-clamp-1',
         !hasMeta && '[[data-density=twoline]_&]:line-clamp-2',
       )}
     >
@@ -399,6 +402,11 @@ export interface DataTableProps
   pagination?: DataTablePaginationProps;
   /** Pie propio (p. ej. ListPager en paginación de servidor); va tras la paginación. */
   footer?: React.ReactNode;
+  /**
+   * Envoltorio del cuerpo (tabla, tarjetas, paginación y pie), dentro de
+   * DataView: para los listados paginados en el servidor (ServerListBody).
+   */
+  wrapBody?: (body: React.ReactNode) => React.ReactNode;
   /** Encabezado y filas (TableHeader, TableBody); solo se pintan en 'ready'. */
   children?: React.ReactNode;
 }
@@ -425,12 +433,23 @@ export function DataTable({
   cards,
   pagination,
   footer,
+  wrapBody,
   children,
 }: DataTableProps): React.ReactElement {
   const table = (
     <Table density={density} scrollLabel={scrollLabel} regionClassName={regionClassName}>
       {children}
     </Table>
+  );
+  // Con tarjetas móviles la tabla solo se ve desde md; `cards` basta aunque la
+  // vista no pida el esqueleto de tarjetas (`mobileCards`).
+  const body = (
+    <>
+      {mobileCards || cards !== undefined ? <div className="hidden md:block">{table}</div> : table}
+      {cards}
+      {pagination ? <DataTablePagination {...pagination} /> : null}
+      {footer}
+    </>
   );
   return (
     <DataView
@@ -444,10 +463,7 @@ export function DataTable({
       surface={surface}
       mobileCards={mobileCards}
     >
-      {mobileCards ? <div className="hidden md:block">{table}</div> : table}
-      {cards}
-      {pagination ? <DataTablePagination {...pagination} /> : null}
-      {footer}
+      {wrapBody ? wrapBody(body) : body}
     </DataView>
   );
 }

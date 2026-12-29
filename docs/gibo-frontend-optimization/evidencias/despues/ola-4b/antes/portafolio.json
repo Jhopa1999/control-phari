@@ -1,0 +1,156 @@
+{
+  "ruta": "/seguimiento/portafolio",
+  "mediciones": {
+    "1440x900": [
+      {
+        "region": "Tabla del portafolio",
+        "regionFocusable": true,
+        "densidad": "twoline",
+        "columnas": [
+          "TítuloTítulo, ordenar",
+          "EstadoEstado, ordenar",
+          "PrioridadPrioridad, ordenar",
+          "Avance",
+          "Entrega",
+          "Responsable",
+          "RegistroRegistro, ordenar"
+        ],
+        "columnasVisibles": [
+          "TítuloTítulo, ordenar",
+          "EstadoEstado, ordenar",
+          "PrioridadPrioridad, ordenar",
+          "Avance",
+          "Entrega",
+          "Responsable",
+          "RegistroRegistro, ordenar"
+        ],
+        "ordenables": 5,
+        "filas": 25,
+        "alturaPrimeraFila": 71,
+        "filasVisiblesSinDesplazar": 8,
+        "accionesPrimeraFila": [
+          "Código PRY-0078, copiar",
+          "Notificaciones de despacho a clientes"
+        ],
+        "paginacion": null,
+        "textoPaginacion": null,
+        "paradasDeTeclado": 55,
+        "anchoTabla": 1134,
+        "anchoRegion": 1134,
+        "desbordaHorizontal": false,
+        "estiloFoco": "none"
+      }
+    ],
+    "1366x768": [
+      {
+        "region": "Tabla del portafolio",
+        "regionFocusable": true,
+        "densidad": "twoline",
+        "columnas": [
+          "TítuloTítulo, ordenar",
+          "EstadoEstado, ordenar",
+          "PrioridadPrioridad, ordenar",
+          "Avance",
+          "Entrega",
+          "Responsable",
+          "RegistroRegistro, ordenar"
+        ],
+        "columnasVisibles": [
+          "TítuloTítulo, ordenar",
+          "EstadoEstado, ordenar",
+          "PrioridadPrioridad, ordenar",
+          "Avance",
+          "Entrega",
+          "Responsable",
+          "RegistroRegistro, ordenar"
+        ],
+        "ordenables": 5,
+        "filas": 25,
+        "alturaPrimeraFila": 71,
+        "filasVisiblesSinDesplazar": 6,
+        "accionesPrimeraFila": [
+          "Código PRY-0078, copiar",
+          "Notificaciones de despacho a clientes"
+        ],
+        "paginacion": null,
+        "textoPaginacion": null,
+        "paradasDeTeclado": 55,
+        "anchoTabla": 1060,
+        "anchoRegion": 1060,
+        "desbordaHorizontal": false,
+        "estiloFoco": "none"
+      }
+    ]
+  },
+  "estados": {
+    "cargando": {
+      "ariaBusy": 1,
+      "alertas": [
+        ""
+      ],
+      "botonesReintentar": 0,
+      "estadoVacio": null,
+      "tablas": 0
+    },
+    "error": {
+      "ariaBusy": 0,
+      "alertas": [
+        "No fue posible cargar el portafolio.\n\nfallo simulado\n\nReintentar",
+        ""
+      ],
+      "botonesReintentar": 1,
+      "estadoVacio": null,
+      "tablas": 0
+    }
+  },
+  "tecladoPrimerasParadasEnTabla": [
+    {
+      "etiqueta": "Tabla del portafolio",
+      "tag": "div",
+      "enTabla": true,
+      "region": "Tabla del portafolio"
+    },
+    {
+      "etiqueta": "TítuloTítulo, ordenar",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla del portafolio"
+    },
+    {
+      "etiqueta": "EstadoEstado, ordenar",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla del portafolio"
+    },
+    {
+      "etiqueta": "PrioridadPrioridad, ordenar",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla del portafolio"
+    },
+    {
+      "etiqueta": "RegistroRegistro, ordenar",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla del portafolio"
+    },
+    {
+      "etiqueta": "Código PRY-0078, copiar",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla del portafolio"
+    },
+    {
+      "etiqueta": "Notificaciones de despacho a clientes",
+      "tag": "a",
+      "enTabla": true,
+      "region": "Tabla del portafolio"
+    },
+    {
+      "etiqueta": "Código PRY-0077, copiar",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla del portafolio"
+    }
+  ]
+}

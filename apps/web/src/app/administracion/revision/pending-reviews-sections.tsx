@@ -4,15 +4,14 @@ import * as React from 'react';
 import { useResetOnChange } from '@/lib/use-reset-on-change';
 import { Check, FileCheck2, Lock } from 'lucide-react';
 import { toast } from 'sonner';
-import { CellTitle } from '@/components/data-table';
+import { CellTitle, DataTable } from '@/components/data-table';
 import { IdChip } from '@/components/id-chip';
 import { ConfirmDialog } from '@/components/confirm-dialog';
-import { DataView, type DataViewState } from '@/components/data-view';
+import { type DataViewState } from '@/components/data-view';
 import { ReasonDialog } from '@/components/reason-dialog';
 import { RowActions, RowActionsCell } from '@/components/row-actions';
 import { Section } from '@/components/section';
 import {
-  Table,
   TableBody,
   TableCell,
   TableHead,
@@ -119,7 +118,7 @@ export function PendingReviewsSections(): React.ReactElement | null {
         title="Documentación por aprobar"
         count={docState === 'success' ? docs.length : undefined}
       >
-        <DataView
+        <DataTable
           state={stateOf(docState, docs.length)}
           loading={{ rows: 2, columns: 3 }}
           error={{ title: 'No fue posible cargar la documentación por aprobar.', onRetry: () => void load() }}
@@ -129,8 +128,9 @@ export function PendingReviewsSections(): React.ReactElement | null {
             title: 'No hay documentación pendiente de aprobación.',
             description: 'Los documentos enviados a aprobación aparecerán aquí.',
           }}
+          density="twoline"
+          scrollLabel="Tabla de documentación por aprobar"
         >
-          <Table density="twoline" scrollLabel="Tabla de documentación por aprobar">
             <TableHeader>
               <TableRow>
                 <TableHead>Documento</TableHead>
@@ -194,12 +194,11 @@ export function PendingReviewsSections(): React.ReactElement | null {
                 </TableRow>
               ))}
             </TableBody>
-          </Table>
-        </DataView>
+          </DataTable>
       </Section>
 
       <Section title="Cierres de proyecto por aprobar" count={closureState === 'success' ? closures.length : undefined}>
-        <DataView
+        <DataTable
           state={stateOf(closureState, closures.length)}
           loading={{ rows: 2, columns: 3 }}
           error={{ title: 'No fue posible cargar los cierres por aprobar.', onRetry: () => void load() }}
@@ -209,8 +208,9 @@ export function PendingReviewsSections(): React.ReactElement | null {
             title: 'No hay cierres pendientes de aprobación.',
             description: 'Las solicitudes de cierre de proyecto aparecerán aquí.',
           }}
+          density="twoline"
+          scrollLabel="Tabla de cierres por aprobar"
         >
-          <Table density="twoline" scrollLabel="Tabla de cierres por aprobar">
             <TableHeader>
               <TableRow>
                 <TableHead>Proyecto</TableHead>
@@ -279,8 +279,7 @@ export function PendingReviewsSections(): React.ReactElement | null {
                 </TableRow>
               ))}
             </TableBody>
-          </Table>
-        </DataView>
+          </DataTable>
       </Section>
 
       <ConfirmDialog

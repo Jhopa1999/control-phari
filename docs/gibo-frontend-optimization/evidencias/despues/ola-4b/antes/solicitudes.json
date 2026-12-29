@@ -1,0 +1,166 @@
+{
+  "ruta": "/demanda/solicitudes",
+  "mediciones": {
+    "1440x900": [
+      {
+        "region": "Tabla de solicitudes",
+        "regionFocusable": true,
+        "densidad": "default",
+        "columnas": [
+          "IDID, ordenar",
+          "TítuloTítulo, ordenar",
+          "Proceso",
+          "Activo",
+          "EstadoEstado, ordenar",
+          "Decisión de triage",
+          "PrioridadPrioridad, ordenar",
+          "RegistroRegistro, ordenar",
+          "Acciones"
+        ],
+        "columnasVisibles": [
+          "IDID, ordenar",
+          "TítuloTítulo, ordenar",
+          "Proceso",
+          "EstadoEstado, ordenar",
+          "PrioridadPrioridad, ordenar",
+          "RegistroRegistro, ordenar",
+          "Acciones"
+        ],
+        "ordenables": 6,
+        "filas": 25,
+        "alturaPrimeraFila": 40,
+        "filasVisiblesSinDesplazar": 16,
+        "accionesPrimeraFila": [
+          "Código PRY-0078, copiar",
+          "Notificaciones de despacho a clientes",
+          "Más acciones para «Notificaciones de despacho a clientes»"
+        ],
+        "paginacion": null,
+        "textoPaginacion": null,
+        "paradasDeTeclado": 81,
+        "anchoTabla": 1134,
+        "anchoRegion": 1134,
+        "desbordaHorizontal": false,
+        "estiloFoco": "none"
+      }
+    ],
+    "1366x768": [
+      {
+        "region": "Tabla de solicitudes",
+        "regionFocusable": true,
+        "densidad": "default",
+        "columnas": [
+          "IDID, ordenar",
+          "TítuloTítulo, ordenar",
+          "Proceso",
+          "Activo",
+          "EstadoEstado, ordenar",
+          "Decisión de triage",
+          "PrioridadPrioridad, ordenar",
+          "RegistroRegistro, ordenar",
+          "Acciones"
+        ],
+        "columnasVisibles": [
+          "IDID, ordenar",
+          "TítuloTítulo, ordenar",
+          "Proceso",
+          "EstadoEstado, ordenar",
+          "PrioridadPrioridad, ordenar",
+          "RegistroRegistro, ordenar",
+          "Acciones"
+        ],
+        "ordenables": 6,
+        "filas": 25,
+        "alturaPrimeraFila": 40,
+        "filasVisiblesSinDesplazar": 13,
+        "accionesPrimeraFila": [
+          "Código PRY-0078, copiar",
+          "Notificaciones de despacho a clientes",
+          "Más acciones para «Notificaciones de despacho a clientes»"
+        ],
+        "paginacion": null,
+        "textoPaginacion": null,
+        "paradasDeTeclado": 81,
+        "anchoTabla": 1060,
+        "anchoRegion": 1060,
+        "desbordaHorizontal": false,
+        "estiloFoco": "none"
+      }
+    ]
+  },
+  "estados": {},
+  "tecladoPrimerasParadasEnTabla": [
+    {
+      "etiqueta": "Tabla de solicitudes",
+      "tag": "div",
+      "enTabla": true,
+      "region": "Tabla de solicitudes"
+    },
+    {
+      "etiqueta": "IDID, ordenar",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de solicitudes"
+    },
+    {
+      "etiqueta": "TítuloTítulo, ordenar",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de solicitudes"
+    },
+    {
+      "etiqueta": "EstadoEstado, ordenar",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de solicitudes"
+    },
+    {
+      "etiqueta": "PrioridadPrioridad, ordenar",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de solicitudes"
+    },
+    {
+      "etiqueta": "RegistroRegistro, ordenar",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de solicitudes"
+    },
+    {
+      "etiqueta": "Código PRY-0078, copiar",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de solicitudes"
+    },
+    {
+      "etiqueta": "Notificaciones de despacho a clientes",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de solicitudes"
+    },
+    {
+      "etiqueta": "Más acciones para «Notificaciones de despacho a cl",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de solicitudes"
+    },
+    {
+      "etiqueta": "Código PRY-0077, copiar",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de solicitudes"
+    },
+    {
+      "etiqueta": "Migración de interfaces heredadas",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de solicitudes"
+    },
+    {
+      "etiqueta": "Más acciones para «Migración de interfaces heredad",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de solicitudes"
+    }
+  ]
+}

@@ -251,8 +251,9 @@ Las tareas siguen el orden de la sección 15 del encargo (12 fases) y llevan, en
   - Riesgo: Bajo. Dependencias: 4.8.
   - Verificación: specs `plan-gestionar-procesos`, `cierre-documentos-ui`, `perfil-tokens` y `accessibility`; proyecto `visual` sin diferencias salvo las previstas; evidencia antes y después por tabla en `docs/gibo-frontend-optimization/evidencias/despues/ola-4a/`.
   - _Requisitos: 7.1 a 7.6, 7.9_
-- [ ] 5.2 Unificar las 22 vistas que ya usan el patrón, H-023 y H-030 (PR 4b)
+- [x] 5.2 Unificar las 22 vistas que ya usan el patrón, H-023 y H-030 (PR 4b)
   - Archivos: las vistas con `DataView` + `Table` (lista en el plan de la ola 4), Portafolio (anchos y `line-clamp-2`, H-023) y Maestras (filtro que aplica al elegir y código en gris, H-030; el nombre legible depende de D-17)
+  - Avance (PR 4b): hecho. 16 tablas pasan a `DataTable` con el mismo DOM (Capacidad ×3, Activos, Documentos, Aprobaciones ×4, Solicitudes, Auditoría, Bitácora, Plan ×2, Portafolio y Maestras); `DataTable` suma `wrapBody` y `CellTitle` suma `lines`. Quedan sin migrar 11 tablas que no usan `DataView` o llevan `aria-label` (Horarios ×2, datos faltantes, pestañas Documentos y Solicitudes del activo, SMTP, Solicitantes, Equipo ×2, Mis permisos ×2): migrarlas cambia su contenedor o su DOM y se resuelve en el 4d. `tabla-directa` baja de 42 a 26. Portafolio (H-023) y Maestras (H-030, D-17: selector de catálogo, filtros al elegir, código en gris; el nombre legible queda diferido).
   - Riesgo: Bajo a medio. Dependencias: 5.1.
   - Verificación: igual que 5.1; solo cambian las capturas `portafolio-*` y `maestras-*`.
   - _Requisitos: 7.1 a 7.6, 7.8, 7.9_

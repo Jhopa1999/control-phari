@@ -6,13 +6,13 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { FolderKanban, X } from 'lucide-react';
 import {
   CellTitle,
-  DataTablePagination,
+  DataTable,
   ResultCount,
   SortableTableHead,
 } from '@/components/data-table';
 import { ProgressCell } from '@/components/progress-bar';
 import { DataCardList } from '@/components/data-card-list';
-import { DataView, type DataViewState } from '@/components/data-view';
+import { type DataViewState } from '@/components/data-view';
 import { IdChip } from '@/components/id-chip';
 import { PageHeader } from '@/components/page-header';
 import { PageLayout } from '@/components/page-layout';
@@ -24,7 +24,6 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import {
-  Table,
   TableBody,
   TableCaption,
   TableCell,
@@ -199,7 +198,7 @@ function DeliveryCell({
   return (
     <span className="flex flex-col items-start gap-0.5">
       <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-        <span className="tabular-nums">
+        <span className="whitespace-nowrap tabular-nums">
           {fromPlan ? `Compromiso: ${formatDateOnly(item.referenceDate)}` : formatDateOnly(item.targetDate)}
         </span>
         <PortfolioDueBadge status={item.dueStatus} days={item.daysToTarget} />
@@ -207,7 +206,7 @@ function DeliveryCell({
       {hasSecondLine ? (
         <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
           {fromPlan && item.targetDate ? (
-            <span className={cn('tabular-nums', muted)}>{`Solicitada: ${formatDateOnly(item.targetDate)}`}</span>
+            <span className={cn('whitespace-nowrap tabular-nums', muted)}>{`Solicitada: ${formatDateOnly(item.targetDate)}`}</span>
           ) : null}
           {fromPlan && gap > 0 ? (
             <Badge variant="warning" title="El plan autorizado termina después de la fecha que pidió el solicitante.">
@@ -220,7 +219,7 @@ function DeliveryCell({
             </Badge>
           ) : null}
           {!fromPlan && item.initialCommitmentDate ? (
-            <span className={cn('tabular-nums', muted)}>
+            <span className={cn('whitespace-nowrap tabular-nums', muted)}>
               {`Compromiso: ${formatDateOnly(item.initialCommitmentDate)}`}
             </span>
           ) : null}
@@ -465,7 +464,7 @@ export function PortafolioView(): React.ReactElement {
           ref={searchRef}
           id="portafolio-buscar"
           placeholder="Código o título"
-          className="sm:w-52 xl:w-52"
+          className="sm:w-44 xl:w-44"
           maxLength={100}
           autoComplete="off"
           enterKeyHint="search"
@@ -491,7 +490,7 @@ export function PortafolioView(): React.ReactElement {
           selected={draft.state}
           onChange={(next) => setDraft({ ...draft, state: next })}
           onOpenChange={(open) => commit('state', open)}
-          className="sm:w-40"
+          className="sm:w-56"
         />
         <MultiSelectFilter
           id="portafolio-banda"
@@ -517,9 +516,9 @@ export function PortafolioView(): React.ReactElement {
       </Toolbar>
 
 
-      <DataView
+      <DataTable
         state={viewState}
-        loading={{ rows: 8, columns: 11 }}
+        loading={{ rows: 8, columns: 7 }}
         mobileCards
         error={{
           title: 'No fue posible cargar el portafolio.',
@@ -547,95 +546,9 @@ export function PortafolioView(): React.ReactElement {
             </Link>
           ) : undefined,
         }}
-      >
-        <ServerListBody
-          containerRef={listRef}
-          reloading={table.status === 'reloading'}
-          reloadFailed={table.status === 'reload-error'}
-          onRetry={table.reload}
-          truncated={table.truncated}
-        >
-        <div className="hidden md:block">
-        <Table density="twoline" scrollLabel="Tabla del portafolio">
-          <TableCaption>
-            Iniciativas del portafolio dentro de tu alcance. Bajo cada título se indican el proceso y la
-            ruta de gobierno; el estado incluye el bloqueo, y la entrega muestra el compromiso del plan autorizado (o la fecha solicitada si aún no hay plan) con su alerta de vencimiento.
-          </TableCaption>
-          <TableHeader>
-            <TableRow>
-              <SortableTableHead label="Título" sortKey="title" sort={table.sort} onSort={table.toggleSort} />
-              <SortableTableHead label="Estado" sortKey="state" sort={table.sort} onSort={table.toggleSort} />
-              <SortableTableHead label="Prioridad" sortKey="band" sort={table.sort} onSort={table.toggleSort} />
-              <TableHead>Avance</TableHead>
-              <TableHead>Entrega</TableHead>
-              <TableHead>Responsable</TableHead>
-              {/* Registro se oculta por debajo de 1280 px para que «Entrega» quepa en tablet. */}
-              <SortableTableHead
-                label="Registro"
-                sortKey="registered"
-                sort={table.sort}
-                onSort={table.toggleSort}
-                className="hidden xl:table-cell"
-              />
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {table.rows.map((item) => (
-              <TableRow key={item.id}>
-                <TableCell className="min-w-56 max-w-120">
-                  <div className="flex items-center gap-2">
-                    <IdChip code={item.code} />
-                    <CellTitle
-                      href={`/seguimiento/portafolio/${encodeURIComponent(item.id)}`}
-                      meta={rowMeta(item, routes)}
-                    >
-                      {item.title}
-                    </CellTitle>
-                  </div>
-                </TableCell>
-                <TableCell className="min-w-36">
-                  <div className="flex flex-col items-start gap-0.5">
-                    <div className="flex flex-wrap items-center gap-1">
-                      <StatusBadge kind="request" value={item.operationalState} />
-                      {item.blocked ? <StatusBadge kind="blocked" value="true" /> : null}
-                    </div>
-                    {item.blocked && item.blockedReason ? (
-                      <span
-                        className="line-clamp-1 max-w-3xs text-meta wrap-break-word text-muted-foreground"
-                        title={item.blockedReason}
-                      >
-                        {item.blockedReason}
-                      </span>
-                    ) : null}
-                  </div>
-                </TableCell>
-                <TableCell>
-                  <PriorityBadge variant="compact" band={item.priorityBand} label={item.priorityLabel} />
-                </TableCell>
-                <TableCell className="min-w-32">
-                  <ProgressCell value={item.progressPercent} label="Avance de la iniciativa" valueText={`${item.progressPercent}%`} />
-                </TableCell>
-                <TableCell className="whitespace-nowrap">
-                  <DeliveryCell item={item} />
-                </TableCell>
-                <TableCell className="min-w-28 max-w-56">
-                  {item.responsibleName ? (
-                    <span className="line-clamp-1 wrap-break-word" title={item.responsibleName}>
-                      {item.responsibleName}
-                    </span>
-                  ) : (
-                    '—'
-                  )}
-                </TableCell>
-                <TableCell className="hidden whitespace-nowrap tabular-nums text-muted-foreground xl:table-cell">
-                  {formatDateOnly(item.registeredAt)}
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-        </div>
-        <DataCardList
+          density="twoline"
+          scrollLabel="Tabla del portafolio"
+          cards={<DataCardList
           label="Portafolio"
           rows={table.rows}
           getKey={(item) => item.id}
@@ -682,24 +595,110 @@ export function PortafolioView(): React.ReactElement {
               { label: 'Registro', value: formatDateOnly(item.registeredAt) },
             ],
           })}
-        />
-        <DataTablePagination
-          id="portafolio-paginacion"
-          page={table.page}
-          pageCount={table.pageCount}
-          from={table.from}
-          to={table.to}
-          filtered={table.total}
-          pageSize={table.pageSize}
-          onPageChange={table.setPage}
-          onPageSizeChange={table.setPageSize}
-          noun={pendingIncluded ? NOUN_ALL : NOUN}
-          showingPrefix
-          busy={table.busy}
-          fallbackFocusRef={listRef}
-        />
-        </ServerListBody>
-      </DataView>
+        />}
+          wrapBody={(body) => (
+            <ServerListBody
+          containerRef={listRef}
+          reloading={table.status === 'reloading'}
+          reloadFailed={table.status === 'reload-error'}
+          onRetry={table.reload}
+          truncated={table.truncated}
+        >{body}</ServerListBody>
+          )}
+          pagination={{
+              id: 'portafolio-paginacion',
+              page: table.page,
+              pageCount: table.pageCount,
+              from: table.from,
+              to: table.to,
+              filtered: table.total,
+              pageSize: table.pageSize,
+              onPageChange: table.setPage,
+              onPageSizeChange: table.setPageSize,
+              noun: pendingIncluded ? NOUN_ALL : NOUN,
+              showingPrefix: true,
+              busy: table.busy,
+              fallbackFocusRef: listRef,
+            }}
+        >
+          <TableCaption>
+            Iniciativas del portafolio dentro de tu alcance. Bajo cada título se indican el proceso y la
+            ruta de gobierno; el estado incluye el bloqueo, y la entrega muestra el compromiso del plan autorizado (o la fecha solicitada si aún no hay plan) con su alerta de vencimiento.
+          </TableCaption>
+          <TableHeader>
+            <TableRow>
+              <SortableTableHead label="Título" sortKey="title" sort={table.sort} onSort={table.toggleSort} />
+              <SortableTableHead label="Estado" sortKey="state" sort={table.sort} onSort={table.toggleSort} />
+              <SortableTableHead label="Prioridad" sortKey="band" sort={table.sort} onSort={table.toggleSort} />
+              <TableHead>Avance</TableHead>
+              <TableHead>Entrega</TableHead>
+              <TableHead>Responsable</TableHead>
+              {/* Registro se oculta por debajo de 1280 px para que «Entrega» quepa en tablet. */}
+              <SortableTableHead
+                label="Registro"
+                sortKey="registered"
+                sort={table.sort}
+                onSort={table.toggleSort}
+                className="hidden xl:table-cell"
+              />
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {table.rows.map((item) => (
+              <TableRow key={item.id}>
+                <TableCell className="w-2/5 min-w-56">
+                  <div className="flex items-center gap-2">
+                    <IdChip code={item.code} />
+                    <CellTitle
+                      lines={2}
+                      href={`/seguimiento/portafolio/${encodeURIComponent(item.id)}`}
+                      meta={rowMeta(item, routes)}
+                    >
+                      {item.title}
+                    </CellTitle>
+                  </div>
+                </TableCell>
+                <TableCell className="min-w-36">
+                  <div className="flex flex-col items-start gap-0.5">
+                    <div className="flex flex-wrap items-center gap-1">
+                      <StatusBadge kind="request" value={item.operationalState} />
+                      {item.blocked ? <StatusBadge kind="blocked" value="true" /> : null}
+                    </div>
+                    {item.blocked && item.blockedReason ? (
+                      <span
+                        className="line-clamp-1 max-w-3xs text-meta wrap-break-word text-muted-foreground"
+                        title={item.blockedReason}
+                      >
+                        {item.blockedReason}
+                      </span>
+                    ) : null}
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <PriorityBadge variant="compact" band={item.priorityBand} label={item.priorityLabel} />
+                </TableCell>
+                <TableCell className="min-w-28">
+                  <ProgressCell value={item.progressPercent} label="Avance de la iniciativa" valueText={`${item.progressPercent}%`} />
+                </TableCell>
+                <TableCell className="min-w-44 max-w-80">
+                  <DeliveryCell item={item} />
+                </TableCell>
+                <TableCell className="min-w-28 max-w-56">
+                  {item.responsibleName ? (
+                    <span className="line-clamp-1 wrap-break-word" title={item.responsibleName}>
+                      {item.responsibleName}
+                    </span>
+                  ) : (
+                    '—'
+                  )}
+                </TableCell>
+                <TableCell className="hidden whitespace-nowrap tabular-nums text-muted-foreground xl:table-cell">
+                  {formatDateOnly(item.registeredAt)}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </DataTable>
       </div>
     </PageLayout>
   );

@@ -5,13 +5,13 @@ import { Database, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   CellTitle,
-  DataTablePagination,
+  DataTable,
   ResultCount,
   SortableTableHead,
 } from '@/components/data-table';
 import { DataCardList } from '@/components/data-card-list';
 import { ConfirmDialog } from '@/components/confirm-dialog';
-import { DataView, type DataViewState } from '@/components/data-view';
+import { type DataViewState } from '@/components/data-view';
 import { CodeCell } from '@/components/code-cell';
 import { IdChip } from '@/components/id-chip';
 import { PageHeader } from '@/components/page-header';
@@ -28,7 +28,6 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import {
-  Table,
   TableBody,
   TableCell,
   TableHead,
@@ -514,7 +513,7 @@ export function ActivosView(): React.ReactElement {
         </FilterField>
       </Toolbar>
 
-      <DataView
+      <DataTable
         state={viewState}
         loading={{ rows: 6, columns: 7 }}
         mobileCards
@@ -538,16 +537,75 @@ export function ActivosView(): React.ReactElement {
             </Button>
           ) : undefined,
         }}
-      >
-        <ServerListBody
+          density="default"
+          scrollLabel="Tabla de activos"
+          cards={<DataCardList
+          label="Activos"
+          rows={table.rows}
+          getKey={(asset) => asset.id}
+          sort={{
+            value: table.sort,
+            onChange: table.setSort,
+            options: [
+              { key: 'name', label: 'Nombre' },
+              { key: 'status', label: 'Estado' },
+            ],
+          }}
+          card={(asset) => ({
+            code: <CodeCell code={asset.code} />,
+            title: (
+              <CellTitle touch href={`/activos/catalogo/${asset.id}`}>
+                {asset.name}
+              </CellTitle>
+            ),
+            subtitle: [asset.processName, asset.processCode].filter(Boolean).join(' · '),
+            badges: [<StatusBadge key="status" kind="asset" value={asset.status} />],
+            meta: [
+              {
+                label: 'Solicitud',
+                wide: true,
+                value: (
+                  <RequestRefCell
+                    code={asset.requestCode}
+                    title={asset.requestTitle}
+                    unavailable={asset.requestId !== null}
+                    missingLabel="Sin solicitud de origen"
+                  />
+                ),
+              },
+              {
+                label: 'Responsable',
+                value: asset.ownerName ?? <RefMissing label="Sin responsable" />,
+              },
+            ],
+            actions: <RowActions menuOnly rowLabel={asset.name} actions={rowActions(asset)} />,
+          })}
+        />}
+          wrapBody={(body) => (
+            <ServerListBody
           containerRef={listRef}
           reloading={table.status === 'reloading'}
           reloadFailed={table.status === 'reload-error'}
           onRetry={table.reload}
           truncated={table.truncated}
+        >{body}</ServerListBody>
+          )}
+          pagination={{
+              id: 'activos-paginacion',
+              page: table.page,
+              pageCount: table.pageCount,
+              from: table.from,
+              to: table.to,
+              filtered: table.total,
+              pageSize: table.pageSize,
+              onPageChange: table.setPage,
+              onPageSizeChange: table.setPageSize,
+              noun: NOUN,
+              showingPrefix: true,
+              busy: table.busy,
+              fallbackFocusRef: listRef,
+            }}
         >
-        <div className="hidden md:block">
-        <Table scrollLabel="Tabla de activos">
           <TableHeader>
             <TableRow>
               <TableHead className="w-28">Código</TableHead>
@@ -611,67 +669,7 @@ export function ActivosView(): React.ReactElement {
               </TableRow>
             ))}
           </TableBody>
-        </Table>
-        </div>
-        <DataCardList
-          label="Activos"
-          rows={table.rows}
-          getKey={(asset) => asset.id}
-          sort={{
-            value: table.sort,
-            onChange: table.setSort,
-            options: [
-              { key: 'name', label: 'Nombre' },
-              { key: 'status', label: 'Estado' },
-            ],
-          }}
-          card={(asset) => ({
-            code: <CodeCell code={asset.code} />,
-            title: (
-              <CellTitle touch href={`/activos/catalogo/${asset.id}`}>
-                {asset.name}
-              </CellTitle>
-            ),
-            subtitle: [asset.processName, asset.processCode].filter(Boolean).join(' · '),
-            badges: [<StatusBadge key="status" kind="asset" value={asset.status} />],
-            meta: [
-              {
-                label: 'Solicitud',
-                wide: true,
-                value: (
-                  <RequestRefCell
-                    code={asset.requestCode}
-                    title={asset.requestTitle}
-                    unavailable={asset.requestId !== null}
-                    missingLabel="Sin solicitud de origen"
-                  />
-                ),
-              },
-              {
-                label: 'Responsable',
-                value: asset.ownerName ?? <RefMissing label="Sin responsable" />,
-              },
-            ],
-            actions: <RowActions menuOnly rowLabel={asset.name} actions={rowActions(asset)} />,
-          })}
-        />
-        <DataTablePagination
-          id="activos-paginacion"
-          page={table.page}
-          pageCount={table.pageCount}
-          from={table.from}
-          to={table.to}
-          filtered={table.total}
-          pageSize={table.pageSize}
-          onPageChange={table.setPage}
-          onPageSizeChange={table.setPageSize}
-          noun={NOUN}
-          showingPrefix
-          busy={table.busy}
-          fallbackFocusRef={listRef}
-        />
-        </ServerListBody>
-      </DataView>
+        </DataTable>
 
       <ConfirmDialog
         open={retiringAsset !== null}

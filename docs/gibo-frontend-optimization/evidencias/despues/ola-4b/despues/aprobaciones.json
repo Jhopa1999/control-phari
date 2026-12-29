@@ -1,0 +1,348 @@
+{
+  "ruta": "/administracion/revision",
+  "mediciones": {
+    "1440x900": [
+      {
+        "region": "Tabla de compromisos por aprobar",
+        "regionFocusable": true,
+        "densidad": "default",
+        "columnas": [
+          "",
+          "Título",
+          "Prioridad",
+          "Registro",
+          "Acciones"
+        ],
+        "columnasVisibles": [
+          "",
+          "Título",
+          "Prioridad",
+          "Registro",
+          "Acciones"
+        ],
+        "ordenables": 0,
+        "filas": 5,
+        "alturaPrimeraFila": 45,
+        "filasVisiblesSinDesplazar": 5,
+        "accionesPrimeraFila": [
+          "Código PRY-0066, copiar",
+          "Tablero de rotación de personal",
+          "Aprobar",
+          "Devolver"
+        ],
+        "paginacion": null,
+        "textoPaginacion": null,
+        "paradasDeTeclado": 27,
+        "anchoTabla": 1134,
+        "anchoRegion": 1134,
+        "desbordaHorizontal": false,
+        "estiloFoco": "none"
+      },
+      {
+        "region": "Tabla de planes por autorizar",
+        "regionFocusable": true,
+        "densidad": "twoline",
+        "columnas": [
+          "Solicitud",
+          "Estado del plan",
+          "Acciones"
+        ],
+        "columnasVisibles": [
+          "Solicitud",
+          "Estado del plan",
+          "Acciones"
+        ],
+        "ordenables": 0,
+        "filas": 2,
+        "alturaPrimeraFila": 52,
+        "filasVisiblesSinDesplazar": 2,
+        "accionesPrimeraFila": [
+          "Integración con ERP de compras",
+          "Código PRY-0069, copiar",
+          "Autorizar",
+          "Devolver",
+          "Más acciones para «Integración con ERP de compras»"
+        ],
+        "paginacion": null,
+        "textoPaginacion": null,
+        "paradasDeTeclado": 11,
+        "anchoTabla": 1134,
+        "anchoRegion": 1134,
+        "desbordaHorizontal": false,
+        "estiloFoco": "none"
+      },
+      {
+        "region": "Tabla de documentación por aprobar",
+        "regionFocusable": true,
+        "densidad": "twoline",
+        "columnas": [
+          "Documento",
+          "Enviado",
+          "Acciones"
+        ],
+        "columnasVisibles": [
+          "Documento",
+          "Enviado",
+          "Acciones"
+        ],
+        "ordenables": 0,
+        "filas": 4,
+        "alturaPrimeraFila": 52,
+        "filasVisiblesSinDesplazar": 0,
+        "accionesPrimeraFila": [
+          "Manual de operación",
+          "Aprobar",
+          "Rechazar"
+        ],
+        "paginacion": null,
+        "textoPaginacion": null,
+        "paradasDeTeclado": 13,
+        "anchoTabla": 1134,
+        "anchoRegion": 1134,
+        "desbordaHorizontal": false,
+        "estiloFoco": "none"
+      },
+      {
+        "region": "Tabla de cierres por aprobar",
+        "regionFocusable": true,
+        "densidad": "twoline",
+        "columnas": [
+          "Proyecto",
+          "Solicitado",
+          "Acciones"
+        ],
+        "columnasVisibles": [
+          "Proyecto",
+          "Solicitado",
+          "Acciones"
+        ],
+        "ordenables": 0,
+        "filas": 2,
+        "alturaPrimeraFila": 52,
+        "filasVisiblesSinDesplazar": 0,
+        "accionesPrimeraFila": [
+          "E2E cierre Integraciones 1798552869996",
+          "Código PRY-0024, copiar",
+          "Aprobar cierre",
+          "Rechazar"
+        ],
+        "paginacion": null,
+        "textoPaginacion": null,
+        "paradasDeTeclado": 9,
+        "anchoTabla": 1134,
+        "anchoRegion": 1134,
+        "desbordaHorizontal": false,
+        "estiloFoco": "none"
+      }
+    ],
+    "1366x768": [
+      {
+        "region": "Tabla de compromisos por aprobar",
+        "regionFocusable": true,
+        "densidad": "default",
+        "columnas": [
+          "",
+          "Título",
+          "Prioridad",
+          "Registro",
+          "Acciones"
+        ],
+        "columnasVisibles": [
+          "",
+          "Título",
+          "Prioridad",
+          "Registro",
+          "Acciones"
+        ],
+        "ordenables": 0,
+        "filas": 5,
+        "alturaPrimeraFila": 45,
+        "filasVisiblesSinDesplazar": 5,
+        "accionesPrimeraFila": [
+          "Código PRY-0066, copiar",
+          "Tablero de rotación de personal",
+          "Aprobar",
+          "Devolver"
+        ],
+        "paginacion": null,
+        "textoPaginacion": null,
+        "paradasDeTeclado": 27,
+        "anchoTabla": 1060,
+        "anchoRegion": 1060,
+        "desbordaHorizontal": false,
+        "estiloFoco": "none"
+      },
+      {
+        "region": "Tabla de planes por autorizar",
+        "regionFocusable": true,
+        "densidad": "twoline",
+        "columnas": [
+          "Solicitud",
+          "Estado del plan",
+          "Acciones"
+        ],
+        "columnasVisibles": [
+          "Solicitud",
+          "Estado del plan",
+          "Acciones"
+        ],
+        "ordenables": 0,
+        "filas": 2,
+        "alturaPrimeraFila": 52,
+        "filasVisiblesSinDesplazar": 1,
+        "accionesPrimeraFila": [
+          "Integración con ERP de compras",
+          "Código PRY-0069, copiar",
+          "Autorizar",
+          "Devolver",
+          "Más acciones para «Integración con ERP de compras»"
+        ],
+        "paginacion": null,
+        "textoPaginacion": null,
+        "paradasDeTeclado": 11,
+        "anchoTabla": 1060,
+        "anchoRegion": 1060,
+        "desbordaHorizontal": false,
+        "estiloFoco": "none"
+      },
+      {
+        "region": "Tabla de documentación por aprobar",
+        "regionFocusable": true,
+        "densidad": "twoline",
+        "columnas": [
+          "Documento",
+          "Enviado",
+          "Acciones"
+        ],
+        "columnasVisibles": [
+          "Documento",
+          "Enviado",
+          "Acciones"
+        ],
+        "ordenables": 0,
+        "filas": 4,
+        "alturaPrimeraFila": 52,
+        "filasVisiblesSinDesplazar": 0,
+        "accionesPrimeraFila": [
+          "Manual de operación",
+          "Aprobar",
+          "Rechazar"
+        ],
+        "paginacion": null,
+        "textoPaginacion": null,
+        "paradasDeTeclado": 13,
+        "anchoTabla": 1060,
+        "anchoRegion": 1060,
+        "desbordaHorizontal": false,
+        "estiloFoco": "none"
+      },
+      {
+        "region": "Tabla de cierres por aprobar",
+        "regionFocusable": true,
+        "densidad": "twoline",
+        "columnas": [
+          "Proyecto",
+          "Solicitado",
+          "Acciones"
+        ],
+        "columnasVisibles": [
+          "Proyecto",
+          "Solicitado",
+          "Acciones"
+        ],
+        "ordenables": 0,
+        "filas": 2,
+        "alturaPrimeraFila": 52,
+        "filasVisiblesSinDesplazar": 0,
+        "accionesPrimeraFila": [
+          "E2E cierre Integraciones 1798552869996",
+          "Código PRY-0024, copiar",
+          "Aprobar cierre",
+          "Rechazar"
+        ],
+        "paginacion": null,
+        "textoPaginacion": null,
+        "paradasDeTeclado": 9,
+        "anchoTabla": 1060,
+        "anchoRegion": 1060,
+        "desbordaHorizontal": false,
+        "estiloFoco": "none"
+      }
+    ]
+  },
+  "estados": {},
+  "tecladoPrimerasParadasEnTabla": [
+    {
+      "etiqueta": "Tabla de compromisos por aprobar",
+      "tag": "div",
+      "enTabla": true,
+      "region": "Tabla de compromisos por aprobar"
+    },
+    {
+      "etiqueta": "Seleccionar todas las solicitudes (hasta 25)",
+      "tag": "input",
+      "enTabla": true,
+      "region": "Tabla de compromisos por aprobar"
+    },
+    {
+      "etiqueta": "Seleccionar PRY-0066: Tablero de rotación de perso",
+      "tag": "input",
+      "enTabla": true,
+      "region": "Tabla de compromisos por aprobar"
+    },
+    {
+      "etiqueta": "Código PRY-0066, copiar",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de compromisos por aprobar"
+    },
+    {
+      "etiqueta": "Tablero de rotación de personal",
+      "tag": "a",
+      "enTabla": true,
+      "region": "Tabla de compromisos por aprobar"
+    },
+    {
+      "etiqueta": "Aprobar",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de compromisos por aprobar"
+    },
+    {
+      "etiqueta": "Devolver",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de compromisos por aprobar"
+    },
+    {
+      "etiqueta": "Seleccionar PRY-0065: Sincronización de inventario",
+      "tag": "input",
+      "enTabla": true,
+      "region": "Tabla de compromisos por aprobar"
+    },
+    {
+      "etiqueta": "Código PRY-0065, copiar",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de compromisos por aprobar"
+    },
+    {
+      "etiqueta": "Sincronización de inventarios con proveedor",
+      "tag": "a",
+      "enTabla": true,
+      "region": "Tabla de compromisos por aprobar"
+    },
+    {
+      "etiqueta": "Aprobar",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de compromisos por aprobar"
+    },
+    {
+      "etiqueta": "Devolver",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de compromisos por aprobar"
+    }
+  ]
+}
