@@ -289,6 +289,7 @@ function BreakdownBlock({
         density="compact"
         scrollLabel={label}
         bordered={false}
+        surface="card"
         mobileCards
         cards={
           <DataCardList

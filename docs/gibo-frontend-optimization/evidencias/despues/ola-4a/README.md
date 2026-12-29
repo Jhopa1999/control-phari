@@ -16,3 +16,5 @@ Datos de la medición: 31 tokens (30 creados por API), 4 documentos base de cier
 | Consumo (Por agente y Por modelo) | iguales | no hay | orden fijo por costo | no hay | estados de la sección sin cambio | ninguno (filas de 32 px) |
 
 En Tokens, la medición de «filas visibles» cambia solo por los 1 px de la densidad `twoline` que fija el diseñador; no se oculta ningún dato. Las tablas de Áreas, Procesos, Cierre y Tokens no existen en el proyecto `visual`.
+
+Corrección tras la revisión (B1): DataView y DataTable aceptan surface="card" (con ordered={false}) y Tokens, Catálogo de modelos y Consumo conservan la tarjeta ounded-xl bg-card shadow-card que ya tenían, de modo que cargando, error, vacío y sin resultados quedan dentro de ella. Se regeneraron las capturas y los JSON de 	okens-acceso e ia-catalogo-y-consumo en despues/ y se comprobó que ntes y despues solo difieren en lo previsto (textos de Tokens, ErrorState del Catálogo, densidad 	woline). Los umbrales del proyecto visual no miden borde, sombra ni fondo, así que «94 de 94» no demostraba este punto.

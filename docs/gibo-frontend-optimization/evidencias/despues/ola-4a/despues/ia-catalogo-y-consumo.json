@@ -25,14 +25,14 @@
         "ordenables": 0,
         "filas": 3,
         "alturaPrimeraFila": 32,
-        "filasVisiblesSinDesplazar": 0,
+        "filasVisiblesSinDesplazar": 3,
         "accionesPrimeraFila": [],
         "paginacion": null,
         "textoPaginacion": null,
         "paradasDeTeclado": 1,
-        "anchoTabla": 661,
+        "anchoTabla": 597,
         "anchoRegion": 597,
-        "desbordaHorizontal": true,
+        "desbordaHorizontal": false,
         "estiloFoco": "none"
       }
     ],
@@ -65,7 +65,7 @@
         "paginacion": null,
         "textoPaginacion": null,
         "paradasDeTeclado": 1,
-        "anchoTabla": 661,
+        "anchoTabla": 592,
         "anchoRegion": 548,
         "desbordaHorizontal": true,
         "estiloFoco": "none"

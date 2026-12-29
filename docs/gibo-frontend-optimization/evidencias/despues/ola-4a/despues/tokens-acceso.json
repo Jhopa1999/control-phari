@@ -29,7 +29,7 @@
         "alturaPrimeraFila": 52,
         "filasVisiblesSinDesplazar": 8,
         "accionesPrimeraFila": [
-          "Revocar token token-evidencia-30 de Lider Generico"
+          "Revocar token Token integrante@demo.local 10 de Integrante Generico"
         ],
         "paginacion": "Paginación de tokens",
         "textoPaginacion": "",
@@ -68,7 +68,7 @@
         "alturaPrimeraFila": 52,
         "filasVisiblesSinDesplazar": 6,
         "accionesPrimeraFila": [
-          "Revocar token token-evidencia-30 de Lider Generico"
+          "Revocar token Token integrante@demo.local 10 de Integrante Generico"
         ],
         "paginacion": "Paginación de tokens",
         "textoPaginacion": "",
@@ -123,67 +123,67 @@
       "region": "Tokens de acceso de todas las personas"
     },
     {
-      "etiqueta": "Revocar token token-evidencia-30 de Lider Generico",
+      "etiqueta": "Revocar token Token integrante@demo.local 10 de In",
       "tag": "button",
       "enTabla": true,
       "region": "Tokens de acceso de todas las personas"
     },
     {
-      "etiqueta": "Revocar token token-evidencia-29 de Admin Generico",
+      "etiqueta": "Revocar token Token integrante@demo.local 9 de Int",
       "tag": "button",
       "enTabla": true,
       "region": "Tokens de acceso de todas las personas"
     },
     {
-      "etiqueta": "Revocar token token-evidencia-28 de Jefe Generico",
+      "etiqueta": "Revocar token Token integrante@demo.local 8 de Int",
       "tag": "button",
       "enTabla": true,
       "region": "Tokens de acceso de todas las personas"
     },
     {
-      "etiqueta": "Revocar token token-evidencia-27 de Integrante Gen",
+      "etiqueta": "Revocar token Token integrante@demo.local 7 de Int",
       "tag": "button",
       "enTabla": true,
       "region": "Tokens de acceso de todas las personas"
     },
     {
-      "etiqueta": "Revocar token token-evidencia-26 de Lider Generico",
+      "etiqueta": "Revocar token Token integrante@demo.local 6 de Int",
       "tag": "button",
       "enTabla": true,
       "region": "Tokens de acceso de todas las personas"
     },
     {
-      "etiqueta": "Revocar token token-evidencia-25 de Admin Generico",
+      "etiqueta": "Revocar token Token integrante@demo.local 5 de Int",
       "tag": "button",
       "enTabla": true,
       "region": "Tokens de acceso de todas las personas"
     },
     {
-      "etiqueta": "Revocar token token-evidencia-24 de Jefe Generico",
+      "etiqueta": "Revocar token Token integrante@demo.local 4 de Int",
       "tag": "button",
       "enTabla": true,
       "region": "Tokens de acceso de todas las personas"
     },
     {
-      "etiqueta": "Revocar token token-evidencia-23 de Integrante Gen",
+      "etiqueta": "Revocar token Token integrante@demo.local 3 de Int",
       "tag": "button",
       "enTabla": true,
       "region": "Tokens de acceso de todas las personas"
     },
     {
-      "etiqueta": "Revocar token token-evidencia-22 de Lider Generico",
+      "etiqueta": "Revocar token Token integrante@demo.local 2 de Int",
       "tag": "button",
       "enTabla": true,
       "region": "Tokens de acceso de todas las personas"
     },
     {
-      "etiqueta": "Revocar token token-evidencia-21 de Admin Generico",
+      "etiqueta": "Revocar token Token integrante@demo.local 1 de Int",
       "tag": "button",
       "enTabla": true,
       "region": "Tokens de acceso de todas las personas"
     },
     {
-      "etiqueta": "Revocar token token-evidencia-20 de Jefe Generico",
+      "etiqueta": "Revocar token Token lider@demo.local 10 de Lider G",
       "tag": "button",
       "enTabla": true,
       "region": "Tokens de acceso de todas las personas"

@@ -149,6 +149,7 @@ export function CatalogoModelosSection({
       density="twoline"
       scrollLabel="Modelos de IA"
       bordered={false}
+      surface="card"
       loading={{ rows: 4, columns: 7 }}
       mobileCards
       error={{

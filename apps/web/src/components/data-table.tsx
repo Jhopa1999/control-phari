@@ -379,7 +379,7 @@ export function CellTitle({
 export interface DataTableProps
   extends Pick<
     DataViewProps,
-    'state' | 'loading' | 'error' | 'empty' | 'noResults' | 'statusText' | 'bordered'
+    'state' | 'loading' | 'error' | 'empty' | 'noResults' | 'statusText' | 'bordered' | 'surface'
   > {
   /** Filas de la tabla: 'compact' (32 px), 'default' (40 px) o 'twoline' (52 px). */
   density: 'default' | 'compact' | 'twoline';
@@ -420,6 +420,7 @@ export function DataTable({
   noResults,
   statusText,
   bordered,
+  surface,
   mobileCards = false,
   cards,
   pagination,
@@ -440,6 +441,7 @@ export function DataTable({
       noResults={noResults}
       statusText={statusText}
       bordered={bordered}
+      surface={surface}
       mobileCards={mobileCards}
     >
       {mobileCards ? <div className="hidden md:block">{table}</div> : table}

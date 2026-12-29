@@ -265,6 +265,7 @@ export function TokensAccesoView(): React.ReactElement {
           density="twoline"
           scrollLabel="Tokens de acceso de todas las personas"
           bordered={false}
+          surface="card"
           loading={{ rows: 5, columns: 7 }}
           error={{
             error: loadError,
