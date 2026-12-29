@@ -683,6 +683,7 @@ function Kbd({ children }: { children: React.ReactNode }): React.ReactElement {
   );
 }
 
+/** Local a propósito: lleva `id` para `aria-labelledby` y usa otro marcado que el `GroupHeading` compartido (`h3`). */
 function GroupHeading({ id, children }: { id: string; children: React.ReactNode }): React.ReactElement {
   return (
     <div

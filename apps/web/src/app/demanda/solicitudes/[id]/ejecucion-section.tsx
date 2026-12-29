@@ -3,6 +3,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { ArrowUpRight, ChevronRight, CircleCheck, ListChecks, TrendingUp } from 'lucide-react';
+import { ProgressCell } from '@/components/progress-bar';
 import { IdChip } from '@/components/id-chip';
 import { InlineNotice } from '@/components/inline-notice';
 import { Section } from '@/components/section';
@@ -40,34 +41,6 @@ function signedDays(days: number): string {
   return `${days > 0 ? '+' : '−'}${Math.abs(days)} d`;
 }
 
-function ProgressBar({
-  value,
-  label,
-  className,
-}: {
-  value: number | null;
-  label: string;
-  className?: string;
-}): React.ReactElement {
-  if (value === null) {
-    return <span className="text-muted-foreground">Sin tareas</span>;
-  }
-  return (
-    <div className="flex items-center gap-2">
-      <div
-        role="progressbar"
-        aria-label={label}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={value}
-        className={cn('h-2 w-20 overflow-hidden rounded-full bg-muted', className)}
-      >
-        <div className="h-full bg-primary" style={{ width: `${value}%` }} />
-      </div>
-      <span className="shrink-0 whitespace-nowrap text-meta tabular-nums">{`${value} %`}</span>
-    </div>
-  );
-}
 
 function dates(task: Pick<PortfolioExecutionTask, 'startDate' | 'endDate'>): string {
   if (!task.startDate && !task.endDate) return 'Sin fechas';
@@ -130,7 +103,7 @@ function Summary({ data }: { data: PortfolioExecution }): React.ReactElement {
         <div className="flex min-w-0 flex-col gap-1">
           <dt className="text-meta text-muted-foreground">Avance</dt>
           <dd>
-            <ProgressBar value={data.progressPercent} label="Avance de la ejecución" className="max-w-40" />
+            <ProgressCell value={data.progressPercent} label="Avance de la ejecución" className="max-w-40" />
           </dd>
         </div>
       </dl>
@@ -171,7 +144,7 @@ function TaskTable({ phase }: { phase: PortfolioExecutionPhase }): React.ReactEl
                   <StatusBadge kind="task" value={task.status} />
                 </TableCell>
                 <TableCell className="min-w-32">
-                  <ProgressBar
+                  <ProgressCell
                     value={task.status === 'TERMINADA' ? 100 : task.progress}
                     label={`Avance de la tarea ${task.code}`}
                   />
@@ -207,7 +180,7 @@ function TaskTable({ phase }: { phase: PortfolioExecutionPhase }): React.ReactEl
               <StatusBadge kind="task" value={task.status} />
               <span className="text-meta tabular-nums">{dates(task)}</span>
             </div>
-            <ProgressBar
+            <ProgressCell
               value={task.status === 'TERMINADA' ? 100 : task.progress}
               label={`Avance de la tarea ${task.code}`}
             />

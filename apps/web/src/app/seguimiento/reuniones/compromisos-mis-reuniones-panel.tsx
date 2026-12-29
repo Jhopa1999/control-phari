@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { Handshake } from 'lucide-react';
+import { Avatar } from '@/components/avatar';
 import { BlockedReasonBox, BlockedReasonLine } from '@/components/blocked-reason';
 import { DataCardList } from '@/components/data-card-list';
 import { DueBadge } from '@/components/due-badge';
@@ -35,7 +36,6 @@ import type {
 } from '@/lib/api-client';
 import { formatDateOnly } from '@/lib/format';
 import { listOpenCommitmentsOfMyMeetings } from '@/lib/meetings';
-import { initialsOf } from '@/lib/user-initials';
 import { cn } from '@/lib/utils';
 import type { CoordinationData } from './reuniones-view';
 
@@ -45,17 +45,6 @@ type LoadState = 'loading' | 'success' | 'error';
 
 /** Filtro de los contadores: se aplica a la lista ya filtrada por la API. */
 type DueFilter = 'TODOS' | DueStatus;
-
-function Avatar({ name }: { name: string | null }): React.ReactElement {
-  return (
-    <span
-      aria-hidden="true"
-      className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-primary-subtle text-xs font-semibold text-link"
-    >
-      {initialsOf(name)}
-    </span>
-  );
-}
 
 /**
  * Pestaña «Mis compromisos abiertos»: compromisos abiertos de las reuniones
@@ -324,7 +313,7 @@ export function CompromisosMisReunionesPanel({
                     </TableCell>
                     <TableCell>
                       <span className="flex items-center gap-2">
-                        <Avatar name={item.assignedUserName} />
+                        <Avatar name={item.assignedUserName} size="sm" />
                         <span>{item.assignedUserName ?? 'Sin asignar'}</span>
                       </span>
                     </TableCell>
@@ -405,7 +394,7 @@ export function CompromisosMisReunionesPanel({
                     label: 'Asignado a',
                     value: (
                       <span className="flex items-center gap-2">
-                        <Avatar name={item.assignedUserName} />
+                        <Avatar name={item.assignedUserName} size="sm" />
                         {item.assignedUserName ?? 'Sin asignar'}
                       </span>
                     ),

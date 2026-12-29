@@ -12,6 +12,7 @@ import {
 import { DataCardList } from '@/components/data-card-list';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { DataView, type DataViewState } from '@/components/data-view';
+import { CodeCell } from '@/components/code-cell';
 import { IdChip } from '@/components/id-chip';
 import { PageHeader } from '@/components/page-header';
 import { PageLayout } from '@/components/page-layout';
@@ -88,20 +89,6 @@ function plural(count: number, one: string, other: string): string {
   return `${count} ${count === 1 ? one : other}`;
 }
 
-/** Celda o ranura de código: el chip, o «—» con «Sin código» para lectores si falta. */
-function CodeCell({ code }: { code: string | null | undefined }): React.ReactElement {
-  if (!code) {
-    return (
-      <>
-        <span className="text-muted-foreground" aria-hidden="true">
-          —
-        </span>
-        <span className="sr-only">Sin código</span>
-      </>
-    );
-  }
-  return <IdChip code={code} />;
-}
 
 /** Consecuencia del retiro con dependientes (o sin recuentos). */
 export function retireDescription(asset: Asset | null): string {

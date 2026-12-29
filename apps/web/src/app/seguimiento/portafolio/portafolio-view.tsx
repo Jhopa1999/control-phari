@@ -10,6 +10,7 @@ import {
   ResultCount,
   SortableTableHead,
 } from '@/components/data-table';
+import { ProgressCell } from '@/components/progress-bar';
 import { DataCardList } from '@/components/data-card-list';
 import { DataView, type DataViewState } from '@/components/data-view';
 import { IdChip } from '@/components/id-chip';
@@ -138,30 +139,12 @@ function rowMeta(item: PortfolioItem, routes: CatalogItem[]): string {
     .join(' · ');
 }
 
-/** Barra de avance de la iniciativa; «—» si aún no tiene tareas. */
-function ProgressCell({ value }: { value: number | null | undefined }): React.ReactElement {
-  if (value === null || value === undefined) {
-    return <span className="text-muted-foreground">Sin tareas</span>;
-  }
-  return (
-    <div className="flex items-center gap-2">
-      <div
-        role="progressbar"
-        aria-label="Avance de la iniciativa"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={value}
-        className="h-2 w-20 overflow-hidden rounded-full bg-muted"
-      >
-        <div className="h-full bg-primary" style={{ width: `${value}%` }} />
-      </div>
-      <span className="text-meta tabular-nums">{value}%</span>
-    </div>
-  );
-}
 
-/** Alerta según la fecha objetivo (vencido, próximo a vencer). */
-function DueBadge({
+/**
+ * Alerta según la fecha objetivo (vencido, próximo a vencer). Usa otro enum y otro texto que
+ * el `DueBadge` compartido; unificarlos cambia el texto en Portafolio (ola 4).
+ */
+function PortfolioDueBadge({
   status,
   days,
 }: {
@@ -219,7 +202,7 @@ function DeliveryCell({
         <span className="tabular-nums">
           {fromPlan ? `Compromiso: ${formatDateOnly(item.referenceDate)}` : formatDateOnly(item.targetDate)}
         </span>
-        <DueBadge status={item.dueStatus} days={item.daysToTarget} />
+        <PortfolioDueBadge status={item.dueStatus} days={item.daysToTarget} />
       </span>
       {hasSecondLine ? (
         <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
@@ -630,7 +613,7 @@ export function PortafolioView(): React.ReactElement {
                   <PriorityBadge variant="compact" band={item.priorityBand} label={item.priorityLabel} />
                 </TableCell>
                 <TableCell className="min-w-32">
-                  <ProgressCell value={item.progressPercent} />
+                  <ProgressCell value={item.progressPercent} label="Avance de la iniciativa" valueText={`${item.progressPercent}%`} />
                 </TableCell>
                 <TableCell className="whitespace-nowrap">
                   <DeliveryCell item={item} />
@@ -690,7 +673,7 @@ export function PortafolioView(): React.ReactElement {
             ],
             note: item.blocked ? item.blockedReason : null,
             meta: [
-              { label: 'Avance', value: <ProgressCell value={item.progressPercent} /> },
+              { label: 'Avance', value: <ProgressCell value={item.progressPercent} label="Avance de la iniciativa" valueText={`${item.progressPercent}%`} /> },
               { label: 'Responsable', value: item.responsibleName ?? '—' },
               {
                 label: 'Entrega',

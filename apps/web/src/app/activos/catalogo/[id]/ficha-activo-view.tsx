@@ -49,8 +49,11 @@ function isHttpUrl(value: string): boolean {
   return /^https:\/\/\S+$/i.test(value.trim());
 }
 
-/** Una fila del resumen: etiqueta y valor, «—» si falta. */
-function Field({
+/**
+ * Una fila del resumen (`dt/dd`): etiqueta y valor, «—» si falta. No es el
+ * `Field` de formulario de `components/field.tsx` (ver doc 05 §3).
+ */
+function SummaryField({
   label,
   children,
   wide = false,
@@ -343,14 +346,14 @@ export function FichaActivoView({ assetId }: FichaActivoViewProps): React.ReactE
               Resumen del activo
             </h2>
             <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
-              <Field label="Propietario">{asset.ownerName}</Field>
-              <Field label="Proceso">
+              <SummaryField label="Propietario">{asset.ownerName}</SummaryField>
+              <SummaryField label="Proceso">
                 {asset.processName ? `${asset.processName} (${asset.processCode})` : null}
-              </Field>
-              <Field label="Estado">
+              </SummaryField>
+              <SummaryField label="Estado">
                 <StatusBadge kind="asset" value={asset.status} />
-              </Field>
-              <Field label="Solicitud de origen">
+              </SummaryField>
+              <SummaryField label="Solicitud de origen">
                 {asset.requestId ? (
                   <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
                     <IdChip code={asset.requestCode} />
@@ -359,8 +362,8 @@ export function FichaActivoView({ assetId }: FichaActivoViewProps): React.ReactE
                     </Link>
                   </span>
                 ) : null}
-              </Field>
-              <Field label="Referencia de documentación">
+              </SummaryField>
+              <SummaryField label="Referencia de documentación">
                 {docRef === '' ? null : isHttpUrl(docRef) ? (
                   <a href={docRef} target="_blank" rel="noopener noreferrer" className={LINK_CLASS}>
                     {docRef}
@@ -369,21 +372,21 @@ export function FichaActivoView({ assetId }: FichaActivoViewProps): React.ReactE
                 ) : (
                   docRef
                 )}
-              </Field>
-              <Field label="Descripción" wide>
+              </SummaryField>
+              <SummaryField label="Descripción" wide>
                 {asset.generalDescription ? (
                   <span className="block max-w-prose whitespace-pre-line">
                     {asset.generalDescription}
                   </span>
                 ) : null}
-              </Field>
-              <Field label="Dependencias" wide>
+              </SummaryField>
+              <SummaryField label="Dependencias" wide>
                 {asset.dependencies ? (
                   <span className="block max-w-prose whitespace-pre-line">{asset.dependencies}</span>
                 ) : (
                   <span className="text-muted-foreground">Sin dependencias registradas.</span>
                 )}
-              </Field>
+              </SummaryField>
             </dl>
             <p className="mt-4 text-meta text-muted-foreground">
               Registrado el {formatDate(asset.createdAt)}
