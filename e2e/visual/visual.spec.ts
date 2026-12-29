@@ -36,6 +36,7 @@ const PANTALLAS: ReadonlyArray<{ clave: string; ruta: string }> = [
   { clave: 'tareas', ruta: '/seguimiento/tareas' },
   { clave: 'actividades-recurrentes', ruta: '/actividades-recurrentes' },
   { clave: 'maestras', ruta: '/administracion/maestras' },
+  { clave: 'aprobaciones', ruta: '/administracion/revision' },
   { clave: 'equipo', ruta: '/gobierno/equipo' },
   { clave: 'agentes-ia', ruta: '/administracion/ia' },
   { clave: 'auditoria', ruta: '/gobierno/auditoria' },
@@ -96,7 +97,11 @@ async function capturar(page: Page, ruta: string, nombre: string) {
   }
   await expect(page).toHaveScreenshot(`${nombre}.png`, {
     timeout: 20_000,
+    // Aprobaciones se captura completa: las cuatro colas deben quedar documentadas.
+    fullPage: nombre.startsWith('aprobaciones-'),
     mask: [
+      // Aprobaciones: las fechas visibles dependen del día en que se cargaron los datos.
+      ...(nombre.startsWith('aprobaciones-') ? [page.getByText(/\b\d{1,2} [a-z]{3,4}\.? \d{4}\b/i)] : []),
       page.locator('time'),
       // Horas visibles («9:10»): dependen del momento en que se cargaron los datos.
       page.getByText(/\b\d{1,2}:\d{2}\b/),
