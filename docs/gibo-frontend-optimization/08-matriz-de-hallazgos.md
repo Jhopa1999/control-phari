@@ -433,6 +433,8 @@ Esfuerzo S, riesgo Medio.
 
 ### H-020
 
+**Cerrado por la ola 3b (BL-102): las cuatro colas de Aprobaciones usan la misma regla. La afirmativa («Aprobar», «Autorizar», «Aprobar cierre») va rellena con icono `Check`, la negativa («Devolver», «Rechazar») va con contorno y el resto va en «…». Línea base visual nueva: `aprobaciones-*`.**
+
 **Media · Sistema de diseño · Aprobaciones: jerarquía de acciones**
 
 La misma decisión se presenta de cuatro formas: «Aprobar» relleno con icono y «Devolver» con contorno (compromisos); «Autorizar» relleno, «Devolver» como texto y menú «…» (planes); «Aprobar»/«Rechazar» solo texto (documentación); «Aprobar cierre»/«Rechazar» solo texto (cierres).
@@ -704,6 +706,8 @@ Recomendación: Documentar la ruta canónica; no eliminar sin autorización (enl
 Esfuerzo S, riesgo Medio.
 
 ### H-037
+
+**Preparación hecha en la ola 3b (BL-102): `Avatar`, `ProgressBar`/`ProgressCell`, `CodeCell` y `GroupHeading` viven en `components/`, y la regla de paginación está escrita (05 §2.4 y 06 §2.8). La migración de las tablas sigue abierta para la ola 4.**
 
 **Media · Sistema de diseño · Tablas: `DataTable` frente a `ui/table` directo**
 

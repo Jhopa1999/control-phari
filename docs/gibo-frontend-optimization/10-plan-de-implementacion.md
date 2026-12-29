@@ -72,6 +72,8 @@ Pruebas: regresión visual completa (cambia el pixel por la sombra y el velo); `
 
 Pruebas: Jest/e2e existentes de las vistas tocadas y captura de cada una.
 
+Estado: implementada en dos PR. La 3a cerró H-021. La 3b cerró H-020, creó `Avatar`, `ProgressBar`/`ProgressCell`, `CodeCell` y `GroupHeading` compartidos, escribió la regla de paginación y la de `h-11`, y retiró las 33 variantes arbitrarias de punto de corte con tokens equivalentes (`check:tokens`, `variante-arbitraria` de 33 a 0). Quedan fuera, por no ser equivalentes: `DueBadge` y `Field` locales (ola 4), `RequirementRow` (ola 5) y el contraste del velo `--overlay` (1,26:1, ola 7).
+
 ### Ola 4. Tablas (8 a 12 d, 4 PR)
 
 Migración de las 19 vistas a `DataTable` según [06 §3](06-estandares-tablas-y-formularios.md): PR 4a grupo A, 4b grupo B, 4c grupo C, 4d ajustes puntuales (Portafolio reparte anchos, H-023; Maestras muestra nombre del catálogo y aplica al elegir, H-030; vacíos de poca ocupación, H-012 si se confirma con datos de volumen).

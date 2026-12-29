@@ -52,10 +52,10 @@ Estado: **Conforme** (cumple el estándar), **Ajuste** (cumple parcialmente; se 
 | Indicador (KPI) | `stat-tile.tsx` | `StatStrip` más `StatTile` de 64 px; valor 0 atenuado; tile enlace o interruptor con nombre accesible que empieza por la etiqueta visible | Ajuste: nombres accesibles que no contienen el texto visible (H-005, 22 nodos en Mi trabajo); la corrección es de texto |
 | Badge de estado y prioridad | `status-badge.tsx`, `ui/badge.tsx` | `h-5`, fondo `*-subtle`, texto del tono, etiqueta e icono; P1 a P4 y estados siempre con badge | Conforme |
 | Chip de código | `id-chip.tsx` | `font-mono`, copiable, contraste ≥ 4,5:1, forma corta o completa según contexto | Conforme |
-| Referencia a entidad | `reference-cell.tsx`, `due-badge.tsx` | Una sola implementación de `DueBadge` | Ajuste: existe un `DueBadge` local en `portafolio-view` |
-| Avatar | local en `user-menu.tsx` y en `compromisos-mis-reuniones-panel` | Tamaños 24, 32 y 40 px; iniciales en `text-link` sobre `primary-subtle`; `aria-hidden` si el nombre está al lado, `aria-label` si va solo | Falta: sin componente compartido. Crear `components/avatar.tsx` y retirar las dos copias |
+| Referencia a entidad | `reference-cell.tsx`, `due-badge.tsx` | Una sola implementación de `DueBadge` | Revisado en la ola 3b: el local de Portafolio usa otro enum (`VENCIDO`, `PROXIMO_A_VENCER`, `EN_TIEMPO`), otro texto («Vencido hace N días») y no lleva icono. Sustituirlo cambia texto e icono, así que se renombra a `PortfolioDueBadge` y la unificación se decide en la ola 4 |
+| Avatar | `avatar.tsx` | Tamaños 24, 32 y 40 px; iniciales en `text-link` sobre `primary-subtle`; `aria-hidden` si el nombre está al lado, `aria-label` si va solo | Hecho en la ola 3b: `size` `sm` (24), `md` (32) y `lg` (40); `labelled` da `role="img"` y `aria-label`. El menú de usuario usa 32 y 40 px. El panel de compromisos pasa de 28 a 24 px (persona en celda de tabla, 06 §2.3) |
 | Lista descriptiva | `description-list.tsx` | Etiqueta `text-meta` arriba o a la izquierda, valor `text-sm`; columnas de 2 en `lg` | Conforme |
-| Progreso | `utilization-bar.tsx`, `task-progress.tsx`, `ProgressBar` local (2), `ProgressCell` local (2) | Una sola barra: altura 8 px, `role="progressbar"` con `aria-valuenow` y valor numérico al lado; tono semántico más texto | Ajuste: unificar los locales |
+| Progreso | `utilization-bar.tsx`, `task-progress.tsx`, `ProgressBar` local (2), `ProgressCell` local (2) | Una sola barra: altura 8 px, `role="progressbar"` con `aria-valuenow` y valor numérico al lado; tono semántico más texto | Hecho en la ola 3b: `progress-bar.tsx` exporta `ProgressBar` (bloque a todo el ancho, relleno `success`, Documentos de cierre) y `ProgressCell` (80 px con valor al lado, relleno `primary`, Ejecución y Portafolio). Se conserva el texto de cada vista («n %» y «n%»). El `ProgressCell` de Mi trabajo no es una barra (envuelve el control editable `TaskProgressControl`) y se queda. No animan, no necesitan `motion-reduce` |
 | Gráficos | barras propias | Ver [04 §3.2](04-sistema-de-diseno.md): unidad, periodo y denominador; no solo color | Falta como componente. No se crea uno nuevo hasta definir D-09 |
 | Calendario | grilla mensual de Actividades recurrentes, matriz semanal de Capacidad | Celda mínima de 32 px, cabecera con día y fecha, hoy marcado con texto e indicador, semántica de rejilla coherente (`role="grid"` solo si hay navegación por flechas; si no, tabla) | Ajuste: Capacidad (H-024) revisa `role=grid` o `table` y reserva altura (H-008) |
 | Cronograma (Gantt) | No existe | No se crea: es una función nueva (sección 9 del encargo: no crear funcionalidades sin autorización) | Fuera de alcance |
@@ -68,7 +68,7 @@ Estado: **Conforme** (cumple el estándar), **Ajuste** (cumple parcialmente; se 
 | Barra superior | `app-shell.tsx`, `workspace-crumbs.tsx`, `header-app-switcher.tsx`, `notification-bell.tsx`, `user-menu.tsx`, `theme-toggle.tsx` | Ver [07 §3](07-estructura-global.md) | Ajuste (H-007, H-032) |
 | Migas | `page-header.tsx` | Solo en detalle, una línea `text-meta`, solo ancestros; la página actual es el `h1` | Conforme |
 | Pestañas | `ui/tabs.tsx` | Alto 36 px, subrayado de 2 px, `aria-controls` solo si el panel existe en el DOM | Ajuste: H-001 (crítico). Montar el panel inactivo con `forceMount` y ocultarlo, o no emitir `aria-controls` |
-| Paginación | `data-table.tsx` (`DataTablePagination`), `list-pager.tsx`, `server-list.tsx` | Dentro de la tarjeta, al pie; 25 por página, opciones 50 y 100; rango y total «1 a 25 de 143»; oculta si hay una sola página | Ajuste: unificar `ListPager` y `DataTablePagination` o documentar cuál se usa cuando |
+| Paginación | `data-table.tsx` (`DataTablePagination`), `list-pager.tsx`, `server-list.tsx` | Dentro de la tarjeta, al pie; 25 por página, opciones 50 y 100; rango y total «1 a 25 de 143»; oculta si hay una sola página | Regla escrita en la ola 3b: `DataTablePagination` va al pie de toda tabla o lista a ancho completo. `ListPager` se usa solo en la columna compacta de 320 px de las listas maestro-detalle. Cada uno atiende a un contexto distinto y no se fusionan, porque fusionarlos cambia el comportamiento |
 | Menú desplegable | `ui/dropdown-menu.tsx` | Ítem de 32 px, `rounded-sm`, `shadow-pop`, atajos alineados a la derecha | Ajuste: `shadow-md` a `shadow-pop` |
 | Cambio de aplicación | `app-switcher.tsx`, `header-app-switcher.tsx` | Botón-icono en la barra superior | Conforme |
 
@@ -107,10 +107,12 @@ Estado: **Conforme** (cumple el estándar), **Ajuste** (cumple parcialmente; se 
 
 | Acción | Componente | Motivo | Hallazgo |
 | --- | --- | --- | --- |
-| Crear | `components/avatar.tsx` | Dos copias locales y sin tamaños definidos | I-04 |
-| Crear (mover) | `components/progress-bar.tsx` | Dos `ProgressBar` y dos `ProgressCell` | I-04 |
-| Mover | `CodeCell`, `GroupHeading`, `RequirementRow` | Repetidos entre vistas | I-04 |
-| Fusionar | `ListPager` y `DataTablePagination` | Dos paginaciones | I-05 |
+| Crear (hecho, ola 3b) | `components/avatar.tsx` | Dos copias locales y sin tamaños definidos | I-04 |
+| Crear (hecho, ola 3b) | `components/progress-bar.tsx` | Dos `ProgressBar` y un `ProgressCell` equivalentes | I-04 |
+| Mover (hecho, ola 3b) | `CodeCell` (`code-cell.tsx`), `GroupHeading` (`group-heading.tsx`) | Repetidos entre vistas. El `GroupHeading` de `global-code-search.tsx` lleva `id` y otro marcado, así que se queda local | I-04 |
+| Pendiente (ola 5) | `RequirementRow` | Las dos copias (`submit-review-dialog.tsx` y `requirements-panel.tsx`) tienen marcado, iconos y datos distintos: no son equivalentes | I-04 |
+| Pendiente (ola 4) | `Field` local de `ficha-activo-view.tsx` | Es un par `dt/dd` de resumen y no el campo de formulario de `field.tsx`; se renombra a `SummaryField`. Su destino natural es `description-list.tsx` | I-04 |
+| No se fusionan | `ListPager` y `DataTablePagination` | Contextos distintos; regla de uso escrita en §2.4 | I-05 |
 | Fusionar con cuidado | `ChatThread`, `Composer`, `ConversationList` de `assistant/` y `chat/` | Duplicados (H-040); solo si el costo se justifica | H-040 |
 | Retirar | `ui/separator.tsx` y `@radix-ui/react-separator` | Sin uso según Knip; hay que confirmar que no lo usa `radio-cards` ni nada generado | H-042 |
 
