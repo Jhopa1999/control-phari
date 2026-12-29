@@ -1,0 +1,162 @@
+{
+  "ruta": "/activos/catalogo",
+  "mediciones": {
+    "1440x900": [
+      {
+        "region": "Tabla de activos",
+        "regionFocusable": true,
+        "densidad": "default",
+        "columnas": [
+          "Código",
+          "NombreNombre, ordenar",
+          "Proceso",
+          "Solicitud",
+          "Responsable",
+          "EstadoEstado, ordenar",
+          "Acciones"
+        ],
+        "columnasVisibles": [
+          "Código",
+          "NombreNombre, ordenar",
+          "Proceso",
+          "Responsable",
+          "EstadoEstado, ordenar",
+          "Acciones"
+        ],
+        "ordenables": 3,
+        "filas": 25,
+        "alturaPrimeraFila": 40,
+        "filasVisiblesSinDesplazar": 16,
+        "accionesPrimeraFila": [
+          "Código ACT-0060, copiar",
+          "API de consulta de clientes",
+          "Editar",
+          "Más acciones para «API de consulta de clientes»"
+        ],
+        "paginacion": null,
+        "textoPaginacion": null,
+        "paradasDeTeclado": 103,
+        "anchoTabla": 1134,
+        "anchoRegion": 1134,
+        "desbordaHorizontal": false,
+        "estiloFoco": "none"
+      }
+    ],
+    "1366x768": [
+      {
+        "region": "Tabla de activos",
+        "regionFocusable": true,
+        "densidad": "default",
+        "columnas": [
+          "Código",
+          "NombreNombre, ordenar",
+          "Proceso",
+          "Solicitud",
+          "Responsable",
+          "EstadoEstado, ordenar",
+          "Acciones"
+        ],
+        "columnasVisibles": [
+          "Código",
+          "NombreNombre, ordenar",
+          "Proceso",
+          "Responsable",
+          "EstadoEstado, ordenar",
+          "Acciones"
+        ],
+        "ordenables": 3,
+        "filas": 25,
+        "alturaPrimeraFila": 40,
+        "filasVisiblesSinDesplazar": 13,
+        "accionesPrimeraFila": [
+          "Código ACT-0060, copiar",
+          "API de consulta de clientes",
+          "Editar",
+          "Más acciones para «API de consulta de clientes»"
+        ],
+        "paginacion": null,
+        "textoPaginacion": null,
+        "paradasDeTeclado": 103,
+        "anchoTabla": 1060,
+        "anchoRegion": 1060,
+        "desbordaHorizontal": false,
+        "estiloFoco": "none"
+      }
+    ]
+  },
+  "estados": {},
+  "tecladoPrimerasParadasEnTabla": [
+    {
+      "etiqueta": "Tabla de activos",
+      "tag": "div",
+      "enTabla": true,
+      "region": "Tabla de activos"
+    },
+    {
+      "etiqueta": "NombreNombre, ordenar",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de activos"
+    },
+    {
+      "etiqueta": "EstadoEstado, ordenar",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de activos"
+    },
+    {
+      "etiqueta": "Código ACT-0060, copiar",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de activos"
+    },
+    {
+      "etiqueta": "API de consulta de clientes",
+      "tag": "a",
+      "enTabla": true,
+      "region": "Tabla de activos"
+    },
+    {
+      "etiqueta": "Editar",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de activos"
+    },
+    {
+      "etiqueta": "Más acciones para «API de consulta de clientes»",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de activos"
+    },
+    {
+      "etiqueta": "Código ACT-0039, copiar",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de activos"
+    },
+    {
+      "etiqueta": "Activo E2E 1798553212890",
+      "tag": "a",
+      "enTabla": true,
+      "region": "Tabla de activos"
+    },
+    {
+      "etiqueta": "Editar",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de activos"
+    },
+    {
+      "etiqueta": "Más acciones para «Activo E2E 1798553212890»",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de activos"
+    },
+    {
+      "etiqueta": "Código ACT-0007, copiar",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de activos"
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "1440x900": {
+    "filas": 25,
+    "titulosTruncados": 0,
+    "metaTruncada": 0,
+    "filasVisibles": 8,
+    "alturaFilas": [
+      71,
+      71,
+      52,
+      71,
+      71,
+      71,
+      73,
+      71,
+      71,
+      52,
+      52,
+      69
+    ],
+    "filtroEstadoTexto": "9 seleccionados",
+    "filtroEstadoTruncado": false,
+    "desbordaHorizontal": false,
+    "alturaBarraFiltros": 36,
+    "anchosColumnas": [
+      329,
+      144,
+      94,
+      150,
+      199,
+      112,
+      106
+    ]
+  },
+  "1366x768": {
+    "filas": 25,
+    "titulosTruncados": 2,
+    "metaTruncada": 0,
+    "filasVisibles": 6,
+    "alturaFilas": [
+      71,
+      71,
+      69,
+      71,
+      71,
+      71,
+      73,
+      71,
+      71,
+      69,
+      69,
+      69
+    ],
+    "filtroEstadoTexto": "9 seleccionados",
+    "filtroEstadoTruncado": false,
+    "desbordaHorizontal": false,
+    "alturaBarraFiltros": 36,
+    "anchosColumnas": [
+      255,
+      144,
+      94,
+      150,
+      199,
+      112,
+      106
+    ]
+  }
+}

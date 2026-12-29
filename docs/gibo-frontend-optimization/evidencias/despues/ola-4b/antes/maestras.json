@@ -1,0 +1,187 @@
+{
+  "ruta": "/administracion/maestras",
+  "mediciones": {
+    "1440x900": [
+      {
+        "region": "Tabla de elementos de maestras",
+        "regionFocusable": true,
+        "densidad": "compact",
+        "columnas": [
+          "CatálogoCatálogo, ordenar",
+          "CódigoCódigo, ordenar",
+          "EtiquetaEtiqueta, ordenar",
+          "Estado",
+          "OrdenOrden, ordenar",
+          "Actualizado",
+          "Acciones"
+        ],
+        "columnasVisibles": [
+          "CatálogoCatálogo, ordenar",
+          "CódigoCódigo, ordenar",
+          "EtiquetaEtiqueta, ordenar",
+          "Estado",
+          "Actualizado",
+          "Acciones"
+        ],
+        "ordenables": 4,
+        "filas": 25,
+        "alturaPrimeraFila": 32,
+        "filasVisiblesSinDesplazar": 21,
+        "accionesPrimeraFila": [
+          "Editar",
+          "Más acciones para «Trabajo planificado»"
+        ],
+        "paginacion": "Paginación de elementos",
+        "textoPaginacion": "1–25 de 205 elementos",
+        "paradasDeTeclado": 54,
+        "anchoTabla": 1134,
+        "anchoRegion": 1134,
+        "desbordaHorizontal": false,
+        "estiloFoco": "none"
+      }
+    ],
+    "1366x768": [
+      {
+        "region": "Tabla de elementos de maestras",
+        "regionFocusable": true,
+        "densidad": "compact",
+        "columnas": [
+          "CatálogoCatálogo, ordenar",
+          "CódigoCódigo, ordenar",
+          "EtiquetaEtiqueta, ordenar",
+          "Estado",
+          "OrdenOrden, ordenar",
+          "Actualizado",
+          "Acciones"
+        ],
+        "columnasVisibles": [
+          "CatálogoCatálogo, ordenar",
+          "CódigoCódigo, ordenar",
+          "EtiquetaEtiqueta, ordenar",
+          "Estado",
+          "Actualizado",
+          "Acciones"
+        ],
+        "ordenables": 4,
+        "filas": 25,
+        "alturaPrimeraFila": 32,
+        "filasVisiblesSinDesplazar": 16,
+        "accionesPrimeraFila": [
+          "Editar",
+          "Más acciones para «Trabajo planificado»"
+        ],
+        "paginacion": "Paginación de elementos",
+        "textoPaginacion": "1–25 de 205 elementos",
+        "paradasDeTeclado": 54,
+        "anchoTabla": 1060,
+        "anchoRegion": 1060,
+        "desbordaHorizontal": false,
+        "estiloFoco": "none"
+      }
+    ]
+  },
+  "estados": {
+    "cargando": {
+      "ariaBusy": 1,
+      "alertas": [
+        ""
+      ],
+      "botonesReintentar": 0,
+      "estadoVacio": null,
+      "tablas": 0
+    },
+    "error": {
+      "ariaBusy": 0,
+      "alertas": [
+        "No fue posible cargar los elementos.\n\nfallo simulado\n\nReintentar",
+        ""
+      ],
+      "botonesReintentar": 1,
+      "estadoVacio": null,
+      "tablas": 0
+    },
+    "vacio": {
+      "ariaBusy": 0,
+      "alertas": [
+        ""
+      ],
+      "botonesReintentar": 0,
+      "estadoVacio": "No hay elementos todavía.",
+      "tablas": 0
+    }
+  },
+  "tecladoPrimerasParadasEnTabla": [
+    {
+      "etiqueta": "Tabla de elementos de maestras",
+      "tag": "div",
+      "enTabla": true,
+      "region": "Tabla de elementos de maestras"
+    },
+    {
+      "etiqueta": "CatálogoCatálogo, ordenar",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de elementos de maestras"
+    },
+    {
+      "etiqueta": "CódigoCódigo, ordenar",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de elementos de maestras"
+    },
+    {
+      "etiqueta": "EtiquetaEtiqueta, ordenar",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de elementos de maestras"
+    },
+    {
+      "etiqueta": "Editar",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de elementos de maestras"
+    },
+    {
+      "etiqueta": "Más acciones para «Trabajo planificado»",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de elementos de maestras"
+    },
+    {
+      "etiqueta": "Editar",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de elementos de maestras"
+    },
+    {
+      "etiqueta": "Más acciones para «Operación/soporte»",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de elementos de maestras"
+    },
+    {
+      "etiqueta": "Editar",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de elementos de maestras"
+    },
+    {
+      "etiqueta": "Más acciones para «Gestión interna»",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de elementos de maestras"
+    },
+    {
+      "etiqueta": "Editar",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de elementos de maestras"
+    },
+    {
+      "etiqueta": "Más acciones para «Extraordinaria»",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de elementos de maestras"
+    }
+  ]
+}

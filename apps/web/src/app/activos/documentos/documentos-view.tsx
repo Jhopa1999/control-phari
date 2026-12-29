@@ -6,13 +6,13 @@ import { Download, Eye, FileText, History, Pencil, Plus, RotateCcwClock } from '
 import { toast } from 'sonner';
 import {
   CellTitle,
-  DataTablePagination,
+  DataTable,
   ResultCount,
   SortableTableHead,
 } from '@/components/data-table';
 import { DataCardList } from '@/components/data-card-list';
 import { ConfirmDialog } from '@/components/confirm-dialog';
-import { DataView, type DataViewState } from '@/components/data-view';
+import { type DataViewState } from '@/components/data-view';
 import { CodeCell } from '@/components/code-cell';
 import { IdChip } from '@/components/id-chip';
 import { DisabledReason } from '@/components/disabled-reason';
@@ -31,7 +31,6 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import {
-  Table,
   TableBody,
   TableCell,
   TableHead,
@@ -706,7 +705,7 @@ export function DocumentosView(): React.ReactElement {
         </FilterField>
       </Toolbar>
 
-      <DataView
+      <DataTable
         state={viewState}
         loading={{ rows: 6, columns: 7 }}
         mobileCards
@@ -739,16 +738,91 @@ export function DocumentosView(): React.ReactElement {
                 ),
               }
         }
-      >
-        <ServerListBody
+          density="twoline"
+          scrollLabel="Tabla de documentos"
+          cards={<DataCardList
+          label="Documentos"
+          rows={table.rows}
+          getKey={(doc) => doc.id}
+          sort={{
+            value: table.sort,
+            onChange: table.setSort,
+            options: [
+              { key: 'title', label: 'Título' },
+              { key: 'status', label: 'Estado' },
+            ],
+          }}
+          card={(doc) => {
+            const asset = assetById.get(doc.assetId);
+            return {
+              code: <CodeCell code={doc.code} />,
+              title: (
+                <CellTitle
+                  touch
+                  meta={
+                    doc.status === 'RECHAZADO' && doc.reviewReason
+                      ? `Motivo del rechazo: ${doc.reviewReason}`
+                      : doc.categoryCode === CLOSURE_CATEGORY
+                        ? 'Documentación de cierre'
+                        : undefined
+                  }
+                >
+                  {doc.title}
+                </CellTitle>
+              ),
+              subtitle: doc.assetName,
+              badges: [<StatusBadge key="status" kind="document" value={doc.status} />],
+              meta: [
+                { label: 'Código del activo', value: <CodeCell code={assetCodeOf(doc)} /> },
+                ...(asset && processName(asset.processId)
+                  ? [{ label: 'Proceso', value: processName(asset.processId) }]
+                  : []),
+                {
+                  label: 'Solicitud',
+                  wide: true,
+                  value: (
+                    <RequestRefCell
+                      code={doc.requestCode}
+                      title={doc.requestTitle}
+                      unavailable={doc.requestId !== null}
+                      missingLabel="Sin solicitud"
+                    />
+                  ),
+                },
+                {
+                  label: 'Versión',
+                  value: doc.currentVersion ? `v${doc.currentVersion.versionNumber}` : '—',
+                },
+              ],
+              actions: <RowActions menuOnly rowLabel={doc.title} actions={rowActions(doc)} />,
+            };
+          }}
+        />}
+          wrapBody={(body) => (
+            <ServerListBody
           containerRef={listRef}
           reloading={table.status === 'reloading'}
           reloadFailed={table.status === 'reload-error'}
           onRetry={table.reload}
           truncated={table.truncated}
+        >{body}</ServerListBody>
+          )}
+          pagination={{
+              id: 'doc-paginacion',
+              page: table.page,
+              pageCount: table.pageCount,
+              from: table.from,
+              to: table.to,
+              filtered: table.total,
+              pageSize: table.pageSize,
+              onPageChange: table.setPage,
+              onPageSizeChange: table.setPageSize,
+              noun: NOUN,
+              showingPrefix: true,
+              busy: table.busy,
+              fallbackFocusRef: listRef,
+            }}
         >
-        <div className="hidden md:block">
-        <Table density="twoline" scrollLabel="Tabla de documentos">
           <TableHeader>
             <TableRow>
               <TableHead className="w-28">Código</TableHead>
@@ -832,83 +906,7 @@ export function DocumentosView(): React.ReactElement {
               );
             })}
           </TableBody>
-        </Table>
-        </div>
-        <DataCardList
-          label="Documentos"
-          rows={table.rows}
-          getKey={(doc) => doc.id}
-          sort={{
-            value: table.sort,
-            onChange: table.setSort,
-            options: [
-              { key: 'title', label: 'Título' },
-              { key: 'status', label: 'Estado' },
-            ],
-          }}
-          card={(doc) => {
-            const asset = assetById.get(doc.assetId);
-            return {
-              code: <CodeCell code={doc.code} />,
-              title: (
-                <CellTitle
-                  touch
-                  meta={
-                    doc.status === 'RECHAZADO' && doc.reviewReason
-                      ? `Motivo del rechazo: ${doc.reviewReason}`
-                      : doc.categoryCode === CLOSURE_CATEGORY
-                        ? 'Documentación de cierre'
-                        : undefined
-                  }
-                >
-                  {doc.title}
-                </CellTitle>
-              ),
-              subtitle: doc.assetName,
-              badges: [<StatusBadge key="status" kind="document" value={doc.status} />],
-              meta: [
-                { label: 'Código del activo', value: <CodeCell code={assetCodeOf(doc)} /> },
-                ...(asset && processName(asset.processId)
-                  ? [{ label: 'Proceso', value: processName(asset.processId) }]
-                  : []),
-                {
-                  label: 'Solicitud',
-                  wide: true,
-                  value: (
-                    <RequestRefCell
-                      code={doc.requestCode}
-                      title={doc.requestTitle}
-                      unavailable={doc.requestId !== null}
-                      missingLabel="Sin solicitud"
-                    />
-                  ),
-                },
-                {
-                  label: 'Versión',
-                  value: doc.currentVersion ? `v${doc.currentVersion.versionNumber}` : '—',
-                },
-              ],
-              actions: <RowActions menuOnly rowLabel={doc.title} actions={rowActions(doc)} />,
-            };
-          }}
-        />
-        <DataTablePagination
-          id="doc-paginacion"
-          page={table.page}
-          pageCount={table.pageCount}
-          from={table.from}
-          to={table.to}
-          filtered={table.total}
-          pageSize={table.pageSize}
-          onPageChange={table.setPage}
-          onPageSizeChange={table.setPageSize}
-          noun={NOUN}
-          showingPrefix
-          busy={table.busy}
-          fallbackFocusRef={listRef}
-        />
-        </ServerListBody>
-      </DataView>
+        </DataTable>
 
       <DocumentoEditorDialog
         open={editorOpen}

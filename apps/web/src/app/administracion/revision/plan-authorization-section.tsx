@@ -5,16 +5,15 @@ import { useResetOnChange } from '@/lib/use-reset-on-change';
 import { Check, ChartGantt } from 'lucide-react';
 import { toast } from 'sonner';
 import { DataCardList } from '@/components/data-card-list';
-import { CellTitle } from '@/components/data-table';
+import { CellTitle, DataTable } from '@/components/data-table';
 import { IdChip } from '@/components/id-chip';
 import { ConfirmDialog } from '@/components/confirm-dialog';
-import { DataView, type DataViewState } from '@/components/data-view';
+import { type DataViewState } from '@/components/data-view';
 import { InlineNotice } from '@/components/inline-notice';
 import { RowActions, RowActionsCell, type RowAction } from '@/components/row-actions';
 import { Section } from '@/components/section';
 import { StatusBadge } from '@/components/status-badge';
 import {
-  Table,
   TableBody,
   TableCell,
   TableHead,
@@ -208,7 +207,7 @@ export function PlanAuthorizationSection(): React.ReactElement | null {
       <InlineNotice tone="info" className="py-2">
         Autorizar lleva la solicitud a En ejecución; devolver regresa el plan a edición con un motivo.
       </InlineNotice>
-      <DataView
+      <DataTable
         state={viewState}
         loading={{ rows: 3, columns: 3 }}
         mobileCards={{ footer: true }}
@@ -222,37 +221,9 @@ export function PlanAuthorizationSection(): React.ReactElement | null {
           title: 'No hay planes pendientes de autorización.',
           description: 'Los planes enviados a autorización aparecerán aquí.',
         }}
-      >
-        <div className="hidden md:block">
-        <Table density="twoline" scrollLabel="Tabla de planes por autorizar">
-          <TableHeader>
-            <TableRow>
-              <TableHead>Solicitud</TableHead>
-              <TableHead>Estado del plan</TableHead>
-              <TableHead className="text-right">Acciones</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody ref={bodyRef}>
-            {/* eslint-disable-next-line react-hooks/refs -- falso positivo: la función solo lee el ref dentro de un manejador o callback, nunca durante el render. */}
-            {rows.map((row, index) => (
-              <TableRow key={row.plan.id}>
-                <TableCell className="min-w-56 max-w-md">
-                  <CellTitle href={planAllowed ? `/seguimiento/plan?requestId=${encodeURIComponent(row.request.id)}` : undefined} meta={<span className="flex h-5 items-center"><IdChip code={row.request.code} /></span>}>
-                    {row.request.title}
-                  </CellTitle>
-                </TableCell>
-                <TableCell className="whitespace-nowrap">
-                  <StatusBadge kind="plan" value={row.plan.status} />
-                </TableCell>
-                <RowActionsCell>
-                  <RowActions rowLabel={row.request.title} actions={rowActions(row, index)} />
-                </RowActionsCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-        </div>
-        <DataCardList
+          density="twoline"
+          scrollLabel="Tabla de planes por autorizar"
+          cards={<DataCardList
           label="Planes por autorizar"
           listRef={cardsRef}
           rows={rows}
@@ -278,8 +249,34 @@ export function PlanAuthorizationSection(): React.ReactElement | null {
               footer: <RowActions footer rowLabel={row.request.title} actions={rowActions(row, index)} />,
             };
           }}
-        />
-      </DataView>
+        />}
+        >
+          <TableHeader>
+            <TableRow>
+              <TableHead>Solicitud</TableHead>
+              <TableHead>Estado del plan</TableHead>
+              <TableHead className="text-right">Acciones</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody ref={bodyRef}>
+            {/* eslint-disable-next-line react-hooks/refs -- falso positivo: la función solo lee el ref dentro de un manejador o callback, nunca durante el render. */}
+            {rows.map((row, index) => (
+              <TableRow key={row.plan.id}>
+                <TableCell className="min-w-56 max-w-md">
+                  <CellTitle href={planAllowed ? `/seguimiento/plan?requestId=${encodeURIComponent(row.request.id)}` : undefined} meta={<span className="flex h-5 items-center"><IdChip code={row.request.code} /></span>}>
+                    {row.request.title}
+                  </CellTitle>
+                </TableCell>
+                <TableCell className="whitespace-nowrap">
+                  <StatusBadge kind="plan" value={row.plan.status} />
+                </TableCell>
+                <RowActionsCell>
+                  <RowActions rowLabel={row.request.title} actions={rowActions(row, index)} />
+                </RowActionsCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </DataTable>
 
       <ConfirmDialog
         open={authorizing !== null}

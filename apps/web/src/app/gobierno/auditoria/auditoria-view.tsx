@@ -6,11 +6,11 @@ import * as React from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { History, X } from 'lucide-react';
 import {
-  DataTablePagination,
+  DataTable,
   ResultCount,
 } from '@/components/data-table';
 import { DataCardList } from '@/components/data-card-list';
-import { DataView, type DataViewState } from '@/components/data-view';
+import { type DataViewState } from '@/components/data-view';
 import { IdChip } from '@/components/id-chip';
 import { PageHeader } from '@/components/page-header';
 import { PageLayout } from '@/components/page-layout';
@@ -27,7 +27,6 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import {
-  Table,
   TableBody,
   TableCell,
   TableHead,
@@ -570,7 +569,7 @@ function AuditoriaViewContent(): React.ReactElement {
           </li>
         </ul>
       ) : null}
-      <DataView
+      <DataTable
         state={viewState}
         loading={{ rows: 8, columns: 6 }}
         mobileCards
@@ -592,9 +591,46 @@ function AuditoriaViewContent(): React.ReactElement {
           title: 'No hay eventos visibles.',
           description: 'Los cambios registrados dentro de tu alcance aparecerán aquí.',
         }}
-      >
-        <div className="hidden md:block">
-        <Table density="compact" scrollLabel="Tabla de eventos de auditoría">
+          density="compact"
+          scrollLabel="Tabla de eventos de auditoría"
+          cards={<DataCardList
+          label="Eventos de auditoría"
+          rows={events}
+          getKey={(event) => event.id}
+          card={(event) => ({
+            code: event.objectCode ? <IdChip code={event.objectCode} /> : undefined,
+            title: (
+              <span className="inline-flex min-h-11 items-center text-sm font-medium wrap-break-word">
+                {auditActionLabel(event.action)}
+              </span>
+            ),
+            subtitle: <ActorCell event={event} />,
+            badges: [<Badge key="object" variant="neutral">{auditObjectLabel(event.objectType)}</Badge>],
+            meta: [
+              { label: 'Objeto', wide: true, value: event.objectLabel },
+              { label: 'Fecha', wide: true, value: formatDateTime(event.createdAt) },
+              { label: 'Proceso', wide: true, value: processLabel(event.scopeProcessId) },
+            ],
+            footer: (
+              <Button type="button" variant="outline" onClick={() => setSelected(event)}>
+                Ver cambio
+              </Button>
+            ),
+          })}
+        />}
+          pagination={{
+              id: 'aud-paginacion',
+              page: page,
+              pageCount: pageCount,
+              from: from,
+              to: to,
+              filtered: total,
+              pageSize: pageSize,
+              onPageChange: handlePageChange,
+              onPageSizeChange: handlePageSizeChange,
+              noun: NOUN,
+            }}
+        >
           <TableHeader>
             <TableRow>
               <TableHead>Fecha</TableHead>
@@ -647,46 +683,7 @@ function AuditoriaViewContent(): React.ReactElement {
               </TableRow>
             ))}
           </TableBody>
-        </Table>
-        </div>
-        <DataCardList
-          label="Eventos de auditoría"
-          rows={events}
-          getKey={(event) => event.id}
-          card={(event) => ({
-            code: event.objectCode ? <IdChip code={event.objectCode} /> : undefined,
-            title: (
-              <span className="inline-flex min-h-11 items-center text-sm font-medium wrap-break-word">
-                {auditActionLabel(event.action)}
-              </span>
-            ),
-            subtitle: <ActorCell event={event} />,
-            badges: [<Badge key="object" variant="neutral">{auditObjectLabel(event.objectType)}</Badge>],
-            meta: [
-              { label: 'Objeto', wide: true, value: event.objectLabel },
-              { label: 'Fecha', wide: true, value: formatDateTime(event.createdAt) },
-              { label: 'Proceso', wide: true, value: processLabel(event.scopeProcessId) },
-            ],
-            footer: (
-              <Button type="button" variant="outline" onClick={() => setSelected(event)}>
-                Ver cambio
-              </Button>
-            ),
-          })}
-        />
-        <DataTablePagination
-          id="aud-paginacion"
-          page={page}
-          pageCount={pageCount}
-          from={from}
-          to={to}
-          filtered={total}
-          pageSize={pageSize}
-          onPageChange={handlePageChange}
-          onPageSizeChange={handlePageSizeChange}
-          noun={NOUN}
-        />
-      </DataView>
+        </DataTable>
       <VerCambioDialog
         event={selected}
         details={selected ? detailsOf(selected) : null}

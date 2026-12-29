@@ -5,8 +5,8 @@ import { BadgeCheck, Check, Info, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { DataCardList } from '@/components/data-card-list';
-import { CellTitle, DataTablePagination } from '@/components/data-table';
-import { DataView, type DataViewState } from '@/components/data-view';
+import { CellTitle, DataTable } from '@/components/data-table';
+import { type DataViewState } from '@/components/data-view';
 import { DescriptionList } from '@/components/description-list';
 import { IdChip } from '@/components/id-chip';
 import { InlineNotice } from '@/components/inline-notice';
@@ -19,7 +19,6 @@ import { PriorityBadge, PriorityLegend } from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
-  Table,
   TableBody,
   TableCell,
   TableHead,
@@ -402,7 +401,7 @@ export function RevisionView(): React.ReactElement {
             </div>
           </div>
         ) : null}
-        <DataView
+        <DataTable
           state={viewState}
           loading={{ rows: 3, columns: 4 }}
           mobileCards={{ footer: true }}
@@ -417,9 +416,79 @@ export function RevisionView(): React.ReactElement {
             title: 'No hay solicitudes pendientes de aprobación.',
             description: 'Las solicitudes priorizadas aparecerán aquí para su revisión.',
           }}
+          density="default"
+          scrollLabel="Tabla de compromisos por aprobar"
+          cards={<DataCardList
+            label="Compromisos por aprobar"
+            listRef={cardsRef}
+            rows={queueTable.pageRows}
+            getKey={(req) => req.id}
+            card={(req) => {
+              const index = queue.indexOf(req);
+              const acting = actingId === req.id || batchBusy;
+              const isSelected = selected.has(req.id);
+              return {
+                code: <IdChip code={req.code} />,
+                title: (
+                  <CellTitle
+                    touch
+                    href={
+                      allowedModules.has('requests')
+                        ? `/demanda/solicitudes/${encodeURIComponent(req.id)}`
+                        : undefined
+                    }
+                  >
+                    {req.title}
+                  </CellTitle>
+                ),
+                badges: [
+                  <PriorityBadge
+                    key="priority"
+                    variant="compact"
+                    score={req.currentScore}
+                    label={req.priorityLabel}
+                  />,
+                ],
+                meta: [{ label: 'Registro', value: formatDate(req.registeredAt) }],
+                busy: acting,
+                footer: canDecide ? (
+                  <div className="flex w-full items-center justify-between gap-3">
+                    <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm">
+                      <Checkbox
+                        className="size-5"
+                        checked={isSelected}
+                        disabled={batchBusy || (atLimit && !isSelected)}
+                        aria-describedby={atLimit && !isSelected ? 'tope-lote' : undefined}
+                        aria-label={`Seleccionar ${req.code}`}
+                        onChange={(event) => toggleSelected(req.id, event.target.checked)}
+                      />
+                      Seleccionar
+                    </label>
+                    <RowActions
+                      footer
+                      rowLabel={req.title}
+                      actions={decisionActions(req, index, acting)}
+                    />
+                  </div>
+                ) : (
+                  <span className="flex items-center text-sm text-muted-foreground">Solo lectura</span>
+                ),
+              };
+            }}
+          />}
+          pagination={{
+              id: 'apr-paginacion',
+              page: queueTable.page,
+              pageCount: queueTable.pageCount,
+              from: queueTable.from,
+              to: queueTable.to,
+              filtered: queueTable.filtered,
+              pageSize: queueTable.pageSize ?? 25,
+              onPageChange: queueTable.setPage,
+              onPageSizeChange: queueTable.setPageSize,
+              noun: QUEUE_NOUN,
+            }}
         >
-          <div className="hidden md:block">
-          <Table scrollLabel="Tabla de compromisos por aprobar">
             <TableHeader>
               <TableRow>
                 {canDecide ? (
@@ -490,79 +559,7 @@ export function RevisionView(): React.ReactElement {
                 );
               })}
             </TableBody>
-          </Table>
-          </div>
-          <DataCardList
-            label="Compromisos por aprobar"
-            listRef={cardsRef}
-            rows={queueTable.pageRows}
-            getKey={(req) => req.id}
-            card={(req) => {
-              const index = queue.indexOf(req);
-              const acting = actingId === req.id || batchBusy;
-              const isSelected = selected.has(req.id);
-              return {
-                code: <IdChip code={req.code} />,
-                title: (
-                  <CellTitle
-                    touch
-                    href={
-                      allowedModules.has('requests')
-                        ? `/demanda/solicitudes/${encodeURIComponent(req.id)}`
-                        : undefined
-                    }
-                  >
-                    {req.title}
-                  </CellTitle>
-                ),
-                badges: [
-                  <PriorityBadge
-                    key="priority"
-                    variant="compact"
-                    score={req.currentScore}
-                    label={req.priorityLabel}
-                  />,
-                ],
-                meta: [{ label: 'Registro', value: formatDate(req.registeredAt) }],
-                busy: acting,
-                footer: canDecide ? (
-                  <div className="flex w-full items-center justify-between gap-3">
-                    <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm">
-                      <Checkbox
-                        className="size-5"
-                        checked={isSelected}
-                        disabled={batchBusy || (atLimit && !isSelected)}
-                        aria-describedby={atLimit && !isSelected ? 'tope-lote' : undefined}
-                        aria-label={`Seleccionar ${req.code}`}
-                        onChange={(event) => toggleSelected(req.id, event.target.checked)}
-                      />
-                      Seleccionar
-                    </label>
-                    <RowActions
-                      footer
-                      rowLabel={req.title}
-                      actions={decisionActions(req, index, acting)}
-                    />
-                  </div>
-                ) : (
-                  <span className="flex items-center text-sm text-muted-foreground">Solo lectura</span>
-                ),
-              };
-            }}
-          />
-          <DataTablePagination
-            id="apr-paginacion"
-            page={queueTable.page}
-            pageCount={queueTable.pageCount}
-            from={queueTable.from}
-            to={queueTable.to}
-            filtered={queueTable.filtered}
-            pageSize={queueTable.pageSize ?? 25}
-            onPageChange={queueTable.setPage}
-            onPageSizeChange={queueTable.setPageSize}
-            noun={QUEUE_NOUN}
-          />
-        </DataView>
+          </DataTable>
       </Section>
 
       {/* Autorización de planes: se añade a la cola de compromiso. Oculta para

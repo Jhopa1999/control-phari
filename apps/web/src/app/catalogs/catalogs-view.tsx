@@ -4,11 +4,11 @@ import * as React from 'react';
 import { ListTree, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import {
-  DataTablePagination,
+  DataTable,
   ResultCount,
   SortableTableHead,
 } from '@/components/data-table';
-import { DataView, type DataViewState } from '@/components/data-view';
+import { type DataViewState } from '@/components/data-view';
 import Link from 'next/link';
 import { InlineNotice } from '@/components/inline-notice';
 import { PageHeader } from '@/components/page-header';
@@ -17,7 +17,6 @@ import { RowActions, RowActionsCell, type RowAction } from '@/components/row-act
 import { StatusBadge } from '@/components/status-badge';
 import { FilterField, Toolbar } from '@/components/toolbar';
 import { Button, buttonVariants } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import {
   Select,
   SelectContent,
@@ -26,7 +25,6 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import {
-  Table,
   TableBody,
   TableCell,
   TableHead,
@@ -66,14 +64,29 @@ function messageOf(err: unknown): string {
     : 'Ocurrió un error inesperado. Inténtalo de nuevo.';
 }
 
+const ALL_CATALOGS = 'all';
+
+/** Filtros que viajan a la API: catálogo exacto y estado. */
+function buildFilters(catalog: string, active: ActiveFilter): CatalogFilters {
+  const filters: CatalogFilters = {};
+  if (catalog !== ALL_CATALOGS) filters.catalog = catalog;
+  if (active === 'active') filters.active = true;
+  if (active === 'inactive') filters.active = false;
+  return filters;
+}
+
+/** Une los catálogos conocidos con otros nuevos, sin repetir y en orden alfabético. */
+function mergeCatalogs(known: readonly string[], found: readonly string[]): string[] {
+  return [...new Set([...known, ...found])].sort((a, b) => a.localeCompare(b));
+}
+
 function isActiveFilter(value: string): value is ActiveFilter {
   return value === 'all' || value === 'active' || value === 'inactive';
 }
 
 /**
  * Maestras (design §11.22, patrón A). La usan /catalogs y
- * /administracion/maestras. Los filtros van al servidor y solo se aplican con
- * «Aplicar» (o Enter); orden y paginación en cliente sobre lo recibido.
+ * /administracion/maestras. Los filtros van al servidor y se aplican al elegir;`n * orden y paginación en cliente sobre lo recibido.
  */
 export function CatalogsView(): React.ReactElement {
   // La escritura es del módulo «admin» de la matriz (solo el jefe de área); la
@@ -87,8 +100,12 @@ export function CatalogsView(): React.ReactElement {
   const [state, setState] = React.useState<LoadState>('loading');
   const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
 
-  // Valores de los filtros; se envían al backend al pulsar «Aplicar».
-  const [catalogInput, setCatalogInput] = React.useState('');
+  // Filtros: se aplican al elegir (la API compara el catálogo exacto, por eso es un selector).
+  const [catalogFilter, setCatalogFilter] = React.useState(ALL_CATALOGS);
+  // Catálogos conocidos: salen de las cargas sin filtro de catálogo y se acumulan en la sesión.
+  const [knownCatalogs, setKnownCatalogs] = React.useState<string[]>([]);
+  // Recarga por filtro o por una acción: se conservan las filas hasta que llegue la respuesta.
+  const [reloading, setReloading] = React.useState(false);
   const [activeFilter, setActiveFilter] = React.useState<ActiveFilter>('all');
 
   const [dialogOpen, setDialogOpen] = React.useState(false);
@@ -101,52 +118,62 @@ export function CatalogsView(): React.ReactElement {
   }>({ catalog: null, code: null });
   const [togglingId, setTogglingId] = React.useState<string | null>(null);
 
-  const buildFilters = React.useCallback((): CatalogFilters => {
-    const filters: CatalogFilters = {};
-    const catalog = catalogInput.trim();
-    if (catalog) filters.catalog = catalog;
-    if (activeFilter === 'active') filters.active = true;
-    if (activeFilter === 'inactive') filters.active = false;
-    return filters;
-  }, [catalogInput, activeFilter]);
-
-  const loadData = React.useCallback(() => {
-    return listCatalogItems(buildFilters())
+  const requestSeq = React.useRef(0);
+  const catalogTriggerRef = React.useRef<HTMLButtonElement>(null);
+  const loadData = React.useCallback((filters: CatalogFilters) => {
+    const seq = ++requestSeq.current;
+    return listCatalogItems(filters)
       .then((data) => {
+        // Gana la última petición: una respuesta obsoleta no pisa a una más reciente.
+        if (seq !== requestSeq.current) return;
         setItems(data);
+        if (!filters.catalog) {
+          setKnownCatalogs((prev) => mergeCatalogs(prev, data.map((item) => item.catalog)));
+        }
         setState('success');
+        setReloading(false);
       })
       .catch((err: unknown) => {
+        if (seq !== requestSeq.current) return;
         setErrorMessage(messageOf(err));
         setState('error');
+        setReloading(false);
       });
-  }, [buildFilters]);
-  const load = React.useCallback(async () => {
-    setState('loading');
-    await loadData();
-  }, [loadData]);
-
-  // Carga inicial.
-  React.useEffect(() => {
-    void loadData();
-    // Solo al montar; los filtros se aplican con el botón «Aplicar».
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
+  // Carga inicial (con esqueleto).
+  React.useEffect(() => {
+    void loadData({});
+  }, [loadData]);
   const table = useClientTable({
     rows: items,
     comparators: COMPARATORS,
     // Orden de la API por defecto.
     defaultSort: null,
+    // Cambiar un filtro vuelve a la página 1.
+    resetKey: `${catalogFilter}|${activeFilter}`,
     pageSize: 25,
   });
-
-  function handleApplyFilters(event: React.FormEvent<HTMLFormElement>): void {
-    event.preventDefault();
-    void load();
+  function applyFilters(catalog: string, active: ActiveFilter): void {
+    setCatalogFilter(catalog);
+    setActiveFilter(active);
+    setReloading(true);
+    void loadData(buildFilters(catalog, active));
   }
-
-  function openCreate(): void {
+  // Tras crear o activar/desactivar: se conservan las filas y los filtros.
+  async function refresh(): Promise<void> {
+    setReloading(true);
+    await loadData(buildFilters(catalogFilter, activeFilter));
+  }
+  // «Reintentar» tras un error: vuelve al esqueleto.
+  function retry(): void {
+    setState('loading');
+    void loadData(buildFilters(catalogFilter, activeFilter));
+  }
+  const hasFilters = catalogFilter !== ALL_CATALOGS || activeFilter !== 'all';
+  function clearFilters(): void {
+    applyFilters(ALL_CATALOGS, 'all');
+    catalogTriggerRef.current?.focus();
+  }  function openCreate(): void {
     setEditing(null);
     setServerErrors({ catalog: null, code: null });
     setFormError(null);
@@ -187,7 +214,10 @@ export function CatalogsView(): React.ReactElement {
       }
       setDialogOpen(false);
       setEditing(null);
-      await load();
+      if (!editing) {
+        setKnownCatalogs((prev) => mergeCatalogs(prev, [values.catalog.trim().toUpperCase()]));
+      }
+      await refresh();
     } catch (err) {
       // Fallo: el diálogo sigue abierto. Un 409 al crear o un mensaje de
       // formato conocido marcan su campo (sin toast); el resto va al aviso del
@@ -214,7 +244,7 @@ export function CatalogsView(): React.ReactElement {
     try {
       await updateCatalogItem(item.id, { active: !item.active });
       toast.success(item.active ? 'Elemento desactivado.' : 'Elemento activado.');
-      await load();
+      await refresh();
     } catch (err) {
       toast.error(messageOf(err));
     } finally {
@@ -281,59 +311,71 @@ export function CatalogsView(): React.ReactElement {
         </InlineNotice>
       ) : null}
 
-      <form onSubmit={handleApplyFilters}>
-        <Toolbar
-          label="Filtros de maestras"
-          end={
-            state !== 'error' ? (
+      <Toolbar
+        label="Filtros de maestras"
+        end={
+          <>
+            {state !== 'error' ? (
               <ResultCount
-                loading={state === 'loading'}
+                loading={state === 'loading' || reloading}
+                spinner
                 total={table.total}
                 filtered={table.filtered}
                 noun={NOUN}
               />
-            ) : null
-          }
-        >
-          <FilterField id="filter-catalog" label="Catálogo" className="sm:w-64">
-            <Input
-              id="filter-catalog"
-              placeholder="Todos"
+            ) : null}
+            {hasFilters ? (
+              <Button type="button" variant="ghost" size="sm" onClick={clearFilters}>
+                Limpiar filtros
+              </Button>
+            ) : null}
+          </>
+        }
+      >
+        <FilterField id="filter-catalog" label="Catálogo" className="sm:w-72">
+          <Select
+            value={catalogFilter}
+            onValueChange={(value) => applyFilters(value, activeFilter)}
+          >
+            <SelectTrigger id="filter-catalog" ref={catalogTriggerRef}>
+              <SelectValue placeholder="Todos" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL_CATALOGS}>Todos</SelectItem>
+              {knownCatalogs.map((catalog) => (
+                <SelectItem key={catalog} value={catalog}>
+                  {catalog}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </FilterField>
+        <FilterField id="filter-active" label="Estado" className="sm:w-48">
+          <Select
+            value={activeFilter}
+            onValueChange={(value) => {
+              if (isActiveFilter(value)) applyFilters(catalogFilter, value);
+            }}
+          >
+            <SelectTrigger id="filter-active">
+              <SelectValue placeholder="Todos" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Todos</SelectItem>
+              <SelectItem value="active">Activos</SelectItem>
+              <SelectItem value="inactive">Inactivos</SelectItem>
+            </SelectContent>
+          </Select>
+        </FilterField>
+      </Toolbar>
 
-              value={catalogInput}
-              onChange={(e) => setCatalogInput(e.target.value)}
-            />
-          </FilterField>
-          <FilterField id="filter-active" label="Estado" className="sm:w-48">
-            <Select
-              value={activeFilter}
-              onValueChange={(value) => {
-                if (isActiveFilter(value)) setActiveFilter(value);
-              }}
-            >
-              <SelectTrigger id="filter-active">
-                <SelectValue placeholder="Todos" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Todos</SelectItem>
-                <SelectItem value="active">Activos</SelectItem>
-                <SelectItem value="inactive">Inactivos</SelectItem>
-              </SelectContent>
-            </Select>
-          </FilterField>
-          <Button type="submit" variant="secondary">
-            Aplicar
-          </Button>
-        </Toolbar>
-      </form>
-
-      <DataView
+      <DataTable
         state={viewState}
         loading={{ rows: 6, columns: 7 }}
         error={{
           title: 'No fue posible cargar los elementos.',
           message: errorMessage,
-          onRetry: () => void load(),
+          onRetry: retry,
         }}
         empty={{
           icon: ListTree,
@@ -343,8 +385,21 @@ export function CatalogsView(): React.ReactElement {
             : 'Ajusta los filtros para ver otros valores.',
           action: newButton,
         }}
-      >
-        <Table density="compact" scrollLabel="Tabla de elementos de maestras">
+          density="compact"
+          scrollLabel="Tabla de elementos de maestras"
+          pagination={{
+              id: 'maestras-paginacion',
+              page: table.page,
+              pageCount: table.pageCount,
+              from: table.from,
+              to: table.to,
+              filtered: table.filtered,
+              pageSize: table.pageSize ?? 25,
+              onPageChange: table.setPage,
+              onPageSizeChange: table.setPageSize,
+              noun: NOUN,
+            }}
+        >
           <TableHeader>
             <TableRow>
               <SortableTableHead
@@ -381,9 +436,9 @@ export function CatalogsView(): React.ReactElement {
           <TableBody>
             {table.pageRows.map((item) => (
               <TableRow key={item.id}>
-                <TableCell className="font-medium whitespace-nowrap">{item.catalog}</TableCell>
+                <TableCell className="whitespace-nowrap text-muted-foreground">{item.catalog}</TableCell>
                 <TableCell className="whitespace-nowrap">{item.code}</TableCell>
-                <TableCell className="min-w-40">{item.label}</TableCell>
+                <TableCell className="min-w-40 font-medium">{item.label}</TableCell>
                 <TableCell className="whitespace-nowrap">
                   <StatusBadge kind="active" value={String(item.active)} />
                 </TableCell>
@@ -399,20 +454,7 @@ export function CatalogsView(): React.ReactElement {
               </TableRow>
             ))}
           </TableBody>
-        </Table>
-        <DataTablePagination
-          id="maestras-paginacion"
-          page={table.page}
-          pageCount={table.pageCount}
-          from={table.from}
-          to={table.to}
-          filtered={table.filtered}
-          pageSize={table.pageSize ?? 25}
-          onPageChange={table.setPage}
-          onPageSizeChange={table.setPageSize}
-          noun={NOUN}
-        />
-      </DataView>
+        </DataTable>
 
       <CatalogFormDialog
         open={dialogOpen}

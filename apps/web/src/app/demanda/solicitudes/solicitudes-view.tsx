@@ -7,12 +7,12 @@ import { Inbox, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   CellTitle,
-  DataTablePagination,
+  DataTable,
   ResultCount,
   SortableTableHead,
 } from '@/components/data-table';
 import { DataCardList } from '@/components/data-card-list';
-import { DataView, type DataViewState } from '@/components/data-view';
+import { type DataViewState } from '@/components/data-view';
 import { IdChip } from '@/components/id-chip';
 import { PageHeader } from '@/components/page-header';
 import { PageLayout } from '@/components/page-layout';
@@ -22,7 +22,6 @@ import { MultiSelectFilter } from '@/components/multi-select-filter';
 import { SearchInput, Toolbar } from '@/components/toolbar';
 import { Button } from '@/components/ui/button';
 import {
-  Table,
   TableBody,
   TableCell,
   TableHead,
@@ -432,7 +431,7 @@ export function SolicitudesView(): React.ReactElement {
       </Toolbar>
 
 
-      <DataView
+      <DataTable
         state={viewState}
         loading={{ rows: 8, columns: 8 }}
         mobileCards
@@ -456,16 +455,81 @@ export function SolicitudesView(): React.ReactElement {
           title: 'Sin resultados',
           description: 'Ninguna solicitud coincide con la búsqueda o los filtros.',
         }}
-      >
-        <ServerListBody
+          density="default"
+          scrollLabel="Tabla de solicitudes"
+          cards={<DataCardList
+          label="Solicitudes"
+          rows={table.rows}
+          getKey={(r) => r.id}
+          sort={{
+            value: table.sort,
+            onChange: table.setSort,
+            options: [
+              { key: 'code', label: 'ID' },
+              { key: 'title', label: 'Título' },
+              { key: 'state', label: 'Estado' },
+              { key: 'priority', label: 'Prioridad' },
+              { key: 'registered', label: 'Registro' },
+            ],
+          }}
+          card={(r) => ({
+            title: (
+              <CellTitle touch onOpen={() => openTitle(r)}>
+                {r.title}
+              </CellTitle>
+            ),
+            subtitle: (
+              <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <IdChip code={r.code} />
+                {r.mainProcessName
+                  ? [r.mainProcessName, r.mainProcessCode].filter(Boolean).join(' · ')
+                  : 'Sin proceso aún'}
+              </span>
+            ),
+            badges: [
+              <StatusBadge key="state" kind="request" value={r.operationalState} />,
+              r.currentTriageDecision ? (
+                <StatusBadge key="triage" kind="triage" value={r.currentTriageDecision} />
+              ) : null,
+              <PriorityBadge
+                key="priority"
+                variant="compact"
+                score={r.currentScore}
+                label={r.priorityLabel}
+              />,
+            ],
+            meta: [
+              ...(r.assetName ? [{ label: 'Activo', value: r.assetName }] : []),
+              { label: 'Registro', value: formatDate(r.registeredAt) },
+            ],
+            actions: <RowActions menuOnly rowLabel={r.title} actions={rowActions(r)} />,
+          })}
+        />}
+          wrapBody={(body) => (
+            <ServerListBody
           containerRef={listRef}
           reloading={table.status === 'reloading'}
           reloadFailed={table.status === 'reload-error'}
           onRetry={table.reload}
           truncated={table.truncated}
+        >{body}</ServerListBody>
+          )}
+          pagination={{
+              id: 'sol-paginacion',
+              page: table.page,
+              pageCount: table.pageCount,
+              from: table.from,
+              to: table.to,
+              filtered: table.total,
+              pageSize: table.pageSize,
+              onPageChange: table.setPage,
+              onPageSizeChange: table.setPageSize,
+              noun: NOUN,
+              showingPrefix: true,
+              busy: table.busy,
+              fallbackFocusRef: listRef,
+            }}
         >
-        <div className="hidden md:block">
-        <Table scrollLabel="Tabla de solicitudes">
           <TableHeader>
             <TableRow>
               <SortableTableHead
@@ -555,73 +619,7 @@ export function SolicitudesView(): React.ReactElement {
               </TableRow>
             ))}
           </TableBody>
-        </Table>
-        </div>
-        <DataCardList
-          label="Solicitudes"
-          rows={table.rows}
-          getKey={(r) => r.id}
-          sort={{
-            value: table.sort,
-            onChange: table.setSort,
-            options: [
-              { key: 'code', label: 'ID' },
-              { key: 'title', label: 'Título' },
-              { key: 'state', label: 'Estado' },
-              { key: 'priority', label: 'Prioridad' },
-              { key: 'registered', label: 'Registro' },
-            ],
-          }}
-          card={(r) => ({
-            title: (
-              <CellTitle touch onOpen={() => openTitle(r)}>
-                {r.title}
-              </CellTitle>
-            ),
-            subtitle: (
-              <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                <IdChip code={r.code} />
-                {r.mainProcessName
-                  ? [r.mainProcessName, r.mainProcessCode].filter(Boolean).join(' · ')
-                  : 'Sin proceso aún'}
-              </span>
-            ),
-            badges: [
-              <StatusBadge key="state" kind="request" value={r.operationalState} />,
-              r.currentTriageDecision ? (
-                <StatusBadge key="triage" kind="triage" value={r.currentTriageDecision} />
-              ) : null,
-              <PriorityBadge
-                key="priority"
-                variant="compact"
-                score={r.currentScore}
-                label={r.priorityLabel}
-              />,
-            ],
-            meta: [
-              ...(r.assetName ? [{ label: 'Activo', value: r.assetName }] : []),
-              { label: 'Registro', value: formatDate(r.registeredAt) },
-            ],
-            actions: <RowActions menuOnly rowLabel={r.title} actions={rowActions(r)} />,
-          })}
-        />
-        <DataTablePagination
-          id="sol-paginacion"
-          page={table.page}
-          pageCount={table.pageCount}
-          from={table.from}
-          to={table.to}
-          filtered={table.total}
-          pageSize={table.pageSize}
-          onPageChange={table.setPage}
-          onPageSizeChange={table.setPageSize}
-          noun={NOUN}
-          showingPrefix
-          busy={table.busy}
-          fallbackFocusRef={listRef}
-        />
-        </ServerListBody>
-      </DataView>
+        </DataTable>
 
       <SolicitudFormDialog
         open={dialogOpen}

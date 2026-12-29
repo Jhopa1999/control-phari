@@ -7,8 +7,8 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { ClipboardList, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { DataCardList } from '@/components/data-card-list';
-import { DataTablePagination, ResultCount } from '@/components/data-table';
-import { DataView, type DataViewState } from '@/components/data-view';
+import { DataTable, ResultCount } from '@/components/data-table';
+import { type DataViewState } from '@/components/data-view';
 import { PageHeader } from '@/components/page-header';
 import { PageLayout } from '@/components/page-layout';
 import { StatTile, StatStrip } from '@/components/stat-tile';
@@ -25,7 +25,6 @@ import {
 } from '@/components/ui/select';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
-  Table,
   TableBody,
   TableCell,
   TableHead,
@@ -568,7 +567,7 @@ function BitacoraViewContent(): React.ReactElement {
         </FilterField>
       </Toolbar>
 
-      <DataView
+      <DataTable
         state={viewState}
         mobileCards
         loading={{ rows: 8, columns: 6 }}
@@ -591,9 +590,44 @@ function BitacoraViewContent(): React.ReactElement {
           title: 'Ningún diario coincide con los filtros.',
           description: 'Prueba con otro rango de fechas o quita algún filtro.',
         }}
-      >
-        <div className="hidden md:block">
-          <Table density="compact" scrollLabel="Tabla de diarios">
+          density="compact"
+          scrollLabel="Tabla de diarios"
+          cards={<DataCardList
+          label="Diarios"
+          rows={logs}
+          getKey={(log) => log.id}
+          card={(log) => ({
+            title: (
+              <button
+                type="button"
+                className="rounded-sm text-left font-medium text-link focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                onClick={() => setParams({ diario: log.id }, true)}
+              >
+                {formatDateOnlyWithWeekday(log.date)}
+              </button>
+            ),
+            subtitle: showPerson ? `${personName(log)} · ${orDash(log.processName)}` : orDash(log.processName),
+            badges: [<StatusBadge key="s" kind="log" value={log.returned ? 'DEVUELTO' : log.status} />],
+            note: log.dayNotes,
+            meta: [
+              { label: 'Actividades', value: log.activities.length },
+              { label: 'Horas', value: formatHours(log.totalHours) },
+            ],
+          })}
+        />}
+          pagination={{
+              id: 'bit-paginacion',
+              page: url.pagina,
+              pageCount: pageCount,
+              from: from,
+              to: to,
+              filtered: total,
+              pageSize: url.tam,
+              onPageChange: (next) => setParams({ pagina: next > 1 ? String(next) : null }, true),
+              onPageSizeChange: (size) => setParams({ tam: size === DEFAULT_PAGE_SIZE ? null : String(size), pagina: null }),
+              noun: NOUN,
+            }}
+        >
             <TableHeader>
               <TableRow>
                 <TableHead scope="col">Fecha</TableHead>
@@ -675,44 +709,7 @@ function BitacoraViewContent(): React.ReactElement {
                 </TableRow>
               ))}
             </TableBody>
-          </Table>
-        </div>
-        <DataCardList
-          label="Diarios"
-          rows={logs}
-          getKey={(log) => log.id}
-          card={(log) => ({
-            title: (
-              <button
-                type="button"
-                className="rounded-sm text-left font-medium text-link focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                onClick={() => setParams({ diario: log.id }, true)}
-              >
-                {formatDateOnlyWithWeekday(log.date)}
-              </button>
-            ),
-            subtitle: showPerson ? `${personName(log)} · ${orDash(log.processName)}` : orDash(log.processName),
-            badges: [<StatusBadge key="s" kind="log" value={log.returned ? 'DEVUELTO' : log.status} />],
-            note: log.dayNotes,
-            meta: [
-              { label: 'Actividades', value: log.activities.length },
-              { label: 'Horas', value: formatHours(log.totalHours) },
-            ],
-          })}
-        />
-        <DataTablePagination
-          id="bit-paginacion"
-          page={url.pagina}
-          pageCount={pageCount}
-          from={from}
-          to={to}
-          filtered={total}
-          pageSize={url.tam}
-          onPageChange={(next) => setParams({ pagina: next > 1 ? String(next) : null }, true)}
-          onPageSizeChange={(size) => setParams({ tam: size === DEFAULT_PAGE_SIZE ? null : String(size), pagina: null })}
-          noun={NOUN}
-        />
-      </DataView>
+          </DataTable>
 
       <DiarioFormDialog
         open={diarioOpen}

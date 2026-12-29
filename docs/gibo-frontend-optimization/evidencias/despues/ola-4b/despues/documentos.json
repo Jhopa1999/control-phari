@@ -1,0 +1,168 @@
+{
+  "ruta": "/activos/documentos",
+  "mediciones": {
+    "1440x900": [
+      {
+        "region": "Tabla de documentos",
+        "regionFocusable": true,
+        "densidad": "twoline",
+        "columnas": [
+          "Código",
+          "TítuloTítulo, ordenar",
+          "Activo",
+          "Proceso",
+          "Solicitud",
+          "Versión",
+          "EstadoEstado, ordenar",
+          "Acciones"
+        ],
+        "columnasVisibles": [
+          "Código",
+          "TítuloTítulo, ordenar",
+          "Activo",
+          "Versión",
+          "EstadoEstado, ordenar",
+          "Acciones"
+        ],
+        "ordenables": 3,
+        "filas": 25,
+        "alturaPrimeraFila": 52,
+        "filasVisiblesSinDesplazar": 12,
+        "accionesPrimeraFila": [
+          "Código DOC-0004, copiar",
+          "Código ACT-0020, copiar",
+          "Código PRY-0024, copiar",
+          "Ver",
+          "Editar",
+          "Más acciones para «Acta de cierre»"
+        ],
+        "paginacion": null,
+        "textoPaginacion": null,
+        "paradasDeTeclado": 128,
+        "anchoTabla": 1134,
+        "anchoRegion": 1134,
+        "desbordaHorizontal": false,
+        "estiloFoco": "none"
+      }
+    ],
+    "1366x768": [
+      {
+        "region": "Tabla de documentos",
+        "regionFocusable": true,
+        "densidad": "twoline",
+        "columnas": [
+          "Código",
+          "TítuloTítulo, ordenar",
+          "Activo",
+          "Proceso",
+          "Solicitud",
+          "Versión",
+          "EstadoEstado, ordenar",
+          "Acciones"
+        ],
+        "columnasVisibles": [
+          "Código",
+          "TítuloTítulo, ordenar",
+          "Activo",
+          "Versión",
+          "EstadoEstado, ordenar",
+          "Acciones"
+        ],
+        "ordenables": 3,
+        "filas": 25,
+        "alturaPrimeraFila": 52,
+        "filasVisiblesSinDesplazar": 10,
+        "accionesPrimeraFila": [
+          "Código DOC-0004, copiar",
+          "Código ACT-0020, copiar",
+          "Código PRY-0024, copiar",
+          "Ver",
+          "Editar",
+          "Más acciones para «Acta de cierre»"
+        ],
+        "paginacion": null,
+        "textoPaginacion": null,
+        "paradasDeTeclado": 128,
+        "anchoTabla": 1060,
+        "anchoRegion": 1060,
+        "desbordaHorizontal": false,
+        "estiloFoco": "none"
+      }
+    ]
+  },
+  "estados": {},
+  "tecladoPrimerasParadasEnTabla": [
+    {
+      "etiqueta": "Tabla de documentos",
+      "tag": "div",
+      "enTabla": true,
+      "region": "Tabla de documentos"
+    },
+    {
+      "etiqueta": "TítuloTítulo, ordenar",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de documentos"
+    },
+    {
+      "etiqueta": "EstadoEstado, ordenar",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de documentos"
+    },
+    {
+      "etiqueta": "Código DOC-0004, copiar",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de documentos"
+    },
+    {
+      "etiqueta": "Código ACT-0020, copiar",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de documentos"
+    },
+    {
+      "etiqueta": "Ver",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de documentos"
+    },
+    {
+      "etiqueta": "Editar",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de documentos"
+    },
+    {
+      "etiqueta": "Más acciones para «Acta de cierre»",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de documentos"
+    },
+    {
+      "etiqueta": "Código DOC-0007, copiar",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de documentos"
+    },
+    {
+      "etiqueta": "Código ACT-0019, copiar",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de documentos"
+    },
+    {
+      "etiqueta": "Ver",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de documentos"
+    },
+    {
+      "etiqueta": "Editar",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de documentos"
+    }
+  ]
+}

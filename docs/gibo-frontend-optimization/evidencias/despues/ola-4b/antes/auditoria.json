@@ -1,0 +1,148 @@
+{
+  "ruta": "/gobierno/auditoria",
+  "mediciones": {
+    "1440x900": [
+      {
+        "region": "Tabla de eventos de auditoría",
+        "regionFocusable": true,
+        "densidad": "compact",
+        "columnas": [
+          "Fecha",
+          "Actor",
+          "Proceso",
+          "Acción",
+          "Objeto",
+          "Cambio"
+        ],
+        "columnasVisibles": [
+          "Fecha",
+          "Actor",
+          "Proceso",
+          "Acción",
+          "Objeto",
+          "Cambio"
+        ],
+        "ordenables": 0,
+        "filas": 25,
+        "alturaPrimeraFila": 32,
+        "filasVisiblesSinDesplazar": 20,
+        "accionesPrimeraFila": [
+          "Ver cambio"
+        ],
+        "paginacion": null,
+        "textoPaginacion": null,
+        "paradasDeTeclado": 35,
+        "anchoTabla": 1134,
+        "anchoRegion": 1134,
+        "desbordaHorizontal": false,
+        "estiloFoco": "none"
+      }
+    ],
+    "1366x768": [
+      {
+        "region": "Tabla de eventos de auditoría",
+        "regionFocusable": true,
+        "densidad": "compact",
+        "columnas": [
+          "Fecha",
+          "Actor",
+          "Proceso",
+          "Acción",
+          "Objeto",
+          "Cambio"
+        ],
+        "columnasVisibles": [
+          "Fecha",
+          "Actor",
+          "Proceso",
+          "Acción",
+          "Objeto",
+          "Cambio"
+        ],
+        "ordenables": 0,
+        "filas": 25,
+        "alturaPrimeraFila": 32,
+        "filasVisiblesSinDesplazar": 16,
+        "accionesPrimeraFila": [
+          "Ver cambio"
+        ],
+        "paginacion": null,
+        "textoPaginacion": null,
+        "paradasDeTeclado": 35,
+        "anchoTabla": 1060,
+        "anchoRegion": 1060,
+        "desbordaHorizontal": false,
+        "estiloFoco": "none"
+      }
+    ]
+  },
+  "estados": {},
+  "tecladoPrimerasParadasEnTabla": [
+    {
+      "etiqueta": "Tabla de eventos de auditoría",
+      "tag": "div",
+      "enTabla": true,
+      "region": "Tabla de eventos de auditoría"
+    },
+    {
+      "etiqueta": "Ver cambio",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de eventos de auditoría"
+    },
+    {
+      "etiqueta": "Ver cambio",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de eventos de auditoría"
+    },
+    {
+      "etiqueta": "Ver cambio",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de eventos de auditoría"
+    },
+    {
+      "etiqueta": "Ver cambio",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de eventos de auditoría"
+    },
+    {
+      "etiqueta": "Ver cambio",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de eventos de auditoría"
+    },
+    {
+      "etiqueta": "Ver cambio",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de eventos de auditoría"
+    },
+    {
+      "etiqueta": "Ver cambio",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de eventos de auditoría"
+    },
+    {
+      "etiqueta": "Ver cambio",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de eventos de auditoría"
+    },
+    {
+      "etiqueta": "Ver cambio",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de eventos de auditoría"
+    },
+    {
+      "etiqueta": "Código PRY-0076, copiar",
+      "tag": "button",
+      "enTabla": true,
+      "region": "Tabla de eventos de auditoría"
+    }
+  ]
+}

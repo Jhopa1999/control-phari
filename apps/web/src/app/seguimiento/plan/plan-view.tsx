@@ -21,9 +21,9 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { ConfirmDialog } from '@/components/confirm-dialog';
-import { CellTitle, ResultCount, SortableTableHead } from '@/components/data-table';
+import { CellTitle, DataTable, ResultCount, SortableTableHead } from '@/components/data-table';
 import { DataCardList } from '@/components/data-card-list';
-import { DataView, type DataViewState } from '@/components/data-view';
+import { type DataViewState } from '@/components/data-view';
 import { IdChip } from '@/components/id-chip';
 import { DisabledReason } from '@/components/disabled-reason';
 import { EmptyState } from '@/components/empty-state';
@@ -52,7 +52,6 @@ import {
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import {
-  Table,
   TableBody,
   TableCell,
   TableHead,
@@ -869,7 +868,7 @@ export function PlanView(): React.ReactElement {
           ) : undefined
         }
       >
-        <DataView
+        <DataTable
           state={phases.length === 0 ? 'empty' : 'ready'}
           empty={{
             icon: ClipboardList,
@@ -879,9 +878,39 @@ export function PlanView(): React.ReactElement {
               : 'Este plan no tiene fases.',
             size: 'compact',
           }}
+          density="compact"
+          scrollLabel="Tabla de fases"
+          cards={<DataCardList
+            label="Fases del plan"
+            rows={phases}
+            getKey={(phase) => phase.id}
+            card={(phase) => {
+              const index = phases.indexOf(phase);
+              const isInitial = phase.id === initialPhaseId;
+              const count = taskCountByPhase.get(phase.id) ?? 0;
+              return {
+                code: <IdChip code={phase.code} variant="short" />,
+                title: <span className="inline-flex min-h-11 items-center font-medium wrap-break-word">{phase.name}</span>,
+                subtitle: phase.deliverable ? `Entregable: ${phase.deliverable}` : undefined,
+                badges: isInitial ? [<Badge key="initial" variant="neutral">Fase inicial</Badge>] : [],
+                note: isInitial && count > 0 ? LOCK : undefined,
+                meta: [
+                  {
+                    label: 'Fechas',
+                    value:
+                      phase.startDate || phase.endDate
+                        ? `${formatDateOnly(phase.startDate)} → ${formatDateOnly(phase.endDate)}`
+                        : '—',
+                  },
+                  { label: 'Tareas', value: count },
+                ],
+                actions: canEdit ? (
+                  <RowActions menuOnly rowLabel={phase.name} actions={phaseActions(phase, index)} />
+                ) : undefined,
+              };
+            }}
+          />}
         >
-          <div className="hidden md:block">
-          <Table density="compact" scrollLabel="Tabla de fases">
             <TableHeader>
               <TableRow>
                 <TableHead className="w-10 text-right">#</TableHead>
@@ -944,39 +973,7 @@ export function PlanView(): React.ReactElement {
                 );
               })}
             </TableBody>
-          </Table>
-          </div>
-          <DataCardList
-            label="Fases del plan"
-            rows={phases}
-            getKey={(phase) => phase.id}
-            card={(phase) => {
-              const index = phases.indexOf(phase);
-              const isInitial = phase.id === initialPhaseId;
-              const count = taskCountByPhase.get(phase.id) ?? 0;
-              return {
-                code: <IdChip code={phase.code} variant="short" />,
-                title: <span className="inline-flex min-h-11 items-center font-medium wrap-break-word">{phase.name}</span>,
-                subtitle: phase.deliverable ? `Entregable: ${phase.deliverable}` : undefined,
-                badges: isInitial ? [<Badge key="initial" variant="neutral">Fase inicial</Badge>] : [],
-                note: isInitial && count > 0 ? LOCK : undefined,
-                meta: [
-                  {
-                    label: 'Fechas',
-                    value:
-                      phase.startDate || phase.endDate
-                        ? `${formatDateOnly(phase.startDate)} → ${formatDateOnly(phase.endDate)}`
-                        : '—',
-                  },
-                  { label: 'Tareas', value: count },
-                ],
-                actions: canEdit ? (
-                  <RowActions menuOnly rowLabel={phase.name} actions={phaseActions(phase, index)} />
-                ) : undefined,
-              };
-            }}
-          />
-        </DataView>
+          </DataTable>
       </Section>
     );
   }
@@ -1109,7 +1106,7 @@ export function PlanView(): React.ReactElement {
             onRequestDeleteTask={requestDeleteTask}
           />
         ) : (
-        <DataView
+        <DataTable
           state={viewState}
           empty={{
             icon: ListChecks,
@@ -1119,9 +1116,94 @@ export function PlanView(): React.ReactElement {
               : 'Este plan no tiene tareas.',
             size: 'compact',
           }}
+          density="default"
+          scrollLabel="Tabla de tareas del plan"
+          cards={<DataCardList
+            label="Tareas del plan"
+            rows={taskTable.pageRows}
+            getKey={(task) => task.id}
+            sort={{
+              value: taskTable.sort,
+              onChange: taskTable.setSort,
+              options: [
+                { key: 'end', label: 'Plazo' },
+                { key: 'status', label: 'Estado' },
+              ],
+            }}
+            card={(task) => {
+              const due = taskDueInfo(task, todayLocal);
+              const dueText = dueLabel(due);
+              const pendingPredecessors = task.predecessors.filter((p) => p.status !== 'TERMINADA').length;
+              const cannotChangeStatus =
+                !isPlanManager && task.responsibleUserId !== permissions?.userId;
+              return {
+                code: <IdChip code={task.code} variant="short" />,
+                title: (
+                  <CellTitle touch onOpen={() => setDetailTaskId(task.id)}>
+                    {task.title}
+                  </CellTitle>
+                ),
+                subtitle: phases.length > 1 ? (phaseNameById.get(task.phaseId) ?? '—') : undefined,
+                badges: [
+                  task.isMilestone ? <Badge key="milestone" variant="outline">Hito</Badge> : null,
+                  pendingPredecessors > 0 ? (
+                    <Badge key="pred" variant="warning">
+                      <Link2 aria-hidden="true" />
+                      {pendingPredecessors === 1
+                        ? '1 predecesora pendiente'
+                        : `${pendingPredecessors} predecesoras pendientes`}
+                    </Badge>
+                  ) : null,
+                  dueText ? (
+                    <Badge key="due" variant={due.kind === 'overdue' ? 'danger' : 'warning'}>
+                      {due.kind === 'overdue' ? (
+                        <AlarmClock aria-hidden="true" />
+                      ) : (
+                        <Clock aria-hidden="true" />
+                      )}
+                      {dueText}
+                    </Badge>
+                  ) : null,
+                ],
+                note:
+                  task.status === 'BLOQUEADA' ? <BlockedReasonLine reason={task.blockedReason} /> : undefined,
+                meta: [
+                  { label: 'Responsable', value: task.responsibleName ?? 'Sin asignar' },
+                  { label: 'Avance', value: formatPercent(task.progress) },
+                  {
+                    label: 'Plazo',
+                    wide: true,
+                    value:
+                      task.startDate || task.endDate
+                        ? `${formatDateOnly(task.startDate)} → ${formatDateOnly(task.endDate)}`
+                        : 'Sin fechas',
+                  },
+                ],
+                actions: canEdit ? (
+                  <RowActions menuOnly rowLabel={task.title} actions={taskRowActions(task)} />
+                ) : undefined,
+                footer: (
+                  <TaskStatusControl
+                    status={task.status}
+                    progress={task.progress}
+                    showProgress={false}
+                    busy={rowBusyId === task.id}
+                    disabled={permissions === null || inlineBusy(task.id) || cannotChangeStatus}
+                    disabledReason={
+                      cannotChangeStatus
+                        ? 'Solo puedes cambiar el estado de tus propias tareas.'
+                        : undefined
+                    }
+                    taskTitle={task.title}
+                    canApprove={isPlanManager}
+                    triggerClassName="min-h-11 flex-1 justify-between"
+                    onChange={(next) => handleInlineStatusChange(task, next)}
+                  />
+                ),
+              };
+            }}
+          />}
         >
-          <div className="hidden md:block">
-          <Table scrollLabel="Tabla de tareas del plan">
             <TableHeader>
               <TableRow>
                 <TableHead className="w-16">ID</TableHead>
@@ -1260,94 +1342,7 @@ export function PlanView(): React.ReactElement {
                 );
               })}
             </TableBody>
-          </Table>
-          </div>
-          <DataCardList
-            label="Tareas del plan"
-            rows={taskTable.pageRows}
-            getKey={(task) => task.id}
-            sort={{
-              value: taskTable.sort,
-              onChange: taskTable.setSort,
-              options: [
-                { key: 'end', label: 'Plazo' },
-                { key: 'status', label: 'Estado' },
-              ],
-            }}
-            card={(task) => {
-              const due = taskDueInfo(task, todayLocal);
-              const dueText = dueLabel(due);
-              const pendingPredecessors = task.predecessors.filter((p) => p.status !== 'TERMINADA').length;
-              const cannotChangeStatus =
-                !isPlanManager && task.responsibleUserId !== permissions?.userId;
-              return {
-                code: <IdChip code={task.code} variant="short" />,
-                title: (
-                  <CellTitle touch onOpen={() => setDetailTaskId(task.id)}>
-                    {task.title}
-                  </CellTitle>
-                ),
-                subtitle: phases.length > 1 ? (phaseNameById.get(task.phaseId) ?? '—') : undefined,
-                badges: [
-                  task.isMilestone ? <Badge key="milestone" variant="outline">Hito</Badge> : null,
-                  pendingPredecessors > 0 ? (
-                    <Badge key="pred" variant="warning">
-                      <Link2 aria-hidden="true" />
-                      {pendingPredecessors === 1
-                        ? '1 predecesora pendiente'
-                        : `${pendingPredecessors} predecesoras pendientes`}
-                    </Badge>
-                  ) : null,
-                  dueText ? (
-                    <Badge key="due" variant={due.kind === 'overdue' ? 'danger' : 'warning'}>
-                      {due.kind === 'overdue' ? (
-                        <AlarmClock aria-hidden="true" />
-                      ) : (
-                        <Clock aria-hidden="true" />
-                      )}
-                      {dueText}
-                    </Badge>
-                  ) : null,
-                ],
-                note:
-                  task.status === 'BLOQUEADA' ? <BlockedReasonLine reason={task.blockedReason} /> : undefined,
-                meta: [
-                  { label: 'Responsable', value: task.responsibleName ?? 'Sin asignar' },
-                  { label: 'Avance', value: formatPercent(task.progress) },
-                  {
-                    label: 'Plazo',
-                    wide: true,
-                    value:
-                      task.startDate || task.endDate
-                        ? `${formatDateOnly(task.startDate)} → ${formatDateOnly(task.endDate)}`
-                        : 'Sin fechas',
-                  },
-                ],
-                actions: canEdit ? (
-                  <RowActions menuOnly rowLabel={task.title} actions={taskRowActions(task)} />
-                ) : undefined,
-                footer: (
-                  <TaskStatusControl
-                    status={task.status}
-                    progress={task.progress}
-                    showProgress={false}
-                    busy={rowBusyId === task.id}
-                    disabled={permissions === null || inlineBusy(task.id) || cannotChangeStatus}
-                    disabledReason={
-                      cannotChangeStatus
-                        ? 'Solo puedes cambiar el estado de tus propias tareas.'
-                        : undefined
-                    }
-                    taskTitle={task.title}
-                    canApprove={isPlanManager}
-                    triggerClassName="min-h-11 flex-1 justify-between"
-                    onChange={(next) => handleInlineStatusChange(task, next)}
-                  />
-                ),
-              };
-            }}
-          />
-        </DataView>
+          </DataTable>
         )}
       </Section>
     );

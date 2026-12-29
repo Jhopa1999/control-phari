@@ -71,6 +71,16 @@ const PANTALLAS = [
     api: /\/admin\/ai\/models(\?|$)/,
     vacio: [],
   },
+  // PR 4b: vistas unificadas en DataTable (mismo DOM) más Portafolio y Maestras.
+  { id: 'portafolio', ruta: '/seguimiento/portafolio', actor: 'jefe@demo.local', api: /\/portfolio(\?|$)/, vacio: null },
+  { id: 'maestras', ruta: '/administracion/maestras', actor: 'jefe@demo.local', api: /\/catalog-items(\?|$)/, vacio: [] },
+  { id: 'solicitudes', ruta: '/demanda/solicitudes', actor: 'jefe@demo.local', soloMedir: true },
+  { id: 'auditoria', ruta: '/gobierno/auditoria', actor: 'jefe@demo.local', soloMedir: true },
+  { id: 'bitacora', ruta: '/seguimiento/bitacora', actor: 'jefe@demo.local', soloMedir: true },
+  { id: 'capacidad', ruta: '/activos/capacidad', actor: 'jefe@demo.local', soloMedir: true },
+  { id: 'activos', ruta: '/activos/catalogo', actor: 'jefe@demo.local', soloMedir: true },
+  { id: 'documentos', ruta: '/activos/documentos', actor: 'jefe@demo.local', soloMedir: true },
+  { id: 'aprobaciones', ruta: '/administracion/revision', actor: 'jefe@demo.local', soloMedir: true },
 ];
 
 /** Se ejecuta en la página: describe cada tabla visible. */
@@ -171,11 +181,11 @@ async function main() {
     }
     // Estados a 1440×900, tema claro: cargando, vacío, sin resultados y error.
     const vp = VIEWPORTS[0];
-    const estados = [
+    const estados = pantalla.soloMedir ? [] : [
       ['cargando', async (route) => void route /* se deja colgada la petición */],
       ['error', (route) => route.fulfill({ status: 500, contentType: 'application/json', body: '{"message":"fallo simulado"}' })],
     ];
-    if (pantalla.vacio !== null) {
+    if (pantalla.vacio !== null && !pantalla.soloMedir) {
       estados.push(['vacio', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(pantalla.vacio) })]);
     }
     for (const [estado, manejador] of estados) {
