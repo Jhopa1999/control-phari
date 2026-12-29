@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { useResetOnChange } from '@/lib/use-reset-on-change';
-import { ChartGantt } from 'lucide-react';
+import { Check, ChartGantt } from 'lucide-react';
 import { toast } from 'sonner';
 import { DataCardList } from '@/components/data-card-list';
 import { CellTitle } from '@/components/data-table';
@@ -164,6 +164,7 @@ export function PlanAuthorizationSection(): React.ReactElement | null {
       {
         key: 'authorize',
         label: 'Autorizar',
+        icon: Check,
         variant: 'default',
         onSelect: () => {
           rowIndexRef.current = index;
@@ -177,6 +178,7 @@ export function PlanAuthorizationSection(): React.ReactElement | null {
       {
         key: 'return',
         label: 'Devolver',
+        variant: 'outline',
         onSelect: () => {
           rowIndexRef.current = index;
           setDevolverError(null);

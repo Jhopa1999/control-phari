@@ -13,6 +13,7 @@ import {
 import { DataCardList } from '@/components/data-card-list';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { DataView, type DataViewState } from '@/components/data-view';
+import { CodeCell } from '@/components/code-cell';
 import { IdChip } from '@/components/id-chip';
 import { DisabledReason } from '@/components/disabled-reason';
 import { PageHeader } from '@/components/page-header';
@@ -79,20 +80,6 @@ import { VerDocumentoDialog } from './ver-documento-dialog';
 /** Columnas ordenables en el servidor (lista blanca); Activo y Versión ya no ordenan. */
 type SortKey = 'title' | 'status';
 
-/** Ranura o celda de código: el chip, o «—» con «Sin código» para lectores si falta. */
-function CodeCell({ code }: { code: string | null | undefined }): React.ReactElement {
-  if (!code) {
-    return (
-      <>
-        <span className="text-muted-foreground" aria-hidden="true">
-          —
-        </span>
-        <span className="sr-only">Sin código</span>
-      </>
-    );
-  }
-  return <IdChip code={code} />;
-}
 
 /** Centinela de «Todos» / «Todas» en los filtros. */
 const ALL = '__all__';

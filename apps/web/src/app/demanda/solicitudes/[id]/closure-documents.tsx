@@ -4,6 +4,7 @@ import * as React from 'react';
 import Link from 'next/link';
 import { CircleCheck } from 'lucide-react';
 import { toast } from 'sonner';
+import { ProgressBar } from '@/components/progress-bar';
 import { InlineNotice } from '@/components/inline-notice';
 import { StatusBadge } from '@/components/status-badge';
 import type { ClosureRequirementItem, ClosureStatus, Request } from '@/lib/api-client';
@@ -24,23 +25,6 @@ function messageOf(err: unknown): string {
   return 'Ocurrió un error inesperado. Inténtalo de nuevo.';
 }
 
-/** Barra de progreso con valor accesible; el texto «n de m aprobados» va aparte. */
-function ProgressBar({ approved, total }: { approved: number; total: number }): React.ReactElement {
-  const percent = total === 0 ? 0 : Math.round((approved / total) * 100);
-  return (
-    <div
-      role="progressbar"
-      aria-label="Documentos de cierre aprobados"
-      aria-valuemin={0}
-      aria-valuemax={total}
-      aria-valuenow={approved}
-      aria-valuetext={`${approved} de ${total} documentos aprobados`}
-      className="h-2 w-full overflow-hidden rounded-full bg-muted"
-    >
-      <div className="h-full rounded-full bg-success" style={{ width: `${percent}%` }} />
-    </div>
-  );
-}
 
 interface UploadState {
   requirement: ClosureRequirementItem;
@@ -204,7 +188,7 @@ export function ClosureDocuments({
               </span>
             ) : null}
           </div>
-          <ProgressBar approved={progress.approved} total={total} />
+          <ProgressBar approved={progress.approved} total={total} label="Documentos de cierre aprobados" />
         </div>
       )}
 

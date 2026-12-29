@@ -1456,6 +1456,14 @@
           "docs/aplicacion/frontend-pantallas.md"
         ],
         "summary": "BL-102 Ola 3a, sin cambio de reglas, de permisos ni de API: acciones por fila con una sola regla en Maestras, Áreas, Procesos, Activos y Equipo (una acción principal en línea y las acciones de estado en «Más acciones»; «Revocar» queda en línea como acción destructiva única)."
+      },
+      {
+        "timestamp": "2026-12-28T12:00:00Z",
+        "trigger_file": "apps/web/src/app/administracion/revision/pending-reviews-sections.tsx",
+        "updated_docs": [
+          "docs/aplicacion/frontend-pantallas.md"
+        ],
+        "summary": "BL-102 Ola 3b, sin cambio de reglas, de permisos ni de API: Aprobaciones usa una sola jerarquía de decisión en sus cuatro colas (afirmativa rellena con icono, negativa con contorno, el resto en «…»). Componentes compartidos Avatar, ProgressBar/ProgressCell, CodeCell y GroupHeading; el avatar de «Mis compromisos abiertos» pasa de 28 a 24 px. Las variantes arbitrarias de punto de corte pasan a tokens equivalentes."
       }
     ]
   }

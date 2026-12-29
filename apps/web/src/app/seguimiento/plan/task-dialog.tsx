@@ -4,6 +4,7 @@ import * as React from 'react';
 import { Lock } from 'lucide-react';
 import { useResetOnChange } from '@/lib/use-reset-on-change';
 import { toast } from 'sonner';
+import { GroupHeading } from '@/components/group-heading';
 import { Field, FieldSet, FormError, RequiredHint } from '@/components/field';
 import { InlineNotice } from '@/components/inline-notice';
 import { Button } from '@/components/ui/button';
@@ -104,10 +105,6 @@ function phaseSummary(phase: PlanPhase, taskCount: number): string {
       ? `${formatDateOnly(phase.startDate)} – ${formatDateOnly(phase.endDate)}`
       : 'Sin fechas';
   return `${range} · ${taskCount === 1 ? '1 tarea' : `${taskCount} tareas`}`;
-}
-
-function GroupHeading({ children }: { children: React.ReactNode }): React.ReactElement {
-  return <h3 className="text-sm font-semibold">{children}</h3>;
 }
 
 /**

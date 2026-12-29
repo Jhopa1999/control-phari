@@ -183,14 +183,16 @@ Las tareas siguen el orden de la sección 15 del encargo (12 fases) y llevan, en
 
 ### Fase 4. Estandarización de componentes compartidos (ola 3)
 
-- [ ] 4.1 Componente `Avatar` compartido
+- [x] 4.1 Componente `Avatar` compartido
+  - Avance (ola 3b): hecho. `components/avatar.tsx` con `sm`/`md`/`lg` (24/32/40 px) y `labelled`. El menú de usuario conserva 32 y 40 px; el panel de compromisos pasa de 28 a 24 px (cambio visual declarado, capturas `compromisos-*`).
   - Archivos: `apps/web/src/components/avatar.tsx` (nuevo), `user-menu.tsx`, `compromisos-mis-reuniones-panel` (retirar copias locales), usos de avatar en vistas
   - Cambio: tamaños 24, 32 y 40 px; iniciales en `text-link` sobre `primary-subtle`; `aria-hidden` si el nombre va al lado y `aria-label` si va solo.
   - Riesgo: Bajo. Dependencias: 3.5.
   - Verificación: typecheck; capturas del menú de usuario y del panel de compromisos sin cambio; axe sin nombres duplicados.
   - _Requisitos: 6.1_
 
-- [ ] 4.2 Mover `ProgressBar`, `ProgressCell`, `CodeCell`, `GroupHeading` y `RequirementRow` a `components/`
+- [x] 4.2 Mover `ProgressBar`, `ProgressCell`, `CodeCell`, `GroupHeading` y `RequirementRow` a `components/`
+  - Avance (ola 3b): hecho salvo `RequirementRow`. `progress-bar.tsx` (`ProgressBar` de bloque y `ProgressCell` en línea), `code-cell.tsx` y `group-heading.tsx`. El `ProgressCell` de Mi trabajo es un control editable y se queda; el `GroupHeading` de la búsqueda global lleva `id` y se queda local; las dos `RequirementRow` no son equivalentes (ola 5).
   - Archivos: `apps/web/src/components/progress-bar.tsx`, `code-cell.tsx`, `group-heading.tsx`, `requirement-row.tsx` (nuevos o movidos); `utilization-bar.tsx`, `task-progress.tsx`; vistas que tenían copias locales
   - Cambio: barra de 8 px con `role="progressbar"`, `aria-valuenow` y valor numérico al lado; sin cambio de comportamiento.
   - Riesgo: Medio (varias vistas). Dependencias: 4.1.
@@ -198,12 +200,14 @@ Las tareas siguen el orden de la sección 15 del encargo (12 fases) y llevan, en
   - _Requisitos: 6.1, 6.8_
 
 - [ ] 4.3 Unificar `DueBadge` y `Field`
+  - Avance (ola 3b): revisado y no unificado. El `DueBadge` de Portafolio usa otro enum, otro texto y no lleva icono (se renombra a `PortfolioDueBadge`); el `Field` de la ficha de activo es un par `dt/dd` y no un campo de formulario (se renombra a `SummaryField`). Sustituirlos cambia píxeles: se decide en la ola 4.
   - Archivos: `apps/web/src/components/due-badge.tsx`, `field.tsx`, vistas `portafolio-view` y `ficha-activo-view` (retirar copias locales)
   - Riesgo: Bajo. Dependencias: 4.2.
   - Verificación: typecheck; capturas de Portafolio y de la ficha de activo sin diferencia; axe sin violaciones nuevas.
   - _Requisitos: 6.1_
 
-- [ ] 4.4 Unificar la paginación o documentar la regla de uso
+- [x] 4.4 Unificar la paginación o documentar la regla de uso
+  - Avance (ola 3b): regla escrita en 05 §2.4 y 06 §2.8: `DataTablePagination` en tablas a ancho completo y `ListPager` solo en la columna de 320 px de maestro-detalle. También la regla de `h-11` (06 §2.8).
   - Archivos: `apps/web/src/components/list-pager.tsx`, `data-table.tsx` (`DataTablePagination`), `server-list.tsx`; `docs/gibo-frontend-optimization/05-estandares-componentes.md`
   - Riesgo: Medio. Dependencias: 4.3.
   - Verificación: una implementación o una regla escrita; rango y total «1 a 25 de 143» en todas las listas; se oculta con una sola página; specs de listados pasan.
@@ -216,20 +220,23 @@ Las tareas siguen el orden de la sección 15 del encargo (12 fases) y llevan, en
   - Verificación: specs de cada vista pasan sin cambios de selector no justificados; captura antes y después; teclado: el menú «…» abre con Enter y cierra con Esc.
   - _Requisitos: 6.2_
 
-- [ ] 4.6 Jerarquía de acciones en Aprobaciones (H-020, BL-029)
+- [x] 4.6 Jerarquía de acciones en Aprobaciones (H-020, BL-029)
+  - Avance (ola 3b): hecho. Planes, Documentación y Cierres siguen el patrón de Compromisos (afirmativa `default` + `Check`, negativa `outline`, resto en «…»). Línea base visual nueva `aprobaciones-*` (página completa, jefe).
   - Archivos: vista de Aprobaciones (`apps/web/src/app/administracion/revision/`; confirmar con `grep`), `row-actions.tsx`
   - Cambio: afirmativa rellena, negativa con contorno, el resto en «…». `destructive` solo dentro de confirmaciones. Sin tocar la aprobación en lote.
   - Riesgo: Medio. Dependencias: 4.5.
   - Verificación: flujos 05 (aprobación) y 08 (autorizar plan) por la interfaz con el jefe; spec de aprobaciones pasa; captura antes y después.
   - _Requisitos: 6.3_
 
-- [ ] 4.7 Revisar `motion-reduce:` y estados mínimos de los componentes compartidos
+- [x] 4.7 Revisar `motion-reduce:` y estados mínimos de los componentes compartidos
+  - Avance (ola 3b): revisado. Todas las `animate-*` de `apps/web/src` van con `motion-reduce:` en la misma clase; `Avatar` y las barras no animan. El contraste del foco está calculado desde los tokens (≥ 3,37:1) y no medido con herramienta: queda para la ola 7.
   - Archivos: componentes con `animate-*` y `transition-*` (27 animaciones frente a 50 `motion-reduce:`), `ui/button.tsx`, `ui/input.tsx`, `ui/select.tsx`, `ui/tabs.tsx`
   - Riesgo: Bajo. Dependencias: 4.1.
   - Verificación: 0 animaciones sin `motion-reduce:`; foco visible en cada componente interactivo (captura con teclado); contraste del foco medido.
   - _Requisitos: 6.6, 6.7_
 
 - [ ] 4.8 Puerta de la ola 3
+  - Avance (ola 3b): verificación local hecha (ver mensaje de commit). Falta CI en verde y la revisión independiente del PR 3b.
   - Archivos: `08`, `09`, `evidencias/despues/`, `docs/aplicacion/frontend-pantallas.md` y `changelog.json`
   - Riesgo: Bajo. Dependencias: 4.1 a 4.7.
   - Verificación: puerta de calidad completa; `npm run test:e2e` pasa; regresión visual solo con diferencias aprobadas; H-020, H-021 e I-04 cerrados con evidencia.

@@ -483,12 +483,12 @@ export function GroupSection({
   return (
     <section
       aria-labelledby={headingId}
-      className="@[920px]:overflow-hidden @[920px]:rounded-xl @[920px]:bg-card @[920px]:shadow-card"
+      className="@board-2col:overflow-hidden @board-2col:rounded-xl @board-2col:bg-card @board-2col:shadow-card"
     >
       <div
         className={cn(
           'flex items-center gap-2 border-b px-4 py-2',
-          'sticky top-14 z-10 bg-background lg:static @[920px]:bg-card',
+          'sticky top-14 z-10 bg-background lg:static @board-2col:bg-card',
         )}
       >
         {foldable ? (
@@ -512,10 +512,10 @@ export function GroupSection({
           heading
         )}
       </div>
-      <div id={bodyId} hidden={!open} className={cn(open && 'pt-3 @[920px]:pt-0')}>
+      <div id={bodyId} hidden={!open} className={cn(open && 'pt-3 @board-2col:pt-0')}>
         {open ? (
           <>
-            <div className="hidden @[920px]:block">
+            <div className="hidden @board-2col:block">
               <Table density="twoline" className="table-fixed">
                 <caption className="sr-only">{meta.caption}</caption>
                 <colgroup>
@@ -546,7 +546,7 @@ export function GroupSection({
                 </TableBody>
               </Table>
             </div>
-            <ul className="flex flex-col gap-3 @[920px]:hidden">
+            <ul className="flex flex-col gap-3 @board-2col:hidden">
               {visible.map((item) => (
                 <MyWorkCard
                   key={item.taskId}

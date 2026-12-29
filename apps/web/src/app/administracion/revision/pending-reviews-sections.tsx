@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { useResetOnChange } from '@/lib/use-reset-on-change';
-import { FileCheck2, Lock } from 'lucide-react';
+import { Check, FileCheck2, Lock } from 'lucide-react';
 import { toast } from 'sonner';
 import { CellTitle } from '@/components/data-table';
 import { IdChip } from '@/components/id-chip';
@@ -160,6 +160,8 @@ export function PendingReviewsSections(): React.ReactElement | null {
                           {
                             key: 'approve',
                             label: 'Aprobar',
+                            icon: Check,
+                            variant: 'default',
                             placement: 'inline',
                             busy: actingId === doc.id,
                             busyLabel: 'Aprobando…',
@@ -175,6 +177,7 @@ export function PendingReviewsSections(): React.ReactElement | null {
                           {
                             key: 'reject',
                             label: 'Rechazar',
+                            variant: 'outline',
                             placement: 'inline',
                             disabled: actingId === doc.id,
                             onSelect: () => {
@@ -242,6 +245,8 @@ export function PendingReviewsSections(): React.ReactElement | null {
                           {
                             key: 'approve',
                             label: 'Aprobar cierre',
+                            icon: Check,
+                            variant: 'default',
                             placement: 'inline',
                             busy: actingId === c.closureId,
                             busyLabel: 'Aprobando…',
@@ -257,6 +262,7 @@ export function PendingReviewsSections(): React.ReactElement | null {
                           {
                             key: 'reject',
                             label: 'Rechazar',
+                            variant: 'outline',
                             placement: 'inline',
                             disabled: actingId === c.closureId,
                             onSelect: () => {

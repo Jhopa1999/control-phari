@@ -245,7 +245,7 @@ export function PendingReviewSection({
   let body: React.ReactElement;
   if (state === 'error') {
     body = (
-      <div className="px-4 pb-4 @[920px]:pt-4">
+      <div className="px-4 pb-4 @board-2col:pt-4">
         <InlineNotice
           tone="danger"
           role="alert"
@@ -369,7 +369,7 @@ export function PendingReviewSection({
             </InlineNotice>
           </div>
         ) : null}
-        <ul className="flex flex-col gap-3 @[920px]:gap-0">
+        <ul className="flex flex-col gap-3 @board-2col:gap-0">
           {visible.map((item) => (
             <PendingReviewRow
               key={item.id}
@@ -418,7 +418,7 @@ export function PendingReviewSection({
       id={PENDING_REVIEW_ANCHOR}
       aria-labelledby={HEADING_ID}
       aria-busy={state === 'loading' || undefined}
-      className="scroll-mt-20 @[920px]:overflow-hidden @[920px]:rounded-xl @[920px]:bg-card @[920px]:shadow-card"
+      className="scroll-mt-20 @board-2col:overflow-hidden @board-2col:rounded-xl @board-2col:bg-card @board-2col:shadow-card"
     >
       <div className="flex flex-col gap-1 px-4 py-3">
         <div className="flex items-center gap-2">
@@ -442,7 +442,7 @@ export function PendingReviewSection({
           Tareas de tu alcance que esperan tu decisión. Las que llevan más tiempo, primero.
         </p>
       </div>
-      <div className="@[920px]:border-t">{body}</div>
+      <div className="@board-2col:border-t">{body}</div>
       {ready && ownInReview > 0 ? (
         <p className="px-4 pb-3 text-meta text-muted-foreground">
           Tus propias tareas en revisión están en tu lista: ahí las terminas con «Terminar».
@@ -515,12 +515,12 @@ function PendingReviewRow({
       data-task-id={item.id}
       aria-busy={busy || undefined}
       className={cn(
-        'flex flex-col gap-3 rounded-xl bg-card p-4 shadow-card @[640px]:flex-row @[640px]:items-center @[640px]:justify-between',
-        '@[920px]:rounded-none @[920px]:shadow-none @[920px]:not-first:border-t',
+        'flex flex-col gap-3 rounded-xl bg-card p-4 shadow-card @board-sm:flex-row @board-sm:items-center @board-sm:justify-between',
+        '@board-2col:rounded-none @board-2col:shadow-none @board-2col:not-first:border-t',
         waiting.long && 'border-l-4 border-l-warning',
       )}
     >
-      <label className="flex min-h-8 shrink-0 cursor-pointer items-center max-sm:min-h-11 @[640px]:pr-1">
+      <label className="flex min-h-8 shrink-0 cursor-pointer items-center max-sm:min-h-11 @board-sm:pr-1">
         <Checkbox
           checked={selected}
           disabled={selectDisabled}
@@ -581,7 +581,7 @@ function PendingReviewRow({
           {item.endDate ? `Vence ${formatDateOnly(item.endDate)}` : 'Sin fecha'}
         </span>
       </div>
-      <div className="grid grid-cols-2 gap-2 @[640px]:flex @[640px]:shrink-0">
+      <div className="grid grid-cols-2 gap-2 @board-sm:flex @board-sm:shrink-0">
         <Button
           type="button"
           size="sm"

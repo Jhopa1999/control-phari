@@ -195,7 +195,7 @@ export function DataCardList<T, K extends string = string>({
                 </dl>
               ) : null}
               {isFilled(data.footer) ? (
-                <div className="mt-3 grid grid-cols-1 gap-2 min-[360px]:grid-cols-2 [&>*]:h-11 [&>*]:w-full">
+                <div className="mt-3 grid grid-cols-1 gap-2 card-xs:grid-cols-2 [&>*]:h-11 [&>*]:w-full">
                   {data.footer}
                 </div>
               ) : null}

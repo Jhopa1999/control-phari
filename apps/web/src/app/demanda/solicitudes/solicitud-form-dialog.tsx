@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { useResetOnChange } from '@/lib/use-reset-on-change';
 import { Lock, UserPlus } from 'lucide-react';
+import { GroupHeading } from '@/components/group-heading';
 import { Field, FormError, RequiredHint } from '@/components/field';
 import { InlineNotice } from '@/components/inline-notice';
 import { StatusBadge } from '@/components/status-badge';
@@ -126,10 +127,6 @@ function validate(values: SolicitudFormValues, needsJustification: boolean): Fie
     }
   }
   return errors;
-}
-
-function GroupHeading({ children }: { children: React.ReactNode }): React.ReactElement {
-  return <h3 className="text-sm font-semibold">{children}</h3>;
 }
 
 /** Presentación legible de la decisión de aprobación (no inventa estados nuevos). */
