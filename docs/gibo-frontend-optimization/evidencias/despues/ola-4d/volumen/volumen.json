@@ -1,0 +1,818 @@
+{
+  "limites": {
+    "filas": 200,
+    "nodos": 5000
+  },
+  "resultado": {
+    "inicio-panel": {
+      "ruta": "/inicio",
+      "h012": false,
+      "mediciones": {
+        "1440x900": {
+          "tablas": 0,
+          "filasPorTabla": [],
+          "filasTotales": 0,
+          "elementosDeLista": 17,
+          "nodosDom": 659,
+          "paginacion": [],
+          "ocupacionPorcentaje": 99,
+          "altoDocumento": 900
+        },
+        "1366x768": {
+          "tablas": 0,
+          "filasPorTabla": [],
+          "filasTotales": 0,
+          "elementosDeLista": 17,
+          "nodosDom": 659,
+          "paginacion": [],
+          "ocupacionPorcentaje": 100,
+          "altoDocumento": 883
+        }
+      }
+    },
+    "mi-trabajo": {
+      "ruta": "/mi-trabajo",
+      "h012": true,
+      "mediciones": {
+        "1440x900": {
+          "tablas": 2,
+          "filasPorTabla": [
+            14,
+            20
+          ],
+          "filasTotales": 34,
+          "elementosDeLista": 0,
+          "nodosDom": 3365,
+          "paginacion": [],
+          "ocupacionPorcentaje": 100,
+          "altoDocumento": 2594
+        },
+        "1366x768": {
+          "tablas": 2,
+          "filasPorTabla": [
+            14,
+            20
+          ],
+          "filasTotales": 34,
+          "elementosDeLista": 0,
+          "nodosDom": 3365,
+          "paginacion": [],
+          "ocupacionPorcentaje": 100,
+          "altoDocumento": 2594
+        }
+      }
+    },
+    "actividades-recurrentes": {
+      "ruta": "/actividades-recurrentes",
+      "h012": true,
+      "mediciones": {
+        "1440x900": {
+          "tablas": 2,
+          "filasPorTabla": [
+            25,
+            8
+          ],
+          "filasTotales": 33,
+          "elementosDeLista": 0,
+          "nodosDom": 1783,
+          "paginacion": [
+            "1–25 de 27 actividades de esta semana",
+            "Página 1 de 2"
+          ],
+          "ocupacionPorcentaje": 100,
+          "altoDocumento": 1818
+        },
+        "1366x768": {
+          "tablas": 2,
+          "filasPorTabla": [
+            25,
+            8
+          ],
+          "filasTotales": 33,
+          "elementosDeLista": 0,
+          "nodosDom": 1783,
+          "paginacion": [
+            "1–25 de 27 actividades de esta semana",
+            "Página 1 de 2"
+          ],
+          "ocupacionPorcentaje": 100,
+          "altoDocumento": 1658
+        }
+      }
+    },
+    "bitacora": {
+      "ruta": "/seguimiento/bitacora",
+      "h012": true,
+      "mediciones": {
+        "1440x900": {
+          "tablas": 1,
+          "filasPorTabla": [
+            10
+          ],
+          "filasTotales": 10,
+          "elementosDeLista": 0,
+          "nodosDom": 859,
+          "paginacion": [
+            "1–10 de 10 diarios",
+            "Página 1 de 1"
+          ],
+          "ocupacionPorcentaje": 81,
+          "altoDocumento": 900
+        },
+        "1366x768": {
+          "tablas": 1,
+          "filasPorTabla": [
+            10
+          ],
+          "filasTotales": 10,
+          "elementosDeLista": 0,
+          "nodosDom": 859,
+          "paginacion": [
+            "1–10 de 10 diarios",
+            "Página 1 de 1"
+          ],
+          "ocupacionPorcentaje": 95,
+          "altoDocumento": 768
+        }
+      }
+    },
+    "areas": {
+      "ruta": "/administracion/areas",
+      "h012": true,
+      "mediciones": {
+        "1440x900": {
+          "tablas": 1,
+          "filasPorTabla": [
+            7
+          ],
+          "filasTotales": 7,
+          "elementosDeLista": 0,
+          "nodosDom": 745,
+          "paginacion": [],
+          "ocupacionPorcentaje": 48,
+          "altoDocumento": 900
+        },
+        "1366x768": {
+          "tablas": 1,
+          "filasPorTabla": [
+            7
+          ],
+          "filasTotales": 7,
+          "elementosDeLista": 0,
+          "nodosDom": 745,
+          "paginacion": [],
+          "ocupacionPorcentaje": 57,
+          "altoDocumento": 768
+        }
+      }
+    },
+    "procesos": {
+      "ruta": "/administracion/procesos",
+      "h012": true,
+      "mediciones": {
+        "1440x900": {
+          "tablas": 1,
+          "filasPorTabla": [
+            4
+          ],
+          "filasTotales": 4,
+          "elementosDeLista": 2,
+          "nodosDom": 547,
+          "paginacion": [],
+          "ocupacionPorcentaje": 38,
+          "altoDocumento": 900
+        },
+        "1366x768": {
+          "tablas": 1,
+          "filasPorTabla": [
+            4
+          ],
+          "filasTotales": 4,
+          "elementosDeLista": 2,
+          "nodosDom": 547,
+          "paginacion": [],
+          "ocupacionPorcentaje": 44,
+          "altoDocumento": 768
+        }
+      }
+    },
+    "solicitudes": {
+      "ruta": "/demanda/solicitudes",
+      "h012": false,
+      "mediciones": {
+        "1440x900": {
+          "tablas": 1,
+          "filasPorTabla": [
+            25
+          ],
+          "filasTotales": 25,
+          "elementosDeLista": 4,
+          "nodosDom": 1950,
+          "paginacion": [
+            "Mostrando 1–25 de 362 solicitudes",
+            "Página 1 de 15"
+          ],
+          "ocupacionPorcentaje": 100,
+          "altoDocumento": 915
+        },
+        "1366x768": {
+          "tablas": 1,
+          "filasPorTabla": [
+            25
+          ],
+          "filasTotales": 25,
+          "elementosDeLista": 4,
+          "nodosDom": 1950,
+          "paginacion": [
+            "Mostrando 1–25 de 362 solicitudes",
+            "Página 1 de 15"
+          ],
+          "ocupacionPorcentaje": 100,
+          "altoDocumento": 783
+        }
+      }
+    },
+    "portafolio": {
+      "ruta": "/seguimiento/portafolio",
+      "h012": false,
+      "mediciones": {
+        "1440x900": {
+          "tablas": 1,
+          "filasPorTabla": [
+            25
+          ],
+          "filasTotales": 25,
+          "elementosDeLista": 4,
+          "nodosDom": 2091,
+          "paginacion": [
+            "Mostrando 1–25 de 41 iniciativas",
+            "Página 1 de 2"
+          ],
+          "ocupacionPorcentaje": 100,
+          "altoDocumento": 989
+        },
+        "1366x768": {
+          "tablas": 1,
+          "filasPorTabla": [
+            25
+          ],
+          "filasTotales": 25,
+          "elementosDeLista": 4,
+          "nodosDom": 2091,
+          "paginacion": [
+            "Mostrando 1–25 de 41 iniciativas",
+            "Página 1 de 2"
+          ],
+          "ocupacionPorcentaje": 100,
+          "altoDocumento": 857
+        }
+      }
+    },
+    "plan": {
+      "ruta": "/seguimiento/plan",
+      "h012": false,
+      "mediciones": {
+        "1440x900": {
+          "tablas": 0,
+          "filasPorTabla": [],
+          "filasTotales": 0,
+          "elementosDeLista": 34,
+          "nodosDom": 817,
+          "paginacion": [],
+          "ocupacionPorcentaje": 100,
+          "altoDocumento": 952
+        },
+        "1366x768": {
+          "tablas": 0,
+          "filasPorTabla": [],
+          "filasTotales": 0,
+          "elementosDeLista": 34,
+          "nodosDom": 817,
+          "paginacion": [],
+          "ocupacionPorcentaje": 100,
+          "altoDocumento": 820
+        }
+      }
+    },
+    "reuniones-compromisos": {
+      "ruta": "/seguimiento/reuniones?tab=mis-abiertos",
+      "h012": false,
+      "mediciones": {
+        "1440x900": {
+          "tablas": 0,
+          "filasPorTabla": [],
+          "filasTotales": 0,
+          "elementosDeLista": 0,
+          "nodosDom": 533,
+          "paginacion": [],
+          "ocupacionPorcentaje": 56,
+          "altoDocumento": 900
+        },
+        "1366x768": {
+          "tablas": 0,
+          "filasPorTabla": [],
+          "filasTotales": 0,
+          "elementosDeLista": 0,
+          "nodosDom": 533,
+          "paginacion": [],
+          "ocupacionPorcentaje": 66,
+          "altoDocumento": 768
+        }
+      }
+    },
+    "documentos": {
+      "ruta": "/activos/documentos",
+      "h012": false,
+      "mediciones": {
+        "1440x900": {
+          "tablas": 1,
+          "filasPorTabla": [
+            25
+          ],
+          "filasTotales": 25,
+          "elementosDeLista": 0,
+          "nodosDom": 2393,
+          "paginacion": [
+            "Mostrando 1–25 de 152 documentos",
+            "Página 1 de 7"
+          ],
+          "ocupacionPorcentaje": 100,
+          "altoDocumento": 915
+        },
+        "1366x768": {
+          "tablas": 1,
+          "filasPorTabla": [
+            25
+          ],
+          "filasTotales": 25,
+          "elementosDeLista": 0,
+          "nodosDom": 2393,
+          "paginacion": [
+            "Mostrando 1–25 de 152 documentos",
+            "Página 1 de 7"
+          ],
+          "ocupacionPorcentaje": 100,
+          "altoDocumento": 783
+        }
+      }
+    },
+    "activos": {
+      "ruta": "/activos/catalogo",
+      "h012": false,
+      "mediciones": {
+        "1440x900": {
+          "tablas": 1,
+          "filasPorTabla": [
+            25
+          ],
+          "filasTotales": 25,
+          "elementosDeLista": 0,
+          "nodosDom": 1917,
+          "paginacion": [
+            "Mostrando 1–25 de 165 activos",
+            "Página 1 de 7"
+          ],
+          "ocupacionPorcentaje": 100,
+          "altoDocumento": 915
+        },
+        "1366x768": {
+          "tablas": 1,
+          "filasPorTabla": [
+            25
+          ],
+          "filasTotales": 25,
+          "elementosDeLista": 0,
+          "nodosDom": 1917,
+          "paginacion": [
+            "Mostrando 1–25 de 165 activos",
+            "Página 1 de 7"
+          ],
+          "ocupacionPorcentaje": 100,
+          "altoDocumento": 783
+        }
+      }
+    },
+    "activo-solicitudes": {
+      "ruta": "/activos/catalogo/f90826ff-49c7-4be4-b819-b70d09682fcf",
+      "h012": false,
+      "mediciones": {
+        "1440x900": {
+          "tablas": 1,
+          "filasPorTabla": [
+            2
+          ],
+          "filasTotales": 2,
+          "elementosDeLista": 0,
+          "nodosDom": 571,
+          "paginacion": [],
+          "ocupacionPorcentaje": 45,
+          "altoDocumento": 900
+        },
+        "1366x768": {
+          "tablas": 1,
+          "filasPorTabla": [
+            2
+          ],
+          "filasTotales": 2,
+          "elementosDeLista": 0,
+          "nodosDom": 571,
+          "paginacion": [],
+          "ocupacionPorcentaje": 52,
+          "altoDocumento": 768
+        }
+      }
+    },
+    "capacidad-horarios": {
+      "ruta": "/activos/capacidad?vista=horarios",
+      "h012": false,
+      "mediciones": {
+        "1440x900": {
+          "tablas": 2,
+          "filasPorTabla": [
+            25,
+            4
+          ],
+          "filasTotales": 29,
+          "elementosDeLista": 0,
+          "nodosDom": 1599,
+          "paginacion": [
+            "1–25 de 85 personas",
+            "Página 1 de 4",
+            "1–4 de 4 excepciones",
+            "Página 1 de 1"
+          ],
+          "ocupacionPorcentaje": 100,
+          "altoDocumento": 2013
+        },
+        "1366x768": {
+          "tablas": 2,
+          "filasPorTabla": [
+            25,
+            4
+          ],
+          "filasTotales": 29,
+          "elementosDeLista": 0,
+          "nodosDom": 1599,
+          "paginacion": [
+            "1–25 de 85 personas",
+            "Página 1 de 4",
+            "1–4 de 4 excepciones",
+            "Página 1 de 1"
+          ],
+          "ocupacionPorcentaje": 100,
+          "altoDocumento": 2013
+        }
+      }
+    },
+    "capacidad-alertas": {
+      "ruta": "/activos/capacidad?vista=alertas",
+      "h012": false,
+      "mediciones": {
+        "1440x900": {
+          "tablas": 1,
+          "filasPorTabla": [
+            85
+          ],
+          "filasTotales": 85,
+          "elementosDeLista": 9,
+          "nodosDom": 11508,
+          "paginacion": [
+            "1–25 de 85 personas",
+            "Página 1 de 4"
+          ],
+          "ocupacionPorcentaje": 100,
+          "altoDocumento": 8746
+        },
+        "1366x768": {
+          "tablas": 1,
+          "filasPorTabla": [
+            85
+          ],
+          "filasTotales": 85,
+          "elementosDeLista": 9,
+          "nodosDom": 11508,
+          "paginacion": [
+            "1–25 de 85 personas",
+            "Página 1 de 4"
+          ],
+          "ocupacionPorcentaje": 100,
+          "altoDocumento": 8786
+        }
+      }
+    },
+    "maestras": {
+      "ruta": "/administracion/maestras",
+      "h012": false,
+      "mediciones": {
+        "1440x900": {
+          "tablas": 1,
+          "filasPorTabla": [
+            25
+          ],
+          "filasTotales": 25,
+          "elementosDeLista": 0,
+          "nodosDom": 932,
+          "paginacion": [
+            "1–25 de 355 elementos",
+            "Página 1 de 15"
+          ],
+          "ocupacionPorcentaje": 100,
+          "altoDocumento": 915
+        },
+        "1366x768": {
+          "tablas": 1,
+          "filasPorTabla": [
+            25
+          ],
+          "filasTotales": 25,
+          "elementosDeLista": 0,
+          "nodosDom": 932,
+          "paginacion": [
+            "1–25 de 355 elementos",
+            "Página 1 de 15"
+          ],
+          "ocupacionPorcentaje": 100,
+          "altoDocumento": 783
+        }
+      }
+    },
+    "equipo": {
+      "ruta": "/gobierno/equipo",
+      "h012": false,
+      "mediciones": {
+        "1440x900": {
+          "tablas": 1,
+          "filasPorTabla": [
+            25
+          ],
+          "filasTotales": 25,
+          "elementosDeLista": 0,
+          "nodosDom": 2020,
+          "paginacion": [
+            "1–25 de 88 usuarios",
+            "Página 1 de 4",
+            "1–25 de 94 roles asignados",
+            "Página 1 de 4"
+          ],
+          "ocupacionPorcentaje": 100,
+          "altoDocumento": 959
+        },
+        "1366x768": {
+          "tablas": 1,
+          "filasPorTabla": [
+            25
+          ],
+          "filasTotales": 25,
+          "elementosDeLista": 0,
+          "nodosDom": 2020,
+          "paginacion": [
+            "1–25 de 88 usuarios",
+            "Página 1 de 4",
+            "1–25 de 94 roles asignados",
+            "Página 1 de 4"
+          ],
+          "ocupacionPorcentaje": 100,
+          "altoDocumento": 827
+        }
+      }
+    },
+    "auditoria": {
+      "ruta": "/gobierno/auditoria",
+      "h012": false,
+      "mediciones": {
+        "1440x900": {
+          "tablas": 1,
+          "filasPorTabla": [
+            25
+          ],
+          "filasTotales": 25,
+          "elementosDeLista": 0,
+          "nodosDom": 1217,
+          "paginacion": [
+            "1–25 de 3092 eventos",
+            "Página 1 de 124"
+          ],
+          "ocupacionPorcentaje": 100,
+          "altoDocumento": 915
+        },
+        "1366x768": {
+          "tablas": 1,
+          "filasPorTabla": [
+            25
+          ],
+          "filasTotales": 25,
+          "elementosDeLista": 0,
+          "nodosDom": 1217,
+          "paginacion": [
+            "1–25 de 3092 eventos",
+            "Página 1 de 124"
+          ],
+          "ocupacionPorcentaje": 100,
+          "altoDocumento": 783
+        }
+      }
+    },
+    "solicitantes": {
+      "ruta": "/administracion/solicitantes",
+      "h012": false,
+      "mediciones": {
+        "1440x900": {
+          "tablas": 1,
+          "filasPorTabla": [
+            25
+          ],
+          "filasTotales": 25,
+          "elementosDeLista": 0,
+          "nodosDom": 741,
+          "paginacion": [
+            "1–25 de 65 solicitantes",
+            "Página 1 de 3"
+          ],
+          "ocupacionPorcentaje": 100,
+          "altoDocumento": 943
+        },
+        "1366x768": {
+          "tablas": 1,
+          "filasPorTabla": [
+            25
+          ],
+          "filasTotales": 25,
+          "elementosDeLista": 0,
+          "nodosDom": 741,
+          "paginacion": [
+            "1–25 de 65 solicitantes",
+            "Página 1 de 3"
+          ],
+          "ocupacionPorcentaje": 100,
+          "altoDocumento": 811
+        }
+      }
+    },
+    "smtp-administradores": {
+      "ruta": "/administracion/configuracion-smtp",
+      "h012": false,
+      "mediciones": {
+        "1440x900": {
+          "tablas": 1,
+          "filasPorTabla": [
+            25
+          ],
+          "filasTotales": 25,
+          "elementosDeLista": 0,
+          "nodosDom": 607,
+          "paginacion": [
+            "1–25 de 88 usuarios",
+            "Página 1 de 4"
+          ],
+          "ocupacionPorcentaje": 100,
+          "altoDocumento": 1565
+        },
+        "1366x768": {
+          "tablas": 1,
+          "filasPorTabla": [
+            25
+          ],
+          "filasTotales": 25,
+          "elementosDeLista": 0,
+          "nodosDom": 607,
+          "paginacion": [
+            "1–25 de 88 usuarios",
+            "Página 1 de 4"
+          ],
+          "ocupacionPorcentaje": 100,
+          "altoDocumento": 1433
+        }
+      }
+    },
+    "tokens-acceso": {
+      "ruta": "/administracion/tokens-acceso",
+      "h012": false,
+      "mediciones": {
+        "1440x900": {
+          "tablas": 1,
+          "filasPorTabla": [
+            1
+          ],
+          "filasTotales": 1,
+          "elementosDeLista": 0,
+          "nodosDom": 331,
+          "paginacion": [],
+          "ocupacionPorcentaje": 58,
+          "altoDocumento": 900
+        },
+        "1366x768": {
+          "tablas": 1,
+          "filasPorTabla": [
+            1
+          ],
+          "filasTotales": 1,
+          "elementosDeLista": 0,
+          "nodosDom": 331,
+          "paginacion": [],
+          "ocupacionPorcentaje": 68,
+          "altoDocumento": 768
+        }
+      }
+    },
+    "documentos-cierre": {
+      "ruta": "/administracion/documentos-cierre",
+      "h012": false,
+      "mediciones": {
+        "1440x900": {
+          "tablas": 1,
+          "filasPorTabla": [
+            5
+          ],
+          "filasTotales": 5,
+          "elementosDeLista": 0,
+          "nodosDom": 1204,
+          "paginacion": [],
+          "ocupacionPorcentaje": 100,
+          "altoDocumento": 979
+        },
+        "1366x768": {
+          "tablas": 1,
+          "filasPorTabla": [
+            5
+          ],
+          "filasTotales": 5,
+          "elementosDeLista": 0,
+          "nodosDom": 1204,
+          "paginacion": [],
+          "ocupacionPorcentaje": 100,
+          "altoDocumento": 979
+        }
+      }
+    },
+    "indicadores": {
+      "ruta": "/demanda/resumen",
+      "h012": false,
+      "mediciones": {
+        "1440x900": {
+          "tablas": 3,
+          "filasPorTabla": [
+            2,
+            1,
+            1
+          ],
+          "filasTotales": 4,
+          "elementosDeLista": 0,
+          "nodosDom": 576,
+          "paginacion": [],
+          "ocupacionPorcentaje": 100,
+          "altoDocumento": 933
+        },
+        "1366x768": {
+          "tablas": 3,
+          "filasPorTabla": [
+            2,
+            1,
+            1
+          ],
+          "filasTotales": 4,
+          "elementosDeLista": 0,
+          "nodosDom": 576,
+          "paginacion": [],
+          "ocupacionPorcentaje": 100,
+          "altoDocumento": 933
+        }
+      }
+    },
+    "mis-permisos": {
+      "ruta": "/gobierno/mis-permisos",
+      "h012": false,
+      "mediciones": {
+        "1440x900": {
+          "tablas": 1,
+          "filasPorTabla": [
+            3
+          ],
+          "filasTotales": 3,
+          "elementosDeLista": 0,
+          "nodosDom": 737,
+          "paginacion": [
+            "1–3 de 3 roles",
+            "Página 1 de 1"
+          ],
+          "ocupacionPorcentaje": 100,
+          "altoDocumento": 2397
+        },
+        "1366x768": {
+          "tablas": 1,
+          "filasPorTabla": [
+            3
+          ],
+          "filasTotales": 3,
+          "elementosDeLista": 0,
+          "nodosDom": 737,
+          "paginacion": [
+            "1–3 de 3 roles",
+            "Página 1 de 1"
+          ],
+          "ocupacionPorcentaje": 100,
+          "altoDocumento": 2397
+        }
+      }
+    }
+  }
+}

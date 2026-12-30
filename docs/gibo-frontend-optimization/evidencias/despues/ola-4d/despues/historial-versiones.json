@@ -1,0 +1,127 @@
+{
+  "ruta": "/activos/documentos",
+  "mediciones": {
+    "1440x900": [
+      {
+        "tipo": "tabla",
+        "nombre": null,
+        "region": "Tabla de documentos",
+        "densidad": "twoline",
+        "columnas": [
+          "Código",
+          "TítuloTítulo, ordenar",
+          "Activo",
+          "Proceso",
+          "Solicitud",
+          "Versión",
+          "EstadoEstado, ordenar",
+          "Acciones"
+        ],
+        "filas": 22,
+        "alturaPrimeraFila": 52,
+        "filasVisiblesSinDesplazar": 12,
+        "accionesPrimeraFila": [
+          "Código DOC-0020, copiar",
+          "Código ACT-0010, copiar",
+          "Código PRY-0016, copiar",
+          "Ver",
+          "Editar",
+          "Más acciones para «Acta de cierre - PRY-0016»"
+        ],
+        "paginacion": null,
+        "textoPaginacion": null,
+        "paradasDeTeclado": 113,
+        "anchoTabla": 1134,
+        "anchoRegion": 1134,
+        "desbordaHorizontal": false,
+        "alturaRegion": 660
+      },
+      {
+        "tipo": "tabla",
+        "nombre": null,
+        "region": "Tabla de versiones",
+        "densidad": "default",
+        "columnas": [
+          "Versión",
+          "Autor",
+          "Fecha",
+          "Acciones"
+        ],
+        "filas": 1,
+        "alturaPrimeraFila": 40,
+        "filasVisiblesSinDesplazar": 1,
+        "accionesPrimeraFila": [
+          "Ver contenido"
+        ],
+        "paginacion": null,
+        "textoPaginacion": null,
+        "paradasDeTeclado": 2,
+        "anchoTabla": 916,
+        "anchoRegion": 916,
+        "desbordaHorizontal": false,
+        "alturaRegion": 76
+      }
+    ],
+    "1366x768": [
+      {
+        "tipo": "tabla",
+        "nombre": null,
+        "region": "Tabla de documentos",
+        "densidad": "twoline",
+        "columnas": [
+          "Código",
+          "TítuloTítulo, ordenar",
+          "Activo",
+          "Proceso",
+          "Solicitud",
+          "Versión",
+          "EstadoEstado, ordenar",
+          "Acciones"
+        ],
+        "filas": 22,
+        "alturaPrimeraFila": 52,
+        "filasVisiblesSinDesplazar": 10,
+        "accionesPrimeraFila": [
+          "Código DOC-0020, copiar",
+          "Código ACT-0010, copiar",
+          "Código PRY-0016, copiar",
+          "Ver",
+          "Editar",
+          "Más acciones para «Acta de cierre - PRY-0016»"
+        ],
+        "paginacion": null,
+        "textoPaginacion": null,
+        "paradasDeTeclado": 113,
+        "anchoTabla": 1060,
+        "anchoRegion": 1060,
+        "desbordaHorizontal": false,
+        "alturaRegion": 528
+      },
+      {
+        "tipo": "tabla",
+        "nombre": null,
+        "region": "Tabla de versiones",
+        "densidad": "default",
+        "columnas": [
+          "Versión",
+          "Autor",
+          "Fecha",
+          "Acciones"
+        ],
+        "filas": 1,
+        "alturaPrimeraFila": 40,
+        "filasVisiblesSinDesplazar": 1,
+        "accionesPrimeraFila": [
+          "Ver contenido"
+        ],
+        "paginacion": null,
+        "textoPaginacion": null,
+        "paradasDeTeclado": 2,
+        "anchoTabla": 916,
+        "anchoRegion": 916,
+        "desbordaHorizontal": false,
+        "alturaRegion": 76
+      }
+    ]
+  }
+}

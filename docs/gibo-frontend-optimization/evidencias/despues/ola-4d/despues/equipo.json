@@ -1,0 +1,63 @@
+{
+  "ruta": "/gobierno/equipo",
+  "mediciones": {
+    "1440x900": [
+      {
+        "tipo": "tabla",
+        "nombre": null,
+        "region": "Tabla de usuarios",
+        "densidad": "default",
+        "columnas": [
+          "Seleccionar todos los usuarios",
+          "Nombre",
+          "Identificador",
+          "Estado",
+          "Acciones"
+        ],
+        "filas": 15,
+        "alturaPrimeraFila": 41,
+        "filasVisiblesSinDesplazar": 15,
+        "accionesPrimeraFila": [
+          "Reenviar invitación",
+          "Más acciones para «Admin Generico»"
+        ],
+        "paginacion": null,
+        "textoPaginacion": null,
+        "paradasDeTeclado": 47,
+        "anchoTabla": 1134,
+        "anchoRegion": 1134,
+        "desbordaHorizontal": false,
+        "alturaRegion": 651
+      }
+    ],
+    "1366x768": [
+      {
+        "tipo": "tabla",
+        "nombre": null,
+        "region": "Tabla de usuarios",
+        "densidad": "default",
+        "columnas": [
+          "Seleccionar todos los usuarios",
+          "Nombre",
+          "Identificador",
+          "Estado",
+          "Acciones"
+        ],
+        "filas": 15,
+        "alturaPrimeraFila": 41,
+        "filasVisiblesSinDesplazar": 13,
+        "accionesPrimeraFila": [
+          "Reenviar invitación",
+          "Más acciones para «Admin Generico»"
+        ],
+        "paginacion": null,
+        "textoPaginacion": null,
+        "paradasDeTeclado": 47,
+        "anchoTabla": 1060,
+        "anchoRegion": 1060,
+        "desbordaHorizontal": false,
+        "alturaRegion": 528
+      }
+    ]
+  }
+}

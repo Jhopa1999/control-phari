@@ -1,0 +1,109 @@
+{
+  "ruta": "/activos/capacidad?vista=alertas",
+  "mediciones": {
+    "1440x900": [
+      {
+        "tipo": "tabla",
+        "nombre": "Capacidad semanal por persona",
+        "region": null,
+        "densidad": "default",
+        "columnas": [
+          "Persona",
+          "Atrasado: tareas sin terminar con fecha de fin anterior a esta semana. No se suman a ninguna semana.",
+          "28 dic–3 eneSemana del 28 de diciembre al 3 de enero de 2027Esta semana",
+          "4–10 eneSemana del 4 al 10 de enero de 2027",
+          "11–17 eneSemana del 11 al 17 de enero de 2027",
+          "18–24 eneSemana del 18 al 24 de enero de 2027",
+          "25–31 eneSemana del 25 al 31 de enero de 2027",
+          "1–7 febSemana del 1 al 7 de febrero de 2027"
+        ],
+        "filas": 13,
+        "alturaPrimeraFila": 89,
+        "filasVisiblesSinDesplazar": 3,
+        "accionesPrimeraFila": [
+          "Ana Torres, semana del 28 de diciembre al 3 de enero. 0 %Holgura, 0 h de 21 h0 horas planificadas de 21 horas de capacidadIncluye festivos o medios días., incluye festivos o medios días",
+          "Ana Torres, semana del 4 al 10 de enero. 16 %Holgura, 4,8 h de 30 h4,8 horas planificadas de 30 horas de capacidad",
+          "Ana Torres, semana del 11 al 17 de enero. 20 %Holgura, 4,8 h de 24 h4,8 horas planificadas de 24 horas de capacidadIncluye festivos o medios días., incluye festivos o medios días",
+          "Ana Torres, semana del 18 al 24 de enero. 8 %Holgura, 2,4 h de 30 h2,4 horas planificadas de 30 horas de capacidad",
+          "Ana Torres, semana del 25 al 31 de enero. 0 %Holgura, 0 h de 30 h0 horas planificadas de 30 horas de capacidad",
+          "Ana Torres, semana del 1 al 7 de febrero. 0 %Holgura, 0 h de 30 h0 horas planificadas de 30 horas de capacidad"
+        ],
+        "paginacion": null,
+        "textoPaginacion": null,
+        "paradasDeTeclado": 78,
+        "anchoTabla": 1152,
+        "anchoRegion": null,
+        "desbordaHorizontal": null,
+        "alturaRegion": null
+      },
+      {
+        "tipo": "lista",
+        "nombre": "Leyenda de estados",
+        "elementos": 5,
+        "alturaPrimerElemento": 20,
+        "textoPrimerElemento": "Holgurahasta 70 %",
+        "alturaTotal": 65
+      },
+      {
+        "tipo": "lista",
+        "nombre": "Atrasado por persona",
+        "elementos": 2,
+        "alturaPrimerElemento": 37,
+        "textoPrimerElemento": "Laura Vega atrasado20,8 h · 1 tarea",
+        "alturaTotal": 73
+      }
+    ],
+    "1366x768": [
+      {
+        "tipo": "tabla",
+        "nombre": "Capacidad semanal por persona",
+        "region": null,
+        "densidad": "default",
+        "columnas": [
+          "Persona",
+          "Atrasado: tareas sin terminar con fecha de fin anterior a esta semana. No se suman a ninguna semana.",
+          "28 dic–3 eneSemana del 28 de diciembre al 3 de enero de 2027Esta semana",
+          "4–10 eneSemana del 4 al 10 de enero de 2027",
+          "11–17 eneSemana del 11 al 17 de enero de 2027",
+          "18–24 eneSemana del 18 al 24 de enero de 2027",
+          "25–31 eneSemana del 25 al 31 de enero de 2027",
+          "1–7 febSemana del 1 al 7 de febrero de 2027"
+        ],
+        "filas": 13,
+        "alturaPrimeraFila": 89,
+        "filasVisiblesSinDesplazar": 2,
+        "accionesPrimeraFila": [
+          "Ana Torres, semana del 28 de diciembre al 3 de enero. 0 %Holgura, 0 h de 21 h0 horas planificadas de 21 horas de capacidadIncluye festivos o medios días., incluye festivos o medios días",
+          "Ana Torres, semana del 4 al 10 de enero. 16 %Holgura, 4,8 h de 30 h4,8 horas planificadas de 30 horas de capacidad",
+          "Ana Torres, semana del 11 al 17 de enero. 20 %Holgura, 4,8 h de 24 h4,8 horas planificadas de 24 horas de capacidadIncluye festivos o medios días., incluye festivos o medios días",
+          "Ana Torres, semana del 18 al 24 de enero. 8 %Holgura, 2,4 h de 30 h2,4 horas planificadas de 30 horas de capacidad",
+          "Ana Torres, semana del 25 al 31 de enero. 0 %Holgura, 0 h de 30 h0 horas planificadas de 30 horas de capacidad",
+          "Ana Torres, semana del 1 al 7 de febrero. 0 %Holgura, 0 h de 30 h0 horas planificadas de 30 horas de capacidad"
+        ],
+        "paginacion": null,
+        "textoPaginacion": null,
+        "paradasDeTeclado": 78,
+        "anchoTabla": 1152,
+        "anchoRegion": null,
+        "desbordaHorizontal": null,
+        "alturaRegion": null
+      },
+      {
+        "tipo": "lista",
+        "nombre": "Leyenda de estados",
+        "elementos": 5,
+        "alturaPrimerElemento": 20,
+        "textoPrimerElemento": "Holgurahasta 70 %",
+        "alturaTotal": 65
+      },
+      {
+        "tipo": "lista",
+        "nombre": "Atrasado por persona",
+        "elementos": 2,
+        "alturaPrimerElemento": 37,
+        "textoPrimerElemento": "Laura Vega atrasado20,8 h · 1 tarea",
+        "alturaTotal": 73
+      }
+    ]
+  }
+}

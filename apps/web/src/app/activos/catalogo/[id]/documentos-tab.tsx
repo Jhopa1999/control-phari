@@ -3,16 +3,13 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { FileText } from 'lucide-react';
-import { ResultCount } from '@/components/data-table';
+import { DataTable, ResultCount } from '@/components/data-table';
+import { type DataViewState } from '@/components/data-view';
 import { DataCardList } from '@/components/data-card-list';
-import { EmptyState } from '@/components/empty-state';
-import { ErrorState } from '@/components/error-state';
 import { IdChip } from '@/components/id-chip';
 import { InlineNotice } from '@/components/inline-notice';
 import { StatusBadge } from '@/components/status-badge';
-import { Skeleton } from '@/components/ui/skeleton';
 import {
-  Table,
   TableBody,
   TableCaption,
   TableCell,
@@ -84,40 +81,14 @@ export function DocumentosTab({ assetId }: DocumentosTabProps): React.ReactEleme
     [categories],
   );
 
-  if (state === 'loading') {
-    return (
-      <div aria-busy="true" className="flex flex-col gap-4">
-        <Skeleton className="h-10 rounded-lg" />
-        <Skeleton className="h-56 rounded-xl" />
-      </div>
-    );
-  }
-  if (state === 'error') {
-    return (
-      <div className="rounded-xl bg-card shadow-card">
-        <ErrorState
-          title="No fue posible cargar los documentos del activo."
-          error={errorMessage}
-          onRetry={retry}
-        />
-      </div>
-    );
-  }
-  if (rows.length === 0) {
-    return (
-      <div className="rounded-xl bg-card shadow-card">
-        <EmptyState
-          icon={FileText}
-          title="Este activo aún no tiene documentos."
-          description="Los documentos vinculados a este activo aparecerán aquí."
-        />
-      </div>
-    );
-  }
+  let viewState: DataViewState = 'ready';
+  if (state === 'loading') viewState = 'loading';
+  else if (state === 'error') viewState = 'error';
+  else if (rows.length === 0) viewState = 'empty';
 
   return (
     <div className="flex flex-col gap-3">
-      {truncated ? (
+      {viewState === 'ready' && truncated ? (
         <InlineNotice tone="info">
           Se muestran los primeros {rows.length} documentos.{' '}
           <Link href="/activos/documentos" className="text-link underline underline-offset-4">
@@ -126,59 +97,79 @@ export function DocumentosTab({ assetId }: DocumentosTabProps): React.ReactEleme
           para ver el resto.
         </InlineNotice>
       ) : null}
-      <div className="hidden overflow-hidden rounded-lg border bg-card md:block">
-        <Table scrollLabel="Documentos de este activo">
-          <TableCaption>Documentos de este activo.</TableCaption>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Documento</TableHead>
-              <TableHead className="hidden lg:table-cell">Categoría</TableHead>
-              <TableHead>Estado</TableHead>
-              <TableHead>Actualizado</TableHead>
+      <DataTable
+        bordered={false}
+        surface="card"
+        state={viewState}
+        density="default"
+        scrollLabel="Documentos de este activo"
+        mobileCards
+        loading={{ rows: 5, columns: 4 }}
+        error={{
+          title: 'No fue posible cargar los documentos del activo.',
+          error: errorMessage,
+          onRetry: retry,
+        }}
+        empty={{
+          icon: FileText,
+          title: 'Este activo aún no tiene documentos.',
+          description: 'Los documentos vinculados a este activo aparecerán aquí.',
+        }}
+        cards={
+          <DataCardList
+            label="Documentos de este activo"
+            rows={rows}
+            getKey={(doc) => doc.id}
+            card={(doc) => ({
+              code: <IdChip code={doc.code} />,
+              title: (
+                <span className="inline-flex min-h-11 items-center text-sm font-medium wrap-break-word">
+                  {doc.title}
+                </span>
+              ),
+              badges: [<StatusBadge key="status" kind="document" value={doc.status} />],
+              meta: [
+                { label: 'Categoría', value: categoryLabel(doc.categoryCode) },
+                { label: 'Actualizado', value: formatDate(doc.updatedAt) },
+              ],
+            })}
+          />
+        }
+      >
+        <TableCaption>Documentos de este activo.</TableCaption>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Documento</TableHead>
+            <TableHead className="hidden lg:table-cell">Categoría</TableHead>
+            <TableHead>Estado</TableHead>
+            <TableHead>Actualizado</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {rows.map((doc) => (
+            <TableRow key={doc.id}>
+              <TableCell className="min-w-56 max-w-md">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <IdChip code={doc.code} />
+                  <span className="font-medium text-foreground wrap-break-word">{doc.title}</span>
+                </div>
+              </TableCell>
+              <TableCell className="hidden text-muted-foreground lg:table-cell">
+                {categoryLabel(doc.categoryCode)}
+              </TableCell>
+              <TableCell className="whitespace-nowrap">
+                <StatusBadge kind="document" value={doc.status} />
+              </TableCell>
+              <TableCell className="whitespace-nowrap text-muted-foreground">
+                {formatDate(doc.updatedAt)}
+              </TableCell>
             </TableRow>
-          </TableHeader>
-          <TableBody>
-            {rows.map((doc) => (
-              <TableRow key={doc.id}>
-                <TableCell className="min-w-56 max-w-md">
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <IdChip code={doc.code} />
-                    <span className="font-medium text-foreground wrap-break-word">{doc.title}</span>
-                  </div>
-                </TableCell>
-                <TableCell className="hidden text-muted-foreground lg:table-cell">
-                  {categoryLabel(doc.categoryCode)}
-                </TableCell>
-                <TableCell className="whitespace-nowrap">
-                  <StatusBadge kind="document" value={doc.status} />
-                </TableCell>
-                <TableCell className="whitespace-nowrap text-muted-foreground">
-                  {formatDate(doc.updatedAt)}
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
-      <DataCardList
-        label="Documentos de este activo"
-        rows={rows}
-        getKey={(doc) => doc.id}
-        card={(doc) => ({
-          code: <IdChip code={doc.code} />,
-          title: (
-            <span className="inline-flex min-h-11 items-center text-sm font-medium wrap-break-word">
-              {doc.title}
-            </span>
-          ),
-          badges: [<StatusBadge key="status" kind="document" value={doc.status} />],
-          meta: [
-            { label: 'Categoría', value: categoryLabel(doc.categoryCode) },
-            { label: 'Actualizado', value: formatDate(doc.updatedAt) },
-          ],
-        })}
-      />
-      <ResultCount loading={false} total={total} filtered={total} noun={NOUN} />
+          ))}
+        </TableBody>
+      </DataTable>
+      {viewState === 'ready' ? (
+        <ResultCount loading={false} total={total} filtered={total} noun={NOUN} />
+      ) : null}
     </div>
   );
 }

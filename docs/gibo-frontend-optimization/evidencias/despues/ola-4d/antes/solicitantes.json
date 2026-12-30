@@ -1,0 +1,63 @@
+{
+  "ruta": "/administracion/solicitantes",
+  "mediciones": {
+    "1440x900": [
+      {
+        "tipo": "tabla",
+        "nombre": null,
+        "region": "Tabla de solicitantes",
+        "densidad": "compact",
+        "columnas": [
+          "Nombre",
+          "Correo",
+          "Área",
+          "Estado",
+          "Acciones"
+        ],
+        "filas": 6,
+        "alturaPrimeraFila": 32,
+        "filasVisiblesSinDesplazar": 6,
+        "accionesPrimeraFila": [
+          "Editar",
+          "Inactivar"
+        ],
+        "paginacion": "Paginación de solicitantes",
+        "textoPaginacion": "1–6 de 6 solicitantes",
+        "paradasDeTeclado": 13,
+        "anchoTabla": 1134,
+        "anchoRegion": 1134,
+        "desbordaHorizontal": false,
+        "alturaRegion": 228
+      }
+    ],
+    "1366x768": [
+      {
+        "tipo": "tabla",
+        "nombre": null,
+        "region": "Tabla de solicitantes",
+        "densidad": "compact",
+        "columnas": [
+          "Nombre",
+          "Correo",
+          "Área",
+          "Estado",
+          "Acciones"
+        ],
+        "filas": 6,
+        "alturaPrimeraFila": 32,
+        "filasVisiblesSinDesplazar": 6,
+        "accionesPrimeraFila": [
+          "Editar",
+          "Inactivar"
+        ],
+        "paginacion": "Paginación de solicitantes",
+        "textoPaginacion": "1–6 de 6 solicitantes",
+        "paradasDeTeclado": 13,
+        "anchoTabla": 1060,
+        "anchoRegion": 1060,
+        "desbordaHorizontal": false,
+        "alturaRegion": 228
+      }
+    ]
+  }
+}

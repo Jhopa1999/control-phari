@@ -1,0 +1,53 @@
+{
+  "ruta": "/gobierno/mis-permisos",
+  "mediciones": {
+    "1440x900": [
+      {
+        "tipo": "tabla",
+        "nombre": null,
+        "region": "Tabla de roles y alcance",
+        "densidad": "compact",
+        "columnas": [
+          "Rol",
+          "Proceso",
+          "Código"
+        ],
+        "filas": 3,
+        "alturaPrimeraFila": 32,
+        "filasVisiblesSinDesplazar": 0,
+        "accionesPrimeraFila": [],
+        "paginacion": "Paginación de roles",
+        "textoPaginacion": "1–3 de 3 roles",
+        "paradasDeTeclado": 1,
+        "anchoTabla": 1134,
+        "anchoRegion": 1134,
+        "desbordaHorizontal": false,
+        "alturaRegion": 132
+      }
+    ],
+    "1366x768": [
+      {
+        "tipo": "tabla",
+        "nombre": null,
+        "region": "Tabla de roles y alcance",
+        "densidad": "compact",
+        "columnas": [
+          "Rol",
+          "Proceso",
+          "Código"
+        ],
+        "filas": 3,
+        "alturaPrimeraFila": 32,
+        "filasVisiblesSinDesplazar": 0,
+        "accionesPrimeraFila": [],
+        "paginacion": "Paginación de roles",
+        "textoPaginacion": "1–3 de 3 roles",
+        "paradasDeTeclado": 1,
+        "anchoTabla": 1060,
+        "anchoRegion": 1060,
+        "desbordaHorizontal": false,
+        "alturaRegion": 132
+      }
+    ]
+  }
+}

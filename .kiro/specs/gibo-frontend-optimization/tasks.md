@@ -263,22 +263,25 @@ Las tareas siguen el orden de la sección 15 del encargo (12 fases) y llevan, en
   - Riesgo: Medio. Dependencias: 5.2.
   - Verificación: igual que 5.1; las tablas de una a dos columnas útiles se presentan como lista.
   - _Requisitos: 7.1, 7.10_
-- [ ] 5.4 Migrar las vistas del grupo A (PR 4d)
+- [x] 5.4 Migrar las vistas del grupo A (PR 4d)
   - Archivos: vistas de Documentos (historial), Controles (validaciones), Capacidad (horarios), Panel (Inicio) y Mi trabajo bajo `apps/web/src/app/`. `matriz-semanal.tsx` queda como excepción (ola 6a).
+  - Avance (PR 4d): hecho. Doce tablas pasan a `DataTable` (historial de versiones, validaciones de Controles, Horarios y Festivos de Capacidad, datos faltantes, pestañas Documentos y Solicitudes del activo, administradores de SMTP, Solicitantes, Usuarios y Roles de Equipo y Roles de Mis permisos), con las 11 que el PR 4b dejó sin migrar. Pasan a lista (D-19) los Módulos de Mis permisos y las distribuciones del Panel. Documentos de la ficha no pagina (la API limita a 50 y avisa del resto) y Solicitudes tampoco (la API devuelve el historial completo sin tope; máximo medido con datos de volumen: 2 por activo, menos de 25), ambas como excepción a 06 §2.8. Excepciones motivadas con `token-exception`: E-1 Días de la semana (dimensión fija de 7 días), E-2 Mi trabajo (cuerpo de un grupo, sin encabezados visibles) y E-3 la matriz semanal (ola 6a, H-024). `tabla-directa` baja de 17 a 0.
   - Riesgo: Medio. Dependencias: 5.3.
   - Verificación: igual que 5.1; filas visibles medidas a 1366×768 y 1440×900 contra el presupuesto.
   - _Requisitos: 7.1 a 7.6, 7.9_
-- [ ] 5.5 Medir volumen y decidir la virtualización
+- [x] 5.5 Medir volumen y decidir la virtualización
   - Archivos: informe en `docs/gibo-frontend-optimization/herramientas/resultados-estaticos.md`
   - Cambio: cargar datos de volumen en el entorno aislado (cargador de `datos-prueba`), medir filas y nodos DOM por vista; no implementar virtualización.
+  - Avance (PR 4d): hecho. Informe en `docs/gibo-frontend-optimization/12-resultados-de-pruebas-linea-base.md` §3.3 (tabla por vista con filas y nodos DOM; herramientas `datos-prueba/cargar-volumen.mjs` y `medir-volumen.mjs`). Ninguna tabla paginada supera 200 filas ni 5000 nodos; solo la matriz semanal de Capacidad (85 filas, 11 508 nodos con 73 personas) supera el umbral y se resuelve en la ola 6a (H-024). No se implementó virtualización.
   - Riesgo: Bajo. Dependencias: 5.3.
   - Verificación: tabla por vista con filas renderizadas y nodos DOM; se propone virtualizar solo si una vista supera 200 filas o 5000 nodos.
   - _Requisitos: 7.12, 12.3_
 
-- [ ] 5.6 `check:tokens` bloqueante para tablas y puerta de la ola 4
+- [x] 5.6 `check:tokens` bloqueante para tablas y puerta de la ola 4
   - Archivos: `scripts/check-tokens.mjs`, `08`, `09`, `evidencias/despues/`, `docs/aplicacion/frontend-pantallas.md` y `changelog.json`
   - Riesgo: Bajo. Dependencias: 5.1 a 5.5.
   - Avance (PR 4a): la regla `tabla-directa` existe en `check:tokens` con su prueba y su línea base (42); baja en cada PR hasta 0 en el 4d.
+  - Avance (PR 4d): hecho. `tabla-directa` en 0 en `check-tokens.baseline.json`, con las tres excepciones marcadas con `token-exception` (E-1, E-2 y E-3). H-037 y H-023 cerrados; H-030 cerrado salvo el nombre legible (D-17); H-012 no se confirma con datos de volumen y no se cambia (D-18). Ver `08` «Hallazgos cerrados por la Ola 4». Los fallos locales conocidos de origen (`catalogs.spec.ts:149`, `cierre-documentos.spec.ts:452`, `reuniones-participantes.spec.ts:192`, doc 16) no se atribuyen a este PR.
   - Verificación: 0 vistas con `ui/table` fuera de `DataTable`; puerta de calidad completa; `npm run test:e2e` pasa; H-037, H-023, H-030 y H-012 (si aplica) cerrados con evidencia.
   - _Requisitos: 7.1, 13.2_
 

@@ -1,0 +1,61 @@
+{
+  "ruta": "/activos/catalogo/c085f72a-fda4-448c-97c6-03b277f63c7c",
+  "mediciones": {
+    "1440x900": [
+      {
+        "tipo": "tabla",
+        "nombre": null,
+        "region": "Solicitudes que usan este activo",
+        "densidad": "default",
+        "columnas": [
+          "SolicitudSolicitud, ordenar",
+          "Proceso",
+          "EstadoEstado, ordenar",
+          "RegistradaRegistrada, ordenar"
+        ],
+        "filas": 1,
+        "alturaPrimeraFila": 40,
+        "filasVisiblesSinDesplazar": 1,
+        "accionesPrimeraFila": [
+          "Código PRY-0020, copiar",
+          "Notificaciones de despacho a clientes"
+        ],
+        "paginacion": null,
+        "textoPaginacion": null,
+        "paradasDeTeclado": 6,
+        "anchoTabla": 1134,
+        "anchoRegion": 1134,
+        "desbordaHorizontal": false,
+        "alturaRegion": 77
+      }
+    ],
+    "1366x768": [
+      {
+        "tipo": "tabla",
+        "nombre": null,
+        "region": "Solicitudes que usan este activo",
+        "densidad": "default",
+        "columnas": [
+          "SolicitudSolicitud, ordenar",
+          "Proceso",
+          "EstadoEstado, ordenar",
+          "RegistradaRegistrada, ordenar"
+        ],
+        "filas": 1,
+        "alturaPrimeraFila": 40,
+        "filasVisiblesSinDesplazar": 1,
+        "accionesPrimeraFila": [
+          "Código PRY-0020, copiar",
+          "Notificaciones de despacho a clientes"
+        ],
+        "paginacion": null,
+        "textoPaginacion": null,
+        "paradasDeTeclado": 6,
+        "anchoTabla": 1060,
+        "anchoRegion": 1060,
+        "desbordaHorizontal": false,
+        "alturaRegion": 77
+      }
+    ]
+  }
+}

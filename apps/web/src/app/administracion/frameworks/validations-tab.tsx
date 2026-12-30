@@ -3,13 +3,12 @@
 import * as React from 'react';
 import { ClipboardCheck, ExternalLink, Plus } from 'lucide-react';
 import { DisabledReason } from '@/components/disabled-reason';
-import { EmptyState } from '@/components/empty-state';
+import { clientTablePagination, DataTable } from '@/components/data-table';
 import { InlineNotice } from '@/components/inline-notice';
 import { RowActionsCell } from '@/components/row-actions';
 import { StatusBadge } from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
 import {
-  Table,
   TableBody,
   TableCell,
   TableHead,
@@ -18,11 +17,17 @@ import {
 } from '@/components/ui/table';
 import type { CatalogItem } from '@/lib/api-client';
 import { formatCount, formatDateTime, orDash } from '@/lib/format';
+import { useClientTable } from '@/lib/use-client-table';
 import { CLOSED_PROJECT_REASON } from './closed-project';
 import type { GateValidationSummary, ValidationRecord } from '@/lib/governance';
 
 const CLOSED_REASON_ID = 'validations-closed-reason';
 const VALIDATION_NOUN = { one: 'validación', other: 'validaciones' };
+/** Solo habilita la paginación; el orden es el de la API (defaultSort null). */
+const VALIDATION_COMPARATORS = {
+  executedAt: (a: ValidationRecord, b: ValidationRecord): number =>
+    a.executedAt.localeCompare(b.executedAt),
+};
 const BLOCKING_NOUN = { one: 'bloqueante sin resolver', other: 'bloqueantes sin resolver' };
 
 function catalogLabel(items: CatalogItem[], code: string): string {
@@ -90,6 +95,12 @@ export function ValidationsTab({
   onRegister,
   onResolve,
 }: ValidationsTabProps): React.ReactElement {
+  const table = useClientTable({
+    rows: validations,
+    comparators: VALIDATION_COMPARATORS,
+    defaultSort: null,
+    pageSize: 25,
+  });
   const registerButton = (
     <Button
       type="button"
@@ -130,83 +141,87 @@ export function ValidationsTab({
       ) : null}
 
       <div className="overflow-hidden rounded-lg border bg-card">
-        {validations.length === 0 ? (
-          <EmptyState
-            icon={ClipboardCheck}
-            title="Aún no hay validaciones registradas."
-            description="Registra las pruebas y evidencias de la solicitud para que el servidor evalúe GC4."
-          />
-        ) : (
-          <Table scrollLabel="Tabla de validaciones">
-            <TableHeader>
-              <TableRow>
-                <TableHead>Tipo</TableHead>
-                <TableHead>Caso</TableHead>
-                <TableHead>Versión</TableHead>
-                <TableHead>Ambiente</TableHead>
-                <TableHead>Fecha</TableHead>
-                <TableHead>Resultado</TableHead>
-                <TableHead>Bloqueante</TableHead>
-                <TableHead>Evidencia</TableHead>
-                {canReview ? <TableHead className="text-right">Acciones</TableHead> : null}
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {validations.map((record) => {
-                const unresolved = record.blocking && !record.blockingResolved;
-                return (
-                  <TableRow key={record.id}>
-                    <TableCell className="whitespace-nowrap">
-                      {catalogLabel(typeCatalog, record.validationTypeCode)}
-                    </TableCell>
-                    <TableCell className="min-w-48 max-w-sm wrap-break-word">{record.testCase}</TableCell>
-                    <TableCell className="whitespace-nowrap">{orDash(record.version)}</TableCell>
-                    <TableCell className="whitespace-nowrap">{orDash(record.environment)}</TableCell>
-                    <TableCell className="whitespace-nowrap tabular-nums text-muted-foreground">
-                      {formatDateTime(record.executedAt)}
-                    </TableCell>
-                    <TableCell className="whitespace-nowrap">
-                      {catalogLabel(resultCatalog, record.resultCode)}
-                    </TableCell>
-                    <TableCell className="whitespace-nowrap">
-                      {record.blocking ? (
-                        <StatusBadge
-                          kind="blocking"
-                          value={record.blockingResolved ? 'RESUELTO' : 'SIN_RESOLVER'}
-                        />
+        <DataTable
+          bordered={false}
+          state={validations.length === 0 ? 'empty' : 'ready'}
+          density="default"
+          scrollLabel="Tabla de validaciones"
+          pagination={clientTablePagination(table, 'validaciones-paginacion', VALIDATION_NOUN)}
+          empty={{
+            icon: ClipboardCheck,
+            title: 'Aún no hay validaciones registradas.',
+            description:
+              'Registra las pruebas y evidencias de la solicitud para que el servidor evalúe GC4.',
+          }}
+        >
+          <TableHeader>
+            <TableRow>
+              <TableHead>Tipo</TableHead>
+              <TableHead>Caso</TableHead>
+              <TableHead>Versión</TableHead>
+              <TableHead>Ambiente</TableHead>
+              <TableHead>Fecha</TableHead>
+              <TableHead>Resultado</TableHead>
+              <TableHead>Bloqueante</TableHead>
+              <TableHead>Evidencia</TableHead>
+              {canReview ? <TableHead className="text-right">Acciones</TableHead> : null}
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {table.pageRows.map((record) => {
+              const unresolved = record.blocking && !record.blockingResolved;
+              return (
+                <TableRow key={record.id}>
+                  <TableCell className="whitespace-nowrap">
+                    {catalogLabel(typeCatalog, record.validationTypeCode)}
+                  </TableCell>
+                  <TableCell className="min-w-48 max-w-sm wrap-break-word">{record.testCase}</TableCell>
+                  <TableCell className="whitespace-nowrap">{orDash(record.version)}</TableCell>
+                  <TableCell className="whitespace-nowrap">{orDash(record.environment)}</TableCell>
+                  <TableCell className="whitespace-nowrap tabular-nums text-muted-foreground">
+                    {formatDateTime(record.executedAt)}
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap">
+                    {catalogLabel(resultCatalog, record.resultCode)}
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap">
+                    {record.blocking ? (
+                      <StatusBadge
+                        kind="blocking"
+                        value={record.blockingResolved ? 'RESUELTO' : 'SIN_RESOLVER'}
+                      />
+                    ) : (
+                      <span className="text-muted-foreground">No</span>
+                    )}
+                  </TableCell>
+                  <TableCell className="min-w-32 max-w-3xs">
+                    <Evidence record={record} />
+                  </TableCell>
+                  {canReview ? (
+                    <RowActionsCell>
+                      {unresolved ? (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          loading={resolvingId === record.id}
+                          disabled={busy && !closed}
+                          unavailable={closed}
+                          aria-describedby={closed ? CLOSED_REASON_ID : undefined}
+                          onClick={() => onResolve(record.id)}
+                        >
+                          Resolver bloqueo
+                        </Button>
                       ) : (
-                        <span className="text-muted-foreground">No</span>
+                        <span className="px-3 text-muted-foreground">—</span>
                       )}
-                    </TableCell>
-                    <TableCell className="min-w-32 max-w-3xs">
-                      <Evidence record={record} />
-                    </TableCell>
-                    {canReview ? (
-                      <RowActionsCell>
-                        {unresolved ? (
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            loading={resolvingId === record.id}
-                            disabled={busy && !closed}
-                            unavailable={closed}
-                            aria-describedby={closed ? CLOSED_REASON_ID : undefined}
-                            onClick={() => onResolve(record.id)}
-                          >
-                            Resolver bloqueo
-                          </Button>
-                        ) : (
-                          <span className="px-3 text-muted-foreground">—</span>
-                        )}
-                      </RowActionsCell>
-                    ) : null}
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
-        )}
+                    </RowActionsCell>
+                  ) : null}
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </DataTable>
       </div>
     </div>
   );

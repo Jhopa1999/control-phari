@@ -516,6 +516,7 @@ export function GroupSection({
         {open ? (
           <>
             <div className="hidden @board-2col:block">
+              {/* token-exception: E-2, cuerpo de un grupo (los estados y el «Ver las N restantes» los resuelve la página), sin encabezados visibles */}
               <Table density="twoline" className="table-fixed">
                 <caption className="sr-only">{meta.caption}</caption>
                 <colgroup>

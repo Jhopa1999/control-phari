@@ -4,7 +4,8 @@ import * as React from 'react';
 import Link from 'next/link';
 import { AlarmClock, CalendarCheck, CircleCheck, ExternalLink, TriangleAlert } from 'lucide-react';
 import { DataCardList } from '@/components/data-card-list';
-import { DataTablePagination } from '@/components/data-table';
+import { clientTablePagination, DataTable } from '@/components/data-table';
+import { type DataViewState } from '@/components/data-view';
 import { EmptyState } from '@/components/empty-state';
 import { ErrorState } from '@/components/error-state';
 import { IdChip } from '@/components/id-chip';
@@ -15,7 +16,6 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
-  Table,
   TableBody,
   TableCell,
   TableHead,
@@ -115,6 +115,10 @@ function DataGapsBlock({ gaps }: { gaps: Resource<CapacityDataGap[]> }): React.R
     pageSize: 25,
   });
   const ready = gaps.status === 'ready' && gaps.data !== null;
+  let dataState: DataViewState = 'ready';
+  if (gaps.status === 'loading') dataState = 'loading';
+  else if (gaps.status === 'error') dataState = 'error';
+  else if (rows.length === 0) dataState = 'empty';
   return (
     <Block id="alertas-datos-faltantes" className="xl:col-span-2">
       <Section
@@ -122,90 +126,78 @@ function DataGapsBlock({ gaps }: { gaps: Resource<CapacityDataGap[]> }): React.R
         title={`Tareas con datos faltantes (${ready ? rows.length : '\u2026'})`}
         description="Estas tareas no pesan en la capacidad hasta que se completen."
       >
-        {gaps.status === 'loading' ? <BlockSkeleton /> : null}
-        {gaps.status === 'error' ? (
-          <ErrorState size="compact" error={gaps.error} onRetry={gaps.reload} />
-        ) : null}
-        {ready && rows.length === 0 ? (
-          <EmptyState
-            size="inline"
-            icon={CircleCheck}
-            title="Todas las tareas tienen responsable, fechas y horas."
-          />
-        ) : null}
-        {ready && rows.length > 0 ? (
-          <>
-            <div className="hidden md:block">
-              <Table density="compact" aria-label="Tareas con datos faltantes">
-                <TableHeader>
-                  <TableRow>
-                    <TableHead scope="col">Tarea</TableHead>
-                    <TableHead scope="col">Título</TableHead>
-                    <TableHead scope="col">Solicitud</TableHead>
-                    <TableHead scope="col">Motivo</TableHead>
-                    <TableHead scope="col">Acción</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {table.pageRows.map((gap) => (
-                    <TableRow key={gap.taskId} className="h-auto">
-                      <TableCell>
-                        <IdChip code={gap.taskCode} />
-                      </TableCell>
-                      <TableCell className="max-w-72 text-sm">
-                        <span className="line-clamp-2" title={gap.title}>
-                          {gap.title}
-                        </span>
-                      </TableCell>
-                      <TableCell>
-                        <IdChip code={gap.requestCode} />
-                      </TableCell>
-                      <TableCell>
-                        <MotiveBadges gap={gap} />
-                      </TableCell>
-                      <TableCell>
-                        <PlanLink gap={gap} />
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-            <DataCardList
-              label="Tareas con datos faltantes"
-              rows={table.pageRows}
-              getKey={(gap) => gap.taskId}
-              card={(gap) => ({
-                code: (
-                  <>
-                    <IdChip code={gap.taskCode} />
-                    <IdChip code={gap.requestCode} />
-                  </>
-                ),
-                title: <span className="font-medium">{gap.title}</span>,
-                badges: gap.motivos.map((motive) => (
-                  <Badge key={motive} variant="warning">
-                    <TriangleAlert aria-hidden="true" />
-                    {MOTIVE_LABELS[motive]}
-                  </Badge>
-                )),
-                footer: <PlanLink gap={gap} outline />,
-              })}
-            />
-            <DataTablePagination
-              id="capacidad-datos-faltantes-paginacion"
-              page={table.page}
-              pageCount={table.pageCount}
-              from={table.from}
-              to={table.to}
-              filtered={table.filtered}
-              pageSize={table.pageSize ?? 25}
-              onPageChange={table.setPage}
-              onPageSizeChange={table.setPageSize}
-              noun={TASK_NOUN}
-            />
-          </>
-        ) : null}
+        <DataTable
+          bordered={false}
+          state={dataState}
+          density="compact"
+          scrollLabel="Tareas con datos faltantes"
+          regionClassName="max-h-none"
+          mobileCards
+          loading={{ rows: 3, columns: 5 }}
+          error={{ error: gaps.error, size: 'compact', onRetry: gaps.reload }}
+          empty={{
+            size: 'inline',
+            icon: CircleCheck,
+            title: 'Todas las tareas tienen responsable, fechas y horas.',
+          }}
+          cards={
+        <DataCardList
+          label="Tareas con datos faltantes"
+          rows={table.pageRows}
+          getKey={(gap) => gap.taskId}
+          card={(gap) => ({
+            code: (
+              <>
+                <IdChip code={gap.taskCode} />
+                <IdChip code={gap.requestCode} />
+              </>
+            ),
+            title: <span className="font-medium">{gap.title}</span>,
+            badges: gap.motivos.map((motive) => (
+              <Badge key={motive} variant="warning">
+                <TriangleAlert aria-hidden="true" />
+                {MOTIVE_LABELS[motive]}
+              </Badge>
+            )),
+            footer: <PlanLink gap={gap} outline />,
+          })}
+        />
+          }
+          pagination={clientTablePagination(table, 'capacidad-datos-faltantes-paginacion', TASK_NOUN)}
+        >
+          <TableHeader>
+            <TableRow>
+              <TableHead scope="col">Tarea</TableHead>
+              <TableHead scope="col">Título</TableHead>
+              <TableHead scope="col">Solicitud</TableHead>
+              <TableHead scope="col">Motivo</TableHead>
+              <TableHead scope="col">Acción</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {table.pageRows.map((gap) => (
+              <TableRow key={gap.taskId} className="h-auto">
+                <TableCell>
+                  <IdChip code={gap.taskCode} />
+                </TableCell>
+                <TableCell className="max-w-72 text-sm">
+                  <span className="line-clamp-2" title={gap.title}>
+                    {gap.title}
+                  </span>
+                </TableCell>
+                <TableCell>
+                  <IdChip code={gap.requestCode} />
+                </TableCell>
+                <TableCell>
+                  <MotiveBadges gap={gap} />
+                </TableCell>
+                <TableCell>
+                  <PlanLink gap={gap} />
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </DataTable>
       </Section>
     </Block>
   );

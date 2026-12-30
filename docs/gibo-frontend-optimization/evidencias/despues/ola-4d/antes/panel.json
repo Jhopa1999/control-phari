@@ -1,0 +1,97 @@
+{
+  "ruta": "/inicio",
+  "mediciones": {
+    "1440x900": [
+      {
+        "tipo": "tabla",
+        "nombre": null,
+        "region": null,
+        "densidad": "compact",
+        "columnas": [
+          "Estado",
+          "Solicitudes",
+          "Distribución"
+        ],
+        "filas": 13,
+        "alturaPrimeraFila": 32,
+        "filasVisiblesSinDesplazar": 13,
+        "accionesPrimeraFila": [],
+        "paginacion": null,
+        "textoPaginacion": null,
+        "paradasDeTeclado": 0,
+        "anchoTabla": 554,
+        "anchoRegion": null,
+        "desbordaHorizontal": null,
+        "alturaRegion": null
+      },
+      {
+        "tipo": "tabla",
+        "nombre": null,
+        "region": null,
+        "densidad": "compact",
+        "columnas": [
+          "Banda",
+          "Solicitudes",
+          "Distribución"
+        ],
+        "filas": 4,
+        "alturaPrimeraFila": 32,
+        "filasVisiblesSinDesplazar": 4,
+        "accionesPrimeraFila": [],
+        "paginacion": null,
+        "textoPaginacion": null,
+        "paradasDeTeclado": 0,
+        "anchoTabla": 554,
+        "anchoRegion": null,
+        "desbordaHorizontal": null,
+        "alturaRegion": null
+      }
+    ],
+    "1366x768": [
+      {
+        "tipo": "tabla",
+        "nombre": null,
+        "region": null,
+        "densidad": "compact",
+        "columnas": [
+          "Estado",
+          "Solicitudes",
+          "Distribución"
+        ],
+        "filas": 13,
+        "alturaPrimeraFila": 32,
+        "filasVisiblesSinDesplazar": 10,
+        "accionesPrimeraFila": [],
+        "paginacion": null,
+        "textoPaginacion": null,
+        "paradasDeTeclado": 0,
+        "anchoTabla": 517,
+        "anchoRegion": null,
+        "desbordaHorizontal": null,
+        "alturaRegion": null
+      },
+      {
+        "tipo": "tabla",
+        "nombre": null,
+        "region": null,
+        "densidad": "compact",
+        "columnas": [
+          "Banda",
+          "Solicitudes",
+          "Distribución"
+        ],
+        "filas": 4,
+        "alturaPrimeraFila": 32,
+        "filasVisiblesSinDesplazar": 4,
+        "accionesPrimeraFila": [],
+        "paginacion": null,
+        "textoPaginacion": null,
+        "paradasDeTeclado": 0,
+        "anchoTabla": 517,
+        "anchoRegion": null,
+        "desbordaHorizontal": null,
+        "alturaRegion": null
+      }
+    ]
+  }
+}

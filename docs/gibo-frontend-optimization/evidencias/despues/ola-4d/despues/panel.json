@@ -1,0 +1,41 @@
+{
+  "ruta": "/inicio",
+  "mediciones": {
+    "1440x900": [
+      {
+        "tipo": "lista",
+        "nombre": "Número de solicitudes por estado, a hoy.",
+        "elementos": 13,
+        "alturaPrimerElemento": 34,
+        "textoPrimerElemento": "Registrada3 solicitudes",
+        "alturaTotal": 441
+      },
+      {
+        "tipo": "lista",
+        "nombre": "Número de solicitudes por prioridad, a hoy.",
+        "elementos": 4,
+        "alturaPrimerElemento": 34,
+        "textoPrimerElemento": "P13 solicitudes",
+        "alturaTotal": 135
+      }
+    ],
+    "1366x768": [
+      {
+        "tipo": "lista",
+        "nombre": "Número de solicitudes por estado, a hoy.",
+        "elementos": 13,
+        "alturaPrimerElemento": 34,
+        "textoPrimerElemento": "Registrada3 solicitudes",
+        "alturaTotal": 441
+      },
+      {
+        "tipo": "lista",
+        "nombre": "Número de solicitudes por prioridad, a hoy.",
+        "elementos": 4,
+        "alturaPrimerElemento": 34,
+        "textoPrimerElemento": "P13 solicitudes",
+        "alturaTotal": 135
+      }
+    ]
+  }
+}

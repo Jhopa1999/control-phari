@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { KeyRound, UserRound } from 'lucide-react';
 import { DescriptionList } from '@/components/description-list';
-import { DataTablePagination } from '@/components/data-table';
+import { clientTablePagination, DataTable } from '@/components/data-table';
 import { EmptyState } from '@/components/empty-state';
 import { ErrorState } from '@/components/error-state';
 import { InlineNotice } from '@/components/inline-notice';
@@ -13,7 +13,6 @@ import { Section } from '@/components/section';
 import { StatusBadge } from '@/components/status-badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
-  Table,
   TableBody,
   TableCell,
   TableHead,
@@ -46,40 +45,38 @@ function GrantsTable({ grants }: { grants: readonly GrantRow[] }): React.ReactEl
     pageSize: 25,
   });
   return (
-    <>
-      <Table density="compact" scrollLabel="Tabla de roles y alcance">
-        <TableHeader>
-          <TableRow>
-            <TableHead>Rol</TableHead>
-            <TableHead>Proceso</TableHead>
-            <TableHead className="hidden @4xl:table-cell">Código</TableHead>
+    <DataTable
+      bordered={false}
+      state={grants.length === 0 ? 'empty' : 'ready'}
+      density="compact"
+      scrollLabel="Tabla de roles y alcance"
+      pagination={clientTablePagination(table, 'mp-roles-paginacion', GRANT_NOUN)}
+      empty={{
+        icon: KeyRound,
+        size: 'compact',
+        title: 'No tienes roles activos.',
+        description: 'Pide al jefe de área que te asigne un rol en un proceso.',
+      }}
+    >
+      <TableHeader>
+        <TableRow>
+          <TableHead>Rol</TableHead>
+          <TableHead>Proceso</TableHead>
+          <TableHead className="hidden @4xl:table-cell">Código</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {table.pageRows.map((grant) => (
+          <TableRow key={`${grant.roleCode}-${grant.processId}`}>
+            <TableCell className="font-medium whitespace-nowrap">{grant.roleName}</TableCell>
+            <TableCell className="min-w-40">{grant.processName}</TableCell>
+            <TableCell className="hidden @4xl:table-cell whitespace-nowrap text-muted-foreground">
+              {grant.processCode}
+            </TableCell>
           </TableRow>
-        </TableHeader>
-        <TableBody>
-          {table.pageRows.map((grant) => (
-            <TableRow key={`${grant.roleCode}-${grant.processId}`}>
-              <TableCell className="font-medium whitespace-nowrap">{grant.roleName}</TableCell>
-              <TableCell className="min-w-40">{grant.processName}</TableCell>
-              <TableCell className="hidden @4xl:table-cell whitespace-nowrap text-muted-foreground">
-                {grant.processCode}
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-      <DataTablePagination
-        id="mp-roles-paginacion"
-        page={table.page}
-        pageCount={table.pageCount}
-        from={table.from}
-        to={table.to}
-        filtered={table.filtered}
-        pageSize={table.pageSize ?? 25}
-        onPageChange={table.setPage}
-        onPageSizeChange={table.setPageSize}
-        noun={GRANT_NOUN}
-      />
-    </>
+        ))}
+      </TableBody>
+    </DataTable>
   );
 }
 
@@ -225,40 +222,21 @@ export function MisPermisosView(): React.ReactElement {
 
         <Section title="Roles y alcance" count={permissions.grants.length}>
           <div className="overflow-hidden rounded-lg border bg-card">
-            {permissions.grants.length === 0 ? (
-              <EmptyState
-                icon={KeyRound}
-                size="compact"
-                title="No tienes roles activos."
-                description="Pide al jefe de área que te asigne un rol en un proceso."
-              />
-            ) : (
-              <GrantsTable grants={permissions.grants} />
-            )}
+            <GrantsTable grants={permissions.grants} />
           </div>
         </Section>
 
         <CapabilitiesSection permissions={permissions} />
         <Section title="Módulos" count={LISTED_MODULES.length} collapsible>
           <div className="overflow-hidden rounded-lg border bg-card">
-            <Table density="compact" scrollLabel="Tabla de módulos">
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Módulo</TableHead>
-                  <TableHead>Acceso</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {LISTED_MODULES.map((key) => (
-                  <TableRow key={key}>
-                    <TableCell className="min-w-48">{MODULE_LABELS[key]}</TableCell>
-                    <TableCell className="whitespace-nowrap">
-                      <StatusBadge kind="permission" value={String(allowed.has(key))} />
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+            <ul aria-label="Módulos habilitados" className="divide-y">
+              {LISTED_MODULES.map((key) => (
+                <li key={key} className="flex items-center justify-between gap-3 px-4 py-2 text-sm">
+                  <span className="min-w-0 text-foreground">{MODULE_LABELS[key]}</span>
+                  <StatusBadge kind="permission" value={String(allowed.has(key))} />
+                </li>
+              ))}
+            </ul>
           </div>
           <InlineNotice tone="neutral">
             El servidor aplica estos permisos; el menú solo muestra lo que tienes habilitado.
