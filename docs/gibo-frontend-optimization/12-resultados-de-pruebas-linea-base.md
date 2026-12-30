@@ -140,7 +140,7 @@ Medición de tablas y listas por vista con datos de volumen, sin implementar vir
 | Reuniones, compromisos abiertos | 0 | 533 | 533 | — |
 | Documentos | 25 | 2393 | 2393 | Mostrando 1–25 de 152 documentos |
 | Activos | 25 | 1917 | 1917 | Mostrando 1–25 de 165 activos |
-| Ficha del activo, Solicitudes | 2 | 571 | 571 | — |
+| Ficha del activo, Solicitudes (activo con más solicitudes) | 2 | 571 | 571 | — |
 | Capacidad, Horarios | 29 | 1599 | 1599 | 1–25 de 85 personas |
 | Capacidad, Alertas | 85 (+9 en listas) | 11.508 | 11.508 | 1–25 de 85 personas **(supera el umbral)** |
 | Maestras | 25 | 932 | 932 | 1–25 de 355 elementos |
@@ -152,6 +152,8 @@ Medición de tablas y listas por vista con datos de volumen, sin implementar vir
 | Documentos de cierre | 5 | 1204 | 1204 | — |
 | Indicadores | 4 | 576 | 576 | — |
 | Mis permisos | 3 | 737 | 737 | 1–3 de 3 roles |
+
+**Pestañas del activo y paginación.** `medir-volumen.mjs` recorre los 100 activos con `GET /assets/:id/requests` y mide el que tiene más solicitudes: el máximo es **2**. `cargar-volumen.mjs` no asocia solicitudes a activos (solo documentos, 1 por activo), de modo que ese dato sale de las asociaciones de la carga base. `Documentos` de la ficha no pagina porque la API limita la carga a 50 y avisa del resto; `Solicitudes` no pagina porque la API devuelve el historial completo sin tope. Ambas son excepciones a 06 §2.8. Como el máximo medido (2) no llega a 25, no se aplica `useClientTable` y no se abre pendiente de cambio; si un activo real acumulara más de 25 solicitudes, se pasaría `solicitudes-tab.tsx` a `useClientTable` con `pageSize` 25 (cambio local, sin API).
 
 **Resultado.** Con la paginación en cliente de 25 filas (06 §2.8), ninguna tabla paginada supera 200 filas ni 5000 nodos: la que más pesa llega a 3365 nodos. La única vista que supera el umbral es **Capacidad, Alertas**: 85 filas y 11.508 nodos, porque la matriz semanal (`matriz-semanal.tsx`) pinta una fila por persona del alcance (73 con el volumen cargado) sin paginar. Esa matriz es una cuadrícula (`role="grid"`) que no es una tabla estándar y queda para la ola 6a (H-024); allí se decide entre paginar por personas, agrupar a quienes usan la plantilla por defecto o virtualizar. **No se implementó virtualización en la ola 4.**
 
