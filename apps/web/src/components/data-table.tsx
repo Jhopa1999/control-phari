@@ -24,7 +24,7 @@ import { Table, TableHead } from '@/components/ui/table';
 import { LabelTooltip } from '@/components/ui/tooltip';
 import { formatCount } from '@/lib/format';
 import type { SortState } from '@/lib/table-sort';
-import type { ClientTablePageSize } from '@/lib/use-client-table';
+import type { ClientTable, ClientTablePageSize } from '@/lib/use-client-table';
 import { cn } from '@/lib/utils';
 
 /*
@@ -300,6 +300,30 @@ export function DataTablePagination({
   );
 }
 
+/**
+ * Props de DataTablePagination a partir de un useClientTable. Devuelve
+ * undefined si la tabla no pagina (pageSize null), para pasarlo directo a
+ * DataTable.pagination.
+ */
+export function clientTablePagination<T, K extends string>(
+  table: ClientTable<T, K>,
+  id: string,
+  noun: CountNoun,
+): DataTablePaginationProps | undefined {
+  if (table.pageSize === null) return undefined;
+  return {
+    id,
+    page: table.page,
+    pageCount: table.pageCount,
+    from: table.from,
+    to: table.to,
+    filtered: table.filtered,
+    pageSize: table.pageSize,
+    onPageChange: table.setPage,
+    onPageSizeChange: table.setPageSize,
+    noun,
+  };
+}
 export interface CellTitleProps {
   /** Texto completo; también va en `title`. */
   children: string;

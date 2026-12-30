@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { useResetOnChange } from '@/lib/use-reset-on-change';
+import { clientTablePagination, DataTable, type DataTablePaginationProps } from '@/components/data-table';
 import { ErrorState } from '@/components/error-state';
 import { NoAccessNotice, NO_ACCESS_COPY } from '@/components/no-access-notice';
 import { FormError } from '@/components/field';
@@ -12,7 +13,6 @@ import { Section } from '@/components/section';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
-  Table,
   TableBody,
   TableCaption,
   TableCell,
@@ -29,6 +29,7 @@ import {
 } from '@/lib/area-control';
 import { useActor } from '@/lib/actor-context';
 import { formatCount, formatPercent, localMonthPeriod, orDash } from '@/lib/format';
+import { useClientTable } from '@/lib/use-client-table';
 
 type LoadState = 'loading' | 'success' | 'error' | 'forbidden';
 
@@ -110,20 +111,31 @@ function IndicatorList({ children }: { children: React.ReactNode }): React.React
 function SubTable({
   title,
   caption,
+  scrollLabel,
+  pagination,
   children,
 }: {
   title: string;
   caption: string;
+  scrollLabel: string;
+  pagination?: DataTablePaginationProps;
   children: React.ReactNode;
 }): React.ReactElement {
   return (
     <div className="flex flex-col gap-1.5">
       <p className="text-xs font-medium text-muted-foreground">{title}</p>
       <div className="overflow-hidden rounded-md border">
-        <Table density="compact">
+        <DataTable
+          state="ready"
+          density="compact"
+          bordered={false}
+          scrollLabel={scrollLabel}
+          regionClassName="max-h-none"
+          pagination={pagination}
+        >
           <TableCaption>{caption}</TableCaption>
           {children}
-        </Table>
+        </DataTable>
       </div>
     </div>
   );
@@ -132,15 +144,17 @@ function SubTable({
 function DeliveryGroupTable({
   title,
   caption,
+  scrollLabel,
   groups,
 }: {
   title: string;
   caption: string;
+  scrollLabel: string;
   groups: DeliveryTimeGroup[];
 }): React.ReactElement | null {
   if (groups.length === 0) return null;
   return (
-    <SubTable title={title} caption={caption}>
+    <SubTable title={title} caption={caption} scrollLabel={scrollLabel}>
       <TableHeader>
         <TableRow>
           <TableHead scope="col">Grupo</TableHead>
@@ -165,6 +179,56 @@ function DeliveryGroupTable({
   );
 }
 
+const NO_COMPARATORS = {};
+
+function BlockCauseTable({
+  causes,
+}: {
+  causes: AreaIndicators['blocks']['byCause'];
+}): React.ReactElement {
+  const table = useClientTable({
+    rows: causes,
+    comparators: NO_COMPARATORS,
+    defaultSort: null,
+    pageSize: causes.length > 25 ? 25 : null,
+  });
+  return (
+    <SubTable
+      title="Bloqueos por causa"
+      caption="Desglose de bloqueos por causa y origen."
+      scrollLabel="Bloqueos por causa y origen"
+      pagination={clientTablePagination(table, 'bloqueos-causa-paginacion', {
+        one: 'causa',
+        other: 'causas de bloqueo',
+      })}
+    >
+      <TableHeader>
+        <TableRow>
+          <TableHead scope="col">Causa</TableHead>
+          <TableHead scope="col">Origen</TableHead>
+          <TableHead scope="col" className="text-right tabular-nums">
+            Casos
+          </TableHead>
+          <TableHead scope="col" className="text-right tabular-nums">
+            Días acum.
+          </TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {table.pageRows.map((c, i) => (
+          <TableRow key={`${c.origin}-${c.cause}-${i}`}>
+            <TableCell className="font-medium">{c.cause}</TableCell>
+            <TableCell className="whitespace-nowrap">Marca de solicitud</TableCell>
+            <TableCell className="text-right tabular-nums">{NUMBER_FORMAT.format(c.count)}</TableCell>
+            <TableCell className="text-right tabular-nums">
+              {NUMBER_FORMAT.format(c.accumulatedDays)}
+            </TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </SubTable>
+  );
+}
 function IndicatorsSkeleton(): React.ReactElement {
   return (
     <div aria-busy="true" className="flex flex-col gap-6">
@@ -273,11 +337,13 @@ function IndicatorGroups({ indicators }: { indicators: AreaIndicators }): React.
                 <DeliveryGroupTable
                   title="Por ruta de gobierno"
                   caption="Mediana de tiempo de entrega por ruta de gobierno."
+                  scrollLabel="Tiempo de entrega por ruta de gobierno"
                   groups={deliveryTime.byRoute}
                 />
                 <DeliveryGroupTable
                   title="Por complejidad"
                   caption="Mediana de tiempo de entrega por complejidad."
+                  scrollLabel="Tiempo de entrega por complejidad"
                   groups={deliveryTime.byComplexity}
                 />
               </div>
@@ -303,34 +369,7 @@ function IndicatorGroups({ indicators }: { indicators: AreaIndicators }): React.
             }
           >
             {blocks.status.applicable && blocks.byCause.length > 0 ? (
-              <SubTable title="Bloqueos por causa" caption="Desglose de bloqueos por causa y origen.">
-                <TableHeader>
-                  <TableRow>
-                    <TableHead scope="col">Causa</TableHead>
-                    <TableHead scope="col">Origen</TableHead>
-                    <TableHead scope="col" className="text-right tabular-nums">
-                      Casos
-                    </TableHead>
-                    <TableHead scope="col" className="text-right tabular-nums">
-                      Días acum.
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {blocks.byCause.map((c, i) => (
-                    <TableRow key={`${c.origin}-${c.cause}-${i}`}>
-                      <TableCell className="font-medium">{c.cause}</TableCell>
-                      <TableCell className="whitespace-nowrap">Marca de solicitud</TableCell>
-                      <TableCell className="text-right tabular-nums">
-                        {NUMBER_FORMAT.format(c.count)}
-                      </TableCell>
-                      <TableCell className="text-right tabular-nums">
-                        {NUMBER_FORMAT.format(c.accumulatedDays)}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </SubTable>
+              <BlockCauseTable causes={blocks.byCause} />
             ) : null}
           </IndicatorRow>
         </IndicatorList>

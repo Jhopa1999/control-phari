@@ -8,6 +8,7 @@ import {
   CircleCheck,
   type LucideIcon,
 } from 'lucide-react';
+import { clientTablePagination, DataTable, type CountNoun } from '@/components/data-table';
 import { Section } from '@/components/section';
 import { StatusBadge } from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
@@ -19,7 +20,6 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import {
-  Table,
   TableBody,
   TableCell,
   TableHead,
@@ -28,6 +28,7 @@ import {
 } from '@/components/ui/table';
 import type { CatalogItem, RecurringBoard, RecurringOccurrence } from '@/lib/api-client';
 import { formatDateOnly, formatHours } from '@/lib/format';
+import { useClientTable } from '@/lib/use-client-table';
 import { addDays, isoWeekNumber, relativeDayText, weekRangeLabel } from '@/lib/recurring-format';
 import { activityTypeLabel } from '@/lib/status-labels';
 import { cn } from '@/lib/utils';
@@ -44,7 +45,11 @@ interface RowsProps extends Handlers {
   today: string;
   activityTypes: CatalogItem[];
   label: string;
+  /** Pie de paginación si la tabla supera 25 filas (id único y sustantivo del conteo). */
+  paging?: { id: string; noun: CountNoun };
 }
+
+const NO_COMPARATORS = {};
 
 /** Texto bajo la fecha: relativo y, si está programada, cuándo se habilita. */
 function WhenCell({ occurrence, today }: { occurrence: RecurringOccurrence; today: string }): React.ReactElement {
@@ -103,77 +108,90 @@ function OccurrenceRows({
   today,
   activityTypes,
   label,
+  paging,
   onStart,
   onComplete,
   onDetail,
 }: RowsProps): React.ReactElement {
+  const table = useClientTable({
+    rows,
+    comparators: NO_COMPARATORS,
+    defaultSort: null,
+    pageSize: paging && rows.length > 25 ? 25 : null,
+  });
   return (
-    <div className="overflow-hidden rounded-xl bg-card shadow-card">
-      <div className="hidden md:block">
-        <Table scrollLabel={label}>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Actividad</TableHead>
-              <TableHead>Cuándo</TableHead>
-              <TableHead>Esfuerzo</TableHead>
-              <TableHead>Estado</TableHead>
-              <TableHead className="text-right">Acciones</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {rows.map((occurrence) => (
-              <TableRow key={occurrence.id} className="hover:bg-muted/40">
-                <TableCell className="min-w-56">
-                  <TitleBlock occurrence={occurrence} activityTypes={activityTypes} onDetail={onDetail} />
-                </TableCell>
-                <TableCell className="whitespace-nowrap">
-                  <WhenCell occurrence={occurrence} today={today} />
-                </TableCell>
-                <TableCell className="whitespace-nowrap tabular-nums">
+    <DataTable
+      state="ready"
+      density="twoline"
+      scrollLabel={label}
+      bordered={false}
+      surface="card"
+      regionClassName={table.pageSize === null ? 'rounded-xl' : 'rounded-t-xl'}
+      pagination={paging ? clientTablePagination(table, paging.id, paging.noun) : undefined}
+      cards={
+        <ul aria-label={label} data-card-list className="flex flex-col divide-y md:hidden">
+          {table.pageRows.map((occurrence) => (
+            <li key={occurrence.id} className="flex flex-col gap-2 p-4">
+              <div>
+                <TitleBlock occurrence={occurrence} activityTypes={activityTypes} onDetail={onDetail} />
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <StatusBadge kind="occurrence" value={occurrence.displayStatus} />
+                <span className="text-meta tabular-nums text-muted-foreground">
                   {formatHours(occurrence.estimatedHours)}
-                </TableCell>
-                <TableCell className="whitespace-nowrap">
-                  <StatusBadge kind="occurrence" value={occurrence.displayStatus} />
-                </TableCell>
-                <TableCell>
-                  <OccurrenceActionButtons
-                    occurrence={occurrence}
-                    onStart={onStart}
-                    onComplete={onComplete}
-                    onDetail={onDetail}
-                  />
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
-      <ul aria-label={label} data-card-list className="flex flex-col divide-y md:hidden">
-        {rows.map((occurrence) => (
-          <li key={occurrence.id} className="flex flex-col gap-2 p-4">
-            <div>
+                </span>
+              </div>
+              <div className="text-sm">
+                <WhenCell occurrence={occurrence} today={today} />
+              </div>
+              <OccurrenceActionButtons
+                block
+                occurrence={occurrence}
+                onStart={onStart}
+                onComplete={onComplete}
+                onDetail={onDetail}
+              />
+            </li>
+          ))}
+        </ul>
+      }
+    >
+      <TableHeader>
+        <TableRow>
+          <TableHead>Actividad</TableHead>
+          <TableHead>Cuándo</TableHead>
+          <TableHead>Esfuerzo</TableHead>
+          <TableHead>Estado</TableHead>
+          <TableHead className="text-right">Acciones</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {table.pageRows.map((occurrence) => (
+          <TableRow key={occurrence.id}>
+            <TableCell className="min-w-56">
               <TitleBlock occurrence={occurrence} activityTypes={activityTypes} onDetail={onDetail} />
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <StatusBadge kind="occurrence" value={occurrence.displayStatus} />
-              <span className="text-meta tabular-nums text-muted-foreground">
-                {formatHours(occurrence.estimatedHours)}
-              </span>
-            </div>
-            <div className="text-sm">
+            </TableCell>
+            <TableCell className="whitespace-nowrap">
               <WhenCell occurrence={occurrence} today={today} />
-            </div>
-            <OccurrenceActionButtons
-              block
-              occurrence={occurrence}
-              onStart={onStart}
-              onComplete={onComplete}
-              onDetail={onDetail}
-            />
-          </li>
+            </TableCell>
+            <TableCell className="whitespace-nowrap tabular-nums">
+              {formatHours(occurrence.estimatedHours)}
+            </TableCell>
+            <TableCell className="whitespace-nowrap">
+              <StatusBadge kind="occurrence" value={occurrence.displayStatus} />
+            </TableCell>
+            <TableCell>
+              <OccurrenceActionButtons
+                occurrence={occurrence}
+                onStart={onStart}
+                onComplete={onComplete}
+                onDetail={onDetail}
+              />
+            </TableCell>
+          </TableRow>
         ))}
-      </ul>
-    </div>
+      </TableBody>
+    </DataTable>
   );
 }
 
@@ -299,7 +317,12 @@ export function OccurrenceGroups({
             }
           >
             <div className="border-l-2 border-l-danger">
-              <OccurrenceRows {...common} rows={overdue} label="Actividades vencidas" />
+              <OccurrenceRows
+                {...common}
+                rows={overdue}
+                label="Actividades vencidas"
+                paging={{ id: 'vencidas-paginacion', noun: { one: 'actividad vencida', other: 'actividades vencidas' } }}
+              />
             </div>
           </Section>
         </GroupFrame>
@@ -308,7 +331,15 @@ export function OccurrenceGroups({
       {board.thisWeek.length > 0 ? (
         <GroupFrame id="thisWeek">
           <Section headingLevel={3} title="Esta semana" count={board.thisWeek.length}>
-            <OccurrenceRows {...common} rows={board.thisWeek} label="Actividades de esta semana" />
+            <OccurrenceRows
+              {...common}
+              rows={board.thisWeek}
+              label="Actividades de esta semana"
+              paging={{
+                id: 'esta-semana-paginacion',
+                noun: { one: 'actividad de esta semana', other: 'actividades de esta semana' },
+              }}
+            />
           </Section>
         </GroupFrame>
       ) : null}
@@ -392,7 +423,15 @@ export function OccurrenceGroups({
                 Aún no hay actividades completadas en este periodo.
               </p>
             ) : (
-              <OccurrenceRows {...common} rows={board.completed} label="Actividades completadas recientemente" />
+              <OccurrenceRows
+                {...common}
+                rows={board.completed}
+                label="Actividades completadas recientemente"
+                paging={{
+                  id: 'completadas-paginacion',
+                  noun: { one: 'actividad completada', other: 'actividades completadas' },
+                }}
+              />
             )}
           </div>
         </section>

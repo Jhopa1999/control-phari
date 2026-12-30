@@ -1,0 +1,109 @@
+{
+  "ruta": "/demanda/resumen",
+  "mediciones": {
+    "1440x900": [
+      {
+        "nombre": null,
+        "region": null,
+        "densidad": "compact",
+        "columnas": [
+          "Grupo",
+          "Mediana (días)",
+          "Cerradas"
+        ],
+        "alineacionColumnas": [
+          "left",
+          "right",
+          "right"
+        ],
+        "filas": 2,
+        "alturaPrimeraFila": 32,
+        "filasVisiblesSinDesplazar": 2,
+        "accionesPrimeraFila": [],
+        "paginacion": null,
+        "textoPaginacion": null,
+        "paradasDeTeclado": 0,
+        "anchoTabla": 541,
+        "anchoRegion": null,
+        "desbordaHorizontal": null
+      },
+      {
+        "nombre": null,
+        "region": null,
+        "densidad": "compact",
+        "columnas": [
+          "Grupo",
+          "Mediana (días)",
+          "Cerradas"
+        ],
+        "alineacionColumnas": [
+          "left",
+          "right",
+          "right"
+        ],
+        "filas": 1,
+        "alturaPrimeraFila": 32,
+        "filasVisiblesSinDesplazar": 1,
+        "accionesPrimeraFila": [],
+        "paginacion": null,
+        "textoPaginacion": null,
+        "paradasDeTeclado": 0,
+        "anchoTabla": 541,
+        "anchoRegion": null,
+        "desbordaHorizontal": null
+      }
+    ],
+    "1366x768": [
+      {
+        "nombre": null,
+        "region": null,
+        "densidad": "compact",
+        "columnas": [
+          "Grupo",
+          "Mediana (días)",
+          "Cerradas"
+        ],
+        "alineacionColumnas": [
+          "left",
+          "right",
+          "right"
+        ],
+        "filas": 2,
+        "alturaPrimeraFila": 32,
+        "filasVisiblesSinDesplazar": 2,
+        "accionesPrimeraFila": [],
+        "paginacion": null,
+        "textoPaginacion": null,
+        "paradasDeTeclado": 0,
+        "anchoTabla": 504,
+        "anchoRegion": null,
+        "desbordaHorizontal": null
+      },
+      {
+        "nombre": null,
+        "region": null,
+        "densidad": "compact",
+        "columnas": [
+          "Grupo",
+          "Mediana (días)",
+          "Cerradas"
+        ],
+        "alineacionColumnas": [
+          "left",
+          "right",
+          "right"
+        ],
+        "filas": 1,
+        "alturaPrimeraFila": 32,
+        "filasVisiblesSinDesplazar": 1,
+        "accionesPrimeraFila": [],
+        "paginacion": null,
+        "textoPaginacion": null,
+        "paradasDeTeclado": 0,
+        "anchoTabla": 504,
+        "anchoRegion": null,
+        "desbordaHorizontal": null
+      }
+    ]
+  }
+}

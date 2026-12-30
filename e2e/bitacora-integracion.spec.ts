@@ -376,7 +376,7 @@ test.describe('Reuniones y compromisos', () => {
     cleanup.commitments.push(commitment.id);
 
     await page.goto('/seguimiento/reuniones?tab=mis-abiertos');
-    const table = page.getByRole('table', { name: 'Compromisos abiertos de mis reuniones' });
+    const table = page.getByRole('region', { name: 'Compromisos abiertos de mis reuniones' });
     const row = table.getByRole('row').filter({ hasText: title });
     await expect(row).toBeVisible();
     await expect(row.getByText(ids.integranteName)).toBeVisible();

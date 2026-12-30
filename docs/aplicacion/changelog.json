@@ -1480,6 +1480,14 @@
           "docs/aplicacion/frontend-pantallas.md"
         ],
         "summary": "BL-102 Ola 4 (PR 4b), sin cambio de reglas, de permisos ni de API: las vistas que ya usaban DataView + Table pasan a DataTable con el mismo DOM (Capacidad, Activos, Documentos, Aprobaciones, Solicitudes, Auditoría, Bitácora, Plan, Portafolio y Maestras); DataTable suma wrapBody (para ServerListBody) y CellTitle suma lines. Portafolio (H-023): título a dos líneas con más ancho, Entrega sin truncar y filtro Estado más ancho. Maestras (H-030, D-17): el filtro de catálogo es un selector y ambos filtros se aplican al elegir (sin botón Aplicar), con Limpiar filtros y el código del catálogo en gris. check:tokens: tabla-directa baja de 42 a 26."
+      },
+      {
+        "timestamp": "2026-12-29T20:00:00Z",
+        "trigger_file": "apps/web/src/components/data-table.tsx",
+        "updated_docs": [
+          "docs/aplicacion/frontend-pantallas.md"
+        ],
+        "summary": "BL-102 Ola 4 (PR 4c), sin cambio de reglas, de permisos ni de API: nueve tablas del grupo C pasan a DataTable (Tokens de acceso de Perfil, Compromisos de Reuniones, Definiciones, Cumplimiento x3, Ocurrencias, Tareas de la fase de Ejecución e Indicadores x3) con tarjeta sin borde, nombre de región en lugar de aria-label y paginación en cliente (siempre en Compromisos y Definiciones; en las demás solo con más de 25 filas). Ninguna pasa a lista (D-19). Cumplimiento alinea las cifras a la derecha y Compromisos recorta título y resultado esperado a una línea. DataTable suma clientTablePagination. check:tokens: tabla-directa baja de 26 a 17."
       }
     ]
   }

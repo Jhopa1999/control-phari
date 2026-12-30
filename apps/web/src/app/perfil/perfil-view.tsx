@@ -4,8 +4,7 @@ import * as React from 'react';
 import { Check, Copy, KeySquare, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { ConfirmDialog } from '@/components/confirm-dialog';
-import { EmptyState } from '@/components/empty-state';
-import { ErrorState } from '@/components/error-state';
+import { CellTitle, clientTablePagination, DataTable } from '@/components/data-table';
 import { Field } from '@/components/field';
 import { InlineNotice } from '@/components/inline-notice';
 import { PageHeader } from '@/components/page-header';
@@ -24,9 +23,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { SegmentedRadio } from '@/components/ui/segmented-radio';
-import { Skeleton } from '@/components/ui/skeleton';
 import {
-  Table,
   TableBody,
   TableCell,
   TableHead,
@@ -34,6 +31,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { useActor } from '@/lib/actor-context';
+import { useClientTable } from '@/lib/use-client-table';
 import {
   ACCESS_TOKEN_DURATIONS,
   ACCESS_TOKEN_MAX_ACTIVE,
@@ -49,6 +47,8 @@ import {
 } from '@/lib/access-tokens';
 
 type LoadState = 'loading' | 'success' | 'error';
+
+const NO_COMPARATORS = {};
 
 function messageOf(err: unknown): string {
   return err instanceof ApiError ? err.message : 'Ocurrió un error inesperado.';
@@ -101,6 +101,12 @@ export function PerfilView(): React.ReactElement {
 
   const activeCount = tokens.filter((t) => isRevocable(t.status)).length;
   const atLimit = activeCount >= ACCESS_TOKEN_MAX_ACTIVE;
+  const tokensTable = useClientTable({
+    rows: tokens,
+    comparators: NO_COMPARATORS,
+    defaultSort: null,
+    pageSize: tokens.length > 25 ? 25 : null,
+  });
 
   function openCreate(): void {
     if (atLimit) return;
@@ -212,76 +218,92 @@ export function PerfilView(): React.ReactElement {
           </InlineNotice>
         ) : null}
 
-        <div className="rounded-xl bg-card shadow-card">
-          {state === 'loading' ? (
-            <div aria-busy="true" className="flex flex-col gap-2 p-4">
-              <Skeleton className="h-8 rounded-md" />
-              <Skeleton className="h-8 rounded-md" />
-              <Skeleton className="h-8 rounded-md" />
-            </div>
-          ) : state === 'error' ? (
-            <ErrorState
-              error={loadError}
-              onRetry={() => {
-                setState('loading');
-                void load();
-              }}
-            />
-          ) : tokens.length === 0 ? (
-            <EmptyState
-              icon={KeySquare}
-              title="Aún no tienes tokens de acceso"
-              description="Crea uno para conectar el MCP o un script con tu cuenta."
-              action={
-                <Button type="button" onClick={openCreate}>
-                  <Plus aria-hidden="true" />
-                  Crear token
-                </Button>
-              }
-            />
-          ) : (
-            <Table aria-label="Mis tokens de acceso">
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Nombre</TableHead>
-                  <TableHead>Estado</TableHead>
-                  <TableHead>Creado</TableHead>
-                  <TableHead>Vence</TableHead>
-                  <TableHead>Último uso</TableHead>
-                  <TableHead>
-                    <span className="sr-only">Acciones</span>
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {tokens.map((token) => (
-                  <TableRow key={token.id}>
-                    <TableCell className="font-medium">{token.name}</TableCell>
-                    <TableCell>
-                      <StatusBadge kind="accessToken" value={token.status} />
-                    </TableCell>
-                    <TableCell>{formatTokenDate(token.createdAt)}</TableCell>
-                    <TableCell>{formatTokenDate(token.expiresAt)}</TableCell>
-                    <TableCell>{formatTokenDate(token.lastUsedAt)}</TableCell>
-                    <TableCell className="text-right">
-                      {isRevocable(token.status) ? (
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          aria-label={`Revocar token ${token.name}`}
-                          onClick={() => setToRevoke(token)}
-                        >
-                          Revocar
-                        </Button>
-                      ) : null}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          )}
-        </div>
+        <DataTable
+          state={
+            state === 'loading'
+              ? 'loading'
+              : state === 'error'
+                ? 'error'
+                : tokens.length === 0
+                  ? 'empty'
+                  : 'ready'
+          }
+          density="default"
+          scrollLabel="Mis tokens de acceso"
+          bordered={false}
+          surface="card"
+          regionClassName={tokensTable.pageSize === null ? 'rounded-xl' : 'rounded-t-xl'}
+          loading={{ rows: 3, columns: 5 }}
+          error={{
+            error: loadError,
+            onRetry: () => {
+              setState('loading');
+              void load();
+            },
+          }}
+          empty={{
+            icon: KeySquare,
+            title: 'Aún no tienes tokens de acceso',
+            description: 'Crea uno para conectar el MCP o un script con tu cuenta.',
+            action: (
+              <Button type="button" onClick={openCreate}>
+                <Plus aria-hidden="true" />
+                Crear token
+              </Button>
+            ),
+          }}
+          pagination={clientTablePagination(tokensTable, 'perfil-tokens-paginacion', {
+            one: 'token',
+            other: 'tokens',
+          })}
+        >
+          <TableHeader>
+            <TableRow>
+              <TableHead>Nombre</TableHead>
+              <TableHead>Estado</TableHead>
+              <TableHead>Creado</TableHead>
+              <TableHead>Vence</TableHead>
+              <TableHead>Último uso</TableHead>
+              <TableHead>
+                <span className="sr-only">Acciones</span>
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {tokensTable.pageRows.map((token) => (
+              <TableRow key={token.id}>
+                <TableCell className="min-w-40 max-w-xs">
+                  <CellTitle>{token.name}</CellTitle>
+                </TableCell>
+                <TableCell>
+                  <StatusBadge kind="accessToken" value={token.status} />
+                </TableCell>
+                <TableCell className="whitespace-nowrap tabular-nums">
+                  {formatTokenDate(token.createdAt)}
+                </TableCell>
+                <TableCell className="whitespace-nowrap tabular-nums">
+                  {formatTokenDate(token.expiresAt)}
+                </TableCell>
+                <TableCell className="whitespace-nowrap tabular-nums">
+                  {formatTokenDate(token.lastUsedAt)}
+                </TableCell>
+                <TableCell className="text-right">
+                  {isRevocable(token.status) ? (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      aria-label={`Revocar token ${token.name}`}
+                      onClick={() => setToRevoke(token)}
+                    >
+                      Revocar
+                    </Button>
+                  ) : null}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </DataTable>
       </Section>
 
       <Dialog open={createOpen} onOpenChange={(open) => (!creating ? setCreateOpen(open) : undefined)}>

@@ -1,0 +1,71 @@
+{
+  "ruta": "/demanda/solicitudes/e840a3c8-3b72-4765-9de3-fad9b2a9948b",
+  "mediciones": {
+    "1440x900": [
+      {
+        "nombre": null,
+        "region": "Tareas de la fase PRY-0048-F1",
+        "densidad": "default",
+        "columnas": [
+          "Tarea",
+          "Estado",
+          "Avance",
+          "Fechas",
+          "Responsable"
+        ],
+        "alineacionColumnas": [
+          "left",
+          "left",
+          "left",
+          "left",
+          "left"
+        ],
+        "filas": 2,
+        "alturaPrimeraFila": 53,
+        "filasVisiblesSinDesplazar": 0,
+        "accionesPrimeraFila": [
+          "Código T01, copiar"
+        ],
+        "paginacion": null,
+        "textoPaginacion": null,
+        "paradasDeTeclado": 3,
+        "anchoTabla": 829,
+        "anchoRegion": 528,
+        "desbordaHorizontal": true
+      }
+    ],
+    "1366x768": [
+      {
+        "nombre": null,
+        "region": "Tareas de la fase PRY-0048-F1",
+        "densidad": "default",
+        "columnas": [
+          "Tarea",
+          "Estado",
+          "Avance",
+          "Fechas",
+          "Responsable"
+        ],
+        "alineacionColumnas": [
+          "left",
+          "left",
+          "left",
+          "left",
+          "left"
+        ],
+        "filas": 2,
+        "alturaPrimeraFila": 53,
+        "filasVisiblesSinDesplazar": 0,
+        "accionesPrimeraFila": [
+          "Código T01, copiar"
+        ],
+        "paginacion": null,
+        "textoPaginacion": null,
+        "paradasDeTeclado": 3,
+        "anchoTabla": 829,
+        "anchoRegion": 491,
+        "desbordaHorizontal": true
+      }
+    ]
+  }
+}

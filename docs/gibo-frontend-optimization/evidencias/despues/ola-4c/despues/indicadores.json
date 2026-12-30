@@ -1,0 +1,109 @@
+{
+  "ruta": "/demanda/resumen",
+  "mediciones": {
+    "1440x900": [
+      {
+        "nombre": null,
+        "region": "Tiempo de entrega por ruta de gobierno",
+        "densidad": "compact",
+        "columnas": [
+          "Grupo",
+          "Mediana (días)",
+          "Cerradas"
+        ],
+        "alineacionColumnas": [
+          "left",
+          "right",
+          "right"
+        ],
+        "filas": 2,
+        "alturaPrimeraFila": 32,
+        "filasVisiblesSinDesplazar": 2,
+        "accionesPrimeraFila": [],
+        "paginacion": null,
+        "textoPaginacion": null,
+        "paradasDeTeclado": 1,
+        "anchoTabla": 541,
+        "anchoRegion": 541,
+        "desbordaHorizontal": false
+      },
+      {
+        "nombre": null,
+        "region": "Tiempo de entrega por complejidad",
+        "densidad": "compact",
+        "columnas": [
+          "Grupo",
+          "Mediana (días)",
+          "Cerradas"
+        ],
+        "alineacionColumnas": [
+          "left",
+          "right",
+          "right"
+        ],
+        "filas": 1,
+        "alturaPrimeraFila": 32,
+        "filasVisiblesSinDesplazar": 1,
+        "accionesPrimeraFila": [],
+        "paginacion": null,
+        "textoPaginacion": null,
+        "paradasDeTeclado": 1,
+        "anchoTabla": 541,
+        "anchoRegion": 541,
+        "desbordaHorizontal": false
+      }
+    ],
+    "1366x768": [
+      {
+        "nombre": null,
+        "region": "Tiempo de entrega por ruta de gobierno",
+        "densidad": "compact",
+        "columnas": [
+          "Grupo",
+          "Mediana (días)",
+          "Cerradas"
+        ],
+        "alineacionColumnas": [
+          "left",
+          "right",
+          "right"
+        ],
+        "filas": 2,
+        "alturaPrimeraFila": 32,
+        "filasVisiblesSinDesplazar": 2,
+        "accionesPrimeraFila": [],
+        "paginacion": null,
+        "textoPaginacion": null,
+        "paradasDeTeclado": 1,
+        "anchoTabla": 504,
+        "anchoRegion": 504,
+        "desbordaHorizontal": false
+      },
+      {
+        "nombre": null,
+        "region": "Tiempo de entrega por complejidad",
+        "densidad": "compact",
+        "columnas": [
+          "Grupo",
+          "Mediana (días)",
+          "Cerradas"
+        ],
+        "alineacionColumnas": [
+          "left",
+          "right",
+          "right"
+        ],
+        "filas": 1,
+        "alturaPrimeraFila": 32,
+        "filasVisiblesSinDesplazar": 1,
+        "accionesPrimeraFila": [],
+        "paginacion": null,
+        "textoPaginacion": null,
+        "paradasDeTeclado": 1,
+        "anchoTabla": 504,
+        "anchoRegion": 504,
+        "desbordaHorizontal": false
+      }
+    ]
+  }
+}

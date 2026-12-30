@@ -257,8 +257,9 @@ Las tareas siguen el orden de la sección 15 del encargo (12 fases) y llevan, en
   - Riesgo: Bajo a medio. Dependencias: 5.1.
   - Verificación: igual que 5.1; solo cambian las capturas `portafolio-*` y `maestras-*`.
   - _Requisitos: 7.1 a 7.6, 7.8, 7.9_
-- [ ] 5.3 Migrar las vistas del grupo C (PR 4c)
+- [x] 5.3 Migrar las vistas del grupo C (PR 4c)
   - Archivos: vistas de Actividades recurrentes (3), Indicadores, Ejecución de la ficha, Perfil y Compromisos de Reuniones
+  - Avance (PR 4c): hecho. Nueve tablas pasan a `DataTable` (Tokens de acceso de Perfil, Compromisos de Reuniones, Definiciones, Cumplimiento ×3, Ocurrencias, Tareas de la fase de Ejecución e Indicadores ×3). Ninguna tiene una o dos columnas útiles, así que ninguna pasa a lista (D-19). Paginación en cliente con `clientTablePagination` (siempre en Compromisos y Definiciones; en las demás solo con más de 25 filas). `tabla-directa` baja de 26 a 17.
   - Riesgo: Medio. Dependencias: 5.2.
   - Verificación: igual que 5.1; las tablas de una a dos columnas útiles se presentan como lista.
   - _Requisitos: 7.1, 7.10_
