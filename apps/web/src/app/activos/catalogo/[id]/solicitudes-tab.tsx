@@ -3,15 +3,12 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { FileClock } from 'lucide-react';
-import { ResultCount, SortableTableHead } from '@/components/data-table';
+import { DataTable, ResultCount, SortableTableHead } from '@/components/data-table';
+import { type DataViewState } from '@/components/data-view';
 import { DataCardList } from '@/components/data-card-list';
-import { EmptyState } from '@/components/empty-state';
-import { ErrorState } from '@/components/error-state';
 import { IdChip } from '@/components/id-chip';
 import { StatusBadge } from '@/components/status-badge';
-import { Skeleton } from '@/components/ui/skeleton';
 import {
-  Table,
   TableBody,
   TableCaption,
   TableCell,
@@ -109,99 +106,93 @@ export function SolicitudesTab({ assetId }: SolicitudesTabProps): React.ReactEle
     );
   }
 
-  if (state === 'loading') {
-    return (
-      <div aria-busy="true" className="flex flex-col gap-4">
-        <Skeleton className="h-10 rounded-lg" />
-        <Skeleton className="h-56 rounded-xl" />
-      </div>
-    );
-  }
-  if (state === 'error') {
-    return (
-      <div className="rounded-xl bg-card shadow-card">
-        <ErrorState
-          title="No fue posible cargar las solicitudes del activo."
-          error={errorMessage}
-          onRetry={retry}
-        />
-      </div>
-    );
-  }
-  if (rows.length === 0) {
-    return (
-      <div className="rounded-xl bg-card shadow-card">
-        <EmptyState
-          icon={FileClock}
-          title="Ninguna solicitud usa este activo todavía."
-          description="Aparecerán aquí cuando una solicitud lo elija como base."
-        />
-      </div>
-    );
-  }
+  let viewState: DataViewState = 'ready';
+  if (state === 'loading') viewState = 'loading';
+  else if (state === 'error') viewState = 'error';
+  else if (rows.length === 0) viewState = 'empty';
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="hidden overflow-hidden rounded-lg border bg-card md:block">
-        <Table scrollLabel="Solicitudes que usan este activo">
-          <TableCaption>Solicitudes que usan este activo.</TableCaption>
-          <TableHeader>
-            <TableRow>
-              <SortableTableHead label="Solicitud" sortKey="title" sort={sort} onSort={toggleSort} />
-              <TableHead className="hidden lg:table-cell">Proceso</TableHead>
-              <SortableTableHead label="Estado" sortKey="state" sort={sort} onSort={toggleSort} />
-              <SortableTableHead
-                label="Registrada"
-                sortKey="registered"
-                sort={sort}
-                onSort={toggleSort}
-              />
+      <DataTable
+        bordered={false}
+        surface="card"
+        state={viewState}
+        density="default"
+        scrollLabel="Solicitudes que usan este activo"
+        mobileCards
+        loading={{ rows: 5, columns: 4 }}
+        error={{
+          title: 'No fue posible cargar las solicitudes del activo.',
+          error: errorMessage,
+          onRetry: retry,
+        }}
+        empty={{
+          icon: FileClock,
+          title: 'Ninguna solicitud usa este activo todavía.',
+          description: 'Aparecerán aquí cuando una solicitud lo elija como base.',
+        }}
+        cards={
+          <DataCardList
+            label="Solicitudes que usan este activo"
+            rows={sortedRows}
+            getKey={(row) => row.id}
+            card={(row) => ({
+              code: <IdChip code={row.code} />,
+              title: (
+                <Link href={`/demanda/solicitudes/${row.id}`} className={`${LINK_CLASS} inline-flex min-h-11 items-center`}>
+                  {row.title}
+                </Link>
+              ),
+              badges: [<StatusBadge key="state" kind="request" value={row.operationalState} />],
+              meta: [
+                { label: 'Proceso', wide: true, value: processName(row.mainProcessId) },
+                { label: 'Registrada', wide: true, value: formatDate(row.registeredAt) },
+              ],
+            })}
+          />
+        }
+      >
+        <TableCaption>Solicitudes que usan este activo.</TableCaption>
+        <TableHeader>
+          <TableRow>
+            <SortableTableHead label="Solicitud" sortKey="title" sort={sort} onSort={toggleSort} />
+            <TableHead className="hidden lg:table-cell">Proceso</TableHead>
+            <SortableTableHead label="Estado" sortKey="state" sort={sort} onSort={toggleSort} />
+            <SortableTableHead
+              label="Registrada"
+              sortKey="registered"
+              sort={sort}
+              onSort={toggleSort}
+            />
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {sortedRows.map((row) => (
+            <TableRow key={row.id}>
+              <TableCell className="min-w-56 max-w-md">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <IdChip code={row.code} />
+                  <Link href={`/demanda/solicitudes/${row.id}`} className={LINK_CLASS}>
+                    {row.title}
+                  </Link>
+                </div>
+              </TableCell>
+              <TableCell className="hidden min-w-32 text-muted-foreground lg:table-cell">
+                {processName(row.mainProcessId)}
+              </TableCell>
+              <TableCell className="whitespace-nowrap">
+                <StatusBadge kind="request" value={row.operationalState} />
+              </TableCell>
+              <TableCell className="min-w-32 whitespace-nowrap text-muted-foreground">
+                {formatDate(row.registeredAt)}
+              </TableCell>
             </TableRow>
-          </TableHeader>
-          <TableBody>
-            {sortedRows.map((row) => (
-              <TableRow key={row.id}>
-                <TableCell className="min-w-56 max-w-md">
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <IdChip code={row.code} />
-                    <Link href={`/demanda/solicitudes/${row.id}`} className={LINK_CLASS}>
-                      {row.title}
-                    </Link>
-                  </div>
-                </TableCell>
-                <TableCell className="hidden min-w-32 text-muted-foreground lg:table-cell">
-                  {processName(row.mainProcessId)}
-                </TableCell>
-                <TableCell className="whitespace-nowrap">
-                  <StatusBadge kind="request" value={row.operationalState} />
-                </TableCell>
-                <TableCell className="min-w-32 whitespace-nowrap text-muted-foreground">
-                  {formatDate(row.registeredAt)}
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
-      <DataCardList
-        label="Solicitudes que usan este activo"
-        rows={sortedRows}
-        getKey={(row) => row.id}
-        card={(row) => ({
-          code: <IdChip code={row.code} />,
-          title: (
-            <Link href={`/demanda/solicitudes/${row.id}`} className={`${LINK_CLASS} inline-flex min-h-11 items-center`}>
-              {row.title}
-            </Link>
-          ),
-          badges: [<StatusBadge key="state" kind="request" value={row.operationalState} />],
-          meta: [
-            { label: 'Proceso', wide: true, value: processName(row.mainProcessId) },
-            { label: 'Registrada', wide: true, value: formatDate(row.registeredAt) },
-          ],
-        })}
-      />
-      <ResultCount loading={false} total={rows.length} filtered={rows.length} noun={NOUN} />
+          ))}
+        </TableBody>
+      </DataTable>
+      {viewState === 'ready' ? (
+        <ResultCount loading={false} total={rows.length} filtered={rows.length} noun={NOUN} />
+      ) : null}
     </div>
   );
 }

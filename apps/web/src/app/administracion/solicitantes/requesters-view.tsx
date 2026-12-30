@@ -3,8 +3,8 @@
 import * as React from 'react';
 import { CircleCheck, MailWarning, Plus, UserRound } from 'lucide-react';
 import { toast } from 'sonner';
-import { DataTablePagination } from '@/components/data-table';
-import { EmptyState } from '@/components/empty-state';
+import { clientTablePagination, DataTable } from '@/components/data-table';
+import type { EmptyStateProps } from '@/components/empty-state';
 import { ErrorState } from '@/components/error-state';
 import { InlineNotice } from '@/components/inline-notice';
 import { NoAccessNotice, NO_ACCESS_COPY } from '@/components/no-access-notice';
@@ -18,7 +18,6 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
-  Table,
   TableBody,
   TableCell,
   TableHead,
@@ -54,9 +53,12 @@ const COMPARATORS: Record<'name', Comparator<Requester>> = {
 function RequestersTable({
   requesters,
   rowActions,
+  empty,
 }: {
   requesters: readonly Requester[];
   rowActions: (requester: Requester) => RowAction[];
+  /** Estado vacío cuando no hay filas que mostrar. */
+  empty: EmptyStateProps;
 }): React.ReactElement {
   const table = useClientTable({
     rows: requesters,
@@ -65,55 +67,48 @@ function RequestersTable({
     pageSize: 25,
   });
   return (
-    <>
-      <Table density="compact" scrollLabel="Tabla de solicitantes">
-        <TableHeader>
-          <TableRow>
-            <TableHead>Nombre</TableHead>
-            <TableHead>Correo</TableHead>
-            <TableHead className="hidden @4xl:table-cell">Área</TableHead>
-            <TableHead>Estado</TableHead>
-            <TableHead className="text-right">Acciones</TableHead>
+      <DataTable
+        bordered={false}
+        state={requesters.length === 0 ? 'empty' : 'ready'}
+        density="compact"
+        scrollLabel="Tabla de solicitantes"
+        pagination={clientTablePagination(table, 'sq-paginacion', NOUN)}
+        empty={empty}
+      >
+      <TableHeader>
+        <TableRow>
+          <TableHead>Nombre</TableHead>
+          <TableHead>Correo</TableHead>
+          <TableHead className="hidden @4xl:table-cell">Área</TableHead>
+          <TableHead>Estado</TableHead>
+          <TableHead className="text-right">Acciones</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {table.pageRows.map((r) => (
+          <TableRow key={r.id}>
+            <TableCell className="min-w-40 font-medium">{r.name}</TableCell>
+            <TableCell className="min-w-48 break-all">
+              {r.email ? (
+                r.email
+              ) : (
+                <Badge variant="warning">
+                  <MailWarning aria-hidden="true" />
+                  Sin correo
+                </Badge>
+              )}
+            </TableCell>
+            <TableCell className="hidden @4xl:table-cell min-w-40">{r.areaName}</TableCell>
+            <TableCell className="whitespace-nowrap">
+              <StatusBadge kind="active" value={String(r.active)} />
+            </TableCell>
+            <RowActionsCell>
+              <RowActions rowLabel={r.name} actions={rowActions(r)} />
+            </RowActionsCell>
           </TableRow>
-        </TableHeader>
-        <TableBody>
-          {table.pageRows.map((r) => (
-            <TableRow key={r.id}>
-              <TableCell className="min-w-40 font-medium">{r.name}</TableCell>
-              <TableCell className="min-w-48 break-all">
-                {r.email ? (
-                  r.email
-                ) : (
-                  <Badge variant="warning">
-                    <MailWarning aria-hidden="true" />
-                    Sin correo
-                  </Badge>
-                )}
-              </TableCell>
-              <TableCell className="hidden @4xl:table-cell min-w-40">{r.areaName}</TableCell>
-              <TableCell className="whitespace-nowrap">
-                <StatusBadge kind="active" value={String(r.active)} />
-              </TableCell>
-              <RowActionsCell>
-                <RowActions rowLabel={r.name} actions={rowActions(r)} />
-              </RowActionsCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-      <DataTablePagination
-        id="sq-paginacion"
-        page={table.page}
-        pageCount={table.pageCount}
-        from={table.from}
-        to={table.to}
-        filtered={table.filtered}
-        pageSize={table.pageSize ?? 25}
-        onPageChange={table.setPage}
-        onPageSizeChange={table.setPageSize}
-        noun={NOUN}
-      />
-    </>
+        ))}
+      </TableBody>
+      </DataTable>
   );
 }
 
@@ -284,6 +279,16 @@ export function RequestersView(): React.ReactElement {
     );
   }
 
+  const emptyProps: EmptyStateProps =
+    requesters.length === 0
+      ? {
+          icon: UserRound,
+          title: 'No hay solicitantes todavía.',
+          description: 'Crea el primer solicitante y asócialo a un área.',
+          action: newButton,
+        }
+      : { icon: CircleCheck, title: 'Todos los solicitantes tienen correo.' };
+
   let content: React.ReactNode;
   if (state === 'loading') {
     content = (
@@ -325,18 +330,7 @@ export function RequestersView(): React.ReactElement {
           {`Sin correo (${withoutEmail.length})`}
         </label>
         <div className="overflow-hidden rounded-lg border bg-card">
-          {shown.length === 0 && onlyMissing && requesters.length > 0 ? (
-            <EmptyState icon={CircleCheck} title="Todos los solicitantes tienen correo." />
-          ) : requesters.length === 0 ? (
-            <EmptyState
-              icon={UserRound}
-              title="No hay solicitantes todavía."
-              description="Crea el primer solicitante y asócialo a un área."
-              action={newButton}
-            />
-          ) : (
-            <RequestersTable requesters={shown} rowActions={rowActions} />
-          )}
+          <RequestersTable requesters={shown} rowActions={rowActions} empty={emptyProps} />
         </div>
       </Section>
     );

@@ -75,6 +75,7 @@ export function DiasSemanaLista({
   return (
     <>
       <div className="hidden sm:block">
+        {/* token-exception: E-1, dimensión fija (7 días y un total), sin estados, filtro ni paginación que aporte DataTable */}
         <Table density="compact" aria-label="Días de la semana">
           <TableHeader>
             <TableRow>

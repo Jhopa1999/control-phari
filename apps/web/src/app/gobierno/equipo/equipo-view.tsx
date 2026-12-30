@@ -5,9 +5,8 @@ import { KeyRound, LockOpen, Mail, Plus, Users } from 'lucide-react';
 import { toast } from 'sonner';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { DataCardList } from '@/components/data-card-list';
-import { DataTablePagination } from '@/components/data-table';
+import { clientTablePagination, DataTable } from '@/components/data-table';
 import { DisabledReason } from '@/components/disabled-reason';
-import { EmptyState } from '@/components/empty-state';
 import { ErrorState } from '@/components/error-state';
 import { NoAccessNotice, NO_ACCESS_COPY } from '@/components/no-access-notice';
 import { InlineNotice } from '@/components/inline-notice';
@@ -21,7 +20,6 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
-  Table,
   TableBody,
   TableCell,
   TableHead,
@@ -583,162 +581,151 @@ export function EquipoView(): React.ReactElement {
             </InlineNotice>
           ) : null}
           <div className="overflow-hidden rounded-lg border bg-card">
-            {users.length === 0 ? (
-              <EmptyState
-                icon={Users}
-                title="No hay usuarios todavía."
-                description="Registra a las personas del área para asignarles roles."
-                action={
-                  <Button type="button" onClick={openUserDialog}>
-                    <Plus aria-hidden="true" />
-                    Nuevo usuario
-                  </Button>
-                }
-              />
-            ) : (
-              <>
-              <div className="hidden md:block">
-              <Table scrollLabel="Tabla de usuarios">
-                <TableHeader>
-                  <TableRow>
+            <DataTable
+              bordered={false}
+              state={users.length === 0 ? 'empty' : 'ready'}
+              density="default"
+              scrollLabel="Tabla de usuarios"
+            empty={{
+              icon: Users,
+              title: 'No hay usuarios todavía.',
+              description: 'Registra a las personas del área para asignarles roles.',
+              action: (
+                <Button type="button" onClick={openUserDialog}>
+                  <Plus aria-hidden="true" />
+                  Nuevo usuario
+                </Button>
+              ),
+            }}
+              cards={
+                <DataCardList
+                  label="Usuarios"
+                  rows={usersTable.pageRows}
+                  getKey={(user) => user.id}
+                  card={(user) => ({
+                    title: isJefe ? (
+                      <label className="inline-flex min-h-11 cursor-pointer items-center gap-3 font-medium wrap-break-word">
+                        <Checkbox
+                          className="size-5"
+                          checked={selected.has(user.id)}
+                          onChange={(e) => toggleUser(user.id, e.target.checked)}
+                        />
+                        <span>{user.name}</span>
+                      </label>
+                    ) : (
+                      <span className="inline-flex min-h-11 items-center font-medium wrap-break-word">
+                        {user.name}
+                      </span>
+                    ),
+                    subtitle: user.identifier,
+                    badges: [
+                      <StatusBadge key="active" kind="active" value={String(user.active)} />,
+                      ...(user.mustChangePassword ? [<PendingPasswordBadge key="pending" />] : []),
+                    ],
+                    actions: (
+                      <div className="flex items-center gap-1">
+                      {isJefe ? (
+                        <RowActions rowLabel={user.name} menuOnly actions={forceRowActions(user)} />
+                      ) : null}
+                      <Button
+                        id={`${inviteButtonId(user.id)}-card`}
+                        type="button"
+                        variant="outline"
+                        size="icon-sm"
+                        className="size-11"
+                        aria-label={`Reenviar invitación a ${user.name}`}
+                        loading={invitingUserId === user.id}
+                        disabled={invitingUserId !== null && invitingUserId !== user.id}
+                        onClick={() => {
+                          setInviteTarget(user);
+                          setInviteOpen(true);
+                        }}
+                      >
+                        <Mail aria-hidden="true" />
+                      </Button>
+                      </div>
+                    ),
+                  })}
+                />
+              }
+              pagination={clientTablePagination(usersTable, 'eq-usuarios-paginacion', USER_NOUN)}
+            >
+              <TableHeader>
+                <TableRow>
+                  {isJefe ? (
+                    <TableHead className="w-10">
+                      <label className="flex min-h-7 cursor-pointer items-center">
+                        <Checkbox
+                          ref={selectAllRef}
+                          checked={allSelected}
+                          onChange={(e) => toggleAll(e.target.checked)}
+                        />
+                        <span className="sr-only">Seleccionar todos los usuarios</span>
+                      </label>
+                    </TableHead>
+                  ) : null}
+                  <TableHead>Nombre</TableHead>
+                  <TableHead className="hidden @4xl:table-cell">Identificador</TableHead>
+                  <TableHead>Estado</TableHead>
+                  <TableHead className="text-right">Acciones</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {usersTable.pageRows.map((user) => (
+                  <TableRow key={user.id}>
                     {isJefe ? (
-                      <TableHead className="w-10">
+                      <TableCell className="w-10">
                         <label className="flex min-h-7 cursor-pointer items-center">
                           <Checkbox
-                            ref={selectAllRef}
-                            checked={allSelected}
-                            onChange={(e) => toggleAll(e.target.checked)}
+                            checked={selected.has(user.id)}
+                            onChange={(e) => toggleUser(user.id, e.target.checked)}
                           />
-                          <span className="sr-only">Seleccionar todos los usuarios</span>
+                          <span className="sr-only">Seleccionar a {user.name}</span>
                         </label>
-                      </TableHead>
+                      </TableCell>
                     ) : null}
-                    <TableHead>Nombre</TableHead>
-                    <TableHead className="hidden @4xl:table-cell">Identificador</TableHead>
-                    <TableHead>Estado</TableHead>
-                    <TableHead className="text-right">Acciones</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {usersTable.pageRows.map((user) => (
-                    <TableRow key={user.id}>
-                      {isJefe ? (
-                        <TableCell className="w-10">
-                          <label className="flex min-h-7 cursor-pointer items-center">
-                            <Checkbox
-                              checked={selected.has(user.id)}
-                              onChange={(e) => toggleUser(user.id, e.target.checked)}
-                            />
-                            <span className="sr-only">Seleccionar a {user.name}</span>
-                          </label>
-                        </TableCell>
-                      ) : null}
-                      <TableCell className="min-w-40 font-medium">{user.name}</TableCell>
-                      <TableCell className="hidden whitespace-nowrap text-muted-foreground @4xl:table-cell">
-                        {user.identifier}
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex flex-wrap items-center gap-1">
-                          <StatusBadge kind="active" value={String(user.active)} />
-                          {user.mustChangePassword ? <PendingPasswordBadge /> : null}
-                        </div>
-                      </TableCell>
-                      <RowActionsCell>
-                        {/* «Reenviar invitación»: el endpoint reenvía el correo de
-                            activación en ambos casos (invitado o ya activo), y User
-                            no expone si ya se activó alguna vez, así que la acción
-                            no se puede ocultar por estado. Se muestra como botón solo
-                            icono (con tooltip y aria-label) para no repetir nueve
-                            veces el mismo texto en la tabla. */}
-                        <RowActions
-                          rowLabel={user.name}
-                          actions={[
-                            {
-                              key: 'invite',
-                              id: inviteButtonId(user.id),
-                              label: 'Reenviar invitación',
-                              icon: Mail,
-                              iconOnly: true,
-                              busy: invitingUserId === user.id,
-                              busyLabel: 'Enviando…',
-                              disabled: invitingUserId !== null && invitingUserId !== user.id,
-                              onSelect: () => {
-                                setInviteTarget(user);
-                                setInviteOpen(true);
-                              },
+                    <TableCell className="min-w-40 font-medium">{user.name}</TableCell>
+                    <TableCell className="hidden whitespace-nowrap text-muted-foreground @4xl:table-cell">
+                      {user.identifier}
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex flex-wrap items-center gap-1">
+                        <StatusBadge kind="active" value={String(user.active)} />
+                        {user.mustChangePassword ? <PendingPasswordBadge /> : null}
+                      </div>
+                    </TableCell>
+                    <RowActionsCell>
+                      {/* «Reenviar invitación»: el endpoint reenvía el correo de
+                          activación en ambos casos (invitado o ya activo), y User
+                          no expone si ya se activó alguna vez, así que la acción
+                          no se puede ocultar por estado. Se muestra como botón solo
+                          icono (con tooltip y aria-label) para no repetir nueve
+                          veces el mismo texto en la tabla. */}
+                      <RowActions
+                        rowLabel={user.name}
+                        actions={[
+                          {
+                            key: 'invite',
+                            id: inviteButtonId(user.id),
+                            label: 'Reenviar invitación',
+                            icon: Mail,
+                            iconOnly: true,
+                            busy: invitingUserId === user.id,
+                            busyLabel: 'Enviando…',
+                            disabled: invitingUserId !== null && invitingUserId !== user.id,
+                            onSelect: () => {
+                              setInviteTarget(user);
+                              setInviteOpen(true);
                             },
-                            ...forceRowActions(user),
-                          ]}
-                        />
-                      </RowActionsCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-              </div>
-              <DataCardList
-                label="Usuarios"
-                rows={usersTable.pageRows}
-                getKey={(user) => user.id}
-                card={(user) => ({
-                  title: isJefe ? (
-                    <label className="inline-flex min-h-11 cursor-pointer items-center gap-3 font-medium wrap-break-word">
-                      <Checkbox
-                        className="size-5"
-                        checked={selected.has(user.id)}
-                        onChange={(e) => toggleUser(user.id, e.target.checked)}
+                          },
+                          ...forceRowActions(user),
+                        ]}
                       />
-                      <span>{user.name}</span>
-                    </label>
-                  ) : (
-                    <span className="inline-flex min-h-11 items-center font-medium wrap-break-word">
-                      {user.name}
-                    </span>
-                  ),
-                  subtitle: user.identifier,
-                  badges: [
-                    <StatusBadge key="active" kind="active" value={String(user.active)} />,
-                    ...(user.mustChangePassword ? [<PendingPasswordBadge key="pending" />] : []),
-                  ],
-                  actions: (
-                    <div className="flex items-center gap-1">
-                    {isJefe ? (
-                      <RowActions rowLabel={user.name} menuOnly actions={forceRowActions(user)} />
-                    ) : null}
-                    <Button
-                      id={`${inviteButtonId(user.id)}-card`}
-                      type="button"
-                      variant="outline"
-                      size="icon-sm"
-                      className="size-11"
-                      aria-label={`Reenviar invitación a ${user.name}`}
-                      loading={invitingUserId === user.id}
-                      disabled={invitingUserId !== null && invitingUserId !== user.id}
-                      onClick={() => {
-                        setInviteTarget(user);
-                        setInviteOpen(true);
-                      }}
-                    >
-                      <Mail aria-hidden="true" />
-                    </Button>
-                    </div>
-                  ),
-                })}
-              />
-              <DataTablePagination
-                id="eq-usuarios-paginacion"
-                page={usersTable.page}
-                pageCount={usersTable.pageCount}
-                from={usersTable.from}
-                to={usersTable.to}
-                filtered={usersTable.filtered}
-                pageSize={usersTable.pageSize ?? 25}
-                onPageChange={usersTable.setPage}
-                onPageSizeChange={usersTable.setPageSize}
-                noun={USER_NOUN}
-              />
-              </>
-            )}
+                    </RowActionsCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </DataTable>
           </div>
         </Section>
 
@@ -749,100 +736,89 @@ export function EquipoView(): React.ReactElement {
           collapsible
         >
           <div className="overflow-hidden rounded-lg border bg-card">
-            {grants.length === 0 ? (
-              <EmptyState
-                icon={KeyRound}
-                title="No hay roles asignados todavía."
-                description="Asigna un rol a un usuario dentro de un proceso."
-              />
-            ) : (
-              <>
-              <div className="hidden md:block">
-              <Table scrollLabel="Tabla de roles asignados">
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Usuario</TableHead>
-                    <TableHead>Proceso</TableHead>
-                    <TableHead>Estado</TableHead>
-                    <TableHead className="text-right">Acciones</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {grantsTable.pageRows.map((grant) => (
-                    <TableRow key={grant.id}>
-                      <TableCell className="min-w-40 font-medium">{userName(grant.userId)}</TableCell>
-                      <TableCell className="min-w-40">{processName(grant.processId)}</TableCell>
-                      <TableCell className="whitespace-nowrap">
-                        <StatusBadge kind="grant" value={String(grant.active)} />
-                      </TableCell>
-                      <RowActionsCell>
-                        {grant.active ? (
-                          <RowActions
-                            rowLabel={`${userName(grant.userId)} · ${processName(grant.processId)}`}
-                            actions={[
-                              {
-                                key: 'revoke',
-                                label: 'Revocar',
-                                tone: 'danger',
-                                placement: 'inline',
-                                id: revokeButtonId(grant.id),
-                                onSelect: () => {
-                                  setRevokeTarget(grant);
-                                  setRevokeOpen(true);
-                                },
+            <DataTable
+              bordered={false}
+              state={grants.length === 0 ? 'empty' : 'ready'}
+              density="default"
+              scrollLabel="Tabla de roles asignados"
+            empty={{
+              icon: KeyRound,
+              title: 'No hay roles asignados todavía.',
+              description: 'Asigna un rol a un usuario dentro de un proceso.',
+            }}
+              cards={
+                <DataCardList
+                  label="Roles asignados"
+                  rows={grantsTable.pageRows}
+                  getKey={(grant) => grant.id}
+                  card={(grant) => ({
+                    title: (
+                      <span className="inline-flex min-h-11 items-center font-medium wrap-break-word">
+                        {userName(grant.userId)}
+                      </span>
+                    ),
+                    subtitle: processName(grant.processId),
+                    badges: [<StatusBadge key="grant" kind="grant" value={String(grant.active)} />],
+                    actions: grant.active ? (
+                      <Button
+                        id={`${revokeButtonId(grant.id)}-card`}
+                        type="button"
+                        variant="ghost-destructive"
+                        className="h-11 px-3"
+                        aria-label={`Revocar rol de ${userName(grant.userId)} en ${processName(grant.processId)}`}
+                        onClick={() => {
+                          setRevokeTarget(grant);
+                          setRevokeOpen(true);
+                        }}
+                      >
+                        Revocar
+                      </Button>
+                    ) : undefined,
+                  })}
+                />
+              }
+              pagination={clientTablePagination(grantsTable, 'eq-roles-paginacion', GRANT_NOUN)}
+            >
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Usuario</TableHead>
+                  <TableHead>Proceso</TableHead>
+                  <TableHead>Estado</TableHead>
+                  <TableHead className="text-right">Acciones</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {grantsTable.pageRows.map((grant) => (
+                  <TableRow key={grant.id}>
+                    <TableCell className="min-w-40 font-medium">{userName(grant.userId)}</TableCell>
+                    <TableCell className="min-w-40">{processName(grant.processId)}</TableCell>
+                    <TableCell className="whitespace-nowrap">
+                      <StatusBadge kind="grant" value={String(grant.active)} />
+                    </TableCell>
+                    <RowActionsCell>
+                      {grant.active ? (
+                        <RowActions
+                          rowLabel={`${userName(grant.userId)} · ${processName(grant.processId)}`}
+                          actions={[
+                            {
+                              key: 'revoke',
+                              label: 'Revocar',
+                              tone: 'danger',
+                              placement: 'inline',
+                              id: revokeButtonId(grant.id),
+                              onSelect: () => {
+                                setRevokeTarget(grant);
+                                setRevokeOpen(true);
                               },
-                            ]}
-                          />
-                        ) : null}
-                      </RowActionsCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-              </div>
-              <DataCardList
-                label="Roles asignados"
-                rows={grantsTable.pageRows}
-                getKey={(grant) => grant.id}
-                card={(grant) => ({
-                  title: (
-                    <span className="inline-flex min-h-11 items-center font-medium wrap-break-word">
-                      {userName(grant.userId)}
-                    </span>
-                  ),
-                  subtitle: processName(grant.processId),
-                  badges: [<StatusBadge key="grant" kind="grant" value={String(grant.active)} />],
-                  actions: grant.active ? (
-                    <Button
-                      id={`${revokeButtonId(grant.id)}-card`}
-                      type="button"
-                      variant="ghost-destructive"
-                      className="h-11 px-3"
-                      aria-label={`Revocar rol de ${userName(grant.userId)} en ${processName(grant.processId)}`}
-                      onClick={() => {
-                        setRevokeTarget(grant);
-                        setRevokeOpen(true);
-                      }}
-                    >
-                      Revocar
-                    </Button>
-                  ) : undefined,
-                })}
-              />
-              <DataTablePagination
-                id="eq-roles-paginacion"
-                page={grantsTable.page}
-                pageCount={grantsTable.pageCount}
-                from={grantsTable.from}
-                to={grantsTable.to}
-                filtered={grantsTable.filtered}
-                pageSize={grantsTable.pageSize ?? 25}
-                onPageChange={grantsTable.setPage}
-                onPageSizeChange={grantsTable.setPageSize}
-                noun={GRANT_NOUN}
-              />
-              </>
-            )}
+                            },
+                          ]}
+                        />
+                      ) : null}
+                    </RowActionsCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </DataTable>
           </div>
         </Section>
       </>

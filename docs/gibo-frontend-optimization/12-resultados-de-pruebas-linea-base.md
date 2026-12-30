@@ -122,6 +122,41 @@ Umbrales finales en `playwright.config.ts`: `threshold: 0.1` (0 diferencias en 2
 
 Riesgo abierto: las líneas base se generaron en un contenedor local, no en el runner de GitHub. El job `visual` de la CI usa la misma imagen de Chromium, pero no se pudo ejecutar porque en esta ola no se hace push; queda como verificación pendiente en el primer PR. Si el runner da diferencias de antialias, se sube `maxDiffPixelRatio` hasta el doble de lo medido, sin pasar de 0,002, y se anota aquí. El job fija la fecha de los datos con `faketime` (`VISUAL_FECHA`), porque el cargador de datos usa fechas relativas a hoy.
 
+## 3.3 Medición de volumen de la ola 4 (tarea 5.5)
+
+Medición de tablas y listas por vista con datos de volumen, sin implementar virtualización (BL-102, PR 4d). Entorno aislado (Postgres en el puerto 5434, API en 3101, web en 3100, `AUTH_MODE=dev-header`) con `datos-prueba/cargar-datos.mjs` más `datos-prueba/cargar-volumen.mjs`: 60 usuarios, 58 solicitantes, 300 solicitudes, 100 activos con 100 documentos, 150 opciones de maestras, 60 compromisos, 40 actividades recurrentes, 10 diarios del jefe y 34 tareas del jefe en un plan autorizado. Medido con `herramientas/medir-volumen.mjs` en Chromium con el jefe de área (el administrador en SMTP y Tokens), a 1440×900 y 1366×768. Umbral de decisión: se propone virtualizar solo si una vista supera 200 filas renderizadas o 5000 nodos DOM.
+
+| Vista | Filas renderizadas (1440×900) | Nodos DOM 1440×900 | Nodos DOM 1366×768 | Pie de paginación |
+| --- | ---: | ---: | ---: | --- |
+| Panel (Inicio) | 0 (+17 en listas) | 659 | 659 | — |
+| Mi trabajo | 34 | 3365 | 3365 | — |
+| Actividades recurrentes | 33 | 1783 | 1783 | 1–25 de 27 actividades de esta semana |
+| Bitácora | 10 | 859 | 859 | 1–10 de 10 diarios |
+| Áreas | 7 | 745 | 745 | — |
+| Procesos | 4 (+2 en listas) | 547 | 547 | — |
+| Solicitudes | 25 (+4 en listas) | 1950 | 1950 | Mostrando 1–25 de 362 solicitudes |
+| Portafolio | 25 (+4 en listas) | 2091 | 2091 | Mostrando 1–25 de 41 iniciativas |
+| Planificación | 0 (+34 en listas) | 817 | 817 | — |
+| Reuniones, compromisos abiertos | 0 | 533 | 533 | — |
+| Documentos | 25 | 2393 | 2393 | Mostrando 1–25 de 152 documentos |
+| Activos | 25 | 1917 | 1917 | Mostrando 1–25 de 165 activos |
+| Ficha del activo, Solicitudes | 2 | 571 | 571 | — |
+| Capacidad, Horarios | 29 | 1599 | 1599 | 1–25 de 85 personas |
+| Capacidad, Alertas | 85 (+9 en listas) | 11.508 | 11.508 | 1–25 de 85 personas **(supera el umbral)** |
+| Maestras | 25 | 932 | 932 | 1–25 de 355 elementos |
+| Equipo y permisos | 25 | 2020 | 2020 | 1–25 de 88 usuarios |
+| Auditoría | 25 | 1217 | 1217 | 1–25 de 3092 eventos |
+| Solicitantes | 25 | 741 | 741 | 1–25 de 65 solicitantes |
+| Configuración de correo (administradores) | 25 | 607 | 607 | 1–25 de 88 usuarios |
+| Tokens de acceso | 1 | 331 | 331 | — |
+| Documentos de cierre | 5 | 1204 | 1204 | — |
+| Indicadores | 4 | 576 | 576 | — |
+| Mis permisos | 3 | 737 | 737 | 1–3 de 3 roles |
+
+**Resultado.** Con la paginación en cliente de 25 filas (06 §2.8), ninguna tabla paginada supera 200 filas ni 5000 nodos: la que más pesa llega a 3365 nodos. La única vista que supera el umbral es **Capacidad, Alertas**: 85 filas y 11.508 nodos, porque la matriz semanal (`matriz-semanal.tsx`) pinta una fila por persona del alcance (73 con el volumen cargado) sin paginar. Esa matriz es una cuadrícula (`role="grid"`) que no es una tabla estándar y queda para la ola 6a (H-024); allí se decide entre paginar por personas, agrupar a quienes usan la plantilla por defecto o virtualizar. **No se implementó virtualización en la ola 4.**
+
+**Límites de la medición.** Los nodos DOM incluyen el menú, la barra superior y la página completa, no solo la tabla. Compromisos abiertos de Reuniones midió 0 filas con el jefe en esta corrida (no terminó de cargar antes de medir); su tabla pagina siempre de 25 en 25 (PR 4c). La ficha de la solicitud (Ejecución) no se midió con más de 100 tareas porque la API rechaza tareas que terminan después de su fase; su tabla pagina a partir de 25 filas (PR 4c). Los datos son sintéticos y de un solo usuario. Los resultados completos están en `evidencias/despues/ola-4d/volumen/volumen.json`.
+
 ## 4. Qué no se pudo ejecutar o evaluar, y por qué
 
 | Elemento | Motivo |

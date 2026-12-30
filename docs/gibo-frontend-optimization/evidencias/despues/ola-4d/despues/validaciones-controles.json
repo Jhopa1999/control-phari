@@ -1,0 +1,69 @@
+{
+  "ruta": "/administracion/frameworks?requestId=2825d860-5603-4504-84d5-3317c0541dcf",
+  "mediciones": {
+    "1440x900": [
+      {
+        "tipo": "tabla",
+        "nombre": null,
+        "region": "Tabla de validaciones",
+        "densidad": "default",
+        "columnas": [
+          "Tipo",
+          "Caso",
+          "Versión",
+          "Ambiente",
+          "Fecha",
+          "Resultado",
+          "Bloqueante",
+          "Evidencia",
+          "Acciones"
+        ],
+        "filas": 1,
+        "alturaPrimeraFila": 53,
+        "filasVisiblesSinDesplazar": 1,
+        "accionesPrimeraFila": [
+          "Enlace (se abre en una pestaña nueva)"
+        ],
+        "paginacion": "Paginación de validaciones",
+        "textoPaginacion": "1–1 de 1 validación",
+        "paradasDeTeclado": 2,
+        "anchoTabla": 1051,
+        "anchoRegion": 790,
+        "desbordaHorizontal": true,
+        "alturaRegion": 89
+      }
+    ],
+    "1366x768": [
+      {
+        "tipo": "tabla",
+        "nombre": null,
+        "region": "Tabla de validaciones",
+        "densidad": "default",
+        "columnas": [
+          "Tipo",
+          "Caso",
+          "Versión",
+          "Ambiente",
+          "Fecha",
+          "Resultado",
+          "Bloqueante",
+          "Evidencia",
+          "Acciones"
+        ],
+        "filas": 1,
+        "alturaPrimeraFila": 53,
+        "filasVisiblesSinDesplazar": 1,
+        "accionesPrimeraFila": [
+          "Enlace (se abre en una pestaña nueva)"
+        ],
+        "paginacion": "Paginación de validaciones",
+        "textoPaginacion": "1–1 de 1 validación",
+        "paradasDeTeclado": 2,
+        "anchoTabla": 1051,
+        "anchoRegion": 716,
+        "desbordaHorizontal": true,
+        "alturaRegion": 89
+      }
+    ]
+  }
+}

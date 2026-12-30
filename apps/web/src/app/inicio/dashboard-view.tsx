@@ -14,15 +14,6 @@ import { TableSkeleton } from '@/components/table-skeleton';
 import { NoAccessNotice, NO_ACCESS_COPY } from '@/components/no-access-notice';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
-  Table,
-  TableBody,
-  TableCaption,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
-import {
   ApiError,
   getDemandSummary,
   type DemandSummary,
@@ -41,19 +32,18 @@ interface DistributionRow {
 }
 
 /**
- * Tabla compacta de distribución: Estado o Banda (StatusBadge) · Solicitudes ·
- * Distribución. La barra es decorativa (aria-hidden): su ancho es count/total,
- * un cálculo de presentación sobre los datos de la API.
+ * Lista compacta de distribución (06 §2.1, dos columnas con dato): Estado o Banda
+ * (StatusBadge), número de solicitudes y una barra. La barra es decorativa
+ * (aria-hidden): su ancho es count/total, un cálculo de presentación sobre los
+ * datos de la API.
  */
 function DistributionTable({
   caption,
-  columnLabel,
   kind,
   rows,
   total,
 }: {
   caption: string;
-  columnLabel: string;
   kind: StatusKind;
   rows: DistributionRow[];
   total: number;
@@ -67,49 +57,34 @@ function DistributionTable({
   return (
     <div className="flex flex-col gap-3">
     <div className="overflow-hidden rounded-xl border bg-card shadow-card">
-      <Table density="compact">
-        <TableCaption>{caption}</TableCaption>
-        <TableHeader>
-          <TableRow>
-            <TableHead scope="col">{columnLabel}</TableHead>
-            <TableHead scope="col" className="text-right tabular-nums">
-              Solicitudes
-            </TableHead>
-            <TableHead scope="col" className="w-1/3">
-              Distribución
-            </TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {visibleRows.map((row) => {
-            const width = total > 0 ? Math.min((row.count / total) * 100, 100) : 0;
-            return (
-              <TableRow
-                key={row.key}
-                className={cn(row.count === 0 && 'text-muted-foreground')}
+      <ul aria-label={caption} className="divide-y">
+        {visibleRows.map((row) => {
+          const width = total > 0 ? Math.min((row.count / total) * 100, 100) : 0;
+          return (
+            <li
+              key={row.key}
+              className={cn('flex min-h-8 items-center gap-3 px-3 py-1.5', row.count === 0 && 'text-muted-foreground')}
+            >
+              <span className="min-w-0 flex-1">
+                <StatusBadge kind={kind} value={row.key} />
+              </span>
+              <span className="w-12 shrink-0 text-right text-sm tabular-nums">
+                {NUMBER_FORMAT.format(row.count)}
+                <span className="sr-only"> solicitudes</span>
+              </span>
+              <span
+                aria-hidden="true"
+                className="block h-1.5 w-1/4 shrink-0 overflow-hidden rounded-full bg-muted sm:w-1/3"
               >
-                <TableCell className="whitespace-nowrap">
-                  <StatusBadge kind={kind} value={row.key} />
-                </TableCell>
-                <TableCell className="text-right tabular-nums">
-                  {NUMBER_FORMAT.format(row.count)}
-                </TableCell>
-                <TableCell>
-                  <span
-                    aria-hidden="true"
-                    className="block h-1.5 w-full overflow-hidden rounded-full bg-muted"
-                  >
-                    <span
-                      className="block h-full rounded-full bg-primary/70"
-                      style={{ width: `${width}%` }}
-                    />
-                  </span>
-                </TableCell>
-              </TableRow>
-            );
-          })}
-        </TableBody>
-      </Table>
+                <span
+                  className="block h-full rounded-full bg-primary/70"
+                  style={{ width: `${width}%` }}
+                />
+              </span>
+            </li>
+          );
+        })}
+      </ul>
     </div>
     {emptyRows.length > 0 ? (
       <details className="group text-meta text-muted-foreground">
@@ -282,7 +257,6 @@ export function DashboardView(): React.ReactElement {
             <Section title="Por estado">
               <DistributionTable
                 caption="Número de solicitudes por estado, a hoy."
-                columnLabel="Estado"
                 kind="request"
                 rows={summary.byState.map((row) => ({ key: row.state, count: row.count }))}
                 total={summary.total}
@@ -291,7 +265,6 @@ export function DashboardView(): React.ReactElement {
             <Section title="Por prioridad">
               <DistributionTable
                 caption="Número de solicitudes por prioridad, a hoy."
-                columnLabel="Banda"
                 kind="band"
                 rows={summary.byPriorityBand.map((row) => ({ key: row.band, count: row.count }))}
                 total={summary.total}

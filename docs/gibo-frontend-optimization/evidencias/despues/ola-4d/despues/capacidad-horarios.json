@@ -1,0 +1,117 @@
+{
+  "ruta": "/activos/capacidad?vista=horarios",
+  "mediciones": {
+    "1440x900": [
+      {
+        "tipo": "tabla",
+        "nombre": null,
+        "region": "Horarios del equipo",
+        "densidad": "default",
+        "columnas": [
+          "PersonaPersona, ordenar",
+          "Horario",
+          "Horas por semanaHoras por semana, ordenar",
+          "Rige desde",
+          "Origen",
+          "Acción"
+        ],
+        "filas": 13,
+        "alturaPrimeraFila": 45,
+        "filasVisiblesSinDesplazar": 12,
+        "accionesPrimeraFila": [
+          "Editar horario de Ana Torres"
+        ],
+        "paginacion": null,
+        "textoPaginacion": null,
+        "paradasDeTeclado": 16,
+        "anchoTabla": 1134,
+        "anchoRegion": 1134,
+        "desbordaHorizontal": false,
+        "alturaRegion": 621
+      },
+      {
+        "tipo": "tabla",
+        "nombre": null,
+        "region": "Festivos y medios días",
+        "densidad": "default",
+        "columnas": [
+          "Desde",
+          "Hasta",
+          "Trabajo",
+          "Motivo",
+          "Acciones"
+        ],
+        "filas": 4,
+        "alturaPrimeraFila": 45,
+        "filasVisiblesSinDesplazar": 0,
+        "accionesPrimeraFila": [
+          "Editar excepción Inmaculada Concepción",
+          "Eliminar excepción Inmaculada Concepción"
+        ],
+        "paginacion": null,
+        "textoPaginacion": null,
+        "paradasDeTeclado": 9,
+        "anchoTabla": 1134,
+        "anchoRegion": 1134,
+        "desbordaHorizontal": false,
+        "alturaRegion": 216
+      }
+    ],
+    "1366x768": [
+      {
+        "tipo": "tabla",
+        "nombre": null,
+        "region": "Horarios del equipo",
+        "densidad": "default",
+        "columnas": [
+          "PersonaPersona, ordenar",
+          "Horario",
+          "Horas por semanaHoras por semana, ordenar",
+          "Rige desde",
+          "Origen",
+          "Acción"
+        ],
+        "filas": 13,
+        "alturaPrimeraFila": 45,
+        "filasVisiblesSinDesplazar": 9,
+        "accionesPrimeraFila": [
+          "Editar horario de Ana Torres"
+        ],
+        "paginacion": null,
+        "textoPaginacion": null,
+        "paradasDeTeclado": 16,
+        "anchoTabla": 1060,
+        "anchoRegion": 1060,
+        "desbordaHorizontal": false,
+        "alturaRegion": 621
+      },
+      {
+        "tipo": "tabla",
+        "nombre": null,
+        "region": "Festivos y medios días",
+        "densidad": "default",
+        "columnas": [
+          "Desde",
+          "Hasta",
+          "Trabajo",
+          "Motivo",
+          "Acciones"
+        ],
+        "filas": 4,
+        "alturaPrimeraFila": 45,
+        "filasVisiblesSinDesplazar": 0,
+        "accionesPrimeraFila": [
+          "Editar excepción Inmaculada Concepción",
+          "Eliminar excepción Inmaculada Concepción"
+        ],
+        "paginacion": null,
+        "textoPaginacion": null,
+        "paradasDeTeclado": 9,
+        "anchoTabla": 1060,
+        "anchoRegion": 1060,
+        "desbordaHorizontal": false,
+        "alturaRegion": 216
+      }
+    ]
+  }
+}

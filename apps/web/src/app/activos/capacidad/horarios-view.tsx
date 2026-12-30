@@ -5,8 +5,8 @@ import { CalendarClock, CalendarOff, Users } from 'lucide-react';
 import { toast } from 'sonner';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { DataCardList } from '@/components/data-card-list';
-import { DataTablePagination, SortableTableHead } from '@/components/data-table';
-import { DataView, type DataViewState } from '@/components/data-view';
+import { clientTablePagination, DataTable, SortableTableHead } from '@/components/data-table';
+import { type DataViewState } from '@/components/data-view';
 import { ErrorState } from '@/components/error-state';
 import { InlineNotice } from '@/components/inline-notice';
 import { PageHeader } from '@/components/page-header';
@@ -18,7 +18,6 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
-  Table,
   TableBody,
   TableCell,
   TableHead,
@@ -174,7 +173,7 @@ export function HorariosView(): React.ReactElement {
       <ComoSeCalcula parametros={null} partes={['capacidad']} />
 
       <Section title={`Horarios del equipo${schedules.status === 'ready' ? ` (${people.length})` : ''}`}>
-        <DataView
+        <DataTable
           state={teamState}
           loading={{ rows: 3, columns: 6 }}
           mobileCards
@@ -188,101 +187,91 @@ export function HorariosView(): React.ReactElement {
             title: 'No hay personas en tu alcance.',
             description: 'Asigna a alguien a un proceso para verlo aquí.',
           }}
-        >
-          <div className="hidden md:block">
-            <Table aria-label="Horarios del equipo">
-              <TableHeader>
-                <TableRow>
-                  <SortableTableHead label="Persona" sortKey="person" sort={table.sort} onSort={table.toggleSort} />
-                  <TableHead scope="col">Horario</TableHead>
-                  <SortableTableHead
-                    label="Horas por semana"
-                    sortKey="hours"
-                    sort={table.sort}
-                    onSort={table.toggleSort}
-                  />
-                  <TableHead scope="col">Rige desde</TableHead>
-                  <TableHead scope="col">Origen</TableHead>
-                  <TableHead scope="col">Acción</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {table.pageRows.map((person) => (
-                  <TableRow key={person.userId}>
-                    <TableHead scope="row" className="text-sm font-medium text-foreground">
-                      {person.userName}
-                    </TableHead>
-                    <TableCell className="text-sm" title={scheduleTitle(person)}>
-                      {scheduleSummary(person)}
-                    </TableCell>
-                    <TableCell className="tabular-nums">{`${formatHoursNumber(person.horasSemanales)}\u00a0h`}</TableCell>
-                    <TableCell className="tabular-nums">
-                      {person.usaPlantillaPorDefecto || !person.vigenteDesde
+          density="default"
+          scrollLabel="Horarios del equipo"
+          regionClassName="max-h-none"
+          cards={
+            <DataCardList
+              label="Horarios del equipo"
+              rows={table.pageRows}
+              getKey={(person) => person.userId}
+              card={(person) => ({
+                title: <span className="font-medium">{person.userName}</span>,
+                badges: [originBadge(person)],
+                meta: [
+                  { label: 'Horario', value: scheduleSummary(person), wide: true },
+                  { label: 'Horas por semana', value: `${formatHoursNumber(person.horasSemanales)}\u00a0h` },
+                  {
+                    label: 'Rige desde',
+                    value:
+                      person.usaPlantillaPorDefecto || !person.vigenteDesde
                         ? '\u2014'
-                        : formatShortDate(person.vigenteDesde)}
-                    </TableCell>
-                    <TableCell>{originBadge(person)}</TableCell>
-                    <TableCell>
-                      {role.canEditSchedule ? (
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          aria-label={`Editar horario de ${person.userName}`}
-                          onClick={() => editor.edit(person.userId, person.userName)}
-                        >
-                          Editar horario
-                        </Button>
-                      ) : null}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-          <DataCardList
-            label="Horarios del equipo"
-            rows={table.pageRows}
-            getKey={(person) => person.userId}
-            card={(person) => ({
-              title: <span className="font-medium">{person.userName}</span>,
-              badges: [originBadge(person)],
-              meta: [
-                { label: 'Horario', value: scheduleSummary(person), wide: true },
-                { label: 'Horas por semana', value: `${formatHoursNumber(person.horasSemanales)}\u00a0h` },
-                {
-                  label: 'Rige desde',
-                  value:
-                    person.usaPlantillaPorDefecto || !person.vigenteDesde
-                      ? '\u2014'
-                      : formatShortDate(person.vigenteDesde),
-                },
-              ],
-              footer: role.canEditSchedule ? (
-                <Button
-                  type="button"
-                  variant="outline"
-                  aria-label={`Editar horario de ${person.userName}`}
-                  onClick={() => editor.edit(person.userId, person.userName)}
-                >
-                  Editar horario
-                </Button>
-              ) : undefined,
-            })}
-          />
-          <DataTablePagination
-            id="capacidad-horarios-paginacion"
-            page={table.page}
-            pageCount={table.pageCount}
-            from={table.from}
-            to={table.to}
-            filtered={table.filtered}
-            pageSize={table.pageSize ?? 25}
-            onPageChange={table.setPage}
-            onPageSizeChange={table.setPageSize}
-            noun={PERSON_NOUN}
-          />
-        </DataView>
+                        : formatShortDate(person.vigenteDesde),
+                  },
+                ],
+                footer: role.canEditSchedule ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    aria-label={`Editar horario de ${person.userName}`}
+                    onClick={() => editor.edit(person.userId, person.userName)}
+                  >
+                    Editar horario
+                  </Button>
+                ) : undefined,
+              })}
+            />
+          }
+          pagination={clientTablePagination(table, 'capacidad-horarios-paginacion', PERSON_NOUN)}
+        >
+          <TableHeader>
+            <TableRow>
+              <SortableTableHead label="Persona" sortKey="person" sort={table.sort} onSort={table.toggleSort} />
+              <TableHead scope="col">Horario</TableHead>
+              <SortableTableHead
+                label="Horas por semana"
+                sortKey="hours"
+                sort={table.sort}
+                onSort={table.toggleSort}
+              />
+              <TableHead scope="col">Rige desde</TableHead>
+              <TableHead scope="col">Origen</TableHead>
+              <TableHead scope="col">Acción</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {table.pageRows.map((person) => (
+              <TableRow key={person.userId}>
+                <TableHead scope="row" className="text-sm font-medium text-foreground">
+                  {person.userName}
+                </TableHead>
+                <TableCell className="text-sm" title={scheduleTitle(person)}>
+                  {scheduleSummary(person)}
+                </TableCell>
+                <TableCell className="tabular-nums">{`${formatHoursNumber(person.horasSemanales)}\u00a0h`}</TableCell>
+                <TableCell className="tabular-nums">
+                  {person.usaPlantillaPorDefecto || !person.vigenteDesde
+                    ? '\u2014'
+                    : formatShortDate(person.vigenteDesde)}
+                </TableCell>
+                <TableCell>{originBadge(person)}</TableCell>
+                <TableCell>
+                  {role.canEditSchedule ? (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      aria-label={`Editar horario de ${person.userName}`}
+                      onClick={() => editor.edit(person.userId, person.userName)}
+                    >
+                      Editar horario
+                    </Button>
+                  ) : null}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </DataTable>
       </Section>
 
       <Section
@@ -357,7 +346,7 @@ export function HorariosView(): React.ReactElement {
           </>
         }
       >
-        <DataView
+        <DataTable
           state={exceptionsState}
           loading={{ rows: 3, columns: 5 }}
           mobileCards
@@ -370,112 +359,102 @@ export function HorariosView(): React.ReactElement {
             icon: CalendarOff,
             title: `No hay festivos ni medios días en ${year}.`,
           }}
+          density="default"
+          scrollLabel="Festivos y medios días"
+          regionClassName="max-h-none"
+          cards={
+            <DataCardList
+              label="Festivos y medios días"
+              rows={exceptionTable.pageRows}
+              getKey={(item) => item.id}
+              card={(item) => ({
+                title: <span className="font-medium">{item.reason}</span>,
+                badges: [<Badge key="trabajo" variant="outline">{workLabel(item.workPercent)}</Badge>],
+                meta: [
+                  { label: 'Desde', value: formatShortDate(item.dateFrom) },
+                  { label: 'Hasta', value: formatShortDate(item.dateTo) },
+                ],
+                footer: role.isJefe ? (
+                  <>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      aria-label={`Editar excepción ${item.reason}`}
+                      onClick={() => {
+                        setExceptionEditing(item);
+                        setExceptionOpen(true);
+                      }}
+                    >
+                      Editar
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      aria-label={`Eliminar excepción ${item.reason}`}
+                      onClick={() => {
+                        setDeleting(item);
+                        setConfirmOpen(true);
+                      }}
+                    >
+                      Eliminar
+                    </Button>
+                  </>
+                ) : undefined,
+              })}
+            />
+          }
+          pagination={clientTablePagination(exceptionTable, 'capacidad-excepciones-paginacion', EXCEPTION_NOUN)}
         >
-          <div className="hidden md:block">
-            <Table aria-label="Festivos y medios días">
-              <TableHeader>
-                <TableRow>
-                  <TableHead scope="col">Desde</TableHead>
-                  <TableHead scope="col">Hasta</TableHead>
-                  <TableHead scope="col">Trabajo</TableHead>
-                  <TableHead scope="col">Motivo</TableHead>
-                  {role.isJefe ? <TableHead scope="col">Acciones</TableHead> : null}
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {exceptionTable.pageRows.map((item) => (
-                  <TableRow key={item.id}>
-                    <TableCell className="tabular-nums">{formatShortDate(item.dateFrom)}</TableCell>
-                    <TableCell className="tabular-nums">{formatShortDate(item.dateTo)}</TableCell>
-                    <TableCell>{workLabel(item.workPercent)}</TableCell>
-                    <TableCell className="text-sm font-medium">{item.reason}</TableCell>
-                    {role.isJefe ? (
-                      <TableCell>
-                        <div className="flex gap-1">
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            aria-label={`Editar excepción ${item.reason}`}
-                            onClick={() => {
-                              setExceptionEditing(item);
-                              setExceptionOpen(true);
-                            }}
-                          >
-                            Editar
-                          </Button>
-                          <Button
-                            type="button"
-                            variant="ghost-destructive"
-                            size="sm"
-                            aria-label={`Eliminar excepción ${item.reason}`}
-                            onClick={() => {
-                              setDeleting(item);
-                              setConfirmOpen(true);
-                            }}
-                          >
-                            Eliminar
-                          </Button>
-                        </div>
-                      </TableCell>
-                    ) : null}
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-          <DataCardList
-            label="Festivos y medios días"
-            rows={exceptionTable.pageRows}
-            getKey={(item) => item.id}
-            card={(item) => ({
-              title: <span className="font-medium">{item.reason}</span>,
-              badges: [<Badge key="trabajo" variant="outline">{workLabel(item.workPercent)}</Badge>],
-              meta: [
-                { label: 'Desde', value: formatShortDate(item.dateFrom) },
-                { label: 'Hasta', value: formatShortDate(item.dateTo) },
-              ],
-              footer: role.isJefe ? (
-                <>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    aria-label={`Editar excepción ${item.reason}`}
-                    onClick={() => {
-                      setExceptionEditing(item);
-                      setExceptionOpen(true);
-                    }}
-                  >
-                    Editar
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    aria-label={`Eliminar excepción ${item.reason}`}
-                    onClick={() => {
-                      setDeleting(item);
-                      setConfirmOpen(true);
-                    }}
-                  >
-                    Eliminar
-                  </Button>
-                </>
-              ) : undefined,
-            })}
-          />
-          <DataTablePagination
-            id="capacidad-excepciones-paginacion"
-            page={exceptionTable.page}
-            pageCount={exceptionTable.pageCount}
-            from={exceptionTable.from}
-            to={exceptionTable.to}
-            filtered={exceptionTable.filtered}
-            pageSize={exceptionTable.pageSize ?? 25}
-            onPageChange={exceptionTable.setPage}
-            onPageSizeChange={exceptionTable.setPageSize}
-            noun={EXCEPTION_NOUN}
-          />
-        </DataView>
+          <TableHeader>
+            <TableRow>
+              <TableHead scope="col">Desde</TableHead>
+              <TableHead scope="col">Hasta</TableHead>
+              <TableHead scope="col">Trabajo</TableHead>
+              <TableHead scope="col">Motivo</TableHead>
+              {role.isJefe ? <TableHead scope="col">Acciones</TableHead> : null}
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {exceptionTable.pageRows.map((item) => (
+              <TableRow key={item.id}>
+                <TableCell className="tabular-nums">{formatShortDate(item.dateFrom)}</TableCell>
+                <TableCell className="tabular-nums">{formatShortDate(item.dateTo)}</TableCell>
+                <TableCell>{workLabel(item.workPercent)}</TableCell>
+                <TableCell className="text-sm font-medium">{item.reason}</TableCell>
+                {role.isJefe ? (
+                  <TableCell>
+                    <div className="flex gap-1">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        aria-label={`Editar excepción ${item.reason}`}
+                        onClick={() => {
+                          setExceptionEditing(item);
+                          setExceptionOpen(true);
+                        }}
+                      >
+                        Editar
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost-destructive"
+                        size="sm"
+                        aria-label={`Eliminar excepción ${item.reason}`}
+                        onClick={() => {
+                          setDeleting(item);
+                          setConfirmOpen(true);
+                        }}
+                      >
+                        Eliminar
+                      </Button>
+                    </div>
+                  </TableCell>
+                ) : null}
+              </TableRow>
+            ))}
+          </TableBody>
+        </DataTable>
         {!role.isJefe ? (
           <p className="text-meta text-muted-foreground">Solo el jefe de área puede cambiar los festivos.</p>
         ) : null}

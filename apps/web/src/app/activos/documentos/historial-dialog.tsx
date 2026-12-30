@@ -6,7 +6,8 @@ import { Download } from 'lucide-react';
 import { toast } from 'sonner';
 import { useDialogReturnFocus } from '@/components/confirm-dialog';
 import { MarkdownView } from '@/components/markdown-view';
-import { DataView, type DataViewState } from '@/components/data-view';
+import { type DataViewState } from '@/components/data-view';
+import { clientTablePagination, DataTable } from '@/components/data-table';
 import { RowActionsCell } from '@/components/row-actions';
 import { Button } from '@/components/ui/button';
 import {
@@ -19,7 +20,6 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import {
-  Table,
   TableBody,
   TableCell,
   TableHead,
@@ -39,8 +39,16 @@ import {
   listDocumentVersions,
 } from '@/lib/documents';
 import { formatDateTime } from '@/lib/format';
+import { useClientTable } from '@/lib/use-client-table';
 
 type LoadState = 'loading' | 'success' | 'error';
+
+const VERSION_NOUN = { one: 'versión', other: 'versiones' };
+
+/** Sin orden propio (defaultSort null): la lista ya llega con la versión más reciente primero. */
+const VERSION_COMPARATORS = {
+  version: (a: DocumentVersion, b: DocumentVersion): number => a.versionNumber - b.versionNumber,
+};
 
 interface HistorialDialogProps {
   open: boolean;
@@ -120,6 +128,13 @@ export function HistorialDialog({
     downloadMarkdown(document, selected);
   }
 
+  const table = useClientTable({
+    rows: versions,
+    comparators: VERSION_COMPARATORS,
+    defaultSort: null,
+    pageSize: 25,
+  });
+
   let viewState: DataViewState;
   if (state === 'loading') viewState = 'loading';
   else if (state === 'error') viewState = 'error';
@@ -144,8 +159,16 @@ export function HistorialDialog({
         </DialogHeader>
 
         <DialogBody className="grid gap-4">
-          <DataView
+          <DataTable
             state={viewState}
+            density="default"
+            scrollLabel="Tabla de versiones"
+            regionClassName="max-h-72"
+            pagination={
+              versions.length > 25
+                ? clientTablePagination(table, 'historial-paginacion', VERSION_NOUN)
+                : undefined
+            }
             loading={{ rows: 3, columns: 4 }}
             error={{
               title: 'No fue posible cargar el historial.',
@@ -155,46 +178,44 @@ export function HistorialDialog({
             }}
             empty={{ title: 'Este documento no tiene versiones.', size: 'compact' }}
           >
-            <Table scrollLabel="Tabla de versiones">
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Versión</TableHead>
-                  <TableHead>Autor</TableHead>
-                  <TableHead>Fecha</TableHead>
-                  <TableHead className="text-right">Acciones</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {versions.map((v) => {
-                  const current = document?.currentVersion?.id === v.id;
-                  return (
-                    <TableRow key={v.id} data-state={selected?.versionId === v.id ? 'selected' : undefined}>
-                      <TableCell className="whitespace-nowrap font-medium tabular-nums">
-                        {`v${v.versionNumber}${current ? ' (vigente)' : ''}`}
-                      </TableCell>
-                      <TableCell className="min-w-32 text-muted-foreground">
-                        {authorName(v.authorUserId)}
-                      </TableCell>
-                      <TableCell className="whitespace-nowrap tabular-nums text-muted-foreground">
-                        {formatDateTime(v.createdAt)}
-                      </TableCell>
-                      <RowActionsCell>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          loading={viewingId === v.id}
-                          onClick={() => void handleView(v)}
-                        >
-                          Ver contenido
-                        </Button>
-                      </RowActionsCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
-          </DataView>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Versión</TableHead>
+                <TableHead>Autor</TableHead>
+                <TableHead>Fecha</TableHead>
+                <TableHead className="text-right">Acciones</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {table.pageRows.map((v) => {
+                const current = document?.currentVersion?.id === v.id;
+                return (
+                  <TableRow key={v.id} data-state={selected?.versionId === v.id ? 'selected' : undefined}>
+                    <TableCell className="whitespace-nowrap font-medium tabular-nums">
+                      {`v${v.versionNumber}${current ? ' (vigente)' : ''}`}
+                    </TableCell>
+                    <TableCell className="min-w-32 text-muted-foreground">
+                      {authorName(v.authorUserId)}
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap tabular-nums text-muted-foreground">
+                      {formatDateTime(v.createdAt)}
+                    </TableCell>
+                    <RowActionsCell>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        loading={viewingId === v.id}
+                        onClick={() => void handleView(v)}
+                      >
+                        Ver contenido
+                      </Button>
+                    </RowActionsCell>
+                  </TableRow>
+                );
+              })}
+            </TableBody>
+          </DataTable>
 
           {selected ? (
             <section aria-labelledby="historial-contenido" className="flex flex-col gap-2">

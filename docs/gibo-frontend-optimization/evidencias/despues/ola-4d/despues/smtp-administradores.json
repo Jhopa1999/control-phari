@@ -1,0 +1,59 @@
+{
+  "ruta": "/administracion/configuracion-smtp",
+  "mediciones": {
+    "1440x900": [
+      {
+        "tipo": "tabla",
+        "nombre": null,
+        "region": "Tabla de usuarios",
+        "densidad": "compact",
+        "columnas": [
+          "Nombre",
+          "Identificador",
+          "Estado",
+          "Administrador"
+        ],
+        "filas": 15,
+        "alturaPrimeraFila": 32,
+        "filasVisiblesSinDesplazar": 1,
+        "accionesPrimeraFila": [
+          "Administrador: Admin Generico"
+        ],
+        "paginacion": "Paginación de usuarios",
+        "textoPaginacion": "1–15 de 15 usuarios",
+        "paradasDeTeclado": 16,
+        "anchoTabla": 700,
+        "anchoRegion": 700,
+        "desbordaHorizontal": false,
+        "alturaRegion": 516
+      }
+    ],
+    "1366x768": [
+      {
+        "tipo": "tabla",
+        "nombre": null,
+        "region": "Tabla de usuarios",
+        "densidad": "compact",
+        "columnas": [
+          "Nombre",
+          "Identificador",
+          "Estado",
+          "Administrador"
+        ],
+        "filas": 15,
+        "alturaPrimeraFila": 32,
+        "filasVisiblesSinDesplazar": 0,
+        "accionesPrimeraFila": [
+          "Administrador: Admin Generico"
+        ],
+        "paginacion": "Paginación de usuarios",
+        "textoPaginacion": "1–15 de 15 usuarios",
+        "paradasDeTeclado": 16,
+        "anchoTabla": 700,
+        "anchoRegion": 700,
+        "desbordaHorizontal": false,
+        "alturaRegion": 516
+      }
+    ]
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "ruta": "/activos/catalogo/ea2c73dc-fa0b-4e43-9fae-4d06ccf84844",
+  "mediciones": {
+    "1440x900": [
+      {
+        "tipo": "tabla",
+        "nombre": null,
+        "region": "Documentos de este activo",
+        "densidad": "default",
+        "columnas": [
+          "Documento",
+          "Categoría",
+          "Estado",
+          "Actualizado"
+        ],
+        "filas": 6,
+        "alturaPrimeraFila": 40,
+        "filasVisiblesSinDesplazar": 6,
+        "accionesPrimeraFila": [
+          "Código DOC-0012, copiar"
+        ],
+        "paginacion": null,
+        "textoPaginacion": null,
+        "paradasDeTeclado": 7,
+        "anchoTabla": 1134,
+        "anchoRegion": 1134,
+        "desbordaHorizontal": false,
+        "alturaRegion": 277
+      }
+    ],
+    "1366x768": [
+      {
+        "tipo": "tabla",
+        "nombre": null,
+        "region": "Documentos de este activo",
+        "densidad": "default",
+        "columnas": [
+          "Documento",
+          "Categoría",
+          "Estado",
+          "Actualizado"
+        ],
+        "filas": 6,
+        "alturaPrimeraFila": 40,
+        "filasVisiblesSinDesplazar": 6,
+        "accionesPrimeraFila": [
+          "Código DOC-0012, copiar"
+        ],
+        "paginacion": null,
+        "textoPaginacion": null,
+        "paradasDeTeclado": 7,
+        "anchoTabla": 1060,
+        "anchoRegion": 1060,
+        "desbordaHorizontal": false,
+        "alturaRegion": 277
+      }
+    ]
+  }
+}

@@ -113,6 +113,7 @@ export function MatrizSemanal({
   }
 
   return (
+    // token-exception: E-3, cuadrícula de capacidad (role=grid) que no es una tabla estándar; pasa a la ola 6a (H-024)
     <Table
       ref={tableRef}
       role="grid"

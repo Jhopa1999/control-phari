@@ -1,8 +1,8 @@
 'use client';
 import * as React from 'react';
-import { Mail, Send } from 'lucide-react';
+import { Mail, Send, Users } from 'lucide-react';
 import { toast } from 'sonner';
-import { DataTablePagination } from '@/components/data-table';
+import { clientTablePagination, DataTable } from '@/components/data-table';
 import { Field, FormError } from '@/components/field';
 import { FormActionBar, FormCard, FormSectionsLayout } from '@/components/form-sections';
 import { InlineNotice } from '@/components/inline-notice';
@@ -27,7 +27,6 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { Switch } from '@/components/ui/switch';
 import {
-  Table,
   TableBody,
   TableCell,
   TableHead,
@@ -554,51 +553,46 @@ export function ConfiguracionSmtpView(): React.ReactElement {
           count={adminUsers.length}
         >
           <div className="overflow-hidden rounded-lg border bg-card">
-            <Table density="compact" scrollLabel="Tabla de usuarios">
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Nombre</TableHead>
-                  <TableHead>Identificador</TableHead>
-                  <TableHead>Estado</TableHead>
-                  <TableHead className="text-right">Administrador</TableHead>
+            <DataTable
+              bordered={false}
+              state={adminUsers.length === 0 ? 'empty' : 'ready'}
+              density="compact"
+              scrollLabel="Tabla de usuarios"
+              pagination={clientTablePagination(adminTable, 'smtp-admins-paginacion', ADMIN_NOUN)}
+              empty={{ size: 'compact', icon: Users, title: 'No hay usuarios en el portal.' }}
+            >
+            <TableHeader>
+              <TableRow>
+                <TableHead>Nombre</TableHead>
+                <TableHead>Identificador</TableHead>
+                <TableHead>Estado</TableHead>
+                <TableHead className="text-right">Administrador</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {adminTable.pageRows.map((user) => (
+                <TableRow key={user.id}>
+                  <TableCell className="min-w-40 font-medium">{user.name}</TableCell>
+                  <TableCell className="whitespace-nowrap text-muted-foreground">
+                    {user.identifier}
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap">
+                    <StatusBadge kind="active" value={String(user.active)} />
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <div className="flex items-center justify-end gap-2">
+                      <Switch
+                        checked={user.isAdmin}
+                        disabled={togglingId !== null}
+                        onCheckedChange={(next) => setAdminChange({ user, next })}
+                        aria-label={`Administrador: ${user.name}`}
+                      />
+                    </div>
+                  </TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {adminTable.pageRows.map((user) => (
-                  <TableRow key={user.id}>
-                    <TableCell className="min-w-40 font-medium">{user.name}</TableCell>
-                    <TableCell className="whitespace-nowrap text-muted-foreground">
-                      {user.identifier}
-                    </TableCell>
-                    <TableCell className="whitespace-nowrap">
-                      <StatusBadge kind="active" value={String(user.active)} />
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <div className="flex items-center justify-end gap-2">
-                        <Switch
-                          checked={user.isAdmin}
-                          disabled={togglingId !== null}
-                          onCheckedChange={(next) => setAdminChange({ user, next })}
-                          aria-label={`Administrador: ${user.name}`}
-                        />
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-            <DataTablePagination
-              id="smtp-admins-paginacion"
-              page={adminTable.page}
-              pageCount={adminTable.pageCount}
-              from={adminTable.from}
-              to={adminTable.to}
-              filtered={adminTable.filtered}
-              pageSize={adminTable.pageSize ?? 25}
-              onPageChange={adminTable.setPage}
-              onPageSizeChange={adminTable.setPageSize}
-              noun={ADMIN_NOUN}
-            />
+              ))}
+            </TableBody>
+            </DataTable>
           </div>
         </Section>
         </FormCard>

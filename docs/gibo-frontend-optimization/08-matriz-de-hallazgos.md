@@ -913,3 +913,12 @@ Estado al cierre del PR 2b (rama `ola2b-estructura-global`). Evidencia en `.agen
 | H-010 | Cerrado | A 1440×900 el menú del jefe no se desplaza en `/demanda/solicitudes`, `/gobierno/auditoria` ni `/administracion/maestras` (787 / 787 px; antes 1035 / 749). A 1366×768 solo se desplazan 12 px en Gobierno y Administración. Sin reagrupar ni renombrar (D-06) |
 | H-007 | Cerrado | Las migas salen solo de la ruta: Cuenta en `/perfil` y `/cambiar-contrasena`, Asistente en `/asistente*`, Administración en Maestras para el integrante, Demanda en `/mi-trabajo` del administrador, con el historial en Chat. Pruebas en `e2e/web-lib.spec.ts` y `e2e/shell-navigation.spec.ts` |
 | I-10 | Cerrado en la Ola 2a | `before:bg-sidebar-accent-foreground` en el ítem activo; verificado en la 2b |
+## Hallazgos cerrados por la Ola 4
+Estado al cierre del PR 4d (rama `feat/bl-102-ola4-4d`). Evidencia en `evidencias/despues/ola-4a/` a `ola-4d/` y medición de volumen en [12](12-resultados-de-pruebas-linea-base.md) §3.3. La calificación de 09 no se recalcula aquí (ola 7).
+
+| ID | Estado | Evidencia «después» |
+|----|--------|---------------------|
+| H-037 | Cerrado | `DataTable` en todas las tablas estándar: `tabla-directa` baja de 42 a 0 en `check:tokens`. Excepciones motivadas con `token-exception`: Días de la semana (E-1), Mi trabajo (E-2) y la matriz semanal de Capacidad (E-3, ola 6a, H-024). Las tablas de una o dos columnas pasan a lista (D-19): Módulos de Mis permisos y las distribuciones del Panel |
+| H-023 | Cerrado | Portafolio con el título a dos líneas; títulos recortados de 23 a 0 a 1440×900 (PR 4b) |
+| H-030 | Cerrado en parte | Maestras filtra al elegir y muestra el código en gris (PR 4b). El nombre legible del catálogo queda diferido (D-17): exige un campo nuevo en la API |
+| H-012 | No se confirma; sin cambios (D-18) | Con datos de volumen la ocupación a 1440×900 es: Mi trabajo 100 %, Actividades recurrentes 100 %, Bitácora 81 %, Áreas 48 % (7 filas) y Procesos 38 % (4 filas). Las cifras bajas de la línea base en Mi trabajo, Recurrentes y Bitácora venían de que el jefe no tenía tareas, actividades ni diarios; Áreas y Procesos son catálogos pequeños sin más filas que mostrar. No se cambió ningún estado vacío |
