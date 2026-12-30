@@ -1,0 +1,85 @@
+{
+  "ruta": "/actividades-recurrentes",
+  "mediciones": {
+    "1440x900": [
+      {
+        "nombre": null,
+        "region": "Tabla de definiciones de actividades recurrentes",
+        "densidad": "default",
+        "columnas": [
+          "Actividad",
+          "Tipo",
+          "Se repite",
+          "Esfuerzo",
+          "Responsable",
+          "Inicio",
+          "Estado",
+          "Acciones"
+        ],
+        "alineacionColumnas": [
+          "left",
+          "left",
+          "left",
+          "left",
+          "left",
+          "left",
+          "left",
+          "right"
+        ],
+        "filas": 10,
+        "alturaPrimeraFila": 53,
+        "filasVisiblesSinDesplazar": 10,
+        "accionesPrimeraFila": [
+          "Editar",
+          "Reanudar"
+        ],
+        "paginacion": null,
+        "textoPaginacion": null,
+        "paradasDeTeclado": 21,
+        "anchoTabla": 1136,
+        "anchoRegion": 1136,
+        "desbordaHorizontal": false
+      }
+    ],
+    "1366x768": [
+      {
+        "nombre": null,
+        "region": "Tabla de definiciones de actividades recurrentes",
+        "densidad": "default",
+        "columnas": [
+          "Actividad",
+          "Tipo",
+          "Se repite",
+          "Esfuerzo",
+          "Responsable",
+          "Inicio",
+          "Estado",
+          "Acciones"
+        ],
+        "alineacionColumnas": [
+          "left",
+          "left",
+          "left",
+          "left",
+          "left",
+          "left",
+          "left",
+          "right"
+        ],
+        "filas": 10,
+        "alturaPrimeraFila": 53,
+        "filasVisiblesSinDesplazar": 8,
+        "accionesPrimeraFila": [
+          "Editar",
+          "Reanudar"
+        ],
+        "paginacion": null,
+        "textoPaginacion": null,
+        "paradasDeTeclado": 21,
+        "anchoTabla": 1062,
+        "anchoRegion": 1062,
+        "desbordaHorizontal": false
+      }
+    ]
+  }
+}

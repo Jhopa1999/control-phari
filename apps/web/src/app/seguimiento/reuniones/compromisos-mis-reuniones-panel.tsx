@@ -5,13 +5,11 @@ import { Handshake } from 'lucide-react';
 import { Avatar } from '@/components/avatar';
 import { BlockedReasonBox, BlockedReasonLine } from '@/components/blocked-reason';
 import { DataCardList } from '@/components/data-card-list';
+import { clientTablePagination, DataTable } from '@/components/data-table';
 import { DueBadge } from '@/components/due-badge';
-import { EmptyState } from '@/components/empty-state';
-import { ErrorState } from '@/components/error-state';
 import { InlineNotice } from '@/components/inline-notice';
 import { StatusBadge } from '@/components/status-badge';
 import { StatStrip, StatTile } from '@/components/stat-tile';
-import { TableSkeleton } from '@/components/table-skeleton';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import {
@@ -22,7 +20,6 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import {
-  Table,
   TableBody,
   TableCell,
   TableHead,
@@ -36,6 +33,7 @@ import type {
 } from '@/lib/api-client';
 import { formatDateOnly } from '@/lib/format';
 import { listOpenCommitmentsOfMyMeetings } from '@/lib/meetings';
+import { useClientTable } from '@/lib/use-client-table';
 import { cn } from '@/lib/utils';
 import type { CoordinationData } from './reuniones-view';
 
@@ -45,6 +43,8 @@ type LoadState = 'loading' | 'success' | 'error';
 
 /** Filtro de los contadores: se aplica a la lista ya filtrada por la API. */
 type DueFilter = 'TODOS' | DueStatus;
+
+const NO_COMPARATORS = {};
 
 /**
  * Pestaña «Mis compromisos abiertos»: compromisos abiertos de las reuniones
@@ -120,27 +120,21 @@ export function CompromisosMisReunionesPanel({
     setDueFilter('TODOS');
   }
 
-  const items = React.useMemo<CommitmentFollowUpItem[]>(() => {
-    const all = result?.items ?? [];
-    return dueFilter === 'TODOS' ? all : all.filter((i) => i.dueStatus === dueFilter);
-  }, [result, dueFilter]);
+  const filtering = filtersActive || dueFilter !== 'TODOS';
 
 
-  if (state === 'error') {
-    return (
-      <div className="rounded-xl border bg-card shadow-card">
-        <ErrorState
-          title="No fue posible cargar los compromisos de tus reuniones."
-          error={error}
-          onRetry={() => {
-            setState('loading');
-            setAttempt((n) => n + 1);
-          }}
-        />
-      </div>
-    );
-  }
-
+  const dueFilterFn = React.useMemo(
+    () => (dueFilter === 'TODOS' ? undefined : (i: CommitmentFollowUpItem) => i.dueStatus === dueFilter),
+    [dueFilter],
+  );
+  const table = useClientTable({
+    rows: result?.items ?? [],
+    filter: dueFilterFn,
+    comparators: NO_COMPARATORS,
+    defaultSort: null,
+    resetKey: JSON.stringify([assignedFilter, meetingFilter, processFilter, dueFilter]),
+    pageSize: 25,
+  });
   const counts = result?.counts;
   const tiles: { key: DueFilter; label: string; value: number; tone?: 'danger' | 'warning' }[] = [
     { key: 'TODOS', label: 'Abiertos', value: counts?.total ?? 0 },
@@ -249,187 +243,200 @@ export function CompromisosMisReunionesPanel({
         </InlineNotice>
       ) : null}
 
-      <p role="status" className="sr-only">
-        {state === 'loading'
-          ? 'Cargando compromisos abiertos'
-          : `${items.length} ${items.length === 1 ? 'compromiso abierto' : 'compromisos abiertos'}`}
-      </p>
-
-      {state === 'loading' ? (
-        <div aria-busy="true" className="overflow-hidden rounded-xl border bg-card shadow-card">
-          <TableSkeleton rows={4} columns={5} />
-        </div>
-      ) : items.length === 0 ? (
-        <div className="overflow-hidden rounded-xl border bg-card shadow-card">
-          {filtersActive || dueFilter !== 'TODOS' ? (
-            <EmptyState
-              icon={Handshake}
-              title="Ningún compromiso coincide con los filtros"
-              description="Cambia o limpia los filtros para ver más compromisos."
-              action={
-                <Button type="button" variant="outline" size="sm" onClick={clearFilters}>
-                  Limpiar filtros
-                </Button>
-              }
-            />
-          ) : (
-            <EmptyState
-              icon={Handshake}
-              title="No tienes compromisos abiertos de tus reuniones"
-              description="Cuando cierres actas con compromisos, aparecerán aquí hasta que se completen."
-            />
-          )}
-        </div>
-      ) : (
-        <>
-          <div className="hidden overflow-hidden rounded-xl border bg-card shadow-card md:block">
-            <Table aria-label="Compromisos abiertos de mis reuniones">
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Compromiso</TableHead>
-                  <TableHead>Asignado a</TableHead>
-                  <TableHead>Reunión</TableHead>
-                  <TableHead>Vence</TableHead>
-                  <TableHead>Estado</TableHead>
-                  <TableHead>
-                    <span className="sr-only">Acciones</span>
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {items.map((item) => (
-                  <TableRow
-                    key={item.id}
-                    className={cn(item.dueStatus === 'VENCIDO' && 'border-l-2 border-l-danger')}
-                  >
-                    <TableCell className="max-w-xs">
-                      <span className="block font-medium wrap-break-word">{item.title}</span>
-                      {item.expectedResult ? (
-                        <span className="block text-meta text-muted-foreground wrap-break-word">
-                          {item.expectedResult}
-                        </span>
-                      ) : null}
-                      {item.state === 'BLOQUEADO' ? <BlockedReasonLine reason={item.blockers} /> : null}
-                    </TableCell>
-                    <TableCell>
-                      <span className="flex items-center gap-2">
-                        <Avatar name={item.assignedUserName} size="sm" />
-                        <span>{item.assignedUserName ?? 'Sin asignar'}</span>
-                      </span>
-                    </TableCell>
-                    <TableCell>
-                      <button
-                        type="button"
-                        className="text-left text-link underline-offset-4 hover:underline"
-                        onClick={() => onOpenMeeting(item.meetingId)}
-                      >
-                        {item.meetingTitle}
-                      </button>
-                      <span className="block text-meta text-muted-foreground">
-                        {formatDateOnly(item.meetingDate)}
-                      </span>
-                    </TableCell>
-                    <TableCell className="whitespace-nowrap">
-                      <DueBadge status={item.dueStatus} daysToDue={item.daysToDue} dueDate={item.dueDate} />
-                    </TableCell>
-                    <TableCell>
-                      <StatusBadge kind="record" value={item.state} />
-                    </TableCell>
-                    <TableCell>
-                      <span className="flex flex-wrap justify-end gap-1">
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="ghost"
-                          aria-label={`Abrir acta de ${item.title}`}
-                          onClick={() => onOpenMeeting(item.meetingId)}
-                        >
-                          Abrir acta
-                        </Button>
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="ghost"
-                          aria-label={`Ver compromiso: ${item.title}`}
-                          onClick={() => onOpenCommitment(item.id)}
-                        >
-                          Ver compromiso
-                        </Button>
-                      </span>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-
-          <div className="rounded-xl border bg-card shadow-card md:hidden">
-            <DataCardList
-              label="Compromisos abiertos de mis reuniones"
-              rows={items}
-              getKey={(item) => item.id}
-              card={(item) => ({
-                tone: item.dueStatus === 'VENCIDO' ? 'danger' : 'default',
-                title: <span className="inline-flex min-h-11 items-center font-medium wrap-break-word">{item.title}</span>,
-                badges: [
-                  <DueBadge
-                    key="due"
-                    status={item.dueStatus}
-                    daysToDue={item.daysToDue}
-                    dueDate={item.dueDate}
-                  />,
-                  <StatusBadge key="state" kind="record" value={item.state} />,
-                ],
-                note:
-                  item.state === 'BLOQUEADO' ? (
-                    <span className="grid gap-1.5">
-                      {item.expectedResult ? <span>{item.expectedResult}</span> : null}
-                      <BlockedReasonBox reason={item.blockers} />
-                    </span>
-                  ) : (
-                    item.expectedResult
-                  ),
-                meta: [
-                  {
-                    label: 'Asignado a',
-                    value: (
-                      <span className="flex items-center gap-2">
-                        <Avatar name={item.assignedUserName} size="sm" />
-                        {item.assignedUserName ?? 'Sin asignar'}
-                      </span>
-                    ),
-                  },
-                  {
-                    label: 'Reunión',
-                    wide: true,
-                    value: `${item.meetingTitle} · ${formatDateOnly(item.meetingDate)}`,
-                  },
-                ],
-                footer: (
-                  <>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      aria-label={`Abrir acta de ${item.title}`}
-                      onClick={() => onOpenMeeting(item.meetingId)}
-                    >
-                      Abrir acta
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      aria-label={`Ver compromiso: ${item.title}`}
-                      onClick={() => onOpenCommitment(item.id)}
-                    >
-                      Ver compromiso
-                    </Button>
-                  </>
+      <DataTable
+        state={
+          state === 'loading'
+            ? 'loading'
+            : state === 'error'
+              ? 'error'
+              : table.filtered === 0
+                ? filtering
+                  ? 'no-results'
+                  : 'empty'
+                : 'ready'
+        }
+        density="twoline"
+        scrollLabel="Compromisos abiertos de mis reuniones"
+        bordered={false}
+        surface="card"
+        mobileCards
+        regionClassName="rounded-t-xl"
+        statusText={
+          state === 'loading'
+            ? 'Cargando compromisos abiertos'
+            : `${table.filtered} ${table.filtered === 1 ? 'compromiso abierto' : 'compromisos abiertos'}`
+        }
+        loading={{ rows: 4, columns: 6 }}
+        error={{
+          title: 'No fue posible cargar los compromisos de tus reuniones.',
+          error,
+          onRetry: () => {
+            setState('loading');
+            setAttempt((n) => n + 1);
+          },
+        }}
+        empty={{
+          icon: Handshake,
+          title: 'No tienes compromisos abiertos de tus reuniones',
+          description: 'Cuando cierres actas con compromisos, aparecerán aquí hasta que se completen.',
+        }}
+        noResults={{
+          title: 'Ningún compromiso coincide con los filtros',
+          description: 'Cambia o limpia los filtros para ver más compromisos.',
+          onClear: clearFilters,
+        }}
+        pagination={clientTablePagination(table, 'mis-com-paginacion', {
+          one: 'compromiso',
+          other: 'compromisos',
+        })}
+        cards={
+          <DataCardList
+            label="Compromisos abiertos de mis reuniones"
+            rows={table.pageRows}
+            getKey={(item) => item.id}
+            card={(item) => ({
+              tone: item.dueStatus === 'VENCIDO' ? 'danger' : 'default',
+              title: <span className="inline-flex min-h-11 items-center font-medium wrap-break-word">{item.title}</span>,
+              badges: [
+                <DueBadge
+                  key="due"
+                  status={item.dueStatus}
+                  daysToDue={item.daysToDue}
+                  dueDate={item.dueDate}
+                />,
+                <StatusBadge key="state" kind="record" value={item.state} />,
+              ],
+              note:
+                item.state === 'BLOQUEADO' ? (
+                  <span className="grid gap-1.5">
+                    {item.expectedResult ? <span>{item.expectedResult}</span> : null}
+                    <BlockedReasonBox reason={item.blockers} />
+                  </span>
+                ) : (
+                  item.expectedResult
                 ),
-              })}
-            />
-          </div>
-        </>
-      )}
+              meta: [
+                {
+                  label: 'Asignado a',
+                  value: (
+                    <span className="flex items-center gap-2">
+                      <Avatar name={item.assignedUserName} size="sm" />
+                      {item.assignedUserName ?? 'Sin asignar'}
+                    </span>
+                  ),
+                },
+                {
+                  label: 'Reunión',
+                  wide: true,
+                  value: `${item.meetingTitle} · ${formatDateOnly(item.meetingDate)}`,
+                },
+              ],
+              footer: (
+                <>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    aria-label={`Abrir acta de ${item.title}`}
+                    onClick={() => onOpenMeeting(item.meetingId)}
+                  >
+                    Abrir acta
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    aria-label={`Ver compromiso: ${item.title}`}
+                    onClick={() => onOpenCommitment(item.id)}
+                  >
+                    Ver compromiso
+                  </Button>
+                </>
+              ),
+            })}
+          />
+        }
+      >
+        <TableHeader>
+          <TableRow>
+            <TableHead>Compromiso</TableHead>
+            <TableHead>Asignado a</TableHead>
+            <TableHead>Reunión</TableHead>
+            <TableHead>Vence</TableHead>
+            <TableHead>Estado</TableHead>
+            <TableHead>
+              <span className="sr-only">Acciones</span>
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {table.pageRows.map((item) => (
+            <TableRow
+              key={item.id}
+              className={cn(item.dueStatus === 'VENCIDO' && 'border-l-2 border-l-danger')}
+            >
+              <TableCell className="min-w-56 max-w-md">
+                <span className="block line-clamp-1 font-medium wrap-break-word" title={item.title}>
+                  {item.title}
+                </span>
+                {item.expectedResult ? (
+                  <span
+                    className="block line-clamp-1 text-meta text-muted-foreground wrap-break-word"
+                    title={item.expectedResult}
+                  >
+                    {item.expectedResult}
+                  </span>
+                ) : null}
+                {item.state === 'BLOQUEADO' ? <BlockedReasonLine reason={item.blockers} /> : null}
+              </TableCell>
+              <TableCell>
+                <span className="flex items-center gap-2">
+                  <Avatar name={item.assignedUserName} size="sm" />
+                  <span>{item.assignedUserName ?? 'Sin asignar'}</span>
+                </span>
+              </TableCell>
+              <TableCell>
+                <button
+                  type="button"
+                  className="text-left text-link underline-offset-4 hover:underline"
+                  onClick={() => onOpenMeeting(item.meetingId)}
+                >
+                  {item.meetingTitle}
+                </button>
+                <span className="block text-meta text-muted-foreground">
+                  {formatDateOnly(item.meetingDate)}
+                </span>
+              </TableCell>
+              <TableCell className="whitespace-nowrap">
+                <DueBadge status={item.dueStatus} daysToDue={item.daysToDue} dueDate={item.dueDate} />
+              </TableCell>
+              <TableCell>
+                <StatusBadge kind="record" value={item.state} />
+              </TableCell>
+              <TableCell>
+                <span className="flex flex-wrap justify-end gap-1">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    aria-label={`Abrir acta de ${item.title}`}
+                    onClick={() => onOpenMeeting(item.meetingId)}
+                  >
+                    Abrir acta
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    aria-label={`Ver compromiso: ${item.title}`}
+                    onClick={() => onOpenCommitment(item.id)}
+                  >
+                    Ver compromiso
+                  </Button>
+                </span>
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </DataTable>
     </div>
   );
 }

@@ -1,0 +1,71 @@
+{
+  "ruta": "/perfil",
+  "mediciones": {
+    "1440x900": [
+      {
+        "nombre": null,
+        "region": "Mis tokens de acceso",
+        "densidad": "default",
+        "columnas": [
+          "Nombre",
+          "Estado",
+          "Creado",
+          "Vence",
+          "Último uso",
+          "Acciones"
+        ],
+        "alineacionColumnas": [
+          "left",
+          "left",
+          "left",
+          "left",
+          "left",
+          "left"
+        ],
+        "filas": 3,
+        "alturaPrimeraFila": 40,
+        "filasVisiblesSinDesplazar": 3,
+        "accionesPrimeraFila": [],
+        "paginacion": null,
+        "textoPaginacion": null,
+        "paradasDeTeclado": 1,
+        "anchoTabla": 720,
+        "anchoRegion": 720,
+        "desbordaHorizontal": false
+      }
+    ],
+    "1366x768": [
+      {
+        "nombre": null,
+        "region": "Mis tokens de acceso",
+        "densidad": "default",
+        "columnas": [
+          "Nombre",
+          "Estado",
+          "Creado",
+          "Vence",
+          "Último uso",
+          "Acciones"
+        ],
+        "alineacionColumnas": [
+          "left",
+          "left",
+          "left",
+          "left",
+          "left",
+          "left"
+        ],
+        "filas": 3,
+        "alturaPrimeraFila": 40,
+        "filasVisiblesSinDesplazar": 3,
+        "accionesPrimeraFila": [],
+        "paginacion": null,
+        "textoPaginacion": null,
+        "paradasDeTeclado": 1,
+        "anchoTabla": 720,
+        "anchoRegion": 720,
+        "desbordaHorizontal": false
+      }
+    ]
+  }
+}

@@ -8,6 +8,7 @@ import { CalendarCheck, CalendarClock, CircleCheck, Plus, RefreshCw } from 'luci
 import { toast } from 'sonner';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { DataCardList } from '@/components/data-card-list';
+import { clientTablePagination, DataTable } from '@/components/data-table';
 import { EmptyState } from '@/components/empty-state';
 import { ErrorState } from '@/components/error-state';
 import { InlineNotice } from '@/components/inline-notice';
@@ -19,7 +20,6 @@ import { StatusBadge } from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
-  Table,
   TableBody,
   TableCell,
   TableHead,
@@ -50,6 +50,7 @@ import {
 } from '@/lib/recurring-activities';
 import { activityTypeLabel, cadenceText, responsibleKindLabel } from '@/lib/status-labels';
 import { listUsers } from '@/lib/team';
+import { useClientTable } from '@/lib/use-client-table';
 import { CalendarTab } from './calendar-tab';
 import { CompleteOccurrenceDialog } from './complete-occurrence-dialog';
 import { CompliancePanel } from './compliance-panel';
@@ -404,111 +405,14 @@ function ActividadesRecurrentesViewContent(): React.ReactElement {
   } else {
     gestion = (
       <Section title="Definiciones" count={activities.length} actions={newButton}>
-        <div className="overflow-hidden rounded-xl bg-card shadow-card">
-          {activities.length === 0 ? (
-            <EmptyState
-              icon={CalendarClock}
-              title="No hay actividades recurrentes todavía."
-              description="Crea la primera definición (por ejemplo, un reporte semanal a presidencia)."
-              action={newButton}
-            />
-          ) : (
-            <>
-            <div className="hidden md:block">
-            <Table scrollLabel="Tabla de definiciones de actividades recurrentes">
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Actividad</TableHead>
-                  <TableHead>Tipo</TableHead>
-                  <TableHead>Se repite</TableHead>
-                  <TableHead>Esfuerzo</TableHead>
-                  <TableHead>Responsable</TableHead>
-                  <TableHead>Inicio</TableHead>
-                  <TableHead>Estado</TableHead>
-                  <TableHead className="text-right">Acciones</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {activities.map((activity) => (
-                  <TableRow key={activity.id}>
-                    <TableCell className="min-w-48 font-medium">{activity.title}</TableCell>
-                    <TableCell className="whitespace-nowrap text-muted-foreground">
-                      {activityTypeLabel(activity.activityType, activityTypes)}
-                    </TableCell>
-                    <TableCell className="whitespace-nowrap text-muted-foreground">
-                      {cadenceText(activity.cadence, activity.intervalCount)}
-                    </TableCell>
-                    <TableCell className="whitespace-nowrap tabular-nums">
-                      {formatHours(activity.estimatedHours)}
-                    </TableCell>
-                    <TableCell className="whitespace-nowrap text-muted-foreground">
-                      {responsibleKindLabel(activity.responsibleKind)}
-                      {': '}
-                      {activity.responsibleKind === 'USER'
-                        ? orDash(activity.responsibleUserId ? userNameById.get(activity.responsibleUserId) : null)
-                        : orDash(
-                            activity.responsibleAreaId
-                              ? areas.find((a) => a.id === activity.responsibleAreaId)?.name
-                              : null,
-                          )}
-                    </TableCell>
-                    <TableCell className="whitespace-nowrap tabular-nums">
-                      {formatDateOnly(activity.startDate)}
-                    </TableCell>
-                    <TableCell className="whitespace-nowrap">
-                      <StatusBadge kind="recurringDefinition" value={String(activity.active)} />
-                    </TableCell>
-                    <RowActionsCell>
-                      <RowActions rowLabel={activity.title} actions={definitionActions(activity)} />
-                    </RowActionsCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-            </div>
-            <DataCardList
-              label="Definiciones de actividades recurrentes"
-              rows={activities}
-              getKey={(activity) => activity.id}
-              card={(activity) => ({
-                title: (
-                  <span className="inline-flex min-h-11 items-center font-medium wrap-break-word">
-                    {activity.title}
-                  </span>
-                ),
-                subtitle: `${activityTypeLabel(activity.activityType, activityTypes)} · ${cadenceText(activity.cadence, activity.intervalCount)}`,
-                badges: [
-                  <StatusBadge
-                    key="state"
-                    kind="recurringDefinition"
-                    value={String(activity.active)}
-                  />,
-                ],
-                meta: [
-                  { label: 'Esfuerzo', value: formatHours(activity.estimatedHours) },
-                  { label: 'Inicio', value: formatDateOnly(activity.startDate) },
-                  {
-                    label: 'Responsable',
-                    wide: true,
-                    value: `${responsibleKindLabel(activity.responsibleKind)}: ${
-                      activity.responsibleKind === 'USER'
-                        ? orDash(activity.responsibleUserId ? userNameById.get(activity.responsibleUserId) : null)
-                        : orDash(
-                            activity.responsibleAreaId
-                              ? areas.find((a) => a.id === activity.responsibleAreaId)?.name
-                              : null,
-                          )
-                    }`,
-                  },
-                ],
-                actions: (
-                  <RowActions menuOnly rowLabel={activity.title} actions={definitionActions(activity)} />
-                ),
-              })}
-            />
-            </>
-          )}
-        </div>
+        <DefinitionsTable
+          activities={activities}
+          activityTypes={activityTypes}
+          areas={areas}
+          userNameById={userNameById}
+          definitionActions={definitionActions}
+          newButton={newButton}
+        />
       </Section>
     );
   }
@@ -614,6 +518,132 @@ function ActividadesRecurrentesViewContent(): React.ReactElement {
     </PageLayout>
   );
 }
+
+function DefinitionsTable({
+  activities,
+  activityTypes,
+  areas,
+  userNameById,
+  definitionActions,
+  newButton,
+}: {
+  activities: RecurringActivity[];
+  activityTypes: CatalogItem[];
+  areas: Area[];
+  userNameById: Map<string, string>;
+  definitionActions: (activity: RecurringActivity) => RowAction[];
+  newButton: React.ReactNode;
+}): React.ReactElement {
+  const table = useClientTable({
+    rows: activities,
+    comparators: NO_COMPARATORS,
+    defaultSort: null,
+    pageSize: 25,
+  });
+  const responsibleText = (activity: RecurringActivity): string =>
+    activity.responsibleKind === 'USER'
+      ? orDash(activity.responsibleUserId ? userNameById.get(activity.responsibleUserId) : null)
+      : orDash(
+          activity.responsibleAreaId
+            ? areas.find((a) => a.id === activity.responsibleAreaId)?.name
+            : null,
+        );
+  return (
+    <DataTable
+      state={activities.length === 0 ? 'empty' : 'ready'}
+      density="default"
+      scrollLabel="Tabla de definiciones de actividades recurrentes"
+      bordered={false}
+      surface="card"
+      regionClassName="rounded-t-xl"
+      empty={{
+        icon: CalendarClock,
+        title: 'No hay actividades recurrentes todavía.',
+        description: 'Crea la primera definición (por ejemplo, un reporte semanal a presidencia).',
+        action: newButton,
+      }}
+      pagination={clientTablePagination(table, 'definiciones-paginacion', {
+        one: 'definición',
+        other: 'definiciones',
+      })}
+      cards={
+        <DataCardList
+          label="Definiciones de actividades recurrentes"
+          rows={table.pageRows}
+          getKey={(activity) => activity.id}
+          card={(activity) => ({
+            title: (
+              <span className="inline-flex min-h-11 items-center font-medium wrap-break-word">
+                {activity.title}
+              </span>
+            ),
+            subtitle: `${activityTypeLabel(activity.activityType, activityTypes)} · ${cadenceText(activity.cadence, activity.intervalCount)}`,
+            badges: [
+              <StatusBadge key="state" kind="recurringDefinition" value={String(activity.active)} />,
+            ],
+            meta: [
+              { label: 'Esfuerzo', value: formatHours(activity.estimatedHours) },
+              { label: 'Inicio', value: formatDateOnly(activity.startDate) },
+              {
+                label: 'Responsable',
+                wide: true,
+                value: `${responsibleKindLabel(activity.responsibleKind)}: ${responsibleText(activity)}`,
+              },
+            ],
+            actions: (
+              <RowActions menuOnly rowLabel={activity.title} actions={definitionActions(activity)} />
+            ),
+          })}
+        />
+      }
+    >
+      <TableHeader>
+        <TableRow>
+          <TableHead>Actividad</TableHead>
+          <TableHead>Tipo</TableHead>
+          <TableHead>Se repite</TableHead>
+          <TableHead>Esfuerzo</TableHead>
+          <TableHead>Responsable</TableHead>
+          <TableHead>Inicio</TableHead>
+          <TableHead>Estado</TableHead>
+          <TableHead className="text-right">Acciones</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {table.pageRows.map((activity) => (
+          <TableRow key={activity.id}>
+            <TableCell className="min-w-48 font-medium">{activity.title}</TableCell>
+            <TableCell className="whitespace-nowrap text-muted-foreground">
+              {activityTypeLabel(activity.activityType, activityTypes)}
+            </TableCell>
+            <TableCell className="whitespace-nowrap text-muted-foreground">
+              {cadenceText(activity.cadence, activity.intervalCount)}
+            </TableCell>
+            <TableCell className="whitespace-nowrap tabular-nums">
+              {formatHours(activity.estimatedHours)}
+            </TableCell>
+            <TableCell className="whitespace-nowrap text-muted-foreground">
+              {responsibleKindLabel(activity.responsibleKind)}
+              {': '}
+              {responsibleText(activity)}
+            </TableCell>
+            <TableCell className="whitespace-nowrap tabular-nums">
+              {formatDateOnly(activity.startDate)}
+            </TableCell>
+            <TableCell className="whitespace-nowrap">
+              <StatusBadge kind="recurringDefinition" value={String(activity.active)} />
+            </TableCell>
+            <RowActionsCell>
+              <RowActions rowLabel={activity.title} actions={definitionActions(activity)} />
+            </RowActionsCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </DataTable>
+  );
+}
+
+const NO_COMPARATORS = {};
 
 export function ActividadesRecurrentesView(): React.ReactElement {
   return (

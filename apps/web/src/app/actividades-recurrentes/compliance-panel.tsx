@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { RefreshCw } from 'lucide-react';
+import { clientTablePagination, DataTable, type CountNoun } from '@/components/data-table';
 import { EmptyState } from '@/components/empty-state';
 import { ErrorState } from '@/components/error-state';
 import { Section } from '@/components/section';
@@ -11,7 +12,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
-  Table,
   TableBody,
   TableCell,
   TableHead,
@@ -28,6 +28,7 @@ import { formatHours, formatPercent, orDash } from '@/lib/format';
 import { getCompliance } from '@/lib/recurring-activities';
 import { signedHours } from '@/lib/recurring-format';
 import { recurrenceLabel, responsibleKindLabel } from '@/lib/status-labels';
+import { useClientTable } from '@/lib/use-client-table';
 import { cn } from '@/lib/utils';
 
 type LoadState = 'idle' | 'loading' | 'success' | 'error';
@@ -54,14 +55,14 @@ function HoursDifference({ metrics }: { metrics: RecurringComplianceMetrics }): 
 function MetricCells({ metrics }: { metrics: RecurringComplianceMetrics }): React.ReactElement {
   return (
     <>
-      <TableCell className="tabular-nums">{metrics.onTime}</TableCell>
-      <TableCell className="tabular-nums">{metrics.late}</TableCell>
-      <TableCell className="tabular-nums">{metrics.overdue}</TableCell>
-      <TableCell className="tabular-nums">{metrics.pending}</TableCell>
-      <TableCell className="tabular-nums font-medium">{metrics.total}</TableCell>
-      <TableCell className="whitespace-nowrap tabular-nums">{formatHours(metrics.estimatedHours)}</TableCell>
-      <TableCell className="whitespace-nowrap tabular-nums">{formatHours(metrics.actualHours)}</TableCell>
-      <TableCell className="whitespace-nowrap">
+      <TableCell className="text-right tabular-nums">{metrics.onTime}</TableCell>
+      <TableCell className="text-right tabular-nums">{metrics.late}</TableCell>
+      <TableCell className="text-right tabular-nums">{metrics.overdue}</TableCell>
+      <TableCell className="text-right tabular-nums">{metrics.pending}</TableCell>
+      <TableCell className="text-right tabular-nums font-medium">{metrics.total}</TableCell>
+      <TableCell className="whitespace-nowrap text-right tabular-nums">{formatHours(metrics.estimatedHours)}</TableCell>
+      <TableCell className="whitespace-nowrap text-right tabular-nums">{formatHours(metrics.actualHours)}</TableCell>
+      <TableCell className="whitespace-nowrap text-right">
         <HoursDifference metrics={metrics} />
       </TableCell>
     </>
@@ -71,18 +72,70 @@ function MetricCells({ metrics }: { metrics: RecurringComplianceMetrics }): Reac
 function MetricHeads(): React.ReactElement {
   return (
     <>
-      <TableHead>A tiempo</TableHead>
-      <TableHead>A destiempo</TableHead>
-      <TableHead>Vencidas</TableHead>
-      <TableHead>Pendientes</TableHead>
-      <TableHead>Total</TableHead>
-      <TableHead>Est. (h)</TableHead>
-      <TableHead>Real (h)</TableHead>
-      <TableHead>Diferencia</TableHead>
+      <TableHead className="text-right">A tiempo</TableHead>
+      <TableHead className="text-right">A destiempo</TableHead>
+      <TableHead className="text-right">Vencidas</TableHead>
+      <TableHead className="text-right">Pendientes</TableHead>
+      <TableHead className="text-right">Total</TableHead>
+      <TableHead className="text-right">Est. (h)</TableHead>
+      <TableHead className="text-right">Real (h)</TableHead>
+      <TableHead className="text-right">Diferencia</TableHead>
     </>
   );
 }
 
+const NO_COMPARATORS = {};
+
+/**
+ * Tabla de un desglose del panel: la carga, el error y el rango vacío son del
+ * panel; aquí solo se pagina si hay más de 25 filas (un subcomponente por tabla
+ * porque useClientTable no puede ir dentro de condicionales).
+ */
+function ComplianceTable<T>({
+  rows,
+  getKey,
+  scrollLabel,
+  paginationId,
+  noun,
+  head,
+  renderRow,
+}: {
+  rows: readonly T[];
+  getKey: (row: T) => string;
+  scrollLabel: string;
+  paginationId: string;
+  noun: CountNoun;
+  head: React.ReactNode;
+  renderRow: (row: T) => React.ReactNode;
+}): React.ReactElement {
+  const table = useClientTable({
+    rows,
+    comparators: NO_COMPARATORS,
+    defaultSort: null,
+    pageSize: rows.length > 25 ? 25 : null,
+  });
+  return (
+    <DataTable
+      state={rows.length === 0 ? 'empty' : 'ready'}
+      density="default"
+      scrollLabel={scrollLabel}
+      bordered={false}
+      surface="card"
+      regionClassName={table.pageSize === null ? 'rounded-xl' : 'rounded-t-xl'}
+      empty={{ title: 'Sin datos en este desglose.' }}
+      pagination={clientTablePagination(table, paginationId, noun)}
+    >
+      <TableHeader>
+        <TableRow>{head}</TableRow>
+      </TableHeader>
+      <TableBody>
+        {table.pageRows.map((row) => (
+          <TableRow key={getKey(row)}>{renderRow(row)}</TableRow>
+        ))}
+      </TableBody>
+    </DataTable>
+  );
+}
 /**
  * Panel de cumplimiento. Consume GET /recurring-activities/compliance (jefe/área
  * o admin; el backend acota el alcance). Filtra por rango de días objetivo y
@@ -208,61 +261,61 @@ export function CompliancePanel({ users, areas }: CompliancePanelProps): React.R
         </StatStrip>
 
         <Section title="Por actividad" count={data.byActivity.length}>
-          <div className="overflow-hidden rounded-xl bg-card shadow-card">
-            <Table scrollLabel="Cumplimiento por actividad">
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Actividad</TableHead>
-                  <TableHead>Cadencia</TableHead>
-                  <TableHead>Responsable</TableHead>
-                  <MetricHeads />
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {data.byActivity.map((row) => (
-                  <TableRow key={row.activityId}>
-                    <TableCell className="min-w-48 font-medium">{row.activityTitle}</TableCell>
-                    <TableCell className="whitespace-nowrap text-muted-foreground">
-                      {recurrenceLabel(row.cadence)}
-                    </TableCell>
-                    <TableCell className="whitespace-nowrap text-muted-foreground">
-                      {responsibleKindLabel(row.responsibleKind)}
-                      {': '}
-                      {responsibleName(row.responsibleKind, row.responsibleUserId, row.responsibleAreaId)}
-                    </TableCell>
-                    <MetricCells metrics={row.metrics} />
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+          <ComplianceTable
+            rows={data.byActivity}
+            getKey={(row) => row.activityId}
+            scrollLabel="Cumplimiento por actividad"
+            paginationId="cumplimiento-actividad-paginacion"
+            noun={{ one: 'actividad', other: 'actividades' }}
+            head={
+              <>
+                <TableHead>Actividad</TableHead>
+                <TableHead>Cadencia</TableHead>
+                <TableHead>Responsable</TableHead>
+                <MetricHeads />
+              </>
+            }
+            renderRow={(row) => (
+              <>
+                <TableCell className="min-w-48 font-medium">{row.activityTitle}</TableCell>
+                <TableCell className="whitespace-nowrap text-muted-foreground">
+                  {recurrenceLabel(row.cadence)}
+                </TableCell>
+                <TableCell className="whitespace-nowrap text-muted-foreground">
+                  {responsibleKindLabel(row.responsibleKind)}
+                  {': '}
+                  {responsibleName(row.responsibleKind, row.responsibleUserId, row.responsibleAreaId)}
+                </TableCell>
+                <MetricCells metrics={row.metrics} />
+              </>
+            )}
+          />
         </Section>
 
         <Section title="Por responsable" count={data.byResponsible.length}>
-          <div className="overflow-hidden rounded-xl bg-card shadow-card">
-            <Table scrollLabel="Cumplimiento por responsable">
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Responsable</TableHead>
-                  <MetricHeads />
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {data.byResponsible.map((row) => (
-                  <TableRow
-                    key={`${row.responsibleKind}:${row.responsibleUserId ?? ''}:${row.responsibleAreaId ?? ''}`}
-                  >
-                    <TableCell className="min-w-48 font-medium">
-                      {responsibleKindLabel(row.responsibleKind)}
-                      {': '}
-                      {responsibleName(row.responsibleKind, row.responsibleUserId, row.responsibleAreaId)}
-                    </TableCell>
-                    <MetricCells metrics={row.metrics} />
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+          <ComplianceTable
+            rows={data.byResponsible}
+            getKey={(row) => `${row.responsibleKind}:${row.responsibleUserId ?? ''}:${row.responsibleAreaId ?? ''}`}
+            scrollLabel="Cumplimiento por responsable"
+            paginationId="cumplimiento-responsable-paginacion"
+            noun={{ one: 'responsable', other: 'responsables' }}
+            head={
+              <>
+                <TableHead>Responsable</TableHead>
+                <MetricHeads />
+              </>
+            }
+            renderRow={(row) => (
+              <>
+                <TableCell className="min-w-48 font-medium">
+                  {responsibleKindLabel(row.responsibleKind)}
+                  {': '}
+                  {responsibleName(row.responsibleKind, row.responsibleUserId, row.responsibleAreaId)}
+                </TableCell>
+                <MetricCells metrics={row.metrics} />
+              </>
+            )}
+          />
         </Section>
 
         <Section
@@ -270,26 +323,26 @@ export function CompliancePanel({ users, areas }: CompliancePanelProps): React.R
           count={data.byPerson.length}
           description="Quién realizó las actividades, sin importar a quién estaban asignadas."
         >
-          <div className="overflow-hidden rounded-xl bg-card shadow-card">
-            <Table scrollLabel="Cumplimiento por persona que completó">
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Persona</TableHead>
-                  <MetricHeads />
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {data.byPerson.map((row) => (
-                  <TableRow key={row.userId}>
-                    <TableCell className="min-w-48 font-medium">{row.userName}</TableCell>
-                    <MetricCells metrics={row.metrics} />
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+          <ComplianceTable
+            rows={data.byPerson}
+            getKey={(row) => row.userId}
+            scrollLabel="Cumplimiento por persona que completó"
+            paginationId="cumplimiento-persona-paginacion"
+            noun={{ one: 'persona', other: 'personas' }}
+            head={
+              <>
+                <TableHead>Persona</TableHead>
+                <MetricHeads />
+              </>
+            }
+            renderRow={(row) => (
+              <>
+                <TableCell className="min-w-48 font-medium">{row.userName}</TableCell>
+                <MetricCells metrics={row.metrics} />
+              </>
+            )}
+          />
         </Section>
-
         <p className="text-meta text-muted-foreground">Las canceladas no cuentan en el cumplimiento.</p>
       </div>
     );

@@ -3,6 +3,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { ArrowUpRight, ChevronRight, CircleCheck, ListChecks, TrendingUp } from 'lucide-react';
+import { clientTablePagination, DataTable } from '@/components/data-table';
 import { ProgressCell } from '@/components/progress-bar';
 import { IdChip } from '@/components/id-chip';
 import { InlineNotice } from '@/components/inline-notice';
@@ -11,7 +12,6 @@ import { StatusBadge } from '@/components/status-badge';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import {
-  Table,
   TableBody,
   TableCaption,
   TableCell,
@@ -20,6 +20,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { formatDateOnly } from '@/lib/format';
+import { useClientTable } from '@/lib/use-client-table';
 import {
   ApiError,
   getPortfolioExecution,
@@ -111,86 +112,102 @@ function Summary({ data }: { data: PortfolioExecution }): React.ReactElement {
   );
 }
 
+const NO_COMPARATORS = {};
+
 function TaskTable({ phase }: { phase: PortfolioExecutionPhase }): React.ReactElement {
+  const table = useClientTable({
+    rows: phase.tasks,
+    comparators: NO_COMPARATORS,
+    defaultSort: null,
+    pageSize: phase.tasks.length > 25 ? 25 : null,
+  });
   if (phase.tasks.length === 0) {
     return <p className="text-sm text-muted-foreground">Esta fase aún no tiene tareas.</p>;
   }
   return (
-    <>
-      <div className="hidden md:block">
-        <Table scrollLabel={`Tareas de la fase ${phase.code}`}>
-          <TableCaption>
-            {`Tareas de la fase ${phase.code} con su estado, avance, fechas y responsable.`}
-          </TableCaption>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Tarea</TableHead>
-              <TableHead>Estado</TableHead>
-              <TableHead>Avance</TableHead>
-              <TableHead>Fechas</TableHead>
-              <TableHead>Responsable</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {phase.tasks.map((task) => (
-              <TableRow key={task.id}>
-                <TableCell className="min-w-56 max-w-md">
-                  <div className="flex items-start gap-2">
-                    <IdChip code={task.code} variant="short" className="mt-0.5" />
-                    <span className="line-clamp-2 wrap-break-word">{task.title}</span>
-                  </div>
-                </TableCell>
-                <TableCell className="min-w-32">
-                  <StatusBadge kind="task" value={task.status} />
-                </TableCell>
-                <TableCell className="min-w-32">
-                  <ProgressCell
-                    value={task.status === 'TERMINADA' ? 100 : task.progress}
-                    label={`Avance de la tarea ${task.code}`}
-                  />
-                </TableCell>
-                <TableCell
-                  className={cn(
-                    'whitespace-nowrap tabular-nums',
-                    !task.startDate && !task.endDate && 'text-muted-foreground',
-                  )}
-                >
-                  {dates(task)}
-                </TableCell>
-                <TableCell className="min-w-36 max-w-56">
-                  {task.responsibleName ? (
-                    <span className="line-clamp-2 wrap-break-word">{task.responsibleName}</span>
-                  ) : (
-                    <span className="text-muted-foreground">Sin responsable</span>
-                  )}
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
-      <ul className="flex flex-col divide-y divide-border md:hidden">
-        {phase.tasks.map((task) => (
-          <li key={task.id} className="flex flex-col gap-1.5 py-3">
-            <div className="flex items-start gap-2">
-              <IdChip code={task.code} variant="short" className="mt-0.5" />
-              <span className="font-medium wrap-break-word">{task.title}</span>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
+    <DataTable
+      state="ready"
+      density="default"
+      scrollLabel={`Tareas de la fase ${phase.code}`}
+      bordered={false}
+      regionClassName={table.pageSize === null ? undefined : 'rounded-t-xl'}
+      pagination={clientTablePagination(table, `ejecucion-${phase.code}-paginacion`, {
+        one: 'tarea',
+        other: `tareas de la fase ${phase.code}`,
+      })}
+      cards={
+        <ul className="flex flex-col divide-y divide-border md:hidden">
+          {table.pageRows.map((task) => (
+            <li key={task.id} className="flex flex-col gap-1.5 py-3">
+              <div className="flex items-start gap-2">
+                <IdChip code={task.code} variant="short" className="mt-0.5" />
+                <span className="font-medium wrap-break-word">{task.title}</span>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <StatusBadge kind="task" value={task.status} />
+                <span className="text-meta tabular-nums">{dates(task)}</span>
+              </div>
+              <ProgressCell
+                value={task.status === 'TERMINADA' ? 100 : task.progress}
+                label={`Avance de la tarea ${task.code}`}
+              />
+              <span className="text-meta text-muted-foreground">
+                {task.responsibleName ?? 'Sin responsable'}
+              </span>
+            </li>
+          ))}
+        </ul>
+      }
+    >
+      <TableCaption>
+        {`Tareas de la fase ${phase.code} con su estado, avance, fechas y responsable.`}
+      </TableCaption>
+      <TableHeader>
+        <TableRow>
+          <TableHead>Tarea</TableHead>
+          <TableHead>Estado</TableHead>
+          <TableHead>Avance</TableHead>
+          <TableHead>Fechas</TableHead>
+          <TableHead>Responsable</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {table.pageRows.map((task) => (
+          <TableRow key={task.id}>
+            <TableCell className="min-w-56 max-w-md">
+              <div className="flex items-start gap-2">
+                <IdChip code={task.code} variant="short" className="mt-0.5" />
+                <span className="line-clamp-2 wrap-break-word">{task.title}</span>
+              </div>
+            </TableCell>
+            <TableCell className="min-w-32">
               <StatusBadge kind="task" value={task.status} />
-              <span className="text-meta tabular-nums">{dates(task)}</span>
-            </div>
-            <ProgressCell
-              value={task.status === 'TERMINADA' ? 100 : task.progress}
-              label={`Avance de la tarea ${task.code}`}
-            />
-            <span className="text-meta text-muted-foreground">
-              {task.responsibleName ?? 'Sin responsable'}
-            </span>
-          </li>
+            </TableCell>
+            <TableCell className="min-w-32">
+              <ProgressCell
+                value={task.status === 'TERMINADA' ? 100 : task.progress}
+                label={`Avance de la tarea ${task.code}`}
+              />
+            </TableCell>
+            <TableCell
+              className={cn(
+                'whitespace-nowrap tabular-nums',
+                !task.startDate && !task.endDate && 'text-muted-foreground',
+              )}
+            >
+              {dates(task)}
+            </TableCell>
+            <TableCell className="min-w-36 max-w-56">
+              {task.responsibleName ? (
+                <span className="line-clamp-2 wrap-break-word">{task.responsibleName}</span>
+              ) : (
+                <span className="text-muted-foreground">Sin responsable</span>
+              )}
+            </TableCell>
+          </TableRow>
         ))}
-      </ul>
-    </>
+      </TableBody>
+    </DataTable>
   );
 }
 
