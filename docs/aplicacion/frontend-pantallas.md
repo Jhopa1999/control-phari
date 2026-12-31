@@ -286,7 +286,19 @@ Notas con trazabilidad y periodos de restricción (BL-095, fases 1 y 2). No es u
 
 | Ruta | Pantalla | Qué permite hacer |
 | --- | --- | --- |
-| `/catalogs` | Maestras (operativa) | Pantalla operativa de catálogos de la plantilla; fuera del menú, el ítem *Maestras* la marca como activa. Sin el módulo `admin` (integrante, líder, administrador) se muestra en **solo lectura**: aviso «Solo lectura.» y sin «Nuevo elemento», «Editar», «Desactivar»/«Activar» ni la columna *Acciones*; la API rechaza esas escrituras con `403`. |
+| `/catalogs` | Maestras (operativa) | Pantalla operativa de catálogos de la plantilla; fuera del menú, el ítem *Maestras* la marca como activa. Sin el módulo `admin` (integrante, líder, administrador) se muestra en **solo lectura**: aviso «Solo lectura.» y sin «Nuevo elemento», «Editar», «Desactivar»/«Activar» ni la columna *Acciones*; la API rechaza esas escrituras con `403`. La solo lectura de líder e integrante es **intencional** (BL-102, H-044, D-05) y la fija `e2e/acceso-oleada1.spec.ts`. |
+
+### Rutas duplicadas (BL-102, ola 6d)
+
+Hay pantallas que se alcanzan por dos URL. Ninguna se elimina ni se redirige (D-04). Esta tabla describe lo que el código hace hoy; se comprobó con `git grep` en `apps/web/src`.
+
+| Pantalla | Ruta canónica | Ruta conservada | Qué genera el código |
+| --- | --- | --- | --- |
+| Maestras | `/administracion/maestras` (ítem del menú) | `/catalogs` (operativa, fuera del menú) | Ningún enlace interno apunta a `/catalogs`; el ítem *Maestras* la marca activa con `activeFor`. Las dos URL montan la misma vista (`CatalogsView`). |
+| Ficha de solicitud | `/demanda/solicitudes/[id]` | `/seguimiento/portafolio/[id]` | Solicitudes, Triage, Priorización, Revisión, Frameworks, Planificación, Mi trabajo, Reuniones, Tareas, Activos y el asistente enlazan a la canónica. El Portafolio enlaza a `/seguimiento/portafolio/[id]` para que el menú y la miga conserven su contexto. La Bitácora y la búsqueda por código usan la canónica si el rol tiene el módulo `requests` y la del Portafolio si solo tiene `portfolio`. Las dos montan la misma `FichaView`. |
+| Proyectos | `/seguimiento/proyectos` | — | Pantalla mínima sin ítem de menú. Se conserva: no se redirige ni se retira. |
+
+La decisión de retirar o redirigir cualquiera de estas rutas queda abierta (H-035, H-036: documentado en la ola 6d).
 
 ## Estados de pantalla
 
