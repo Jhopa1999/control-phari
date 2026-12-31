@@ -536,7 +536,13 @@ test.describe('PR-C · Triage y Priorización: acción principal al pie', () => 
     await pickFirstOption(page, page.locator('#triage-responsible'));
     await page.locator('#triage-dependencies').fill('  Depende de A  ');
     await page.locator('#triage-notes').fill('  Nota B  ');
-    await page.locator('#triage-decision-CONTINUAR').check({ force: true });
+    // En CI el desplegable recién cerrado puede tragarse el primer clic: se espera
+    // a que desaparezca y se reintenta sobre la etiqueta hasta que quede marcada.
+    await expect(page.getByRole('listbox')).toHaveCount(0);
+    await expect(async () => {
+      await page.locator('label:has(#triage-decision-CONTINUAR)').click();
+      await expect(page.locator('#triage-decision-CONTINUAR')).toBeChecked({ timeout: 1_000 });
+    }).toPass({ timeout: 10_000 });
 
     const posted = page.waitForRequest((r) => r.method() === 'POST' && r.url().endsWith(`/requests/${req.id}/triage`));
     const assoc = page.waitForRequest((r) => r.method() === 'POST' && r.url().endsWith(`/requests/${req.id}/asset`));
