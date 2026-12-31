@@ -859,6 +859,8 @@ Recomendación: Agrupar en secciones con navegación interna (regla de formulari
 
 Esfuerzo M, riesgo Medio.
 
+> **Estado: cerrado en la ola 5, PR-B (D-11).** Campos agrupados en secciones con navegación interna dentro del diálogo, sin pasos y sin cambiar campos ni datos enviados. Evidencia: `e2e/ola5-formularios.spec.ts` (describe «PR-B») y `evidencias/despues/ola-5b/README.md`.
+
 ### H-046
 
 **Baja · Funcionalidad y permisos · Agentes de IA con administrador**

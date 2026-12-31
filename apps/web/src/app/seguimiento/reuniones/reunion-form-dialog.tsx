@@ -4,6 +4,7 @@ import * as React from 'react';
 import { useResetOnChange } from '@/lib/use-reset-on-change';
 import { useDialogReturnFocus } from '@/components/confirm-dialog';
 import { Field, FormError, RequiredHint } from '@/components/field';
+import { DialogSectionNav, type FormSectionLink } from '@/components/form-sections';
 import { InlineNotice } from '@/components/inline-notice';
 import { Button } from '@/components/ui/button';
 import {
@@ -487,6 +488,13 @@ export function ReunionFormDialog({
         ? `Guardar cambios y crear ${pending.length === 1 ? '1 compromiso' : `${pending.length} compromisos`}`
         : `Crear acta${pendingSuffix}`;
 
+  const sectionLinks: FormSectionLink[] = [
+    { id: 'reu-sec-datos', label: 'Datos generales' },
+    { id: 'reu-sec-personas', label: 'Personas' },
+    { id: 'reu-sec-contenido', label: 'Contenido del acta' },
+    ...(pending.length > 0 ? [{ id: 'reu-sec-compromisos', label: 'Compromisos propuestos' }] : []),
+  ];
+
   // Sin códigos internos visibles (design §13.1).
   const processName = (id: string) =>
     processes.find((p) => p.id === id)?.name ?? 'Proceso fuera de tu alcance';
@@ -495,7 +503,19 @@ export function ReunionFormDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         size="md"
-        onOpenAutoFocus={captureTrigger}
+        onOpenAutoFocus={(event) => {
+          captureTrigger();
+          // La navegación de secciones va primero en el DOM, pero el foco inicial sigue en el primer campo.
+          const first = Array.from(
+            document.querySelectorAll<HTMLElement>(
+              `#${FORM_ID} input:not([disabled]), #${FORM_ID} button:not([disabled]), #${FORM_ID} textarea:not([disabled])`,
+            ),
+          ).find((el) => !el.closest('[data-section-nav]'));
+          if (first) {
+            event.preventDefault();
+            first.focus();
+          }
+        }}
         onCloseAutoFocus={handleCloseAutoFocus}
         // En la vista previa, Escape y el clic fuera no cierran el diálogo: Escape
         // vuelve al formulario (pide confirmar si se editó la propuesta).
@@ -535,8 +555,11 @@ export function ReunionFormDialog({
           // El formulario se oculta (no se desmonta) mientras se revisa la propuesta.
           className={inPreview ? 'hidden' : 'flex min-h-0 flex-1 flex-col'}
         >
-          <DialogBody className="grid gap-4">
+          <DialogBody className="grid gap-4 scroll-pt-12 pointer-coarse:scroll-pt-14">
+            <DialogSectionNav sections={sectionLinks} />
             <RequiredHint />
+            <div id="reu-sec-datos" className="grid gap-4">
+            <h3 className="text-sm font-semibold text-foreground">Datos generales</h3>
             <Field
               id="reu-process"
               label="Proceso"
@@ -658,6 +681,9 @@ export function ReunionFormDialog({
               </InlineNotice>
             ) : null}
 
+            </div>
+            <div id="reu-sec-personas" className="grid gap-4 border-t pt-4">
+            <h3 className="text-sm font-semibold text-foreground">Personas</h3>
             <Field
               id="reu-responsible"
               label="Responsable"
@@ -724,6 +750,9 @@ export function ReunionFormDialog({
               </InlineNotice>
             ) : null}
 
+            </div>
+            <div id="reu-sec-contenido" className="grid gap-4 border-t pt-4">
+            <h3 className="text-sm font-semibold text-foreground">Contenido del acta</h3>
             {iaApplies ? (
               <ActaIaPanel
                 status={iaStatus}
@@ -810,8 +839,9 @@ export function ReunionFormDialog({
               <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} />
             </Field>
 
+            </div>
             {pending.length > 0 ? (
-              <section aria-labelledby="reu-pend-title" className="grid gap-2">
+              <section id="reu-sec-compromisos" aria-labelledby="reu-pend-title" className="grid gap-2 border-t pt-4">
                 <h3 id="reu-pend-title" className="text-sm font-semibold text-foreground">
                   Compromisos que se crearán al guardar ({pending.length})
                 </h3>
