@@ -335,6 +335,8 @@ test.describe('PR-B · Acta de reunión por secciones', () => {
     const form = await openNewActa(page);
     const nav = form.getByRole('navigation', { name: 'Secciones del formulario' });
     await expect(nav.getByRole('button')).toHaveText(['Datos generales', 'Personas', 'Contenido del acta']);
+    // Ningún texto suelto: un \n literal en el JSX se mostraría como texto.
+    expect(await form.innerText()).not.toContain('\\n');
     // El foco inicial sigue en «Proceso», no en la navegación.
     await expect(form.getByRole('combobox', { name: 'Proceso', exact: true })).toBeFocused();
 

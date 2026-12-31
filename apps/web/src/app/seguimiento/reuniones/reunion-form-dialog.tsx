@@ -682,7 +682,7 @@ export function ReunionFormDialog({
             ) : null}
 
             </div>
-\n            <div id="reu-sec-personas" className="grid gap-4 border-t pt-4">
+            <div id="reu-sec-personas" className="grid gap-4 border-t pt-4">
             <h3 className="text-sm font-semibold text-foreground">Personas</h3>
             <Field
               id="reu-responsible"
@@ -751,7 +751,7 @@ export function ReunionFormDialog({
             ) : null}
 
             </div>
-\n            <div id="reu-sec-contenido" className="grid gap-4 border-t pt-4">
+            <div id="reu-sec-contenido" className="grid gap-4 border-t pt-4">
             <h3 className="text-sm font-semibold text-foreground">Contenido del acta</h3>
             {iaApplies ? (
               <ActaIaPanel
@@ -840,7 +840,7 @@ export function ReunionFormDialog({
             </Field>
 
             </div>
-\n            {pending.length > 0 ? (
+            {pending.length > 0 ? (
               <section id="reu-sec-compromisos" aria-labelledby="reu-pend-title" className="grid gap-2 border-t pt-4">
                 <h3 id="reu-pend-title" className="text-sm font-semibold text-foreground">
                   Compromisos que se crearán al guardar ({pending.length})
