@@ -141,3 +141,108 @@ export function FormActionBar({
     </div>
   );
 }
+
+export interface DialogSectionNavProps {
+  sections: readonly FormSectionLink[];
+  className?: string;
+}
+
+/**
+ * Navegación interna de un diálogo con varias secciones. Debe ser hijo directo
+ * del `DialogBody` (el contenedor que desplaza). Son botones, no anclas: el
+ * desplazamiento ocurre dentro del cuerpo, sin cambiar `location.hash` ni la
+ * página. No mueve el foco. Con menos de 2 secciones no pinta nada. El cuerpo
+ * debe reservar `scroll-pt-*` para que la barra no tape el campo enfocado.
+ */
+export function DialogSectionNav({
+  sections,
+  className,
+}: DialogSectionNavProps): React.ReactElement | null {
+  const navRef = React.useRef<HTMLElement>(null);
+  const [activeId, setActive] = React.useState<string>(sections[0]?.id ?? '');
+  const key = sections.map((s) => s.id).join('|');
+  // Si la sección marcada desaparece (p. ej. compromisos propuestos), vale la primera.
+  const active = sections.some((s) => s.id === activeId) ? activeId : (sections[0]?.id ?? '');
+
+  React.useEffect(() => {
+    const ids = key === '' ? [] : key.split('|');
+    const scroller = navRef.current?.parentElement;
+    if (!scroller || ids.length < 2) return;
+    const visible = new Set<string>();
+    let observer: IntersectionObserver | undefined;
+    const atBottom = (): boolean =>
+      scroller.scrollHeight > scroller.clientHeight &&
+      scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2;
+    const onScroll = (): void => {
+      if (atBottom()) setActive(ids[ids.length - 1]);
+    };
+    if (typeof IntersectionObserver !== 'undefined') {
+      observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) visible.add(entry.target.id);
+            else visible.delete(entry.target.id);
+          }
+          if (atBottom()) {
+            setActive(ids[ids.length - 1]);
+            return;
+          }
+          const first = ids.find((id) => visible.has(id));
+          if (first) setActive(first);
+        },
+        { root: scroller, rootMargin: '-48px 0px -55% 0px' },
+      );
+      for (const id of ids) {
+        const el = document.getElementById(id);
+        if (el) observer.observe(el);
+      }
+    }
+    scroller.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      observer?.disconnect();
+      scroller.removeEventListener('scroll', onScroll);
+    };
+  }, [key]);
+
+  if (sections.length < 2) return null;
+
+  function go(id: string): void {
+    setActive(id);
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document
+      .getElementById(id)
+      ?.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
+  }
+
+  return (
+    <nav
+      ref={navRef}
+      aria-label="Secciones del formulario"
+      data-section-nav=""
+      className={cn('sticky top-0 z-10 -mx-5 min-w-0 border-b bg-popover px-5', className)}
+    >
+      <ul className="no-scrollbar flex min-w-0 gap-1 overflow-x-auto">
+        {sections.map((section) => {
+          const current = section.id === active;
+          return (
+            <li key={section.id}>
+              <button
+                type="button"
+                aria-current={current ? 'location' : undefined}
+                onClick={() => go(section.id)}
+                className={cn(
+                  'inline-flex h-10 shrink-0 items-center whitespace-nowrap rounded-t-md border-b-2 px-3 text-sm pointer-coarse:h-11 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
+                  current
+                    ? 'border-link bg-primary-subtle font-medium text-foreground'
+                    : 'border-transparent text-muted-foreground hover:bg-secondary hover:text-foreground active:bg-secondary-hover',
+                )}
+              >
+                {section.label}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}

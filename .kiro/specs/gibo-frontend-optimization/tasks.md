@@ -294,7 +294,7 @@ Las tareas siguen el orden de la sección 15 del encargo (12 fases) y llevan, en
   - Verificación: botón visible sin desplazar a 1366×768; altura del formulario < 1200 px a 1440×900; flujos 02 y 03 por la interfaz con el jefe; specs de Triage y Priorización pasan; captura previa validada por el usuario antes de fusionar.
   - _Requisitos: 8.3, 8.4_
 
-- [ ] 6.2 Acta de reunión por secciones (PR 5b; H-045)
+- [x] 6.2 Acta de reunión por secciones (PR 5b; H-045) — hecho en la rama `bl102-ola5-pr-b`; spec `e2e/ola5-formularios.spec.ts` (describe «PR-B»)
   - Archivos: vista de Reuniones bajo `apps/web/src/app/seguimiento/reuniones/` (formularios «Nueva acta» y «Editar acta»), `form-sections.tsx`
   - Cambio: 33 campos en secciones con navegación interna dentro del diálogo; mismos campos y mismos datos enviados.
   - Riesgo: Medio. Dependencias: 6.1. **Requiere D-11.**

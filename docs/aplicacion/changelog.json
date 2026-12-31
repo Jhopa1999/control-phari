@@ -1504,6 +1504,14 @@
           "docs/aplicacion/frontend-pantallas.md"
         ],
         "summary": "BL-102 Ola 5 (PR-A), sin cambio de reglas, de permisos ni de API: Controles elige la solicitud solo con una lista con búsqueda y paginación en cliente (desaparecen el selector y la bandeja de 12 por grupo) y ofrece «Cambiar solicitud» en una cabecera compacta; Priorización avisa «Una nueva evaluación reemplaza la del {fecha}» cuando hay evaluación vigente, sin precargar datos. Los datos enviados no cambian."
+      },
+      {
+        "timestamp": "2026-12-31T12:00:00Z",
+        "trigger_file": "apps/web/src/app/seguimiento/reuniones/reunion-form-dialog.tsx",
+        "updated_docs": [
+          "docs/aplicacion/frontend-pantallas.md"
+        ],
+        "summary": "BL-102 Ola 5 (PR-B), sin cambio de reglas, de permisos ni de API: el formulario «Nueva acta»/«Editar acta» agrupa los mismos campos en secciones («Datos generales», «Personas», «Contenido del acta» y «Compromisos propuestos») con una navegación interna dentro del diálogo; el foco inicial y el orden de tabulación no cambian y los datos enviados por POST /meetings y PATCH /meetings/:id son idénticos."
       }
     ]
   }
