@@ -416,6 +416,7 @@ Recomendación: Formulario en dos columnas desde `lg` (regla de `design-system-d
 Esfuerzo M, riesgo Medio.
 
 ### H-019
+> **Estado: cerrado en la ola 5, PR-A (D-03).** Aviso «Una nueva evaluación reemplaza la del {fecha}» bajo la leyenda, sin precargar. Evidencia: `e2e/ola5-formularios.spec.ts` y `evidencias/despues/ola-5a/README.md`.
 
 **Media · Experiencia de usuario · Priorización: evaluación vigente frente a formulario vacío**
 
@@ -524,6 +525,7 @@ Recomendación: Mostrar el chip solo cuando cambia de estado respecto a «Holgur
 Esfuerzo M, riesgo Medio.
 
 ### H-026
+> **Estado: cerrado en la ola 5, PR-A.** Lista con búsqueda y paginación en cliente como único mecanismo; sin selector `#governance-request`. Evidencia: `e2e/ola5-formularios.spec.ts` y `evidencias/despues/ola-5a/`.
 
 **Media · Experiencia de usuario · Controles de gobierno: elegir solicitud**
 
