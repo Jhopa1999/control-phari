@@ -1520,6 +1520,14 @@
           "docs/aplicacion/frontend-pantallas.md"
         ],
         "summary": "BL-102 Ola 5 (PR-C), sin cambio de reglas, de permisos ni de API: Triage y Priorización pintan su botón de envío una sola vez en la barra de acción pegajosa al pie del formulario (ya no en la barra del detalle); Triage reparte sus grupos en dos columnas por contenedor con Decisión y Motivo a todo el ancho, y la ficha pasa a columna lateral por contenedor (960 px) en ambas vistas. Campos, textos, validaciones y datos enviados no cambian."
+      },
+      {
+        "timestamp": "2027-01-01T12:00:00Z",
+        "trigger_file": "apps/web/src/lib/navigation.ts",
+        "updated_docs": [
+          "docs/aplicacion/frontend-pantallas.md"
+        ],
+        "summary": "BL-102 Ola 6 (PR a, 6d), solo documentación y sin cambio de código, de permisos ni de API: se documenta la ruta canónica de las pantallas con dos URL (Maestras en /administracion/maestras, ficha en /demanda/solicitudes/:id; /catalogs, /seguimiento/portafolio/:id y /seguimiento/proyectos se conservan sin redirigir), se confirma como intencional la solo lectura de Maestras para líder e integrante (D-05) y H-046 queda sin defecto: el administrador ve Agentes de IA cargada y sin aviso de acceso."
       }
     ]
   }

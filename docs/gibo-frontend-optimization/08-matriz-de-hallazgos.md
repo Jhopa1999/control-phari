@@ -693,6 +693,8 @@ Recomendación: Decidir si se retira la ruta o se redirige a Portafolio (decisi�
 
 Esfuerzo S, riesgo Bajo.
 
+**Estado:** documentado en la ola 6d (ruta conservada, sin ítem de menú). La decisión de retirar o redirigir sigue abierta.
+
 ### H-036
 
 **Baja · Arquitectura de información · Dos URL para una pantalla**
@@ -708,6 +710,8 @@ Evidencia:
 Recomendación: Documentar la ruta canónica; no eliminar sin autorización (enlaces antiguos).
 
 Esfuerzo S, riesgo Medio.
+
+**Estado:** documentado en la ola 6d. Rutas canónicas en frontend-pantallas.md («Rutas duplicadas»); no se eliminó ni se redirigió ninguna.
 
 ### H-037
 
@@ -843,6 +847,8 @@ Recomendación: Confirmar que es intencional.
 
 Esfuerzo S, riesgo Bajo. No resta nota (ya reflejado o fuera de la rúbrica).
 
+**Estado:** confirmado como intencional, D-05 (solo líder e integrante en solo lectura; prueba e2e/acceso-oleada1.spec.ts). Sin cambio de código ni de permisos.
+
 ### H-045
 
 **Media · Experiencia de usuario · Reuniones: formulario «Nueva acta» y «Editar acta»**
@@ -880,6 +886,8 @@ Evidencia:
 Recomendación: Inspeccionar el DOM de la ruta con el administrador.
 
 Esfuerzo S, riesgo Bajo. No resta nota (ya reflejado o fuera de la rúbrica).
+
+**Estado:** sin defecto, ola 6d (resultado A). Con el administrador, /administracion/ia se carga completa y main no contiene «No tienes acceso» (e2e/ola6-rutas.spec.ts). El código solo decide forbidden cuando los permisos ya llegaron y no incluyen aiSettings, o cuando la API responde 403; mientras cargan muestra el esqueleto con aria-busy. El jefe sigue viendo el aviso, porque la API le responde 403. No se cambió código.
 
 ## Hallazgos propuestos (Ola 0, pendientes de aceptar)
 

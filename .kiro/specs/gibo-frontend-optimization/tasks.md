@@ -368,14 +368,14 @@ Cada tarea de módulo cierra los hallazgos que le quedan después de las fases 1
 
 - [ ] 7.4 M19 Maestras y estructura
   - Archivos: vistas de Maestras, Áreas, Procesos, Solicitantes y Documentos de cierre
-  - Restos: H-044 (confirmar solo lectura; **requiere D-05**), H-036 (ruta canónica documentada; **requiere D-04**), H-007 en `/administracion/maestras`.
+  - Restos: H-044 (confirmado como intencional, D-05, ola 6d), H-036 (ruta canónica documentada, D-04, ola 6d), H-007 en `/administracion/maestras`.
   - Riesgo: Bajo. Dependencias: 7.3.
   - Verificación: puerta de módulo; jefe, líder e integrante abren Maestras con el alcance que corresponde; no se elimina ninguna ruta.
   - _Requisitos: 13.1, 19.1_
 
 - [ ] 7.5 M20 Configuración del sistema
   - Archivos: vistas de SMTP, Tokens de acceso y Agentes de IA
-  - Restos: formularios largos con navegación interna y H-046 (administrador con agentes de IA).
+  - Restos: formularios largos con navegación interna. H-046 (administrador con agentes de IA) queda sin defecto en la ola 6d.
   - Riesgo: Medio. Dependencias: 7.4.
   - Verificación: puerta de módulo; guardar cada configuración con el administrador sin cambiar el cuerpo enviado; confirmación al descartar; si la IA no está configurada, se marca «no evaluable».
   - _Requisitos: 8.2, 8.6, 13.1_
@@ -443,7 +443,7 @@ Cada tarea de módulo cierra los hallazgos que le quedan después de las fases 1
   - Verificación: matriz de permisos 30 × 4 con el mismo resultado de la API; el administrador sin peticiones fallidas en las 7 pantallas; los otros roles sin cambio.
   - _Requisitos: 9.2, 9.8, 9.9_
 
-- [ ] 7.15 Rutas y configuración (PR 6d)
+- [x] 7.15 Rutas y configuración (PR 6d)
   - Archivos: `docs/gibo-frontend-optimization/02-inventario-modulos-y-pantallas.md`, `docs/aplicacion/frontend-pantallas.md` (ruta canónica documentada)
   - Cambio: documentar la ruta canónica de las dos URL duplicadas y del placeholder; no se elimina ni se redirige.
   - Riesgo: Bajo. Dependencias: 7.14. **Requiere D-04 y D-05.**
