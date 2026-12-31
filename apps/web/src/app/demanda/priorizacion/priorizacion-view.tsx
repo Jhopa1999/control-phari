@@ -10,11 +10,12 @@ import { toast } from 'sonner';
 import { EmptyState } from '@/components/empty-state';
 import { ErrorState } from '@/components/error-state';
 import { Field, FormError } from '@/components/field';
+import { FormActionBar } from '@/components/form-sections';
 import { InlineNotice } from '@/components/inline-notice';
 import { PageHeader } from '@/components/page-header';
 import { PageLayout } from '@/components/page-layout';
 import { RequestFacts, type RequestPickerGroup } from '@/components/request-context-bar';
-import { RequestWorkbench, useWorkbenchDesktop } from '@/components/request-workbench';
+import { RequestWorkbench } from '@/components/request-workbench';
 import { RequirementsPanel, type RequirementItem } from '@/components/requirements-panel';
 import { DescriptionList, type DescriptionItem } from '@/components/description-list';
 import { PriorityBadge, StatusBadge } from '@/components/status-badge';
@@ -109,7 +110,6 @@ function PriorizacionViewContent(): React.ReactElement {
   const router = useRouter();
   const { allowedModules } = useActor();
   const { requestId: urlId, setRequestId } = useRequestIdParam();
-  const isDesktop = useWorkbenchDesktop();
   const [requests, setRequests] = React.useState<Request[]>([]);
   const [processes, setProcesses] = React.useState<Process[]>([]);
   const [state, setState] = React.useState<LoadState>('loading');
@@ -337,7 +337,7 @@ function PriorizacionViewContent(): React.ReactElement {
     return (
       <section
         aria-labelledby="priority-detail-title"
-        className="flex min-w-0 flex-col gap-4 rounded-lg border bg-card p-4"
+        className="flex min-w-0 flex-col gap-4 rounded-xl border bg-card p-4 shadow-card"
       >
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <h2 id="priority-detail-title" className="text-base font-semibold">
@@ -362,10 +362,10 @@ function PriorizacionViewContent(): React.ReactElement {
     );
   }
 
-  /** Botón de envío; en escritorio se pinta en la barra superior del detalle (atributo form). */
+  /** Botón de envío: único, en la barra de acción al pie del formulario. */
   function renderSubmitButton(): React.ReactElement {
     return (
-      <Button type="submit" form={FORM_ID} size={isDesktop ? 'sm' : 'default'} loading={submitting}>
+      <Button type="submit" loading={submitting}>
         {submitting ? 'Guardando…' : 'Guardar evaluación'}
       </Button>
     );
@@ -379,7 +379,7 @@ function PriorizacionViewContent(): React.ReactElement {
         noValidate
         onSubmit={(event) => void handleSubmit(event)}
         aria-labelledby="priority-form-title"
-        className="flex flex-col gap-5 rounded-lg border bg-card p-4"
+        className="@container form-focus-clearance flex flex-col gap-4 rounded-xl border bg-card p-4 shadow-card"
       >
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <h2 id="priority-form-title" className="text-base font-semibold">
@@ -396,7 +396,6 @@ function PriorizacionViewContent(): React.ReactElement {
               : `${evaluatedCount} de ${CRITERIA.length} criterios evaluados`}
           </p>
         </div>
-        <p className="-mt-3 text-meta text-muted-foreground">1 = más bajo · 5 = más alto</p>
         {selected && currentEvaluation && currentEvaluation.requestId === selected.id ? (
           <InlineNotice tone="info">
             Una nueva evaluación reemplaza la del{' '}
@@ -406,6 +405,7 @@ function PriorizacionViewContent(): React.ReactElement {
             .
           </InlineNotice>
         ) : null}
+        <p className="text-meta text-muted-foreground">1 = más bajo · 5 = más alto</p>
 
         <div className="overflow-hidden rounded-lg border">
           {/* Encabezados visuales desde sm; cada grupo ya tiene su etiqueta. */}
@@ -500,10 +500,7 @@ function PriorizacionViewContent(): React.ReactElement {
 
         <FormError id={FORM_ID} message={formError} />
 
-        {/* En escritorio el botón vive en la barra superior del detalle. */}
-        {isDesktop ? null : (
-          <div className="flex justify-end border-t pt-4">{renderSubmitButton()}</div>
-        )}
+        <FormActionBar>{renderSubmitButton()}</FormActionBar>
       </form>
     );
   }
@@ -518,7 +515,7 @@ function PriorizacionViewContent(): React.ReactElement {
     );
   } else if (state === 'error') {
     content = (
-      <div className="rounded-lg border bg-card">
+      <div className="rounded-xl border bg-card shadow-card">
         <ErrorState
           title="No fue posible cargar las solicitudes."
           error={loadError}
@@ -528,7 +525,7 @@ function PriorizacionViewContent(): React.ReactElement {
     );
   } else if (requests.length === 0) {
     content = (
-      <div className="rounded-lg border bg-card">
+      <div className="rounded-xl border bg-card shadow-card">
         <EmptyState
           icon={ChartColumn}
           title="No hay solicitudes en tu alcance."
@@ -548,7 +545,6 @@ function PriorizacionViewContent(): React.ReactElement {
           onAutoSelect={selectRequest}
           autoSelect={!urlId}
           selected={selected}
-          primaryAction={selected && isPrioritizable(selected) ? renderSubmitButton() : null}
           notice={notice ? <InlineNotice tone="info">{notice}</InlineNotice> : null}
           inboxShow={['state', 'triage', 'registered']}
           helper={formatCount(readyCount, READY_NOUN)}
@@ -581,24 +577,28 @@ function PriorizacionViewContent(): React.ReactElement {
           }
         >
           {selected ? (
-          <div className="grid gap-4 3xl:grid-cols-[minmax(0,45rem)_minmax(18rem,1fr)] 3xl:items-start">
-            <div className="flex min-w-0 flex-col gap-4">
-              {isPrioritizable(selected) ? renderForm() : renderBlock(selected)}
-              {/* El detalle solo aparece cuando ya se cargó la evaluación vigente
-                  de esta solicitud. */}
-              {currentEvaluation && currentEvaluation.requestId === selected.id
-                ? renderEvaluationDetail(currentEvaluation)
-                : null}
+          <div className="@container">
+            <div className="grid gap-4 @detail-side:grid-cols-detail-side @detail-side:items-start">
+              <div className="flex min-w-0 flex-col gap-4">
+                {isPrioritizable(selected) ? renderForm() : renderBlock(selected)}
+                {/* El detalle solo aparece cuando ya se cargó la evaluación vigente
+                    de esta solicitud. */}
+                {currentEvaluation && currentEvaluation.requestId === selected.id
+                  ? renderEvaluationDetail(currentEvaluation)
+                  : null}
+              </div>
+              <div className="flex min-w-0 flex-col gap-4">
+                <section
+                  aria-labelledby="priority-facts-title"
+                  className="flex min-w-0 flex-col gap-3 rounded-xl border bg-card p-4 shadow-card"
+                >
+                  <h2 id="priority-facts-title" className="text-base font-semibold">
+                    Ficha de la solicitud
+                  </h2>
+                  <RequestFacts request={selected} processName={processName} />
+                </section>
+              </div>
             </div>
-            <section
-              aria-labelledby="priority-facts-title"
-              className="flex min-w-0 flex-col gap-3 rounded-lg border bg-card p-4"
-            >
-              <h2 id="priority-facts-title" className="text-base font-semibold">
-                Ficha de la solicitud
-              </h2>
-              <RequestFacts request={selected} processName={processName} />
-            </section>
           </div>
           ) : null}
         </RequestWorkbench>

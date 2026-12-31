@@ -10,6 +10,7 @@ import { toast } from 'sonner';
 import { EmptyState } from '@/components/empty-state';
 import { ErrorState } from '@/components/error-state';
 import { Field, FieldSet, FormError, RequiredHint } from '@/components/field';
+import { FormActionBar } from '@/components/form-sections';
 import { InlineNotice } from '@/components/inline-notice';
 import { PageHeader } from '@/components/page-header';
 import { PageLayout } from '@/components/page-layout';
@@ -19,7 +20,7 @@ import {
   type RequestPickerGroup,
 } from '@/components/request-context-bar';
 import { MissingEmailNotice, isRequesterEmailMissing } from '@/components/requester-email-notice';
-import { RequestWorkbench, useWorkbenchDesktop } from '@/components/request-workbench';
+import { RequestWorkbench } from '@/components/request-workbench';
 import { RequirementsPanel, type RequirementItem } from '@/components/requirements-panel';
 import { DescriptionList, type DescriptionItem } from '@/components/description-list';
 import { StatusBadge } from '@/components/status-badge';
@@ -203,7 +204,6 @@ function TriageViewContent(): React.ReactElement {
   const router = useRouter();
   const { allowedModules } = useActor();
   const { requestId: urlId, setRequestId } = useRequestIdParam();
-  const isDesktop = useWorkbenchDesktop();
   const [requests, setRequests] = React.useState<Request[]>([]);
   const [processes, setProcesses] = React.useState<Process[]>([]);
   const [assets, setAssets] = React.useState<Asset[]>([]);
@@ -692,7 +692,7 @@ function TriageViewContent(): React.ReactElement {
     return (
       <section
         aria-labelledby="triage-ai-title"
-        className="flex min-w-0 flex-col gap-3 rounded-lg border bg-card p-4"
+        className="flex min-w-0 flex-col gap-3 rounded-xl border bg-card p-4 shadow-card"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
@@ -878,7 +878,7 @@ function TriageViewContent(): React.ReactElement {
     return (
       <section
         aria-labelledby="triage-detail-title"
-        className="flex min-w-0 flex-col gap-3 rounded-lg border bg-card p-4"
+        className="flex min-w-0 flex-col gap-3 rounded-xl border bg-card p-4 shadow-card"
       >
         <h2 id="triage-detail-title" className="text-base font-semibold">
           Detalle del triage registrado
@@ -951,13 +951,11 @@ function TriageViewContent(): React.ReactElement {
     );
   }
 
-  /** Botón de envío del formulario; en escritorio se pinta en la barra del detalle (atributo form). */
+  /** Botón de envío: único, en la barra de acción al pie del formulario. */
   function renderSubmitButton(): React.ReactElement {
     return (
       <Button
         type="submit"
-        form={FORM_ID}
-        size={isDesktop ? 'sm' : 'default'}
         loading={submitting}
         variant={form.decision === 'RECHAZAR' ? 'destructive' : 'default'}
       >
@@ -990,7 +988,7 @@ function TriageViewContent(): React.ReactElement {
         noValidate
         onSubmit={(event) => void handleSubmit(event)}
         aria-labelledby="triage-form-title"
-        className="flex flex-col gap-5 rounded-lg border bg-card p-4"
+        className="@container form-focus-clearance flex flex-col gap-4 rounded-xl border bg-card p-4 shadow-card"
       >
         <div className="flex flex-col gap-1">
           <h2 id="triage-form-title" className="text-base font-semibold">
@@ -1010,6 +1008,10 @@ function TriageViewContent(): React.ReactElement {
           </InlineNotice>
         ) : null}
 
+        {/* Dos columnas desde 640 px de formulario; el orden del DOM no cambia:
+            columna 1 (activo y clasificación) y columna 2 (proceso y responsable). */}
+        <div className="grid gap-4 @form-split:grid-cols-2 @form-split:items-start @form-split:gap-x-6">
+        <div className="flex min-w-0 flex-col gap-4">
         <div className="grid gap-3 rounded-lg border-2 border-primary/30 bg-primary-subtle/40 p-4">
           <div className="flex items-start gap-3">
             <span
@@ -1076,7 +1078,7 @@ function TriageViewContent(): React.ReactElement {
 
         <div className="grid gap-4">
           <h3 className="text-sm font-semibold">Clasificación</h3>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 @sm:grid-cols-2 @form-split:grid-cols-1">
             {renderCatalogSelect('triage-type', 'Tipo de demanda', 'DEMAND_TYPE', form.demandTypeCode, (v) =>
               update('demandTypeCode', v),
             )}
@@ -1095,7 +1097,7 @@ function TriageViewContent(): React.ReactElement {
             )}
             {/* Con cinco campos, el esfuerzo ocupa la fila completa para que la
                 cuadrícula quede simétrica (2 + 2 + 1 a todo el ancho). */}
-            <div className="sm:col-span-2">
+            <div className="@sm:col-span-2 @form-split:col-span-1">
               <Field id="triage-effort" label="Esfuerzo (horas)" error={fieldErrors.totalEffortHours}>
                 <Input
                   ref={effortRef}
@@ -1110,7 +1112,9 @@ function TriageViewContent(): React.ReactElement {
             </div>
           </div>
         </div>
+        </div>
 
+        <div className="flex min-w-0 flex-col gap-4">
         <div className="grid gap-4">
           <h3 className="text-sm font-semibold">Proceso principal</h3>
           {selected?.mainProcessId === null ? (
@@ -1155,7 +1159,7 @@ function TriageViewContent(): React.ReactElement {
             legend="Procesos que intervienen"
             help="El proceso principal es el líder y participa siempre. Marca los demás procesos que intervienen; sus responsables podrán asumir tareas en el plan."
           >
-            <div className="grid gap-x-4 gap-y-1 rounded-md border p-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-x-4 gap-y-1 rounded-md border p-3 @md:grid-cols-2 @form-split:grid-cols-1">
               {effectiveMainProcessId ? (
                 <label className="flex min-h-8 items-center gap-2 text-sm">
                   <input
@@ -1227,10 +1231,13 @@ function TriageViewContent(): React.ReactElement {
             <Textarea value={form.notes} onChange={(e) => update('notes', e.target.value)} />
           </Field>
         </div>
+        </div>
+        </div>
 
         {/* Grupo «Decisión»: su título es la legend del FieldSet; un h3 con el
-            mismo texto encima la repetiría en pantalla y al lector. */}
-        <div className="grid gap-4">
+            mismo texto encima la repetiría en pantalla y al lector. Va a todo el
+            ancho, con el motivo justo debajo. */}
+        <div className="grid gap-4 border-t pt-4">
           <FieldSet
             id="triage-decision"
             kind="radio"
@@ -1281,10 +1288,7 @@ function TriageViewContent(): React.ReactElement {
 
         <FormError id={FORM_ID} message={formError} />
 
-        {/* En escritorio el botón vive en la barra superior del detalle. */}
-        {isDesktop ? null : (
-          <div className="flex justify-end border-t pt-4">{renderSubmitButton()}</div>
-        )}
+        <FormActionBar>{renderSubmitButton()}</FormActionBar>
       </form>
     );
   }
@@ -1299,7 +1303,7 @@ function TriageViewContent(): React.ReactElement {
     );
   } else if (state === 'error') {
     content = (
-      <div className="rounded-lg border bg-card">
+      <div className="rounded-xl border bg-card shadow-card">
         <ErrorState
           title="No fue posible cargar las solicitudes."
           error={loadError}
@@ -1309,7 +1313,7 @@ function TriageViewContent(): React.ReactElement {
     );
   } else if (requests.length === 0) {
     content = (
-      <div className="rounded-lg border bg-card">
+      <div className="rounded-xl border bg-card shadow-card">
         <EmptyState
           icon={ListFilter}
           title="No hay solicitudes en tu alcance."
@@ -1336,7 +1340,6 @@ function TriageViewContent(): React.ReactElement {
           onAutoSelect={selectRequest}
           autoSelect={!urlId}
           selected={selected}
-          primaryAction={selected && isTriageable(selected) ? renderSubmitButton() : null}
           notice={notice ? <InlineNotice tone="info">{notice}</InlineNotice> : null}
           inboxShow={['state', 'resubmitted', 'registered']}
           helper={formatCount(pendingCount, PENDING_NOUN)}
@@ -1353,7 +1356,8 @@ function TriageViewContent(): React.ReactElement {
           }
         >
           {selected ? (
-          <div className="grid gap-4 3xl:grid-cols-[minmax(0,45rem)_minmax(18rem,1fr)] 3xl:items-start">
+          <div className="@container">
+          <div className="grid gap-4 @detail-side:grid-cols-detail-side @detail-side:items-start">
             <div className="flex min-w-0 flex-col gap-4">
               {isRequesterEmailMissing(selected) ? (
                 <MissingEmailNotice
@@ -1363,10 +1367,10 @@ function TriageViewContent(): React.ReactElement {
               ) : null}
               {isTriageable(selected) ? renderForm() : renderBlock(selected)}
             </div>
-            <div className="flex min-w-0 flex-col gap-6">
+            <div className="flex min-w-0 flex-col gap-4">
               <section
                 aria-labelledby="triage-facts-title"
-                className="flex min-w-0 flex-col gap-3 rounded-lg border bg-card p-4"
+                className="flex min-w-0 flex-col gap-3 rounded-xl border bg-card p-4 shadow-card"
               >
                 <h2 id="triage-facts-title" className="text-base font-semibold">
                   Ficha de la solicitud
@@ -1394,6 +1398,7 @@ function TriageViewContent(): React.ReactElement {
               ) : null}
               {isTriageable(selected) ? renderSuggestionPanel() : null}
             </div>
+          </div>
           </div>
           ) : null}
         </RequestWorkbench>

@@ -31,6 +31,19 @@
   background-color: var(--sidebar);
 }
 
+/* Rejilla del detalle con ficha lateral: formulario de 43 rem y ficha de 16 rem o más
+   (BL-102 ola 5). Se activa con la variante @detail-side: del contenedor del detalle. */
+@utility grid-cols-detail-side {
+  grid-template-columns: minmax(0, 43rem) minmax(16rem, 1fr);
+}
+/* Despeje del foco bajo las barras pegajosas (barra del detalle arriba y FormActionBar abajo),
+   para que el campo enfocado no quede tapado (WCAG 2.4.11). */
+@utility form-focus-clearance {
+  & :is(input, select, textarea, button, [role='combobox'], [role='radio'], [tabindex]) {
+    scroll-margin-top: 7rem;
+    scroll-margin-bottom: 6rem;
+  }
+}
 /* Oculta visualmente la barra de desplazamiento conservando el scroll por
    rueda, trackpad y teclado. Firefox usa `scrollbar-width`; Chrome, Edge y
    Safari usan el pseudo-elemento `::-webkit-scrollbar`. */
@@ -223,6 +236,8 @@
   --container-board-2col: 57.5rem; /* 920 px: tablero en dos columnas, bloques como tarjeta */
   --container-board-3col: 77.5rem; /* 1240 px: tablero de cinco columnas en rejilla */
   --container-board-sm: 40rem; /* 640 px: fila de revisión en una línea */
+  --container-form-split: 40rem; /* 640 px: formulario de Triage en dos columnas (contenido útil del form) */
+  --container-detail-side: 60rem; /* 960 px: detalle con ficha lateral (43rem formulario + 1rem hueco + 16rem ficha) */
   --breakpoint-3xl: 112.5rem; /* 1800 px */
   /* Puntos de corte por rol (equivalen a las variantes arbitrarias retiradas en BL-102 ola 3). */
   --breakpoint-assist-sm: 32.5rem; /* 520 px: estado vacío del asistente (max-assist-sm = ancho < 520 px) */
