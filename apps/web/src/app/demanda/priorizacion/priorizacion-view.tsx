@@ -24,7 +24,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import type { PriorityEvaluation, Process, Request } from '@/lib/api-client';
 import { useActor } from '@/lib/actor-context';
-import { formatCount, formatDateTime } from '@/lib/format';
+import { formatCount, formatDate, formatDateTime } from '@/lib/format';
 import {
   PriorityError,
   createPriorityEvaluation,
@@ -397,6 +397,15 @@ function PriorizacionViewContent(): React.ReactElement {
           </p>
         </div>
         <p className="-mt-3 text-meta text-muted-foreground">1 = más bajo · 5 = más alto</p>
+        {selected && currentEvaluation && currentEvaluation.requestId === selected.id ? (
+          <InlineNotice tone="info">
+            Una nueva evaluación reemplaza la del{' '}
+            <time dateTime={currentEvaluation.evaluatedAt} className="font-medium">
+              {formatDate(currentEvaluation.evaluatedAt)}
+            </time>
+            .
+          </InlineNotice>
+        ) : null}
 
         <div className="overflow-hidden rounded-lg border">
           {/* Encabezados visuales desde sm; cada grupo ya tiene su etiqueta. */}

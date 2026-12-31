@@ -12,11 +12,8 @@ import { Field } from '@/components/field';
 import { InlineNotice } from '@/components/inline-notice';
 import { PageHeader } from '@/components/page-header';
 import { PageLayout } from '@/components/page-layout';
-import { RequestInbox } from '@/components/request-inbox';
 import { ReasonDialog } from '@/components/reason-dialog';
-import { RequestContextBar } from '@/components/request-context-bar';
 import { Section } from '@/components/section';
-import { PriorityBadge, StatusBadge } from '@/components/status-badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import {
   Select,
@@ -52,6 +49,7 @@ import { useRequestIdParam } from '@/lib/use-request-param';
 import { listCoordinationPeople } from '@/lib/worklog';
 import { CLOSED_PROJECT_REASON } from './closed-project';
 import { GateItem, gateHeadingId } from './gate-item';
+import { SEARCH_ID, SolicitudHeader, SolicitudList } from './solicitud-list';
 import { ValidationFormDialog } from './validation-form-dialog';
 import { ValidationsTab } from './validations-tab';
 
@@ -101,6 +99,9 @@ export function FrameworksView(): React.ReactElement {
   const [notice, setNotice] = React.useState<string | null>(null);
 
   const [selectedId, setSelectedId] = React.useState('');
+  // La búsqueda vive aquí para conservarla al volver con «Cambiar solicitud».
+  const [query, setQuery] = React.useState('');
+  const headerRef = React.useRef<HTMLHeadingElement>(null);
   const selectedRef = React.useRef(selectedId);
   // Ultimo valor para los callbacks asincronos (se actualiza tras el render, no durante).
   React.useEffect(() => {
@@ -215,6 +216,12 @@ export function FrameworksView(): React.ReactElement {
     setNotice(null);
     selectRequest(id);
     setRequestId(id);
+    // El botón «Abrir» desaparece: el foco pasa a la cabecera de la solicitud.
+    if (id) requestAnimationFrame(() => headerRef.current?.focus());
+  }
+  function handleChange(): void {
+    handlePick('');
+    requestAnimationFrame(() => document.getElementById(SEARCH_ID)?.focus());
   }
 
   const selected = React.useMemo(
@@ -483,7 +490,6 @@ export function FrameworksView(): React.ReactElement {
           <ErrorState
             title="No fue posible cargar el tablero de gobierno."
             error={detailError}
-            // eslint-disable-next-line react-hooks/refs -- falso positivo: la función solo lee el ref dentro de un manejador o callback, nunca durante el render.
             onRetry={() => void loadDetail(selectedId)}
           />
         </div>
@@ -603,38 +609,19 @@ export function FrameworksView(): React.ReactElement {
   } else {
     content = (
       <>
-        <RequestContextBar
-          id="governance-request"
-          requests={requests}
-          value={selectedId}
-          onValueChange={handlePick}
-          summary={
-            selected ? (
-              <div className="flex flex-wrap items-center gap-2">
-                <StatusBadge kind="request" value={selected.operationalState} />
-                <PriorityBadge
-                  variant="full"
-                  score={selected.currentScore}
-                  label={selected.priorityLabel}
-                />
-              </div>
-            ) : null
-          }
-        />
         {!canReview ? (
           <InlineNotice tone="neutral" role="note">
             {ROLE_NOTE}
           </InlineNotice>
         ) : null}
         {notice ? <InlineNotice tone="info">{notice}</InlineNotice> : null}
-        {selectedId ? (
-          renderDetail()
+        {selected ? (
+          <>
+            <SolicitudHeader request={selected} headerRef={headerRef} onChange={handleChange} />
+            {renderDetail()}
+          </>
         ) : (
-          <RequestInbox
-            requests={requests}
-            show={['state', 'priority', 'registered']}
-            onPick={handlePick}
-          />
+          <SolicitudList requests={requests} query={query} onQueryChange={setQuery} onPick={handlePick} />
         )}
       </>
     );
