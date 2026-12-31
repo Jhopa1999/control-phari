@@ -1,5 +1,5 @@
 # 09. Matriz de calificaciones iniciales
-> Nota de la ola 4 (BL-102, PR 4d): estas calificaciones son las iniciales y no se recalculan hasta la ola 7. La ola 4 cierra H-037, H-023 y H-030 (con el nombre legible del catálogo diferido por D-17) y no confirma H-012; ver [08](08-matriz-de-hallazgos.md) «Hallazgos cerrados por la Ola 4» y [12](12-resultados-de-pruebas-linea-base.md) §3.3.
+> Nota de la ola 4 (BL-102, PR 4d): estas calificaciones son las iniciales y no se recalculan hasta la ola 7. La ola 4 cierra H-037, H-023 y H-030 (con el nombre legible del catálogo diferido por D-17) y no confirma H-012; ver [08](08-matriz-de-hallazgos.md) «Hallazgos cerrados por la Ola 4» y [12](12-resultados-de-pruebas-linea-base.md) §3.3. La ola 5 (PR-A, PR-B y PR-C) cierra H-017, H-018, H-019, H-026 y H-045 (ver 08 y evidencias/despues/ola-5a, ola-5b y ola-5c); las calificaciones tampoco se recalculan hasta la ola 7.
 
 
 Rúbrica de la sección 16 del encargo: calidad visual 20 %, experiencia de usuario 20 %, organización y arquitectura de información 15 %, consistencia del sistema de diseño 15 %, funcionalidad 10 %, aprovechamiento del espacio 10 %, accesibilidad 5 % y rendimiento 5 %. Objetivo: 95/100 por módulo. Ningún módulo se aprueba con errores críticos de funcionalidad, accesibilidad, seguridad o permisos.

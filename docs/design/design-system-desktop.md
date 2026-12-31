@@ -564,8 +564,11 @@ Contenedor:     overflow-y-auto rounded-xl border bg-card shadow-card lg:max-h-[
 - Selección inicial: el primer elemento pendiente según el orden que entrega la
   API. Se hace en la vista (estado local), sin lógica de negocio nueva. El detalle
   no roba el foco en la autoselección (comportamiento actual de `MasterDetail`).
-- Detalle: sus acciones principales van en una barra superior del detalle
-  (`flex items-center justify-between gap-2 pb-2`), no al final del formulario.
+- Detalle: la barra superior del detalle (`flex items-center justify-between gap-2 pb-2`)
+  lleva código, título, resumen y «Ver ficha completa». En Planificación sigue llevando
+  la acción principal (`primaryAction`). En Triage y Priorización la acción principal
+  va en la `FormActionBar` al pie del formulario (BL-102 ola 5, PR-C), una sola vez, sin
+  «Cambios sin guardar» ni «Cancelar».
 - En `lg` y más grande no hay selector desplegable de solicitud: la lista lo
   reemplaza. Debajo de `lg` se mantiene el apilado actual.
 - Procesos: la lista son los procesos (con su conteo) y el detalle es su tabla;

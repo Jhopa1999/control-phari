@@ -379,6 +379,7 @@ Recomendación: Medir en la compilación de producción antes de tocar; si persi
 Esfuerzo M, riesgo Medio.
 
 ### H-017
+> **Estado: cerrado en la ola 5, PR-C.** «Guardar triage» / «Guardar evaluación» viven una sola vez en la `FormActionBar` pegajosa al pie del formulario, visible sin desplazar a 1366×768. Evidencia: `e2e/ola5-formularios.spec.ts` (describe «PR-C») y `evidencias/despues/ola-5c/README.md`.
 
 **Media · Experiencia de usuario · Triage y Priorización: ubicación de la acción principal**
 
@@ -398,6 +399,7 @@ Recomendación: Barra de acciones fija al pie de la columna del formulario (ya p
 Esfuerzo M, riesgo Bajo.
 
 ### H-018
+> **Estado: cerrado en la ola 5, PR-C (D-11).** Triage mide 1122 px (antes 1400 en la réplica Linux) a 1440×900 con dos columnas por contenedor; la ficha pasa a panel lateral por contenedor desde 960 px de detalle. Priorización no encoge (gana por la acción al pie y la ficha lateral). Evidencia: `evidencias/despues/ola-5c/README.md`.
 
 **Media · Aprovechamiento del espacio · Triage y Priorización: longitud del formulario**
 

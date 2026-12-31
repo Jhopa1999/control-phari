@@ -198,6 +198,22 @@ El cambio de **textos** de mensajes de error y ayudas, sin tocar reglas, es el a
 | Cierre con cambios sin guardar | Confirmar antes de descartar. Hoy hay control de cambios en algunos formularios (`horario-form-dialog`, `configuracion-smtp-view`, `ia-agentes-view`); la cobertura no está inventariada. Se mide en la ola 5 y, si falta, se agrega a los formularios de página y a los diálogos de más de 5 campos |
 | Navegar fuera con cambios | `beforeunload` o aviso de navegación en formularios de página |
 
+#### Inventario de la protección contra pérdida de cambios (ola 5, tarea 6.5)
+
+Leído en el código de `apps/web/src` (búsqueda de `dirty`, `beforeunload`, «Descartar» y `ConfirmDialog`). Es un inventario, no un cambio: añadir confirmaciones al cerrar y `beforeunload` es un comportamiento nuevo que D-12 (solo textos) no autoriza, y `page.goto` tras escribir en las specs podría chocar con el aviso del navegador. La tarea 6.5 queda con el inventario hecho y la protección diferida hasta que haya una decisión de producto.
+
+| Formulario | Indicador «Cambios sin guardar» | Confirma al cerrar o descartar | `beforeunload` |
+| --- | --- | --- | --- |
+| `horario-form-dialog` (Capacidad) | No | Sí: `ConfirmDialog` «¿Descartar los cambios?» cuando la instantánea difiere | No |
+| `configuracion-smtp-view` | Sí (`FormActionBar` con `dirty`) | No | No |
+| `ia-agentes-view` (global y por agente) | Sí (`FormActionBar` con `dirty`) | No | No |
+| `presupuesto-ia-form` | Sí (`FormActionBar` con `dirty`) | No | No |
+| Triage (ola 5, PR-C) | No: `FormActionBar` sin `dirty`; no hay «Cancelar» y el formulario se reinicia solo al guardar | No | No |
+| Priorización (ola 5, PR-C) | No: las puntuaciones no se reinician al guardar, el indicador mentiría | No | No |
+| Acta de reunión (ola 5, PR-B) | No (el componente no calcula `dirty`) | No | No |
+
+Restan por inventariar el resto de los 45 diálogos `*-dialog.tsx`; no se tocan en esta ola.
+
 Un botón primario no disponible por regla de negocio usa `unavailable` con el motivo visible. No se oculta.
 
 ### 4.7 Teclado y foco

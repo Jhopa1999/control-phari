@@ -1512,6 +1512,14 @@
           "docs/aplicacion/frontend-pantallas.md"
         ],
         "summary": "BL-102 Ola 5 (PR-B), sin cambio de reglas, de permisos ni de API: el formulario «Nueva acta»/«Editar acta» agrupa los mismos campos en secciones («Datos generales», «Personas», «Contenido del acta» y «Compromisos propuestos») con una navegación interna dentro del diálogo; el foco inicial y el orden de tabulación no cambian y los datos enviados por POST /meetings y PATCH /meetings/:id son idénticos."
+      },
+      {
+        "timestamp": "2026-12-31T18:00:00Z",
+        "trigger_file": "apps/web/src/app/demanda/triage/triage-view.tsx",
+        "updated_docs": [
+          "docs/aplicacion/frontend-pantallas.md"
+        ],
+        "summary": "BL-102 Ola 5 (PR-C), sin cambio de reglas, de permisos ni de API: Triage y Priorización pintan su botón de envío una sola vez en la barra de acción pegajosa al pie del formulario (ya no en la barra del detalle); Triage reparte sus grupos en dos columnas por contenedor con Decisión y Motivo a todo el ancho, y la ficha pasa a columna lateral por contenedor (960 px) en ambas vistas. Campos, textos, validaciones y datos enviados no cambian."
       }
     ]
   }
