@@ -301,14 +301,14 @@ Las tareas siguen el orden de la sección 15 del encargo (12 fases) y llevan, en
   - Verificación: crear y editar un acta por la interfaz con el jefe; el cuerpo enviado a la API es idéntico al de la línea base (comparación de la petición); el teclado recorre las secciones; spec de Reuniones pasa.
   - _Requisitos: 8.5, 8.9_
 
-- [ ] 6.3 Priorización: aviso de evaluación vigente (PR 5c; H-019)
+- [x] 6.3 Priorización: aviso de evaluación vigente (PR 5c; H-019) — hecho en la rama `bl102-ola5-pr-a`; spec `e2e/ola5-formularios.spec.ts`
   - Archivos: vista de Priorización
   - Cambio: aviso «Una nueva evaluación reemplaza la del {fecha}»; sin precargar.
   - Riesgo: Bajo. Dependencias: 6.1. **Requiere D-03.**
   - Verificación: captura con y sin evaluación vigente; el envío no cambia.
   - _Requisitos: 8.12_
 
-- [ ] 6.4 Controles: un solo mecanismo para elegir solicitud (PR 5c; H-026)
+- [x] 6.4 Controles: un solo mecanismo para elegir solicitud (PR 5c; H-026) — hecho en la rama `bl102-ola5-pr-a` (búsqueda y paginación en cliente; BL-081 sigue abierto para la búsqueda en servidor)
   - Archivos: vista de Controles de gobierno (`administracion/frameworks`), `list-search-bar.tsx`
   - Cambio: lista con búsqueda y paginación en lugar de dos mecanismos (BL-081).
   - Riesgo: Medio. Dependencias: 6.3.
