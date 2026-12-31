@@ -437,3 +437,350 @@ test.describe('PR-B · Acta de reunión por secciones', () => {
     await expect(page.getByRole('navigation', { name: 'Secciones del formulario' })).toHaveCount(0);
   });
 });
+
+/* ------------------------------------------------------------------ PR-C */
+
+const REASON = 'Falta definir el alcance y el resultado esperado.';
+const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
+
+interface Proc {
+  id: string;
+  name: string;
+}
+
+async function processList(api: APIRequestContext): Promise<Proc[]> {
+  const res = await api.get(`${API_URL}/processes`, { headers: HEADERS });
+  return (await res.json()) as Proc[];
+}
+
+/** Solicitud en Registrada, con o sin proceso principal. */
+async function registered(api: APIRequestContext, title: string, withProcess: boolean): Promise<{ id: string; code: string }> {
+  const body: Record<string, unknown> = { title };
+  if (withProcess) body.mainProcessId = await mainProcessId(api);
+  const req = await send(api, 'post', '/requests', body);
+  return { id: req.id as string, code: req.code as string };
+}
+
+async function activeAsset(api: APIRequestContext, processId: string, name: string): Promise<{ id: string }> {
+  const asset = await send(api, 'post', '/assets', { processId, name });
+  await send(api, 'post', `/assets/${asset.id}/status`, { targetStatus: 'ACTIVO' });
+  return { id: asset.id as string };
+}
+
+async function pickFirstOption(page: Page, trigger: Locator): Promise<void> {
+  await trigger.click();
+  // La opción 0 es «Sin especificar»: se elige la primera real.
+  await page.getByRole('option').nth(1).click();
+}
+
+async function setTheme(page: Page, theme: 'light' | 'dark'): Promise<void> {
+  await page.emulateMedia({ colorScheme: theme });
+  await page.addInitScript((t) => localStorage.setItem('theme', t), theme);
+}
+
+/** Recorre Tab y devuelve el identificador de cada parada hasta el botón indicado. */
+async function tabStops(page: Page, stopAt: string, max = 80): Promise<string[]> {
+  const seen: string[] = [];
+  for (let i = 0; i < max; i += 1) {
+    await page.keyboard.press('Tab');
+    const id = await page.evaluate(() => {
+      const el = document.activeElement as HTMLElement | null;
+      if (!el) return '';
+      if (el.id.startsWith('triage-participant-')) return 'triage-participant';
+      if (el.id.startsWith('triage-decision-')) return 'triage-decision';
+      return el.id || (el.textContent ?? '').trim();
+    });
+    if (seen[seen.length - 1] !== id) seen.push(id);
+    if (id === stopAt) break;
+  }
+  return seen;
+}
+
+function expectSubsequence(seen: string[], expected: string[]): void {
+  let cursor = -1;
+  for (const id of expected) {
+    const idx = seen.indexOf(id, cursor + 1);
+    expect(idx, `«${id}» tras la posición ${cursor} en ${JSON.stringify(seen)}`).toBeGreaterThan(cursor);
+    cursor = idx;
+  }
+}
+
+async function box(locator: Locator): Promise<{ x: number; y: number; width: number; height: number }> {
+  const b = await locator.boundingBox();
+  expect(b).not.toBeNull();
+  return b!;
+}
+
+test.describe('PR-C · Triage y Priorización: acción principal al pie', () => {
+  test('paridad Triage Continuar: el POST /triage y el POST /asset llevan los mismos datos de siempre', async ({
+    page,
+    request,
+  }) => {
+    const procs = await processList(request);
+    const [main, extra] = procs;
+    const asset = await activeAsset(request, main.id, `E2E ola5 activo triage ${ts}`);
+    const req = await registered(request, `E2E ola5 triage cuerpo ${ts}`, false);
+    await page.goto(`/demanda/triage?requestId=${encodeURIComponent(req.id)}`);
+    await expect(page.getByRole('button', { name: 'Guardar triage' })).toBeVisible();
+
+    await page.locator('#triage-asset').click();
+    await page.getByRole('option', { name: `E2E ola5 activo triage ${ts}` }).click();
+    await pickFirstOption(page, page.locator('#triage-type'));
+    await pickFirstOption(page, page.locator('#triage-criticality'));
+    await page.locator('#triage-effort').fill('8');
+    await page.locator('#triage-main-process').click();
+    await page.getByRole('option', { name: main.name, exact: true }).click();
+    await page.getByRole('checkbox', { name: extra.name, exact: true }).check();
+    await expect(page.locator('#triage-responsible')).toBeEnabled();
+    await expect(page.locator('#triage-responsible')).not.toContainText('Cargando');
+    await pickFirstOption(page, page.locator('#triage-responsible'));
+    await page.locator('#triage-dependencies').fill('  Depende de A  ');
+    await page.locator('#triage-notes').fill('  Nota B  ');
+    // En CI el desplegable recién cerrado puede tragarse el primer clic: se espera
+    // a que desaparezca y se reintenta sobre la etiqueta hasta que quede marcada.
+    await expect(page.getByRole('listbox')).toHaveCount(0);
+    await expect(async () => {
+      await page.locator('label:has(#triage-decision-CONTINUAR)').click();
+      await expect(page.locator('#triage-decision-CONTINUAR')).toBeChecked({ timeout: 1_000 });
+    }).toPass({ timeout: 10_000 });
+
+    const posted = page.waitForRequest((r) => r.method() === 'POST' && r.url().endsWith(`/requests/${req.id}/triage`));
+    const assoc = page.waitForRequest((r) => r.method() === 'POST' && r.url().endsWith(`/requests/${req.id}/asset`));
+    await page.getByRole('button', { name: 'Guardar triage' }).click();
+    const body = (await posted).postDataJSON() as Record<string, unknown>;
+    expect(body).toEqual({
+      decision: 'CONTINUAR',
+      mainProcessId: main.id,
+      demandTypeCode: expect.any(String),
+      criticalityCode: expect.any(String),
+      totalEffortHours: 8,
+      mainResponsibleUserId: expect.any(String),
+      participantProcessIds: [extra.id],
+      dependencies: 'Depende de A',
+      notes: 'Nota B',
+    });
+    expect('sizeCode' in body).toBe(false);
+    expect('dataAvailabilityCode' in body).toBe(false);
+    expect('reason' in body).toBe(false);
+    expect((await assoc).postDataJSON()).toEqual({ assetId: asset.id });
+    await expect(page.getByText('Triage registrado.')).toBeVisible();
+  });
+
+  test('paridad Triage Devolver: lleva reason recortado y no lleva mainProcessId si la solicitud ya tenía proceso', async ({
+    page,
+    request,
+  }) => {
+    const req = await registered(request, `E2E ola5 triage devolver ${ts}`, true);
+    await page.goto(`/demanda/triage?requestId=${encodeURIComponent(req.id)}`);
+    await page.locator('#triage-decision-DEVOLVER').check({ force: true });
+    await page.locator('#triage-reason').fill(`  ${REASON}  `);
+    const posted = page.waitForRequest((r) => r.method() === 'POST' && r.url().endsWith(`/requests/${req.id}/triage`));
+    await page.getByRole('button', { name: 'Devolver solicitud' }).click();
+    const body = (await posted).postDataJSON() as Record<string, unknown>;
+    expect(body).toEqual({ decision: 'DEVOLVER', participantProcessIds: [], reason: REASON });
+    expect('mainProcessId' in body).toBe(false);
+  });
+
+  test('el botón existe una sola vez, queda visible a 1366×768 y la disposición es compacta a 1440×900', async ({
+    page,
+    request,
+  }) => {
+    const req = await registered(request, `E2E ola5 triage layout ${ts}`, false);
+    const url = `/demanda/triage?requestId=${encodeURIComponent(req.id)}`;
+
+    await page.setViewportSize({ width: 1366, height: 768 });
+    await page.goto(url);
+    const submit = page.getByRole('button', { name: 'Guardar triage' });
+    await expect(submit).toHaveCount(1);
+    await expect(submit).toBeVisible();
+    const form = page.locator('#triage-form');
+    const formBox = await box(form);
+    expect(formBox.height).toBeGreaterThan(768);
+    const b = await box(submit);
+    expect(b.y + b.height).toBeLessThanOrEqual(768);
+
+    // Devolver mantiene un único botón y el motivo queda pegado a la decisión.
+    await page.locator('#triage-decision-DEVOLVER').check({ force: true });
+    await expect(page.getByRole('button', { name: 'Devolver solicitud' })).toHaveCount(1);
+    await expect(page.getByRole('button', { name: /Guardar triage|Rechazar solicitud/ })).toHaveCount(0);
+    const decisionBox = await box(page.locator('#triage-decision-DEVOLVER'));
+    const reasonBox = await box(page.locator('#triage-reason'));
+    expect(reasonBox.y - decisionBox.y).toBeLessThan(400);
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.locator('#triage-decision-CONTINUAR').check({ force: true });
+    await expect(page.getByRole('button', { name: 'Guardar triage' })).toHaveCount(1);
+    const wide = await box(form);
+    test.info().annotations.push({ type: 'altura-triage-1440x900', description: `${Math.round(wide.height)} px` });
+    expect(wide.height).toBeLessThan(1200);
+    // Dos columnas: «Activo base» a la izquierda de «Proceso principal».
+    const activo = await box(form.getByRole('heading', { level: 3, name: 'Activo base' }));
+    const proceso = await box(form.getByRole('heading', { level: 3, name: 'Proceso principal' }));
+    expect(proceso.x).toBeGreaterThan(activo.x + 100);
+    expect(Math.abs(proceso.y - activo.y)).toBeLessThan(40);
+  });
+
+  test('ficha lateral por contenedor en Triage y Priorización; apilada si el detalle es estrecho', async ({
+    page,
+    request,
+  }) => {
+    const prio = await readyToPrioritize(request, `E2E ola5 prio layout ${ts}`);
+    const triageReq = await registered(request, `E2E ola5 triage ficha ${ts}`, true);
+    const cases = [
+      { url: `/demanda/triage?requestId=${encodeURIComponent(triageReq.id)}`, form: '#triage-form', facts: '#triage-facts-title' },
+      { url: `/demanda/priorizacion?requestId=${encodeURIComponent(prio.id)}`, form: '#priority-form', facts: '#priority-facts-title' },
+    ];
+    for (const c of cases) {
+      await page.setViewportSize({ width: 1920, height: 1080 });
+      await page.goto(c.url);
+      await expect(page.locator(c.form)).toBeVisible();
+      const f = await box(page.locator(c.form));
+      const side = await box(page.locator(c.facts));
+      expect(side.x, `ficha lateral en ${c.url}`).toBeGreaterThan(f.x + f.width - 8);
+
+      await page.setViewportSize({ width: 1366, height: 768 });
+      await expect(page.locator(c.form)).toBeVisible();
+      const f2 = await box(page.locator(c.form));
+      const stacked = await box(page.locator(c.facts));
+      expect(stacked.y, `ficha apilada en ${c.url}`).toBeGreaterThan(f2.y + f2.height - 8);
+    }
+  });
+
+  test('Priorización: botón único al pie, visible a 1366×768, y «Detalle registrado» bajo el formulario', async ({
+    page,
+    request,
+  }) => {
+    const req = await readyToPrioritize(request, `E2E ola5 prio pie ${ts}`);
+    await send(request, 'post', `/requests/${req.id}/priority`, { ...FULL, justification: 'Previa' });
+    await page.setViewportSize({ width: 1366, height: 768 });
+    await page.goto(`/demanda/priorizacion?requestId=${encodeURIComponent(req.id)}`);
+    const submit = page.getByRole('button', { name: 'Guardar evaluación' });
+    await expect(submit).toHaveCount(1);
+    await expect(submit).toBeVisible();
+    const b = await box(submit);
+    expect(b.y + b.height).toBeLessThanOrEqual(768);
+    const form = await box(page.locator('#priority-form'));
+    test.info().annotations.push({ type: 'altura-priorizacion-1366x768', description: `${Math.round(form.height)} px` });
+    // El detalle registrado sigue visible y debajo del formulario (no se oculta ni se mueve).
+    const detail = page.getByRole('heading', { name: 'Detalle de la priorización registrada' });
+    await expect(detail).toBeVisible();
+    expect((await box(detail)).y).toBeGreaterThan(form.y + form.height - 8);
+    await expect(page.getByText(/Una nueva evaluación reemplaza la del/)).toBeVisible();
+  });
+
+  test('orden de Tab igual al visual en dos columnas, en una columna y a 390 px', async ({ page, request }) => {
+    const [main] = await processList(request);
+    const req = await registered(request, `E2E ola5 triage tab ${ts}`, false);
+    const expected = [
+      'triage-asset',
+      'triage-type',
+      'triage-criticality',
+      'triage-size',
+      'triage-data',
+      'triage-effort',
+      'triage-main-process',
+      'triage-participant',
+      'triage-responsible',
+      'triage-dependencies',
+      'triage-notes',
+      'triage-decision',
+      'Guardar triage',
+    ];
+    for (const size of [
+      { width: 1440, height: 900 },
+      { width: 700, height: 900 },
+      { width: 390, height: 844 },
+    ]) {
+      await page.setViewportSize(size);
+      await page.goto(`/demanda/triage?requestId=${encodeURIComponent(req.id)}`);
+      await page.locator('#triage-main-process').click();
+      await page.getByRole('option', { name: main.name, exact: true }).click();
+      await expect(page.locator('#triage-responsible')).toBeEnabled();
+      await expect(page.locator('#triage-responsible')).not.toContainText('Cargando');
+      // El desplegable debe haberse cerrado del todo (Radix oculta el resto mientras dura).
+      await expect(page.getByRole('listbox')).toHaveCount(0);
+      await expect(page.locator('#triage-criticality')).not.toHaveAttribute('aria-hidden', 'true');
+      await page.locator('#triage-asset').focus();
+      const seen = await tabStops(page, 'Guardar triage');
+      expectSubsequence(['triage-asset', ...seen], expected);
+    }
+  });
+
+  test('errores: el foco va al primer campo con error y no queda tapado por las barras', async ({ page, request }) => {
+    const triageReq = await registered(request, `E2E ola5 triage error ${ts}`, false);
+    const withProcess = await registered(request, `E2E ola5 triage motivo ${ts}`, true);
+    const prio = await readyToPrioritize(request, `E2E ola5 prio error ${ts}`);
+    await page.setViewportSize({ width: 1366, height: 768 });
+
+    const visibleBetweenBars = async (target: Locator, bar: Locator): Promise<void> => {
+      const t = await box(target);
+      const barBox = await box(bar);
+      expect(t.y, 'bajo la barra superior').toBeGreaterThanOrEqual(100);
+      expect(t.y + t.height, 'sobre la barra de acción').toBeLessThanOrEqual(barBox.y + 1);
+    };
+
+    // Continuar sin proceso ni activo: enfoca el proceso principal.
+    await page.goto(`/demanda/triage?requestId=${encodeURIComponent(triageReq.id)}`);
+    await page.locator('#triage-decision-CONTINUAR').check({ force: true });
+    await page.getByRole('button', { name: 'Guardar triage' }).click();
+    await expect(page.locator('#triage-main-process')).toBeFocused();
+    await expect(page.getByText('Para continuar debes elegir el proceso principal de la solicitud.')).toBeVisible();
+    const bar = page.getByRole('button', { name: 'Guardar triage' }).locator('xpath=../..');
+    await visibleBetweenBars(page.locator('#triage-main-process'), bar);
+    const writes: string[] = [];
+    page.on('request', (r) => {
+      if (r.method() === 'POST') writes.push(r.url());
+    });
+
+    // Devolver con motivo corto: enfoca el motivo.
+    await page.goto(`/demanda/triage?requestId=${encodeURIComponent(withProcess.id)}`);
+    await page.locator('#triage-decision-DEVOLVER').check({ force: true });
+    await page.locator('#triage-reason').fill('corto');
+    await page.getByRole('button', { name: 'Devolver solicitud' }).click();
+    await expect(page.locator('#triage-reason')).toBeFocused();
+    await visibleBetweenBars(page.locator('#triage-reason'), page.getByRole('button', { name: 'Devolver solicitud' }).locator('xpath=../..'));
+
+    // Priorización incompleta: enfoca el primer criterio.
+    await page.goto(`/demanda/priorizacion?requestId=${encodeURIComponent(prio.id)}`);
+    await page.getByRole('button', { name: 'Guardar evaluación' }).click();
+    await expect(page.locator('#priority-impact-1')).toBeFocused();
+    await visibleBetweenBars(
+      page.locator('label:has(#priority-impact-1)'),
+      page.getByRole('button', { name: 'Guardar evaluación' }).locator('xpath=../..'),
+    );
+    expect(writes.filter((u) => u.endsWith('/triage') || u.endsWith('/priority'))).toEqual([]);
+  });
+
+  for (const theme of ['light', 'dark'] as const) {
+    test(`axe sin violaciones con Devolver activo y con errores a 1440, 1366 y 390 px (${theme})`, async ({
+      page,
+      request,
+    }) => {
+      test.setTimeout(120_000);
+      await setTheme(page, theme);
+      const triageReq = await registered(request, `E2E ola5 triage axe ${theme} ${ts}`, false);
+      const prio = await readyToPrioritize(request, `E2E ola5 prio axe ${theme} ${ts}`);
+      const scan = async () =>
+        (await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze()).violations.map((v) => `${v.id}: ${v.nodes[0]?.html.slice(0, 120)}`);
+      for (const width of [1440, 1366, 390]) {
+        await page.setViewportSize({ width, height: width === 390 ? 844 : 768 });
+        await page.goto(`/demanda/triage?requestId=${encodeURIComponent(triageReq.id)}`);
+        await page.locator('#triage-decision-DEVOLVER').check({ force: true });
+        await expect(page.locator('#triage-reason')).toBeVisible();
+        expect(await scan(), `Triage Devolver ${width}`).toEqual([]);
+        await page.getByRole('button', { name: 'Devolver solicitud' }).click();
+        await expect(page.getByText('Escribe el motivo de la devolución.')).toBeVisible();
+        expect(await scan(), `Triage con errores ${width}`).toEqual([]);
+        await page.locator('#triage-decision-CONTINUAR').check({ force: true });
+        await page.getByRole('button', { name: 'Guardar triage' }).click();
+        await expect(page.locator('#triage-main-process')).toBeFocused();
+        expect(await scan(), `Triage Continuar con errores ${width}`).toEqual([]);
+
+        await page.goto(`/demanda/priorizacion?requestId=${encodeURIComponent(prio.id)}`);
+        await page.getByRole('button', { name: 'Guardar evaluación' }).click();
+        await expect(page.locator('#priority-impact-1')).toBeFocused();
+        expect(await scan(), `Priorización con errores ${width}`).toEqual([]);
+      }
+    });
+  }
+});

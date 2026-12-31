@@ -1,0 +1,248 @@
+{
+  "triage-1440x900": {
+    "formulario": {
+      "x": 628,
+      "y": 0,
+      "width": 780,
+      "height": 1400
+    },
+    "ficha": {
+      "x": 645,
+      "y": 1433,
+      "width": 746,
+      "height": 24
+    },
+    "boton": {
+      "x": 783,
+      "y": 88,
+      "width": 108,
+      "height": 32
+    },
+    "botonesEnDom": 1,
+    "#triage-decision-CONTINUAR": {
+      "x": 658,
+      "y": 1328,
+      "width": 16,
+      "height": 16
+    },
+    "#triage-main-process": {
+      "x": 645,
+      "y": 626,
+      "width": 746,
+      "height": 36
+    }
+  },
+  "priorizacion-sin-evaluacion-1440x900": {
+    "formulario": {
+      "x": 628,
+      "y": 0,
+      "width": 780,
+      "height": 955
+    },
+    "ficha": {
+      "x": 645,
+      "y": 988,
+      "width": 746,
+      "height": 24
+    },
+    "boton": {
+      "x": 1268,
+      "y": 56,
+      "width": 140,
+      "height": 32
+    },
+    "botonesEnDom": 1,
+    "#priority-detail-title": null
+  },
+  "priorizacion-con-evaluacion-1440x900": {
+    "formulario": {
+      "x": 628,
+      "y": 0,
+      "width": 780,
+      "height": 1017
+    },
+    "ficha": {
+      "x": 645,
+      "y": 1444,
+      "width": 746,
+      "height": 24
+    },
+    "boton": {
+      "x": 783,
+      "y": 112,
+      "width": 140,
+      "height": 32
+    },
+    "botonesEnDom": 1,
+    "#priority-detail-title": {
+      "x": 645,
+      "y": 1050,
+      "width": 296,
+      "height": 24
+    }
+  },
+  "triage-1366x768": {
+    "formulario": {
+      "x": 628,
+      "y": 0,
+      "width": 706,
+      "height": 1400
+    },
+    "ficha": {
+      "x": 645,
+      "y": 1433,
+      "width": 672,
+      "height": 24
+    },
+    "boton": {
+      "x": 783,
+      "y": 88,
+      "width": 108,
+      "height": 32
+    },
+    "botonesEnDom": 1,
+    "#triage-decision-CONTINUAR": {
+      "x": 658,
+      "y": 1328,
+      "width": 16,
+      "height": 16
+    },
+    "#triage-main-process": {
+      "x": 645,
+      "y": 626,
+      "width": 672,
+      "height": 36
+    }
+  },
+  "priorizacion-sin-evaluacion-1366x768": {
+    "formulario": {
+      "x": 628,
+      "y": 0,
+      "width": 706,
+      "height": 955
+    },
+    "ficha": {
+      "x": 645,
+      "y": 988,
+      "width": 672,
+      "height": 24
+    },
+    "boton": {
+      "x": 1194,
+      "y": 56,
+      "width": 140,
+      "height": 32
+    },
+    "botonesEnDom": 1,
+    "#priority-detail-title": null
+  },
+  "priorizacion-con-evaluacion-1366x768": {
+    "formulario": {
+      "x": 628,
+      "y": 0,
+      "width": 706,
+      "height": 1017
+    },
+    "ficha": {
+      "x": 645,
+      "y": 1444,
+      "width": 672,
+      "height": 24
+    },
+    "boton": {
+      "x": 783,
+      "y": 112,
+      "width": 140,
+      "height": 32
+    },
+    "botonesEnDom": 1,
+    "#priority-detail-title": {
+      "x": 645,
+      "y": 1050,
+      "width": 296,
+      "height": 24
+    }
+  },
+  "triage-390x844": {
+    "formulario": {
+      "x": 16,
+      "y": 72,
+      "width": 358,
+      "height": 1939
+    },
+    "ficha": {
+      "x": 33,
+      "y": 2044,
+      "width": 324,
+      "height": 24
+    },
+    "boton": {
+      "x": 237,
+      "y": 1958,
+      "width": 120,
+      "height": 36
+    },
+    "botonesEnDom": 1,
+    "#triage-decision-CONTINUAR": {
+      "x": 46,
+      "y": 1758,
+      "width": 16,
+      "height": 16
+    },
+    "#triage-main-process": {
+      "x": 33,
+      "y": 912,
+      "width": 324,
+      "height": 36
+    }
+  },
+  "priorizacion-sin-evaluacion-390x844": {
+    "formulario": {
+      "x": 16,
+      "y": 72,
+      "width": 358,
+      "height": 1445
+    },
+    "ficha": {
+      "x": 33,
+      "y": 1550,
+      "width": 324,
+      "height": 24
+    },
+    "boton": {
+      "x": 204,
+      "y": 1464,
+      "width": 153,
+      "height": 36
+    },
+    "botonesEnDom": 1,
+    "#priority-detail-title": null
+  },
+  "priorizacion-con-evaluacion-390x844": {
+    "formulario": {
+      "x": 16,
+      "y": 72,
+      "width": 358,
+      "height": 1527
+    },
+    "ficha": {
+      "x": 33,
+      "y": 2310,
+      "width": 324,
+      "height": 24
+    },
+    "boton": {
+      "x": 204,
+      "y": 1546,
+      "width": 153,
+      "height": 36
+    },
+    "botonesEnDom": 1,
+    "#priority-detail-title": {
+      "x": 33,
+      "y": 1632,
+      "width": 296,
+      "height": 24
+    }
+  }
+}

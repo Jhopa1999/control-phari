@@ -103,8 +103,8 @@ export function FormCard({ id, children, className }: FormCardProps): React.Reac
 }
 
 export interface FormActionBarProps {
-  /** Hay cambios sin guardar en este formulario. */
-  dirty: boolean;
+  /** Hay cambios sin guardar en este formulario. Sin esta prop no se pinta el estado. */
+  dirty?: boolean;
   /** Botones: «Cancelar» (outline) y la acción principal, en ese orden. */
   children: React.ReactNode;
   /** P. ej. lg:col-span-2 cuando el formulario es una rejilla. */
@@ -129,15 +129,17 @@ export function FormActionBar({
         className,
       )}
     >
-      <p role="status" className="flex min-h-6 items-center gap-1.5 text-meta text-muted-foreground">
-        {dirty ? (
-          <>
-            <CircleDot className="size-3.5 text-warning" aria-hidden="true" />
-            Cambios sin guardar
-          </>
-        ) : null}
-      </p>
-      <div className="flex flex-wrap items-center gap-2">{children}</div>
+      {dirty === undefined ? null : (
+        <p role="status" className="flex min-h-6 items-center gap-1.5 text-meta text-muted-foreground">
+          {dirty ? (
+            <>
+              <CircleDot className="size-3.5 text-warning" aria-hidden="true" />
+              Cambios sin guardar
+            </>
+          ) : null}
+        </p>
+      )}
+      <div className="ml-auto flex flex-wrap items-center gap-2">{children}</div>
     </div>
   );
 }

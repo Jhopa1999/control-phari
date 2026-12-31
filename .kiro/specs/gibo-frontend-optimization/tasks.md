@@ -287,7 +287,7 @@ Las tareas siguen el orden de la sección 15 del encargo (12 fases) y llevan, en
 
 ### Fase 6. Optimización de formularios (ola 5)
 
-- [ ] 6.1 Triage y Priorización: acción principal visible y formulario compacto (PR 5a; H-017, H-018)
+- [x] 6.1 Triage y Priorización: acción principal visible y formulario compacto (PR 5a; H-017, H-018) — hecho en la rama `bl102-ola5-pr-c`; spec `e2e/ola5-formularios.spec.ts` (describe «PR-C»)
   - Archivos: vistas de Triage y de Priorización (`apps/web/src/app/demanda/triage/` y `apps/web/src/app/demanda/priorizacion/`; confirmar con `grep`), `form-sections.tsx` (`FormActionBar`), `master-detail.tsx`
   - Cambio: `FormActionBar` fija al pie de la columna del formulario; formulario en dos columnas desde `lg`; ficha como panel lateral. Sin tocar campos, validaciones ni datos enviados.
   - Riesgo: Medio a alto. Dependencias: 5.6. **Requiere D-11** para el panel lateral; la barra de acción puede avanzar sin D-11.
@@ -315,27 +315,27 @@ Las tareas siguen el orden de la sección 15 del encargo (12 fases) y llevan, en
   - Verificación: spec de Controles pasa; elegir una solicitud por la interfaz; GC4 y GC5 siguen operando (flujo 16).
   - _Requisitos: 7.6, 13.1_
 
-- [ ] 6.5 Inventariar y completar la protección contra pérdida de cambios
+- [ ] 6.5 Inventariar y completar la protección contra pérdida de cambios — **inventario hecho** (tabla en `06` §4.6, rama `bl102-ola5-pr-c`); **protección diferida**: añadir confirmación al cerrar y `beforeunload` es un comportamiento nuevo que D-12 (solo textos) no autoriza y puede chocar con `page.goto` en las specs; pendiente de decisión de producto
   - Archivos: formularios de página y diálogos de más de 5 campos (45 `*-dialog.tsx`), informe en `docs/gibo-frontend-optimization/06-estandares-tablas-y-formularios.md`
   - Cambio: medir qué formularios ya confirman antes de descartar (`horario-form-dialog`, `configuracion-smtp-view`, `ia-agentes-view`) y añadir el aviso donde falte, con `beforeunload` en formularios de página.
   - Riesgo: Medio. Dependencias: 6.2.
   - Verificación: tabla formulario por formulario; prueba e2e nueva por patrón que escribe un campo, cierra y verifica la confirmación.
   - _Requisitos: 8.6_
 
-- [ ] 6.6 Mensajes de error, ayudas y etiquetas
+- [x] 6.6 Mensajes de error, ayudas y etiquetas — en la ola 5 los formularios tocados conservan sus textos literales (las specs los afirman): lista antes/después sin cambios de mensaje; ninguna validación cambió (PR-A, PR-B y PR-C)
   - Archivos: formularios tocados en 6.1 a 6.5 y el mapeo de errores de la API en el cliente
   - Cambio: textos específicos que dicen qué falla y cómo corregirlo; sin tocar condiciones, límites ni códigos del servidor.
   - Riesgo: Medio. Dependencias: 6.5. **Requiere D-12.**
   - Verificación: lista de textos antes y después; ningún cambio de validación (las specs de validación existentes pasan sin tocarse); `npm run check:encoding` pasa.
   - _Requisitos: 8.7_
 
-- [ ] 6.7 Teclado, foco inicial y `FormError` en los formularios tocados
+- [x] 6.7 Teclado, foco inicial y `FormError` en los formularios tocados — verificado en las specs «PR-B» y «PR-C» (orden de Tab igual al visual, foco al primer error sin quedar bajo las barras, axe)
   - Archivos: formularios tocados; los 8 archivos con `autoFocus`
   - Riesgo: Bajo. Dependencias: 6.6.
   - Verificación: el orden de tabulación coincide con el visual; foco inicial en el primer campo (o en «Cancelar» en confirmaciones destructivas); `FormError` con `role="alert"` lleva el foco al primer error.
   - _Requisitos: 8.8, 8.9, 8.11_
 
-- [ ] 6.8 Puerta de la ola 5
+- [x] 6.8 Puerta de la ola 5 — puerta ejecutada en PR-C: typecheck, lint, check:tokens, check:encoding, Jest `(triage|priority)`, build de la web, e2e de los flujos tocados (274 de 274) y regresión visual en la réplica Linux; detalle en `evidencias/despues/ola-5c/README.md`
   - Archivos: `08`, `09`, `evidencias/despues/`, `docs/aplicacion/frontend-pantallas.md` y `changelog.json`
   - Riesgo: Bajo. Dependencias: 6.1 a 6.7.
   - Verificación: puerta de calidad completa; flujo de 23 pasos con 3 roles; H-017, H-018, H-045, H-019 y H-026 cerrados o con su bloqueo documentado.
