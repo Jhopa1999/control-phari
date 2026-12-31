@@ -1496,6 +1496,14 @@
           "docs/aplicacion/frontend-pantallas.md"
         ],
         "summary": "BL-102 Ola 4 (PR 4d, cierre), sin cambio de reglas, de permisos ni de API: doce tablas pasan a DataTable (historial de versiones, validaciones de Controles, horarios y festivos de Capacidad, tareas con datos faltantes, pestañas Documentos y Solicitudes del activo, administradores de SMTP, solicitantes, usuarios y roles de Equipo y roles de Mis permisos) con el nombre de región en lugar del aria-label. Los Módulos de Mis permisos y las distribuciones del Panel pasan a lista (D-19). Tres excepciones motivadas con token-exception: Días de la semana, Mi trabajo y la matriz semanal. check:tokens: tabla-directa baja de 17 a 0."
+      },
+      {
+        "timestamp": "2026-12-30T18:00:00Z",
+        "trigger_file": "apps/web/src/app/administracion/frameworks/frameworks-view.tsx",
+        "updated_docs": [
+          "docs/aplicacion/frontend-pantallas.md"
+        ],
+        "summary": "BL-102 Ola 5 (PR-A), sin cambio de reglas, de permisos ni de API: Controles elige la solicitud solo con una lista con búsqueda y paginación en cliente (desaparecen el selector y la bandeja de 12 por grupo) y ofrece «Cambiar solicitud» en una cabecera compacta; Priorización avisa «Una nueva evaluación reemplaza la del {fecha}» cuando hay evaluación vigente, sin precargar datos. Los datos enviados no cambian."
       }
     ]
   }
